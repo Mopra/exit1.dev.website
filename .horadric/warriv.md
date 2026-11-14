@@ -3,6 +3,7 @@
 ## Rules
 
 ## Lately
+- 2026-11-14 nvoke widen quest blocked (no way to edit a search or repoint a campaign); left with the human, since recreating spends credits. Noted my recommendation.
 - 2026-11-14 Off-page listicles quest stopped again, still waiting on agents; told it to keep waiting and close. If it stops a third time with no progress, check git log for its commits.
 - 2026-11-14 Off-page listicles quest stopped with agents still out; told it to wait, finish and close. Nothing for the human.
 - 2026-11-14 Overlap check: "Widen the nvoke search" vs "Review and start the two new nvoke campaigns": review is already done, so left apart; gave Model: sonnet and scoped it to the SaaS search only.
@@ -42,3 +43,4 @@
 - 2026-10-10 Earlier rounds (about ten, hourly and on leave): log empty, no aim open, nothing waiting. Nothing to do. The day was clean.
 
 ## Open
+- nvoke SaaS campaign: human to choose recreate on a broader search, or leave as is.
