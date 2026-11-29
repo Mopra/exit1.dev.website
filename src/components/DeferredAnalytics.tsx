@@ -4,9 +4,6 @@ import { useEffect } from 'react';
 import Clarity from '@microsoft/clarity';
 import { isAppSignupUrl, parseCtaParams, trackSignupClick } from '@/lib/analytics';
 import { isAutomatedClient } from '@/lib/isAutomatedClient';
-import { consentFrom, effectiveConsent, isConsentRegion } from '@/lib/consentMode';
-import { hasConsent } from '@/lib/cookieUtils';
-import { CONSENT_EVENT } from '@/hooks/useCookieConsent';
 
 const GA_ID = 'G-TW8WXE2TZP';
 const META_PIXEL_ID = '1282482619958596';
@@ -45,14 +42,6 @@ function loadThirdParties() {
 
   loaded = true;
 
-  // Google consent mode v2. Synchronously: define gtag so the signup click
-  // queues behind the config, and set the safest default (denied, or the saved
-  // banner choice). Once the region is known, a visitor outside the EU/EEA/UK/CH
-  // with no saved choice is moved to granted by a consent update. The banner
-  // calls gtag('consent','update') for any later choice.
-  const saved = hasConsent();
-  const initial = saved ? effectiveConsent(true) : consentFrom(false, false);
-
   // No Google Tag Manager: the GTM-TPFBP3W4 container is empty (no tags), and
   // loading it cost 330 KB of script for nothing. Re-add it only with tags.
 
@@ -61,40 +50,9 @@ function loadThirdParties() {
   // (gtag auto-decorates outbound links to these hosts with the _gl param).
   injectExternal(`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`);
   injectInline(
-    `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',${JSON.stringify(
-      { ...initial, wait_for_update: 500 }
-    )});gtag('js',new Date());gtag('config','${GA_ID}',{linker:{domains:['exit1.dev','app.exit1.dev']}});`
+    `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA_ID}',{linker:{domains:['exit1.dev','app.exit1.dev']}});`
   );
 
-  void isConsentRegion().then((inConsentRegion) => {
-    const consent = effectiveConsent(inConsentRegion);
-    if (!hasConsent() && !inConsentRegion) window.gtag('consent', 'update', consent);
-    startRest(inConsentRegion);
-  });
-}
-
-let pixelStarted = false;
-let clarityStarted = false;
-
-function startRest(inConsentRegion: boolean) {
-  // Meta Pixel and Clarity set their own cookies, so they start only once the
-  // visitor has granted marketing / analytics, now or later via the banner.
-  const check = () => {
-    const c = effectiveConsent(inConsentRegion);
-    if (!pixelStarted && c.ad_storage === 'granted') {
-      pixelStarted = true;
-      startMetaPixel();
-    }
-    if (!clarityStarted && c.analytics_storage === 'granted') {
-      clarityStarted = true;
-      Clarity.init(CLARITY_PROJECT_ID);
-    }
-  };
-  check();
-  window.addEventListener(CONSENT_EVENT, check);
-}
-
-function startMetaPixel() {
   // Meta Pixel. `autoConfig` off stops the pixel from pulling its automatic
   // events config, a script that scans the DOM and hooks every button and form.
   // That scan was a ~500 ms main-thread task on a throttled phone, landing
@@ -103,6 +61,9 @@ function startMetaPixel() {
   injectInline(
     `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,'${META_PIXEL_ID}');fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`
   );
+
+  // Microsoft Clarity
+  Clarity.init(CLARITY_PROJECT_ID);
 }
 
 const TRIGGER_EVENTS: (keyof WindowEventMap)[] = [

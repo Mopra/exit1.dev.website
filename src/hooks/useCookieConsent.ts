@@ -7,7 +7,6 @@ import {
   setCookieConsent,
   setCookiePreferences,
 } from '../lib/cookieUtils';
-import { consentFrom } from '../lib/consentMode';
 
 export interface CookiePreferences {
   necessary: boolean;
@@ -27,7 +26,7 @@ const defaultPreferences: CookiePreferences = {
   marketing: false,
 };
 
-export const CONSENT_EVENT = 'exit1:cookie-consent-changed';
+const CONSENT_EVENT = 'exit1:cookie-consent-changed';
 
 export const useCookieConsent = () => {
   const [consentState, setConsentState] = useState<CookieConsentState>({
@@ -67,7 +66,11 @@ export const useCookieConsent = () => {
     setCookieConsent(true);
     setCookiePreferences(next);
 
-    updateGoogleConsent(next);
+    if (next.analytics) {
+      enableGoogleAnalytics();
+    } else {
+      disableGoogleAnalytics();
+    }
 
     setConsentState({
       hasConsented: true,
@@ -100,9 +103,21 @@ export const useCookieConsent = () => {
   };
 };
 
-const updateGoogleConsent = (prefs: CookiePreferences) => {
+const enableGoogleAnalytics = () => {
   if (typeof window !== 'undefined' && window.gtag) {
-    window.gtag('consent', 'update', consentFrom(prefs.analytics, prefs.marketing));
+    window.gtag('consent', 'update', {
+      analytics_storage: 'granted',
+      ad_storage: 'granted',
+    });
+  }
+};
+
+const disableGoogleAnalytics = () => {
+  if (typeof window !== 'undefined' && window.gtag) {
+    window.gtag('consent', 'update', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+    });
   }
 };
 
