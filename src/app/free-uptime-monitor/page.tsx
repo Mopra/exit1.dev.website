@@ -14,20 +14,20 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Free Uptime Monitor - 50 Free Monitors & Fast Intervals',
+  title: 'Free Uptime Monitor - 50 Free Monitors & 5-Minute Checks',
   description:
     'exit1.dev is the blunt, free uptime monitor. 50 monitors with 5-minute checks, instant webhook + email alerts, SSL coverage, REST API + MCP. Upgrade to Indie ($4/mo) for 100 monitors and 1-minute checks, Nano ($9/mo) for 250 monitors at 30 seconds, or Pro ($24/mo) for 1,000 monitors at 15 seconds and 3-year retention. No fake free tier.',
   keywords:
     'free uptime monitor, uptime monitoring, uptime robot alternative, free website uptime monitoring, free api monitoring',
   openGraph: {
-    title: 'Free Uptime Monitor - 50 Free Monitors & Fast Intervals | exit1.dev',
+    title: 'Free Uptime Monitor - 50 Free Monitors & 5-Minute Checks | exit1.dev',
     description:
       '50 free monitors, 5-minute checks, webhook + email alerts, SSL, API access, and analytics. Paid plans scale to 1,000 monitors and 15-second checks. The free uptime monitor built for people who actually ship.',
     type: 'website',
     url: 'https://exit1.dev/free-uptime-monitor',
   },
   twitter: {
-    title: 'Free Uptime Monitor - 50 Free Monitors & Fast Intervals | exit1.dev',
+    title: 'Free Uptime Monitor - 50 Free Monitors & 5-Minute Checks | exit1.dev',
     description:
       '50 free monitors, 5-minute checks, webhook + email alerts, SSL, API access, and analytics. Paid plans scale to 1,000 monitors and 15-second checks. The free uptime monitor built for people who actually ship.',
     card: 'summary_large_image',
@@ -123,7 +123,7 @@ const FreeUptimeMonitorPage = () => {
     {
       question: 'How fast are the uptime checks?',
       answer:
-        'Every monitor can run as frequently as once per minute. If you prefer a calmer cadence, switch to 5-minute, hourly, or daily checks. No artificial delays just because you are on a free plan.',
+        'Free monitors check every 5 minutes. Indie runs every minute, Nano every 30 seconds and Pro every 15 seconds. If you prefer a calmer cadence, switch any monitor to hourly or daily checks.',
     },
     {
       question: 'Do I need to pay extra for alerts or integrations?',
@@ -212,7 +212,7 @@ const FreeUptimeMonitorPage = () => {
 
       <ProductPage
         title="Free Uptime Monitor"
-        subtitle="50 free monitors. Fast checks. No strings."
+        subtitle="50 free monitors. 5-minute checks. No strings."
         description="The incumbents sell rationed uptime as a freebie. We give you the whole stack, alerts and SSL monitoring and analytics, without a paywall."
         features={features}
         ctaText="Start monitoring for free"

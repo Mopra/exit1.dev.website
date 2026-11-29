@@ -23,14 +23,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Free Website Monitor - Keep Shopify, WooCommerce & Jamstack Online | exit1.dev',
     description:
-      'Monitor storefronts, landing pages, and static sites for free. 50 monitors, fast checks, content validation, SSL tracking, instant alerts. Paid plans scale to 1,000 monitors and 15-second intervals.',
+      'Monitor storefronts, landing pages, and static sites for free. 50 monitors, 5-minute checks, content validation, SSL tracking, instant alerts. Paid plans scale to 1,000 monitors and 15-second intervals.',
     type: 'website',
     url: 'https://exit1.dev/free-website-monitor',
   },
   twitter: {
     title: 'Free Website Monitor - Keep Shopify, WooCommerce & Jamstack Online | exit1.dev',
     description:
-      'Monitor storefronts, landing pages, and static sites for free. 50 monitors, fast checks, content validation, SSL tracking, instant alerts. Paid plans scale to 1,000 monitors and 15-second intervals.',
+      'Monitor storefronts, landing pages, and static sites for free. 50 monitors, 5-minute checks, content validation, SSL tracking, instant alerts. Paid plans scale to 1,000 monitors and 15-second intervals.',
     card: 'summary_large_image',
   },
   alternates: {
@@ -175,7 +175,7 @@ const FreeWebsiteMonitorPage = () => {
         data={{
           name: 'Free Website Monitor',
           description:
-            'Free website monitoring for ecommerce, landing pages, and Jamstack sites with 50 monitors, fast checks, SSL, and content validation. Paid plans scale up to 1,000 monitors with 15-second intervals.',
+            'Free website monitoring for ecommerce, landing pages, and Jamstack sites with 50 monitors, 5-minute checks, SSL, and content validation. Paid plans scale up to 1,000 monitors with 15-second intervals.',
           url: 'https://exit1.dev/free-website-monitor',
           brand: {
             '@type': 'Brand',
