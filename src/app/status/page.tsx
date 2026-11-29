@@ -6,6 +6,7 @@ import StructuredData from "@/components/StructuredData";
 import { PageHero } from "@/components/PageHero";
 import { PageContainer, PageSection, PageShell, SectionContent } from "@/components/PageLayout";
 import { StatusDirectory } from "@/components/status/StatusDirectory";
+import { buildSignupUrl } from "@/lib/cta";
 import { classifyStatus, getAllPublicMonitors, isIndexEntryMature, makeComparator } from "@/lib/publicMonitors";
 
 // Match the data-fetch cache (publicMonitors REVALIDATE_SECONDS): regenerating
@@ -71,7 +72,7 @@ export default async function StatusHubPage() {
               <p className="mt-6 text-base text-foreground/60">
                 Want this for your own site?{" "}
                 <Link
-                  href="https://app.exit1.dev"
+                  href={buildSignupUrl({ campaign: "status_index", medium: "status_hero" })}
                   className="inline-flex items-center gap-1 font-medium text-foreground hover:underline interactive"
                 >
                   Monitor it free
@@ -123,7 +124,7 @@ export default async function StatusHubPage() {
                   </p>
                   <p className="mt-4 text-sm leading-relaxed text-foreground/70">
                     Want this for your own website or API?{" "}
-                    <Link href="https://app.exit1.dev" className="font-medium text-foreground hover:underline interactive">
+                    <Link href={buildSignupUrl({ campaign: "status_index", medium: "status_about" })} className="font-medium text-foreground hover:underline interactive">
                       Start monitoring free
                     </Link>{" "}
                     — 5-minute checks, instant alerts and a public{" "}

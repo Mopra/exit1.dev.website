@@ -8,6 +8,7 @@ import { Reveal } from "@/components/home/Reveal";
 import { StatusDirectory } from "@/components/status/StatusDirectory";
 import { FeaturedStatus } from "@/components/status/FeaturedStatus";
 import { getCannesEventMonitors, selectCannesFeatured } from "@/lib/cannesEvents";
+import { buildSignupUrl } from "@/lib/cta";
 import { classifyStatus, makeComparator } from "@/lib/publicMonitors";
 
 // Match the public-monitors fetch cache (REVALIDATE_SECONDS): regenerating more
@@ -112,7 +113,7 @@ export default async function CannesEventStatusPage() {
               We&apos;re bringing the attending events online. Check back soon to
               see who&apos;s up — or{" "}
               <Link
-                href="https://app.exit1.dev"
+                href={buildSignupUrl({ campaign: "cannes_2026", medium: "status_empty" })}
                 className="font-medium text-foreground hover:underline interactive"
               >
                 monitor your own site free
@@ -168,7 +169,7 @@ export default async function CannesEventStatusPage() {
               <p className="mt-4 text-sm leading-relaxed text-foreground/70">
                 Running an event of your own?{" "}
                 <Link
-                  href="https://app.exit1.dev"
+                  href={buildSignupUrl({ campaign: "cannes_2026", medium: "status_about" })}
                   className="inline-flex items-center gap-1 font-medium text-foreground hover:underline interactive"
                 >
                   Start monitoring free

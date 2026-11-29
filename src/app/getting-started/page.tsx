@@ -13,6 +13,7 @@ import {
 import { Eyebrow } from "@/components/home/Eyebrow";
 import { Reveal } from "@/components/home/Reveal";
 import { HeroVideo } from "@/components/getting-started/HeroVideo";
+import { buildSignupUrl } from "@/lib/cta";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -208,7 +209,7 @@ export default function GettingStartedPage() {
           <Reveal delay={0.15}>
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <a
-                href={APP_URL}
+                href={buildSignupUrl({ campaign: "getting_started", medium: "hero" })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary-fill px-7 py-3.5 text-base font-medium text-primary-foreground transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
@@ -261,7 +262,7 @@ export default function GettingStartedPage() {
                 <>
                   Create a free account at{" "}
                   <a
-                    href={APP_URL}
+                    href={buildSignupUrl({ campaign: "getting_started", medium: "before_you_begin" })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-foreground underline decoration-white/20 underline-offset-4 transition-colors hover:decoration-primary hover:text-primary"
@@ -763,7 +764,7 @@ export default function GettingStartedPage() {
           <Reveal delay={0.1}>
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <a
-                href={APP_URL}
+                href={buildSignupUrl({ campaign: "getting_started", medium: "closing" })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary-fill px-8 py-4 text-lg font-medium text-primary-foreground transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"

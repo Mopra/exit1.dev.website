@@ -70,10 +70,10 @@ const ProductPage: React.FC<ProductPageProps> = ({
   nanoUpgrade,
   heroExtra,
 }) => {
-  // Route a bare "go to the app" CTA through buildSignupUrl so every feature
-  // page carries UTM attribution (and the app can pre-fill). Pages that point
-  // somewhere specific (e.g. /billing) are left untouched.
-  const isAppRootCta = /^https?:\/\/app\.exit1\.dev\/?$/.test(ctaHref);
+  // Route a bare "go to the app" or untagged /sign-up CTA through buildSignupUrl
+  // so every feature page carries UTM attribution (and the app can pre-fill).
+  // Pages that point somewhere specific (e.g. /billing) are left untouched.
+  const isAppRootCta = /^https?:\/\/app\.exit1\.dev\/?(sign-up\/?)?$/.test(ctaHref);
   const primaryCtaHref = isAppRootCta
     ? buildSignupUrl({
         campaign: `feature_${title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")}`,

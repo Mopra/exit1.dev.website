@@ -3,7 +3,8 @@
 // The only conversion that matters here is "visitor clicked a CTA into the
 // app". Actual account creation completes on app.exit1.dev. We model that as
 // a single GA4 event, `sign_up_click`, fired by a delegated listener in
-// DeferredAnalytics whenever any anchor to app.exit1.dev is clicked. Mark it as
+// DeferredAnalytics whenever an anchor to the app's sign-up or billing page is
+// clicked (Sign In links to the app root are deliberately not counted). Mark it as
 // a Key Event in the GA4 UI to turn it into a conversion.
 
 export const SIGNUP_CLICK_EVENT = "sign_up_click";
@@ -21,14 +22,19 @@ export const COPY_PROMPT_EVENT = "copy_setup_prompt";
 
 const APP_HOST = "app.exit1.dev";
 
-/** True when href points at the app (i.e. a signup / get-started CTA). */
+/**
+ * True when href is a signup or upgrade CTA into the app: a link to the app's
+ * /sign-up (what buildSignupUrl builds) or /billing (buildBillingUrl). The bare
+ * app root renders sign-in, so "Sign In" / "Open the app" links are not counted.
+ */
 export function isAppSignupUrl(href: string): boolean {
   try {
     const url = new URL(
       href,
       typeof window !== "undefined" ? window.location.origin : "https://exit1.dev",
     );
-    return url.hostname === APP_HOST;
+    if (url.hostname !== APP_HOST) return false;
+    return url.pathname.startsWith("/sign-up") || url.pathname.startsWith("/billing");
   } catch {
     return false;
   }
