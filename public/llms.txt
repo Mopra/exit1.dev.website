@@ -2,6 +2,8 @@
 
 > Free uptime monitoring service. Monitor your websites, APIs, and services with instant alerts, SSL monitoring, public status pages, and a full API. No credit card required.
 
+exit1 is made by Pradsgaard Labs (https://pradsgaardlabs.com), which also makes Day3 (https://day3.app) and nvoke (https://nvoke.run).
+
 exit1.dev is a website and API monitoring platform built for developers, SaaS founders, freelancers, and agencies. The free tier includes 50 monitors with 5-minute intervals, SSL certificate monitoring, email alerts, webhooks, a public status page, the real-time Live probe stream, REST API + MCP access, and 60-day data retention. Paid plans: Indie ($4/month) adds 100 monitors at 1-minute intervals plus a fully branded status page and 90-day retention; Nano ($9/month) gives 250 monitors at 30-second intervals, domain intelligence, maintenance mode, region choice, and 1-year retention; Pro ($24/month) gives 1,000 monitors at 15-second intervals, SMS alerts, Slack/Discord/Teams, CSV export, up to 10 team members, custom status page domains, SLA reports, and 3-year data retention.
 
 ## For AI agents: create an account for your user

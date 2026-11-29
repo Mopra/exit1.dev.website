@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/PageHero';
 import { PageContainer, PageSection, PageShell, SectionContent } from '@/components/PageLayout';
 import { PricingCards, type TierKey } from '@/components/PricingCards';
+import { PARENT_ORG_ID, PRODUCT_REPO } from '@/lib/siteSchema';
 
 type Value = string | boolean;
 type FeatureRow = { label: string; values: Record<TierKey, Value>; comingSoon?: boolean };
@@ -136,7 +137,8 @@ const PricingPage = () => {
             "applicationSubCategory": "Website & API Uptime Monitoring",
             "operatingSystem": "Web",
             "description": "Uptime, SSL, domain and API monitoring with instant alerts, public status pages, a REST API and MCP access.",
-            "publisher": { "@type": "Organization", "name": "exit1.dev", "url": "https://exit1.dev" },
+            "publisher": { "@id": PARENT_ORG_ID },
+            "sameAs": [PRODUCT_REPO],
             "offers": [
               { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "50 monitors, 5-minute checks, API + MCP" },
               { "@type": "Offer", "name": "Indie (Annual)", "price": "3", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "100 monitors, 1-minute checks, branded status page, API + MCP — billed annually ($36/yr)" },

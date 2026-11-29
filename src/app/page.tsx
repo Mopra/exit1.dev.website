@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { siteGraph } from "@/lib/siteSchema";
 import { HeroBadge } from "@/components/HeroBadge";
 import { FeatureCarousel } from "@/components/FeatureCarousel";
 import { Speed } from "@/components/home/Speed";
@@ -45,13 +44,6 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      {/* Site-wide entity graph — Organization, WebSite, founder, product.
-          Belongs on the canonical root, not on /about where it used to sit. */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(siteGraph) }}
-      />
-
       <section className="lg:min-h-screen pt-28 lg:pt-[12vh] pb-20 overflow-x-clip">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 text-center">
           <h1 className="text-[2.5rem] leading-[1.05] sm:text-6xl sm:leading-[0.95] md:text-7xl lg:text-8xl font-bold tracking-tight">

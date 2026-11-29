@@ -3,14 +3,15 @@
  *
  * This used to live on `/about` only, with `@id` values written as bare
  * fragments (`#org`). Relative fragments resolve against the *page* URL, so
- * every reference actually pointed at `https://exit1.dev/about#org` — the
+ * every reference actually pointed at `https://exit1.dev/about#org`. The
  * brand entity was bound to the About page instead of the site, and the
  * `publisher: { @id: "#org" }` references on the other nodes dangled because
  * no node ever declared that id. Absolute `@id`s fix both problems and let
  * any page reference the same entity by id without redefining it.
  *
- * Emitted in full on `/` (see `src/app/page.tsx`). Other pages should
- * reference `ORG_ID` / `WEBSITE_ID` rather than repeat the definitions.
+ * Emitted on every page from the root layout (`src/app/layout.tsx`). Other
+ * pages should reference `ORG_ID` / `WEBSITE_ID` rather than repeat the
+ * definitions.
  */
 
 export const SITE_URL = 'https://exit1.dev';
@@ -18,10 +19,35 @@ export const SITE_URL = 'https://exit1.dev';
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const FOUNDER_ID = `${SITE_URL}/#founder`;
+export const PARENT_ORG_ID = 'https://pradsgaardlabs.com/#organization';
+export const PRODUCT_REPO = 'https://github.com/Mopra/exit1.dev';
+
+/**
+ * The parent company. exit1, Day3 and nvoke each emit this node WORD FOR WORD
+ * (same @id, same fields) so search engines and LLMs merge the three sites'
+ * copies into one entity that owns three brands. Change it only together with
+ * the copies on day3.app and nvoke.run.
+ */
+export const parentOrgNode = {
+  '@type': 'Organization',
+  '@id': PARENT_ORG_ID,
+  name: 'Pradsgaard Labs',
+  legalName: 'Pradsgaard Labs EMV',
+  url: 'https://pradsgaardlabs.com/',
+  identifier: 'DK46156153',
+  founder: { '@type': 'Person', name: 'Morten Pradsgaard' },
+  address: { '@type': 'PostalAddress', addressCountry: 'DK' },
+  sameAs: ['https://github.com/Mopra'],
+  brand: [
+    { '@type': 'Brand', name: 'exit1', url: 'https://exit1.dev' },
+    { '@type': 'Brand', name: 'Day3', url: 'https://day3.app' },
+    { '@type': 'Brand', name: 'nvoke', url: 'https://nvoke.run' },
+  ],
+} as const;
 
 /** Profiles Google uses to consolidate the brand into one knowledge entity. */
 const SAME_AS = [
-  'https://github.com/Mopra/exit1.dev',
+  PRODUCT_REPO,
   'https://github.com/Mopra',
   'https://x.com/m_prads',
   'https://www.linkedin.com/in/mopradk/',
@@ -47,7 +73,7 @@ export const siteGraph = {
       },
       image: { '@id': `${SITE_URL}/#logo` },
       description:
-        'Free uptime monitoring for websites, APIs and services — instant alerts, SSL and domain expiry tracking, public status pages, a REST API and MCP access.',
+        'Free uptime monitoring for websites, APIs and services: instant alerts, SSL and domain expiry tracking, public status pages, a REST API and MCP access.',
       email: 'connect@exit1.dev',
       foundingDate: '2024',
       founder: { '@id': FOUNDER_ID },
@@ -59,13 +85,9 @@ export const siteGraph = {
         url: `${SITE_URL}/contact`,
         availableLanguage: ['en'],
       },
-      parentOrganization: {
-        '@type': 'Organization',
-        name: 'Pradsgaard Labs EMV',
-        url: 'https://pradsgaardlabs.com/',
-        identifier: 'DK46156153',
-      },
+      parentOrganization: { '@id': PARENT_ORG_ID },
     },
+    parentOrgNode,
     {
       '@type': 'Person',
       '@id': FOUNDER_ID,
@@ -107,7 +129,8 @@ export const siteGraph = {
       operatingSystem: 'Web',
       description:
         'Monitor websites, APIs, TCP/UDP services, WebSockets and ICMP hosts. SSL certificate and domain expiry tracking, flap-resistant alerting over email, SMS, webhooks, Slack, Discord and Teams, plus public status pages and a REST API.',
-      publisher: { '@id': ORG_ID },
+      publisher: { '@id': PARENT_ORG_ID },
+      sameAs: [PRODUCT_REPO],
       offers: {
         '@type': 'Offer',
         price: '0',

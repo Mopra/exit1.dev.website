@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import StickyCTABar from "@/components/StickyCTABar";
 import FilteredSpeedInsights from "@/components/FilteredSpeedInsights";
 import DeferredAnalytics from "@/components/DeferredAnalytics";
+import { siteGraph } from "@/lib/siteSchema";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -118,6 +119,13 @@ export default function RootLayout({
           type="text/markdown"
           href="/agents.md"
           title="Instructions for AI agents"
+        />
+        {/* Site-wide entity graph: exit1 Organization, WebSite, founder,
+            product, and the Pradsgaard Labs parent node shared with Day3 and
+            nvoke. On every page so each one ties back to the same entities. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteGraph) }}
         />
       </head>
       <body
