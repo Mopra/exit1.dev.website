@@ -74,6 +74,12 @@ exit1.dev integrates with Slack, Discord, PagerDuty, Opsgenie, Microsoft Teams, 
 - [Competitor Comparison](https://exit1.dev/compare): Side-by-side comparison against UptimeRobot, Better Stack, Hyperping, and Pingdom. Free plan against free plan, and similarly-priced paid plans against each other. Head-to-head pages: [UptimeRobot](https://exit1.dev/compare/uptimerobot), [Better Stack](https://exit1.dev/compare/better-stack), [Pingdom](https://exit1.dev/compare/pingdom), [StatusCake](https://exit1.dev/compare/statuscake), [Hyperping](https://exit1.dev/compare/hyperping), [Checkly](https://exit1.dev/compare/checkly), and the self-hosted tools [Uptime Kuma](https://exit1.dev/compare/uptime-kuma) and [Gatus](https://exit1.dev/compare/gatus)
 - [Which plan are you?](https://exit1.dev/why-upgrade): Self-diagnostic guide to the persona each tier is built for and the moment you outgrow the one below
 
+## Who it is for
+
+- [Web agencies](https://exit1.dev/agencies): For agencies selling care, hosting or maintenance plans. Monthly SLA reports per client (availability vs target, downtime, incident log, emailed to up to 10 recipients) and status pages on client domains, on Pro
+- [Multi-tenant SaaS](https://exit1.dev/saas): One monitor per customer hostname, subdomain or custom domain, with SSL checks, second-region confirmation, SMS on Pro, and the REST API or MCP server to keep hostnames in sync
+- [MSPs](https://exit1.dev/msp): Outside-in checks of client VPNs, mail servers, portals and websites over HTTP, TCP, UDP and ICMP, with SSL and domain expiry alerts and a status page per client
+
 ## Documentation & API
 
 - [Documentation](https://docs.exit1.dev): Full product documentation and guides

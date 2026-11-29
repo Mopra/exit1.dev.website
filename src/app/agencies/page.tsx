@@ -1,0 +1,237 @@
+import React from 'react';
+import { Metadata } from 'next';
+import { SegmentPage } from '@/components/SegmentPage';
+import { PageSection, SectionContent } from '@/components/PageLayout';
+import {
+  FileText,
+  Globe,
+  Users,
+  FolderTree,
+  Bell,
+  Shield,
+  Link2,
+  BarChart3,
+  Clock,
+} from 'lucide-react';
+
+const title = "Uptime Monitoring for Web Agencies";
+const description = "Give every care-plan client a status page on their own domain and a monthly SLA report that sends itself. 1,000 monitors on Pro for $24/month, 7-day free trial.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  keywords: "uptime monitoring for agencies, web agency monitoring, care plan reporting, website maintenance plan report, client status page, SLA report for clients, agency uptime monitor",
+  openGraph: {
+    title: `${title} | exit1.dev`,
+    description,
+    type: "website",
+    url: "https://exit1.dev/agencies",
+  },
+  twitter: {
+    title: `${title} | exit1.dev`,
+    description,
+    card: "summary_large_image",
+  },
+  alternates: {
+    canonical: "https://exit1.dev/agencies",
+  },
+};
+
+const reportContents = [
+  {
+    label: "Availability vs target",
+    detail: "The month's availability next to the target in the contract, for example 99.95% against 99.9%.",
+  },
+  {
+    label: "Total downtime",
+    detail: "Confirmed downtime for the month. Maintenance windows you planned are listed separately and do not count.",
+  },
+  {
+    label: "Incident log",
+    detail: "Every confirmed outage with its check, start time, end time and duration, in the client's time zone.",
+  },
+  {
+    label: "Sent for you",
+    detail: "Emailed on the 1st of every month to up to 10 recipients, with your branding.",
+  },
+];
+
+export default function AgenciesPage() {
+  return (
+    <SegmentPage
+      slug="agencies"
+      eyebrow="For web agencies"
+      title="Uptime monitoring that helps you sell the care plan"
+      description="You probably already get an alert when a client site goes down. What clients rarely see is proof of the work. exit1 gives each client a status page on their own domain and a monthly SLA report that goes out on its own."
+      ctaText="Start monitoring client sites"
+      problemTitle="Monitoring is not the hard part"
+      problemIntro="For an agency with 20 or 200 client sites, the alert is solved. The care plan is what needs help."
+      problems={[
+        {
+          title: "Clients do not see the work",
+          description: "When nothing breaks, a care plan looks like a monthly charge for nothing. The client has no record of the outages you caught and fixed.",
+        },
+        {
+          title: "Reports take an afternoon",
+          description: "Pulling uptime numbers into a PDF for each client every month is manual work that nobody bills for, so it gets skipped.",
+        },
+        {
+          title: "Status pages look borrowed",
+          description: "A status page on someone else's domain does not feel like part of your service. Clients notice whose name is on it.",
+        },
+      ]}
+      solutionTitle="What exit1 does for an agency"
+      solutionIntro="Monitor every client site, then turn the results into something the client can see."
+      solutions={[
+        {
+          title: "Monthly SLA reports",
+          description: "Group each client's checks, set the target from the contract, and a report with availability, downtime and an incident log is emailed on the 1st. Up to 50 reports per account.",
+          icon: <FileText className="w-6 h-6 text-foreground" />,
+        },
+        {
+          title: "Status pages on client domains",
+          description: "Give each client a status page and serve it from status.clientsite.com. Two DNS records, and HTTPS is handled for you. 50 status pages and up to 10 custom domains on Pro.",
+          icon: <Link2 className="w-6 h-6 text-foreground" />,
+        },
+        {
+          title: "Folders per client",
+          description: "Put each client's checks in a folder. Point a report at the folder and checks you add later are picked up automatically.",
+          icon: <FolderTree className="w-6 h-6 text-foreground" />,
+        },
+        {
+          title: "Your team in one account",
+          description: "Invite up to 10 teammates as editors or viewers. Everyone signs in with their own login, and billing stays with you.",
+          icon: <Users className="w-6 h-6 text-foreground" />,
+        },
+        {
+          title: "SSL and domain expiry",
+          description: "Every HTTPS check also watches the certificate. Domain expiry alerts catch the renewal a client forgot to pay for.",
+          icon: <Shield className="w-6 h-6 text-foreground" />,
+        },
+        {
+          title: "Fewer false alarms",
+          description: "A failed check is retried from a second region before anyone is alerted, so a network blip in one place does not wake you up.",
+          icon: <Bell className="w-6 h-6 text-foreground" />,
+        },
+      ]}
+      extra={
+        <PageSection id="sla-report" className="py-16 scroll-mt-20">
+          <SectionContent size="lg">
+            <div className="text-center mb-12">
+              <p className="text-sm text-foreground/50 uppercase tracking-wide font-medium mb-3">Pro</p>
+              <h2 className="text-3xl sm:text-4xl font-bold mb-4 tracking-tight">
+                What the client gets each month
+              </h2>
+              <p className="text-lg text-foreground/70 max-w-2xl mx-auto">
+                A plain report they can read in a minute, built from confirmed outages only. Short blips
+                that a second check did not confirm count as up.
+              </p>
+            </div>
+            <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {reportContents.map((item) => (
+                <div key={item.label} className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-6">
+                  <dt className="text-lg font-semibold mb-2">{item.label}</dt>
+                  <dd className="text-foreground/70 leading-relaxed">{item.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </SectionContent>
+        </PageSection>
+      }
+      plan={{
+        key: "pro",
+        name: "Pro",
+        price: "$24/month",
+        summary: "SLA reports, custom status page domains and team members are on Pro. One plan covers the whole client list.",
+        highlights: [
+          "1,000 monitors",
+          "15-second check intervals",
+          "SLA reports, emailed monthly",
+          "50 status pages, 10 on custom domains",
+          "Up to 10 team members",
+          "SMS alerts (50 / month)",
+          "Domain expiry alerts",
+          "3-year data retention",
+        ],
+      }}
+      docs={[
+        {
+          title: "SLA reports",
+          description: "How availability is calculated, what the email contains and how time zones work.",
+          href: "https://docs.exit1.dev/analytics/sla-reports",
+        },
+        {
+          title: "Custom status page domain",
+          description: "Serve a status page from a client's subdomain, step by step.",
+          href: "https://docs.exit1.dev/status-pages/custom-domain",
+        },
+        {
+          title: "Status page branding",
+          description: "Logo, colors and favicon for each client's page.",
+          href: "https://docs.exit1.dev/status-pages/branding",
+        },
+        {
+          title: "Team members",
+          description: "Invite teammates, pick roles and switch between accounts.",
+          href: "https://docs.exit1.dev/team",
+        },
+        {
+          title: "Bulk operations",
+          description: "Import client sites from CSV or JSON and edit many checks at once.",
+          href: "https://docs.exit1.dev/monitoring/bulk-operations",
+        },
+        {
+          title: "Maintenance mode",
+          description: "Pause alerts during planned work so it stays out of the downtime numbers.",
+          href: "https://docs.exit1.dev/monitoring/maintenance-mode",
+        },
+      ]}
+      faq={[
+        {
+          question: "We already use another uptime monitor. Why switch?",
+          answer: "If alerts are all you need, you may not have to. exit1 is built for the part after the alert: a monthly SLA report per client that sends itself, and a status page on the client's own domain. Bulk import from CSV or JSON moves your existing checks over in one go.",
+        },
+        {
+          question: "What does the SLA report include?",
+          answer: "Availability for the month against the target you set, total confirmed downtime, and an incident log with the start time, end time and duration of each outage. Planned maintenance is listed separately and does not count as downtime. It does not include response times.",
+        },
+        {
+          question: "Who receives the report?",
+          answer: "You choose up to 10 recipients per report, for example the client's contact and your account manager. It is emailed on the 1st of every month with your branding. You can also open any month in the app.",
+        },
+        {
+          question: "Can every client have a status page on their own domain?",
+          answer: "Pro includes 50 status pages and up to 10 custom domains per account. Each custom domain is a subdomain such as status.clientsite.com. Clients beyond 10 still get their own status page on its exit1 address.",
+        },
+        {
+          question: "How many client sites can I monitor?",
+          answer: "Pro includes 1,000 monitors with checks as often as every 15 seconds. A typical client needs a few: the homepage, a checkout or contact form, and maybe an API.",
+        },
+        {
+          question: "Can I try it before paying?",
+          answer: "Yes. Pro starts with a 7-day free trial, and you can cancel before it ends without being charged. You can also stay on the Free plan with 50 monitors and no card.",
+        },
+      ]}
+      relatedFeatures={[
+        {
+          title: "Status Pages",
+          description: "Public status pages with 30-day history, branding and custom domains.",
+          href: "/status-pages",
+          icon: <Globe className="w-6 h-6 text-foreground" />,
+        },
+        {
+          title: "Analytics & Reports",
+          description: "Uptime trends and incident history for every check.",
+          href: "/analytics",
+          icon: <BarChart3 className="w-6 h-6 text-foreground" />,
+        },
+        {
+          title: "Maintenance Mode",
+          description: "Silence alerts during planned work on a client site.",
+          href: "/maintenance-mode",
+          icon: <Clock className="w-6 h-6 text-foreground" />,
+        },
+      ]}
+    />
+  );
+}
