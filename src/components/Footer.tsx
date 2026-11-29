@@ -10,6 +10,12 @@ import { UptimeBadge } from './UptimeBadge';
 
 const BADGE_TYPES = ['status', 'uptime', 'response'] as const;
 
+const FAMILY_LINKS = [
+  { name: 'exit1', href: 'https://exit1.dev/?ref=exit1-footer', external: false },
+  { name: 'Day3', href: 'https://day3.app/?ref=exit1-footer', external: true },
+  { name: 'nvoke', href: 'https://nvoke.run/?ref=exit1-footer', external: true },
+];
+
 // Dark tokens scoped to the footer. The footer mounts at layout level (above
 // the page wrapper), so it inherits the global light theme — overriding tokens
 // here makes the footer dark on every page without touching globals.css.
@@ -180,6 +186,24 @@ const Footer = () => {
               </div>
             </div>
           </div>
+
+          {/* Family line: cross-promo for the other Pradsgaard Labs products */}
+          <p className="mt-8 text-center lg:text-right text-xs text-foreground/40 font-light">
+            Made by Pradsgaard Labs:{' '}
+            {FAMILY_LINKS.map((item, i) => (
+              <span key={item.name}>
+                {i > 0 && ', '}
+                <a
+                  href={item.href}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener' : undefined}
+                  className="underline-offset-2 hover:text-foreground/70 hover:underline transition-colors duration-200"
+                >
+                  {item.name}
+                </a>
+              </span>
+            ))}
+          </p>
         </div>
       </div>
     </div>
