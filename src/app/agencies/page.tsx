@@ -48,7 +48,7 @@ const reportContents = [
   },
   {
     label: "Incident log",
-    detail: "Every confirmed outage with its check, start time, end time and duration, in the client's time zone.",
+    detail: "Each confirmed outage with its check, start time, end time and duration, in the report's time zone. The email lists up to 25, and the full log is in the app.",
   },
   {
     label: "Sent for you",
@@ -177,7 +177,7 @@ export default function AgenciesPage() {
         },
         {
           title: "Bulk operations",
-          description: "Import client sites from CSV or JSON and edit many checks at once.",
+          description: "Import client sites from a CSV file and edit many checks at once.",
           href: "https://docs.exit1.dev/monitoring/bulk-operations",
         },
         {
@@ -189,7 +189,7 @@ export default function AgenciesPage() {
       faq={[
         {
           question: "We already use another uptime monitor. Why switch?",
-          answer: "If alerts are all you need, you may not have to. exit1 is built for the part after the alert: a monthly SLA report per client that sends itself, and a status page on the client's own domain. Bulk import from CSV or JSON moves your existing checks over in one go.",
+          answer: "If alerts are all you need, you may not have to. exit1 is built for the part after the alert: a monthly SLA report per client that sends itself, and a status page on the client's own domain. Bulk import from a CSV file moves your existing checks over in one go.",
         },
         {
           question: "What does the SLA report include?",

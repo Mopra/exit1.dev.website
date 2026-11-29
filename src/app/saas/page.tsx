@@ -83,7 +83,7 @@ export default function SaasPage() {
         },
         {
           title: "Confirmed from a second region",
-          description: "When a check fails in one region, the other region (US or EU) probes the same hostname. You are alerted only when both agree.",
+          description: "When a check fails in one region, the other region (US or EU) probes the same hostname. A failure the second region does not see is ignored.",
           icon: <Globe className="w-6 h-6 text-foreground" />,
         },
         {
@@ -175,7 +175,7 @@ export default function SaasPage() {
         },
         {
           title: "API rate limits",
-          description: "How fast you can create checks per plan.",
+          description: "Request limits per plan, and how many checks the API can create per minute, hour and day.",
           href: "https://docs.exit1.dev/api-reference/rate-limits",
         },
       ]}
@@ -186,11 +186,11 @@ export default function SaasPage() {
         },
         {
           question: "How do I keep the list of hostnames in sync?",
-          answer: "Call the REST API from your signup and offboarding code to create and delete checks. For a one-time load, import a CSV or JSON file in the app, or ask an AI assistant connected to the exit1 MCP server to add them. API writes are rate limited per plan; the docs list the numbers.",
+          answer: "Call the REST API from your signup and offboarding code to create and delete checks. For a one-time load, import a CSV file in the app, or ask an AI assistant connected to the exit1 MCP server to add them. API calls are rate limited, and the docs list the numbers.",
         },
         {
           question: "How do you avoid false alarms?",
-          answer: "Checks run from the US and the EU. When a check fails in one region, the other region probes the same hostname, and the check only goes down when both agree. This is on for every check by default.",
+          answer: "Checks run from the US and the EU. When a check fails in one region, the other region probes the same hostname, and a failure the second region does not see is ignored. This is on for every check by default.",
         },
         {
           question: "Do you monitor the SSL certificate on customer custom domains?",
@@ -198,7 +198,7 @@ export default function SaasPage() {
         },
         {
           question: "Who gets alerted?",
-          answer: "Email, webhooks, Slack, Discord and Microsoft Teams on Pro, plus SMS to the on-call phone. Up to 10 team members can share the account.",
+          answer: "Email, webhooks, Slack, Discord and Microsoft Teams, plus SMS to the on-call phone on Pro. Up to 10 team members can share a Pro account.",
         },
         {
           question: "Can customers see the status of their own instance?",

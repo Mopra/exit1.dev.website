@@ -37,9 +37,9 @@ export const metadata: Metadata = {
 };
 
 const coverage = [
-  { what: "Websites and portals", how: "HTTP/HTTPS with status, body and header checks" },
+  { what: "Websites and portals", how: "HTTP/HTTPS with status code and response body checks" },
   { what: "VPN gateways", how: "TCP port, UDP port or ICMP ping" },
-  { what: "Mail servers", how: "TCP on SMTP (25, 587) and IMAP (993)" },
+  { what: "Mail servers", how: "TCP on SMTP submission (587) and IMAP (993)" },
   { what: "Remote desktop and line-of-business apps", how: "TCP on the service port" },
   { what: "Certificates", how: "Read on every HTTPS check, warned before expiry" },
   { what: "Domains", how: "Registration expiry alerts" },
@@ -134,7 +134,7 @@ export default function MspPage() {
           "1,000 monitors",
           "15-second check intervals",
           "SMS alerts (50 / month)",
-          "All alert channels",
+          "100 webhook integrations",
           "50 status pages, 10 on custom domains",
           "Domain expiry alerts",
           "Maintenance mode",
@@ -160,7 +160,7 @@ export default function MspPage() {
         },
         {
           title: "Peer confirmation",
-          description: "How a failure is confirmed from a second region, and the IPs to allowlist.",
+          description: "How a failure is confirmed from a second region, and why a firewall must allow both regions.",
           href: "https://docs.exit1.dev/alerting/peer-confirmation",
         },
         {
@@ -181,7 +181,7 @@ export default function MspPage() {
         },
         {
           question: "Can you monitor a VPN or mail server, not just websites?",
-          answer: "Yes. TCP checks connect to any port, such as 443 on an SSL VPN or 25 and 993 on a mail server. UDP checks and ICMP ping cover services and devices that do not answer on TCP.",
+          answer: "Yes. TCP checks connect to any port, such as 443 on an SSL VPN or 587 and 993 on a mail server. UDP checks and ICMP ping cover services and devices that do not answer on TCP.",
         },
         {
           question: "Do we need to allowlist anything on client firewalls?",
