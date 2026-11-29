@@ -150,7 +150,7 @@ const WebSocketMonitoring = () => {
     },
     {
       question: "What alert channels are supported for WebSocket checks?",
-      answer: "WebSocket checks support all the same alert channels as other check types: email (all plans), SMS (Pro), and webhooks (all plans). Slack, Discord, and Microsoft Teams channels are included on Pro. Webhooks integrate with PagerDuty, Opsgenie, and any other webhook-enabled platform."
+      answer: "WebSocket checks support all the same alert channels as other check types: email (all plans), SMS (Pro), and webhooks (all plans). Slack, Discord, and Microsoft Teams channels are included on every plan. Webhooks integrate with PagerDuty, Opsgenie, and any other webhook-enabled platform."
     }
   ];
 

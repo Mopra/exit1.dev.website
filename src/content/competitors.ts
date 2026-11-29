@@ -15,7 +15,7 @@
 //           status page builder, DNS checks, 90-day retention. $4/mo ($3 annual).
 //   Nano  — 250 monitors, 30-sec, 10 API keys + MCP, domain intelligence,
 //           maintenance mode, region choice, 1-yr retention. $9/mo ($7 annual).
-//   Pro   — 1,000 monitors, 15-sec, 50 SMS/mo, Slack/Discord/Teams, CSV export,
+//   Pro   — 1,000 monitors, 15-sec, 50 SMS/mo, CSV export,
 //           100 API keys, 3-yr retention. $24/mo ($20 annual).
 //
 // The ladder is monotonic on every dimension: each tier is a strict superset of
@@ -115,7 +115,7 @@ export const competitors: Competitor[] = [
         { feature: "Domain expiry alerts", exit1: false, competitor: false },
         { feature: "Response validation (JSON, headers, body)", exit1: true, competitor: "Keyword only" },
         { feature: "Webhooks", exit1: "1", competitor: false },
-        { feature: "Slack / Discord / Teams", exit1: false, competitor: "Discord only" },
+        { feature: "Slack / Discord / Teams", exit1: true, competitor: "Discord only" },
         { feature: "REST API", exit1: true, competitor: true },
         { feature: "Public status page", exit1: "1", competitor: "1" },
         { feature: "Log retention", exit1: "60 days", competitor: "3 months" },
@@ -283,7 +283,7 @@ export const competitors: Competitor[] = [
         { feature: "SSL certificate monitoring", exit1: true, competitor: false },
         { feature: "Response validation (JSON, headers, body)", exit1: true, competitor: false },
         { feature: "Webhooks", exit1: "1", competitor: false },
-        { feature: "Slack / Discord / Teams", exit1: false, competitor: "Slack only" },
+        { feature: "Slack / Discord / Teams", exit1: true, competitor: "Slack only" },
         { feature: "REST API", exit1: true, competitor: true },
         { feature: "Public status page", exit1: "1", competitor: "1" },
         { feature: "Log retention", exit1: "60 days", competitor: "3 days" },

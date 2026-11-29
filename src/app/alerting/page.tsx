@@ -255,7 +255,7 @@ const Alerting = () => {
 relatedFeatures={relatedFeatures}
         nanoUpgrade={{
           title: "Want SMS alerts and team notifications?",
-          description: "Get texted when your site goes down — not hours later via email. API + MCP access is on every plan including Free; Pro adds SMS alerts and Slack/Discord/Microsoft Teams channels for $24/month."
+          description: "Get texted when your site goes down — not hours later via email. API + MCP access is on every plan including Free; Slack, Discord and Microsoft Teams channels are free on every plan, and Pro adds SMS alerts for $24/month."
         }}
       />
     </>

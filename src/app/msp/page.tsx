@@ -89,7 +89,7 @@ export default function MspPage() {
         },
         {
           title: "Alerts to the tech on call",
-          description: "Email, webhooks, Slack, Discord and Microsoft Teams, plus SMS on Pro. Use a webhook to open a ticket in your PSA.",
+          description: "Email, webhooks, Slack, Discord and Microsoft Teams on every plan, plus SMS on Pro. Use a webhook to open a ticket in your PSA.",
           icon: <Bell className="w-6 h-6 text-foreground" />,
         },
         {
@@ -189,7 +189,7 @@ export default function MspPage() {
         },
         {
           question: "How do alerts reach the on-call tech?",
-          answer: "Email, webhooks, Slack, Discord and Microsoft Teams, plus SMS on Pro. A webhook can open a ticket in your PSA.",
+          answer: "Email, webhooks, Slack, Discord and Microsoft Teams on every plan, plus SMS on Pro. A webhook can open a ticket in your PSA.",
         },
         {
           question: "Can each client see their own status?",

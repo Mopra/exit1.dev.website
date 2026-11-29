@@ -34,7 +34,7 @@ const featureGroups: FeatureGroup[] = [
       { label: "Email alerts", values: { free: "50/hr, 300/mo", indie: "100/hr, 800/mo", nano: "250/hr, 2,500/mo", pro: "1,000/hr, 10,000/mo" } },
       { label: "SMS alerts", values: { free: false, indie: false, nano: false, pro: "25/hr, 50/mo" } },
       { label: "Webhook integrations", values: { free: "1", indie: "3", nano: "10", pro: "100" } },
-      { label: "Slack / Discord / Microsoft Teams", values: { free: false, indie: false, nano: false, pro: true } },
+      { label: "Slack / Discord / Microsoft Teams", values: { free: true, indie: true, nano: true, pro: true } },
       { label: "Flap detection + smart verification", values: { free: true, indie: true, nano: true, pro: true } },
     ],
   },
@@ -169,7 +169,7 @@ const PricingPage = () => {
           </h1>
 
           <p className="text-xl sm:text-2xl text-foreground/70 leading-relaxed max-w-2xl">
-            Start free with 50 monitors and API access. Every paid plan opens with a 7-day free trial, so you can try faster checks and branding before you pay.
+            Every new account gets Nano free for 7 days, no credit card. Then keep going on Free with 50 monitors and API access, or pick the plan that fits.
           </p>
         </PageHero>
 
@@ -238,9 +238,10 @@ const PricingPage = () => {
               <h2 className="text-2xl font-bold mb-4">Questions?</h2>
               <p className="text-foreground/70 mb-6 max-w-xl mx-auto">
                 The Free plan is genuinely free: no credit card, no time limit, no
-                expiry. Paid plans are the ones with the trial. Every one of them
-                starts with 7 days free, and you can cancel before it ends without
-                being charged. Save ~20% on any paid plan with annual billing, and
+                expiry. Every new account starts with 7 days of Nano, no credit card
+                needed, and drops to Free afterwards unless you subscribe. Indie
+                and Pro also open with 7 days free, and you can cancel before it
+                ends without being charged. Save ~20% on any paid plan with annual billing, and
                 change plans anytime.
               </p>
               <dl className="grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto mb-8 text-left">

@@ -29,6 +29,7 @@ const tierHighlights: Record<TierKey, Highlight[]> = {
     { label: "Live probe stream" },
     { label: "1 API key + MCP access" },
     { label: "1 webhook integration" },
+    { label: "Slack, Discord & Teams alerts" },
     { label: "300 emails / month" },
     { label: "1 public status page" },
     { label: "60-day data retention" },
@@ -67,7 +68,6 @@ const tierHighlights: Record<TierKey, Highlight[]> = {
     { label: "50 custom-branded status pages" },
     { label: "CSV export" },
     { label: "Log comments" },
-    { label: "All alert channels" },
     { label: "Extra email recipients (per-check & per-folder)" },
     { label: "Region choice (US / EU / Asia)" },
     { label: "3-year data retention" },
@@ -147,6 +147,8 @@ const tierLabels: Record<TierKey, string> = {
 
 const tierOrder: TierKey[] = ["free", "indie", "nano", "pro"];
 
+// Nano is the no-card trial: every new account gets it for 7 days on signup (the
+// app's reverse trial, no Clerk checkout). Indie and Pro use a Clerk card trial.
 // Every paid plan starts with a free trial. The trial itself is configured per
 // plan in the Clerk Dashboard (Subscription plans -> free trial); this constant
 // is display-only copy. Keep it in step with the dashboard and with TRIAL_DAYS
@@ -222,22 +224,32 @@ export function PricingCards() {
             priceLabel={t === "free" ? "$0" : `$${monthlyPrice[t]}`}
             priceSuffix="/mo"
             billingText={t === "free" ? "Always free" : billingText(t)}
-            ctaLabel={t === "free" ? "Get Started" : `Start ${TRIAL_DAYS}-day trial`}
+            ctaLabel={
+              t === "free"
+                ? "Get Started"
+                : t === "nano"
+                  ? `Try Nano free for ${TRIAL_DAYS} days`
+                  : `Start ${TRIAL_DAYS}-day trial`
+            }
             ctaNote={
               t === "free"
                 ? undefined
-                : `${TRIAL_DAYS} days free, then $${monthlyPrice[t]}/mo`
+                : t === "nano"
+                  ? `No credit card. ${TRIAL_DAYS} days of Nano on signup, then Free unless you subscribe.`
+                  : `${TRIAL_DAYS} days free, then $${monthlyPrice[t]}/mo`
             }
             ctaHref={
               t === "free"
                 ? buildSignupUrl({ campaign: "pricing_free", medium: "pricing" })
-                : buildBillingUrl({
+                : t === "nano"
+                  ? buildSignupUrl({ campaign: "pricing_nano_trial", medium: "pricing" })
+                  : buildBillingUrl({
                     plan: t,
                     period: isAnnual ? "annual" : "monthly",
                     medium: "pricing",
                   })
             }
-            highlighted={t === "pro"}
+            highlighted={t === "nano"}
           />
         ))}
       </div>
@@ -277,7 +289,7 @@ function PricingCard({
     >
       {highlighted && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-          <span className="inline-flex items-center gap-1 bg-tier-pro text-tier-pro-foreground text-[10px] font-bold uppercase tracking-wide px-3 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap bg-tier-nano text-tier-nano-foreground text-[10px] font-bold uppercase tracking-wide px-3 py-1 rounded-full">
             <Sparkles className="w-3 h-3" />
             Most Popular
           </span>

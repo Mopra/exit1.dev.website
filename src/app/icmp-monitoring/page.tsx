@@ -155,7 +155,7 @@ const ICMPMonitoring = () => {
     },
     {
       question: "What alert channels are supported for ICMP checks?",
-      answer: "ICMP checks support the same alert channels as all other check types: email (all plans), SMS (Pro), and webhooks (all plans). Slack, Discord, and Microsoft Teams channels are included on Pro. Webhooks integrate with PagerDuty, Opsgenie, and any other webhook-enabled platform."
+      answer: "ICMP checks support the same alert channels as all other check types: email (all plans), SMS (Pro), and webhooks (all plans). Slack, Discord, and Microsoft Teams channels are included on every plan. Webhooks integrate with PagerDuty, Opsgenie, and any other webhook-enabled platform."
     }
   ];
 

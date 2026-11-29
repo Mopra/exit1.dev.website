@@ -88,7 +88,7 @@ export default function SaasPage() {
         },
         {
           title: "SMS to whoever is on call",
-          description: "Send down and recovery alerts by SMS on Pro, alongside email, webhooks, Slack, Discord and Microsoft Teams.",
+          description: "Send down and recovery alerts by email, webhooks, Slack, Discord and Microsoft Teams on every plan, plus SMS on Pro.",
           icon: <MessageSquare className="w-6 h-6 text-foreground" />,
         },
         {

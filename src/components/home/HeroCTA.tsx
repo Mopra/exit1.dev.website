@@ -19,7 +19,7 @@ export function HeroCTA() {
         className="rounded-full px-8 py-6 text-base font-semibold cursor-pointer"
       >
         <a href={buildSignupUrl({ campaign: "home_hero", medium: "hero_button" })}>
-          Start Monitoring
+          Start your free 7-day Nano trial
           <ArrowRight className="ml-2 h-4 w-4" />
         </a>
       </Button>
@@ -37,7 +37,7 @@ export function HeroCTA() {
       </div>
 
       <p className="mt-6 text-sm text-muted-foreground">
-        Free forever · No credit card · Sign up with GitHub or Google
+        No credit card · Then free forever, 50 monitors · Sign up with GitHub or Google
       </p>
     </div>
   );
