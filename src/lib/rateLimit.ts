@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rateLimitKeyForIp } from "./rateLimitKey";
 
 /**
  * Per-IP rate limit for the public API routes.
@@ -76,7 +77,7 @@ export function resetRateLimitsForTests(): void {
  * Use at the top of a handler: `const limited = rateLimit(request, "ping-test", { limit: 10 }); if (limited) return limited;`
  */
 export function rateLimit(request: Request, route: string, options: RateLimitOptions): NextResponse | null {
-  const { allowed, retryAfterSeconds } = takeToken(`${route}:${clientIp(request)}`, options);
+  const { allowed, retryAfterSeconds } = takeToken(`${route}:${rateLimitKeyForIp(clientIp(request))}`, options);
   if (allowed) return null;
   return NextResponse.json(
     { error: "Too many requests. Please wait a moment and try again." },

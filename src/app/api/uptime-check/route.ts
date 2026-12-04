@@ -330,7 +330,6 @@ async function checkHttp(targetUrl: string, deadline: Deadline): Promise<{
 
   for (let i = 0; i <= maxRedirects; i++) {
     try {
-      const reqStart = performance.now();
       // guardedFetch validates this hop's address and never follows a
       // redirect itself, so each hop comes back through here.
       const res = await guardedFetch(currentUrl, {
@@ -344,7 +343,8 @@ async function checkHttp(targetUrl: string, deadline: Deadline): Promise<{
       });
 
       if (i === 0 || ttfbMs === 0) {
-        ttfbMs = Math.round(performance.now() - reqStart);
+        // Time to the response headers, not to the end of the body.
+        ttfbMs = res.ttfbMs;
       }
 
       if (res.status >= 300 && res.status < 400) {

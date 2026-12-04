@@ -9,12 +9,16 @@ import { rateLimit } from "@/lib/rateLimit";
 // itself and only re-renders when it differs from what the page cached, so a
 // stranger calling it can't force more re-renders than a real transition would.
 // Each call does cost one uncached read on the backend, so it is rate limited
-// per IP. The proper fix is a shared secret sent by the backend caller.
+// per IP. The only real caller is the backend on two VPS addresses, with no
+// retry on 429, and a wide outage can flip hundreds of public monitors inside
+// a minute. So the limit is 600 a minute: above anything the backend sends for
+// the ~600 public monitors, still a bound on a stranger's loop. The proper fix
+// is a shared secret sent by the backend caller.
 
 const SLUG_RE = /^[a-z0-9.-]{1,200}$/;
 
 export async function POST(request: NextRequest) {
-  const limited = rateLimit(request, "status-refresh", { limit: 20 });
+  const limited = rateLimit(request, "status-refresh", { limit: 600 });
   if (limited) return limited;
 
   let slug: unknown;

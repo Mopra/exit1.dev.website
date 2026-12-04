@@ -340,6 +340,12 @@ export interface GuardedFetchOptions {
   maxRedirects?: number;
   /** Cap on body bytes read off the wire, and again after decompression. */
   maxBodyBytes?: number;
+  /**
+   * Accept an expired, self-signed or mismatched certificate. Off by default,
+   * as with fetch: a bad certificate fails the request. Only for a tool whose
+   * job is to report on broken certificates.
+   */
+  allowInvalidCertificate?: boolean;
 }
 
 export interface GuardedResponse {
@@ -351,35 +357,83 @@ export interface GuardedResponse {
   httpVersion: string;
   /** The address the socket was connected to. */
   remoteAddress?: string;
+  /** Milliseconds from sending the request to the response headers. */
+  ttfbMs: number;
+  /** Milliseconds from sending the request to the end of the body read. */
+  totalMs: number;
+  /** True when the body was cut short, by the size cap or by the deadline. */
+  bodyTruncated: boolean;
   text(): Promise<string>;
   json(): Promise<unknown>;
 }
 
 const DEFAULT_MAX_BODY_BYTES = 1024 * 1024;
 
-function decodeBody(raw: Buffer, encoding: string | null, maxBytes: number): Buffer {
-  // Compressed HTML expands several times over; allow for that, still bounded.
-  const limit = { maxOutputLength: maxBytes * 10 };
-  // A truncated or oversized stream is expected here: keep what decoded.
-  const flush = { finishFlush: zlib.constants.Z_SYNC_FLUSH };
-  try {
-    switch ((encoding ?? "").trim().toLowerCase()) {
-      case "gzip":
-      case "x-gzip":
-        return zlib.gunzipSync(raw, { ...limit, ...flush });
-      case "deflate":
-        return zlib.inflateSync(raw, { ...limit, ...flush });
-      case "br":
-        return zlib.brotliDecompressSync(raw, {
-          ...limit,
-          finishFlush: zlib.constants.BROTLI_OPERATION_FLUSH,
-        });
-      default:
-        return raw;
-    }
-  } catch {
-    return Buffer.alloc(0);
+const CERTIFICATE_ERROR_CODES = new Set([
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "UNABLE_TO_GET_ISSUER_CERT",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "ERR_TLS_CERT_ALTNAME_INVALID",
+]);
+
+/** A certificate failure reworded so the visitor can tell what went wrong. */
+function describeRequestError(err: unknown): unknown {
+  const code = (err as { code?: unknown } | null)?.code;
+  if (typeof code !== "string") return err;
+  if (!code.startsWith("CERT_") && !CERTIFICATE_ERROR_CODES.has(code)) return err;
+  const detail = err instanceof Error ? err.message : code;
+  const wrapped = new Error(`TLS certificate is not valid: ${detail}`) as Error & { code?: string };
+  wrapped.code = code;
+  return wrapped;
+}
+
+/**
+ * Decompress up to maxBytes of output. The input is often cut short (size cap
+ * or deadline) and the output can be far larger than the cap, so this streams
+ * and keeps whatever decoded before the cap or the first error.
+ */
+function decodeBody(raw: Buffer, encoding: string | null, maxBytes: number): Promise<Buffer> {
+  let stream: zlib.Gunzip | zlib.Inflate | zlib.BrotliDecompress;
+  switch ((encoding ?? "").trim().toLowerCase()) {
+    case "gzip":
+    case "x-gzip":
+      stream = zlib.createGunzip();
+      break;
+    case "deflate":
+      stream = zlib.createInflate();
+      break;
+    case "br":
+      stream = zlib.createBrotliDecompress();
+      break;
+    default:
+      return Promise.resolve(raw.length > maxBytes ? raw.subarray(0, maxBytes) : raw);
   }
+
+  return new Promise((resolve) => {
+    const out: Buffer[] = [];
+    let size = 0;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      stream.destroy();
+      resolve(Buffer.concat(out));
+    };
+    stream.on("data", (chunk: Buffer) => {
+      if (done) return;
+      const room = maxBytes - size;
+      out.push(chunk.length > room ? chunk.subarray(0, room) : chunk);
+      size += Math.min(chunk.length, room);
+      if (size >= maxBytes) finish();
+    });
+    // Truncated or corrupt input ends in an error: keep what decoded so far.
+    stream.on("error", finish);
+    stream.on("end", finish);
+    stream.on("close", finish);
+    stream.end(raw);
+  });
 }
 
 function requestOnce(
@@ -393,12 +447,16 @@ function requestOnce(
 
   return new Promise((resolve, reject) => {
     let settled = false;
+    const started = performance.now();
+    // Set once the response headers are in. From then on the deadline ends
+    // the body read and returns what arrived; it no longer fails the request.
+    let finishWithBody: ((truncated: boolean) => void) | undefined;
     const fail = (err: unknown) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       req.destroy();
-      reject(err);
+      reject(describeRequestError(err));
     };
 
     const requestOptions: https.RequestOptions = {
@@ -413,8 +471,8 @@ function requestOnce(
       // One socket per request, so a pooled connection to an address checked
       // under other circumstances is never reused.
       agent: false,
-      // The tools report on sites with broken certificates too.
-      rejectUnauthorized: false,
+      // Certificates are validated unless the caller opts out.
+      rejectUnauthorized: options.allowInvalidCertificate !== true,
     };
 
     const req = (isHttps ? https : http).request(requestOptions, (res) => {
@@ -432,16 +490,17 @@ function requestOnce(
         }
       }
 
+      const ttfbMs = Math.round(performance.now() - started);
       const chunks: Buffer[] = [];
       let size = 0;
-      const finish = () => {
+      const finish = (truncated: boolean) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
         req.destroy();
         const raw = Buffer.concat(chunks);
         const status = res.statusCode ?? 0;
-        let decoded: Buffer | undefined;
+        let decoded: Promise<Buffer> | undefined;
         const body = () => (decoded ??= decodeBody(raw, headers.get("content-encoding"), maxBodyBytes));
         resolve({
           url: target.href,
@@ -451,26 +510,35 @@ function requestOnce(
           headers,
           httpVersion: res.httpVersion,
           remoteAddress: peer,
-          text: async () => body().toString("utf-8"),
-          json: async () => JSON.parse(body().toString("utf-8")) as unknown,
+          ttfbMs,
+          totalMs: Math.round(performance.now() - started),
+          bodyTruncated: truncated,
+          text: async () => (await body()).toString("utf-8"),
+          json: async () => JSON.parse((await body()).toString("utf-8")) as unknown,
         });
       };
+      finishWithBody = finish;
 
       res.on("data", (chunk: Buffer) => {
         const room = maxBodyBytes - size;
-        if (room <= 0) return finish();
+        if (room <= 0) return finish(true);
         chunks.push(chunk.length > room ? chunk.subarray(0, room) : chunk);
         size += Math.min(chunk.length, room);
-        if (size >= maxBodyBytes) finish();
+        if (size >= maxBodyBytes) finish(true);
       });
-      res.on("end", finish);
-      res.on("error", finish);
-      res.on("close", finish);
+      res.on("end", () => finish(false));
+      res.on("error", () => finish(true));
+      res.on("close", () => finish(!res.complete));
     });
 
     // One timer for the whole exchange: a body dripped a byte at a time does
-    // not reset it the way a socket idle timeout would.
-    const timer = setTimeout(() => fail(new GuardedFetchTimeoutError(timeoutMs)), timeoutMs);
+    // not reset it the way a socket idle timeout would. Before the headers it
+    // is a timeout. After them the server has answered (a stream that never
+    // ends, say), so the response is returned with the body read so far.
+    const timer = setTimeout(() => {
+      if (finishWithBody) finishWithBody(true);
+      else fail(new GuardedFetchTimeoutError(timeoutMs));
+    }, timeoutMs);
     req.on("error", fail);
     req.end();
   });

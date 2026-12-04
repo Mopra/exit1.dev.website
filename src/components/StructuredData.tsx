@@ -1,4 +1,5 @@
 import React from 'react';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 interface StructuredDataProps {
   type: 'Product' | 'FAQPage' | 'WebPage' | 'Article' | 'BreadcrumbList' | 'SoftwareApplication' | 'HowTo' | 'ItemList' | 'Dataset' | 'CollectionPage';
@@ -18,7 +19,7 @@ const StructuredData: React.FC<StructuredDataProps> = ({ type, data }) => {
       dangerouslySetInnerHTML={{
         // Escape "<" so a value containing "</script>" (monitor names come
         // from the backend) cannot close the tag and inject markup.
-        __html: JSON.stringify(structuredData, null, 2).replace(/</g, '\u003c'),
+        __html: serializeJsonLd(structuredData),
       }}
     />
   );

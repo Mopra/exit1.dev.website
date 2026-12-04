@@ -106,6 +106,16 @@ before(async () => {
       return res.end("x".repeat(100000));
     }
     if (req.url === "/slow") return; // never answers
+    if (req.url === "/stream") {
+      // Answers at once, then keeps the body open (an event stream).
+      res.writeHead(200, { "Content-Type": "text/event-stream" });
+      res.write("data: first\n\n");
+      return;
+    }
+    if (req.url === "/bomb") {
+      res.writeHead(200, { "Content-Type": "text/html", "Content-Encoding": "gzip" });
+      return res.end(zlib.gzipSync("<title>t</title>" + "a".repeat(5 * 1024 * 1024)));
+    }
     res.writeHead(200, { "Content-Type": "text/plain" });
     res.end("secret");
   });
@@ -153,4 +163,29 @@ test("timeouts and the shared deadline are enforced", async () => {
   assert.ok(Date.now() - started < 3000);
   const spent = createDeadline(0);
   await assert.rejects(guardedFetch(`${base}/gzip`, { deadline: spent }), { name: "AbortError" });
+});
+
+test("a body still streaming at the deadline is a response, not a timeout", async () => {
+  const res = await guardedFetch(`${base}/stream`, { timeoutMs: 400 });
+  assert.equal(res.status, 200);
+  assert.equal(res.bodyTruncated, true);
+  assert.match(await res.text(), /data: first/);
+  assert.ok(res.ttfbMs < 300, `ttfb ${res.ttfbMs} should be the header time`);
+  assert.ok(res.totalMs >= 350, `total ${res.totalMs} should run to the deadline`);
+});
+
+test("no response headers before the deadline is still a timeout", async () => {
+  await assert.rejects(guardedFetch(`${base}/slow`, { timeoutMs: 200 }), { name: "AbortError" });
+});
+
+test("a body that inflates past the cap keeps its first bytes", async () => {
+  const res = await guardedFetch(`${base}/bomb`, { maxBodyBytes: 4096 });
+  const text = await res.text();
+  assert.equal(text.length, 4096);
+  assert.ok(text.startsWith("<title>t</title>"));
+});
+
+test("complete bodies are not marked truncated", async () => {
+  const res = await guardedFetch(`${base}/gzip`);
+  assert.equal(res.bodyTruncated, false);
 });

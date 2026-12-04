@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test src/lib/ssrfGuard.test.mjs",
+    "test": "node --test src/lib/ssrfGuard.test.mjs src/lib/jsonLd.test.mjs src/lib/rateLimit.test.mjs",
     "seo": "node --env-file=.env.local scripts/seo/pull-seo.mjs",
     "seo:index": "node --env-file=.env.local scripts/seo/pull-index-coverage.mjs",
     "seo:recrawl": "node --env-file=.env.local scripts/seo/request-recrawl.mjs"
