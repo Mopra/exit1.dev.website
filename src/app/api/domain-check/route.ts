@@ -1,6 +1,10 @@
-import * as net from "net";
 import dns from "dns";
+import { domainToASCII } from "url";
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
+import { guardedFetch, guardedTcpConnect } from "@/lib/ssrfGuard";
+
+export const maxDuration = 30;
 
 // ── Types ────────────────────────────────────────────────────────────
 
@@ -108,23 +112,20 @@ async function queryRdap(domain: string): Promise<DomainResult | null> {
   const server = await getRdapServer(tld);
   if (!server) return null;
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
-
   try {
-    const res = await fetch(`${server}domain/${domain}`, {
+    // The server comes from a registry list and may redirect to a registrar,
+    // so it goes through the SSRF guard, every hop of it.
+    const res = await guardedFetch(`${server}domain/${encodeURIComponent(domain)}`, {
       headers: { Accept: "application/rdap+json, application/json" },
-      signal: controller.signal,
+      timeoutMs: 10000,
+      maxRedirects: 3,
     });
-
-    clearTimeout(timeout);
 
     if (!res.ok) return null;
 
     const data = (await res.json()) as RdapResponse;
     return parseRdapResponse(data, domain);
   } catch {
-    clearTimeout(timeout);
     return null;
   }
 }
@@ -259,7 +260,9 @@ const WHOIS_QUERY_FORMAT: Record<string, (d: string) => string> = {
 function rawWhoisQuery(server: string, query: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
-    const socket = net.createConnection(43, server);
+    // The server name can come from an IANA referral: guard it like any
+    // other looked-up host.
+    const socket = guardedTcpConnect({ host: server, port: 43 });
 
     const timer = setTimeout(() => {
       socket.destroy();
@@ -267,7 +270,17 @@ function rawWhoisQuery(server: string, query: string): Promise<string> {
     }, 8000);
 
     socket.on("connect", () => socket.write(`${query}\r\n`));
-    socket.on("data", (chunk) => chunks.push(chunk));
+    let received = 0;
+    socket.on("data", (chunk) => {
+      received += chunk.length;
+      if (received > 256 * 1024) {
+        clearTimeout(timer);
+        socket.destroy();
+        reject(new Error("WHOIS response too large"));
+        return;
+      }
+      chunks.push(chunk);
+    });
     socket.on("end", () => {
       clearTimeout(timer);
       resolve(Buffer.concat(chunks).toString("utf-8"));
@@ -290,7 +303,7 @@ function parseWhoisDate(dateStr: string): string | undefined {
   const trimmed = dateStr.trim();
   if (!trimmed) return undefined;
 
-  // 1. ISO 8601 and standard formats — native Date handles these
+  // 1. ISO 8601 and standard formats, native Date handles these
   const native = new Date(trimmed);
   if (!isNaN(native.getTime()) && native.getFullYear() > 1990) {
     return native.toISOString();
@@ -305,13 +318,13 @@ function parseWhoisDate(dateStr: string): string | undefined {
     }
   }
 
-  // 3. DD/MM/YYYY (with optional time) — .pt format
+  // 3. DD/MM/YYYY (with optional time), .pt format
   const slashDmy = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   if (slashDmy) {
     return new Date(parseInt(slashDmy[3]), parseInt(slashDmy[2]) - 1, parseInt(slashDmy[1])).toISOString();
   }
 
-  // 4. DD.MM.YYYY (with optional time) — Finnish format
+  // 4. DD.MM.YYYY (with optional time), Finnish format
   const dotDmy = trimmed.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
   if (dotDmy) {
     return new Date(parseInt(dotDmy[3]), parseInt(dotDmy[2]) - 1, parseInt(dotDmy[1])).toISOString();
@@ -323,13 +336,13 @@ function parseWhoisDate(dateStr: string): string | undefined {
     return new Date(parseInt(dotYmd[1]), parseInt(dotYmd[2]) - 1, parseInt(dotYmd[3])).toISOString();
   }
 
-  // 6. YYYYMMDD compact — Brazilian format
+  // 6. YYYYMMDD compact, Brazilian format
   const compact = trimmed.match(/^(\d{4})(\d{2})(\d{2})$/);
   if (compact) {
     return new Date(parseInt(compact[1]), parseInt(compact[2]) - 1, parseInt(compact[3])).toISOString();
   }
 
-  // 7. "Thu Feb 22 1996" — Belgian format
+  // 7. "Thu Feb 22 1996", Belgian format
   const dayMonthYear = trimmed.match(/\w+\s+(\w+)\s+(\d{1,2})\s+(\d{4})/);
   if (dayMonthYear) {
     const month = MONTHS[dayMonthYear[1].toLowerCase()];
@@ -421,7 +434,7 @@ type WhoisPartial = {
 };
 
 /**
- * Generic nameserver cleanup — applied to all WHOIS results.
+ * Generic nameserver cleanup, applied to all WHOIS results.
  * Strips trailing dots, [OK] flags, IP suffixes, and other noise.
  */
 function cleanNameservers(ns: string[]): string[] {
@@ -539,7 +552,7 @@ const TLD_POST_PROCESSORS: Record<string, (result: WhoisPartial, raw: string) =>
   no: (result, raw) => {
     // Norid: "Registrar Handle: REG42-NORID" (no human-readable name available)
     // Dates are "Created: YYYY-MM-DD" which our generic patterns handle
-    // No expiry date published by Norid — this is a policy limitation
+    // No expiry date published by Norid, this is a policy limitation
     if (!result.registrar) {
       const m = raw.match(/Registrar Handle\.*:\s*(\S+)/i);
       if (m) result.registrar = m[1].trim();
@@ -753,6 +766,9 @@ async function lookupDns(domain: string): Promise<{ dnsRecords: DnsRecords; ipAd
 // ── Route Handler ────────────────────────────────────────────────────
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "domain-check", { limit: 10 });
+  if (limited) return limited;
+
   try {
     const { url } = await request.json();
 
@@ -760,8 +776,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Domain is required" }, { status: 400 });
     }
 
-    const domain = extractDomain(url.trim());
-    if (!domain || domain.length < 3 || !domain.includes(".")) {
+    // Punycode, then letters, digits, dots and hyphens only: the name goes
+    // into a WHOIS query line and an RDAP URL path.
+    const extracted = extractDomain(url.trim());
+    const domain = extracted ? domainToASCII(extracted) : null;
+    if (!domain || domain.length < 3 || !domain.includes(".") || !/^[a-z0-9.-]{3,253}$/.test(domain)) {
       return NextResponse.json({ error: "Invalid domain" }, { status: 400 });
     }
 

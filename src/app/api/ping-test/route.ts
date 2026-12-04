@@ -1,6 +1,12 @@
 import net from "net";
 import dns from "dns";
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
+import { blockedPeerError, isBlockedAddressError, resolvePublicAddress } from "@/lib/ssrfGuard";
+
+export const maxDuration = 30;
+// One budget for the whole run: the port probe plus every ping.
+const TOTAL_BUDGET_MS = 20000;
 
 interface PingEntry {
   seq: number;
@@ -32,28 +38,18 @@ interface PingResult {
   error?: string;
 }
 
-// SSRF protection: block private/reserved IPs
-function isPrivateIP(ip: string): boolean {
-  const parts = ip.split(".").map(Number);
-  if (parts.length === 4) {
-    if (parts[0] === 10) return true;
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
-    if (parts[0] === 192 && parts[1] === 168) return true;
-    if (parts[0] === 127) return true;
-    if (parts[0] === 0) return true;
-    if (parts[0] === 169 && parts[1] === 254) return true;
-  }
-  if (ip === "::1" || ip.startsWith("fc") || ip.startsWith("fd") || ip.startsWith("fe80")) {
-    return true;
-  }
-  return false;
-}
-
 function tcpPing(ip: string, port: number, timeoutMs: number): Promise<PingEntry & { seq: 0 }> {
   return new Promise((resolve) => {
     const start = performance.now();
 
+    // ip is an address resolvePublicAddress already cleared, so no name is
+    // resolved here. The peer check is a second look at where it landed.
     const socket = net.createConnection({ host: ip, port, timeout: timeoutMs }, () => {
+      if (blockedPeerError(ip, socket.remoteAddress)) {
+        socket.destroy();
+        resolve({ seq: 0, timeMs: null, error: "Blocked address" });
+        return;
+      }
       const timeMs = Math.round((performance.now() - start) * 100) / 100;
       socket.destroy();
       resolve({ seq: 0, timeMs });
@@ -110,6 +106,11 @@ async function reverseDnsLookup(ip: string): Promise<string | null> {
 }
 
 export async function POST(request: NextRequest) {
+  // Tighter than the other tools: this one takes any TCP port, so the limit
+  // is what keeps it from being useful as a port scanner.
+  const limited = rateLimit(request, "ping-test", { limit: 6 });
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const { host: rawHost, count: rawCount, port: rawPort } = body;
@@ -136,27 +137,28 @@ export async function POST(request: NextRequest) {
     let ip: string;
     let dnsTimeMs: number;
 
-    // Check if host is already an IP
-    if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)) {
-      ip = host;
-      dnsTimeMs = 0;
-    } else {
-      const dnsStart = performance.now();
-      try {
-        const result = await dns.promises.lookup(host);
-        ip = result.address;
-        dnsTimeMs = Math.round((performance.now() - dnsStart) * 100) / 100;
-      } catch (err) {
-        return NextResponse.json({
-          error: `DNS resolution failed: ${err instanceof Error ? err.message : "Unknown host"}`,
-        }, { status: 400 });
+    // Resolve once through the SSRF guard and ping that address. Fails closed:
+    // a private answer, a failed lookup, and odd IP spellings such as
+    // 0177.0.0.1 (judged by what they resolve to) all stop here.
+    const dnsStart = performance.now();
+    try {
+      // IPv4 first, as before; hosts with only AAAA records fall back to IPv6.
+      const resolved = await resolvePublicAddress(host, 4).catch((err) => {
+        if (isBlockedAddressError(err)) throw err;
+        return resolvePublicAddress(host);
+      });
+      ip = resolved.address;
+      dnsTimeMs = net.isIP(host) ? 0 : Math.round((performance.now() - dnsStart) * 100) / 100;
+    } catch (err) {
+      if (isBlockedAddressError(err)) {
+        return NextResponse.json({ error: "Cannot ping private/internal addresses" }, { status: 400 });
       }
+      return NextResponse.json({
+        error: `DNS resolution failed: ${err instanceof Error ? err.message : "Unknown host"}`,
+      }, { status: 400 });
     }
 
-    // SSRF protection
-    if (isPrivateIP(ip)) {
-      return NextResponse.json({ error: "Cannot ping private/internal addresses" }, { status: 400 });
-    }
+    const budgetEnd = Date.now() + TOTAL_BUDGET_MS;
 
     // Reverse DNS lookup (run in parallel with port probing)
     const reverseDnsPromise = reverseDnsLookup(ip);
@@ -173,7 +175,7 @@ export async function POST(request: NextRequest) {
         if (probe80.timeMs !== null) {
           port = 80;
         }
-        // If both fail, still use 443 — the pings will show the failures
+        // If both fail, still use 443, the pings will show the failures
       }
     }
 
@@ -181,7 +183,12 @@ export async function POST(request: NextRequest) {
     const pings: PingEntry[] = [];
     for (let i = 0; i < count; i++) {
       if (i > 0) await sleep(200);
-      const result = await tcpPing(ip, port, 5000);
+      const left = budgetEnd - Date.now();
+      if (left <= 0) {
+        pings.push({ seq: i + 1, timeMs: null, error: "Timeout" });
+        continue;
+      }
+      const result = await tcpPing(ip, port, Math.min(5000, left));
       pings.push({ seq: i + 1, timeMs: result.timeMs, error: result.error });
     }
 

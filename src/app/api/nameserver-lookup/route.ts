@@ -1,5 +1,8 @@
 import dns from "dns";
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
+
+export const maxDuration = 30;
 
 // Nameserver-focused lookup. /api/dns-check already returns an `ns` array, but
 // this route answers the questions someone searching "nameserver lookup" or
@@ -48,11 +51,11 @@ interface NameserverLookupResult {
 // ── Provider fingerprints ────────────────────────────────────────────
 
 // Matched against the nameserver hostname as a suffix or substring. Order
-// matters only for readability — the first match wins.
+// matters only for readability, the first match wins.
 //
 // `anycast: true` marks providers that announce their nameserver addresses via
 // anycast from many locations. For those, all nameservers sharing one IPv4 /16
-// is by design and is NOT a redundancy problem — without this flag the
+// is by design and is NOT a redundancy problem, without this flag the
 // network-diversity check would tell every Cloudflare-hosted domain (the single
 // most common case) that its DNS is a single point of failure, which is wrong.
 const PROVIDERS: { name: string; patterns: string[]; anycast?: boolean }[] = [
@@ -134,7 +137,7 @@ async function safeResolve<T>(fn: () => Promise<T>): Promise<T | null> {
 }
 
 /**
- * Last two labels of a hostname. Deliberately naive — it is only used to spot
+ * Last two labels of a hostname. Deliberately naive, it is only used to spot
  * "all nameservers live under one domain", where a multi-label public suffix
  * (ns1.example.co.uk) makes the check stricter rather than wrong.
  */
@@ -158,17 +161,17 @@ function calculateGrade(
   const issues: string[] = [];
   let score = 0;
 
-  // Redundancy — the single most important nameserver property (30 pts)
+  // Redundancy, the single most important nameserver property (30 pts)
   if (nameservers.length >= 2) {
     score += 30;
     good.push(`${nameservers.length} nameservers respond for this domain`);
   } else if (nameservers.length === 1) {
     score += 10;
     issues.push(
-      "Only one nameserver — a single point of failure for the whole domain"
+      "Only one nameserver, a single point of failure for the whole domain"
     );
   } else {
-    issues.push("No NS records found — the domain has no working delegation");
+    issues.push("No NS records found, the domain has no working delegation");
   }
 
   // Glue: every nameserver hostname must itself resolve (20 pts)
@@ -189,7 +192,7 @@ function calculateGrade(
     score += 15;
     good.push("At least one nameserver is reachable over IPv6");
   } else if (nameservers.length > 0) {
-    issues.push("No nameserver has an IPv6 address — IPv6-only resolvers cannot reach your DNS");
+    issues.push("No nameserver has an IPv6 address, IPv6-only resolvers cannot reach your DNS");
   }
 
   // Network diversity (15 pts). Anycast providers deliberately serve every
@@ -209,11 +212,11 @@ function calculateGrade(
   } else if (allAnycast) {
     score += 15;
     good.push(
-      `Nameserver addresses share one prefix, but ${anycastNames.join(" and ")} announces them via anycast from many locations — that prefix is not a single physical network`
+      `Nameserver addresses share one prefix, but ${anycastNames.join(" and ")} announces them via anycast from many locations, that prefix is not a single physical network`
     );
   } else if (nameservers.length >= 2 && distinctNetworks === 1) {
     issues.push(
-      "All nameservers sit in the same IPv4 /16 network — one network outage takes them all down"
+      "All nameservers sit in the same IPv4 /16 network, one network outage takes them all down"
     );
   }
 
@@ -235,10 +238,10 @@ function calculateGrade(
   } else if (soa && !soaMatchesNs) {
     score += 5;
     issues.push(
-      `SOA lists ${soa.nsname} as primary, but it is not in the NS record set — usually a leftover from a past migration`
+      `SOA lists ${soa.nsname} as primary, but it is not in the NS record set, usually a leftover from a past migration`
     );
   } else {
-    issues.push("No SOA record — the zone is missing its start-of-authority data");
+    issues.push("No SOA record, the zone is missing its start-of-authority data");
   }
 
   let grade: string;
@@ -258,6 +261,9 @@ function calculateGrade(
 const MAX_NAMESERVERS = 12;
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "nameserver-lookup", { limit: 20 });
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const input = body.domain || body.url;

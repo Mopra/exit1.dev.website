@@ -1,5 +1,10 @@
-import dns from "dns";
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
+import { createDeadline, guardedFetch, isBlockedAddressError, resolvePublicAddress } from "@/lib/ssrfGuard";
+
+export const maxDuration = 30;
+// One budget for the whole chain, however many hops it has.
+const TOTAL_BUDGET_MS = 20000;
 
 interface RedirectHop {
   url: string;
@@ -23,34 +28,14 @@ interface RedirectCheckResult {
   error?: string;
 }
 
-// SSRF protection: block private/reserved IPs
-function isPrivateIP(ip: string): boolean {
-  const parts = ip.split(".").map(Number);
-  if (parts.length === 4) {
-    if (parts[0] === 10) return true;
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
-    if (parts[0] === 192 && parts[1] === 168) return true;
-    if (parts[0] === 127) return true;
-    if (parts[0] === 0) return true;
-    if (parts[0] === 169 && parts[1] === 254) return true;
-  }
-  // IPv6 loopback / private
-  if (ip === "::1" || ip.startsWith("fc") || ip.startsWith("fd") || ip.startsWith("fe80")) {
-    return true;
-  }
-  return false;
-}
-
 async function resolveAndValidateHost(hostname: string): Promise<void> {
-  let address: string;
+  // Up-front check for a clear error message. The connection itself is
+  // guarded again inside guardedFetch, on the address it really dials.
   try {
-    const result = await dns.promises.lookup(hostname);
-    address = result.address;
-  } catch {
+    await resolvePublicAddress(hostname);
+  } catch (err) {
+    if (isBlockedAddressError(err)) throw new Error("Cannot check private/internal addresses");
     throw new Error(`DNS resolution failed for ${hostname}`);
-  }
-  if (isPrivateIP(address)) {
-    throw new Error("Cannot check private/internal addresses");
   }
 }
 
@@ -63,6 +48,9 @@ function extractAllHeaders(headers: Headers): Record<string, string> {
 }
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "redirect-check", { limit: 10 });
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const { url } = body;
@@ -103,6 +91,7 @@ export async function POST(request: NextRequest) {
     let currentUrl = targetUrl;
     const maxRedirects = 10;
     const overallStart = performance.now();
+    const deadline = createDeadline(TOTAL_BUDGET_MS);
 
     for (let i = 0; i <= maxRedirects; i++) {
       // SSRF check for each hop (redirects could point to internal IPs)
@@ -142,21 +131,19 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10000);
       const hopStart = performance.now();
 
       try {
-        const res = await fetch(currentUrl, {
+        const res = await guardedFetch(currentUrl, {
           method: "GET",
-          redirect: "manual",
-          signal: controller.signal,
+          timeoutMs: 10000,
+          deadline,
+          maxBodyBytes: 16 * 1024,
           headers: {
             "User-Agent": "exit1.dev Redirect Checker/1.0",
             Accept: "*/*",
           },
         });
-        clearTimeout(timeout);
 
         const hopTimeMs = Math.round(performance.now() - hopStart);
         const responseHeaders = extractAllHeaders(res.headers);
@@ -216,7 +203,6 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json(result);
       } catch (err) {
-        clearTimeout(timeout);
         const totalTimeMs = Math.round(performance.now() - overallStart);
 
         const isTimeout = err instanceof Error && err.name === "AbortError";
@@ -230,8 +216,10 @@ export async function POST(request: NextRequest) {
           finalStatusText: isTimeout ? "Timeout" : "Connection Failed",
           chain,
           error: isTimeout
-            ? "Request timed out after 10 seconds"
-            : err instanceof Error
+            ? "Request timed out"
+            : isBlockedAddressError(err)
+              ? "Cannot check private/internal addresses"
+              : err instanceof Error
               ? err.message
               : "Connection failed",
         };

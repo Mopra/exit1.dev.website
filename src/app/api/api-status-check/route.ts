@@ -1,6 +1,17 @@
-import dns from "dns";
-import * as tls from "tls";
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
+import {
+  createDeadline,
+  guardedFetch,
+  guardedTlsConnect,
+  isBlockedAddressError,
+  resolvePublicAddress,
+  type GuardedResponse,
+} from "@/lib/ssrfGuard";
+
+export const maxDuration = 30;
+// One budget for the whole check: every redirect hop and the TLS probe.
+const TOTAL_BUDGET_MS = 20000;
 
 interface RedirectHop {
   url: string;
@@ -72,38 +83,11 @@ interface ApiStatusResult {
 const ALLOWED_METHODS = ["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"];
 const MAX_BODY_SIZE = 2000;
 
-// SSRF protection: block private/reserved IPs
-function isPrivateIP(ip: string): boolean {
-  const parts = ip.split(".").map(Number);
-  if (parts.length === 4) {
-    if (parts[0] === 10) return true;
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
-    if (parts[0] === 192 && parts[1] === 168) return true;
-    if (parts[0] === 127) return true;
-    if (parts[0] === 0) return true;
-    if (parts[0] === 169 && parts[1] === 254) return true;
-  }
-  // IPv6 loopback / private
-  if (ip === "::1" || ip.startsWith("fc") || ip.startsWith("fd") || ip.startsWith("fe80")) {
-    return true;
-  }
-  return false;
-}
-
-async function resolveIP(hostname: string): Promise<string | undefined> {
-  try {
-    const { address } = await dns.promises.lookup(hostname);
-    return address;
-  } catch {
-    return undefined;
-  }
-}
-
 function checkTLS(hostname: string): Promise<TlsInfo | undefined> {
   return new Promise((resolve) => {
     const timeout = setTimeout(() => resolve(undefined), 5000);
 
-    const socket = tls.connect(
+    const socket = guardedTlsConnect(
       { host: hostname, port: 443, servername: hostname, rejectUnauthorized: false, timeout: 5000 },
       () => {
         clearTimeout(timeout);
@@ -181,17 +165,17 @@ function computeSecurityGrade(
 
   if (!isHttps) {
     score -= 30;
-    reasons.push("Not using HTTPS — connection is not encrypted");
+    reasons.push("Not using HTTPS, connection is not encrypted");
   } else {
-    reasons.push("HTTPS enabled — connection is encrypted");
+    reasons.push("HTTPS enabled, connection is encrypted");
   }
 
   if (security.strictTransportSecurity) {
     if (security.strictTransportSecurity.includes("preload")) {
       score += 5;
-      reasons.push("HSTS with preload — excellent transport security");
+      reasons.push("HSTS with preload, excellent transport security");
     } else {
-      reasons.push("HSTS enabled — enforces HTTPS connections");
+      reasons.push("HSTS enabled, enforces HTTPS connections");
     }
   } else {
     score -= 15;
@@ -199,35 +183,35 @@ function computeSecurityGrade(
   }
 
   if (security.contentSecurityPolicy) {
-    reasons.push("Content-Security-Policy present — mitigates XSS attacks");
+    reasons.push("Content-Security-Policy present, mitigates XSS attacks");
   } else {
     score -= 20;
     reasons.push("Missing Content-Security-Policy header");
   }
 
   if (security.xFrameOptions) {
-    reasons.push("X-Frame-Options present — prevents clickjacking");
+    reasons.push("X-Frame-Options present, prevents clickjacking");
   } else {
     score -= 10;
     reasons.push("Missing X-Frame-Options header");
   }
 
   if (security.xContentTypeOptions) {
-    reasons.push("X-Content-Type-Options present — prevents MIME sniffing");
+    reasons.push("X-Content-Type-Options present, prevents MIME sniffing");
   } else {
     score -= 10;
     reasons.push("Missing X-Content-Type-Options header");
   }
 
   if (security.referrerPolicy) {
-    reasons.push("Referrer-Policy present — controls referrer information");
+    reasons.push("Referrer-Policy present, controls referrer information");
   } else {
     score -= 10;
     reasons.push("Missing Referrer-Policy header");
   }
 
   if (security.permissionsPolicy) {
-    reasons.push("Permissions-Policy present — restricts browser features");
+    reasons.push("Permissions-Policy present, restricts browser features");
   } else {
     score -= 5;
     reasons.push("Missing Permissions-Policy header");
@@ -244,7 +228,7 @@ function computeSecurityGrade(
   return { grade, reasons };
 }
 
-async function readResponseBody(response: Response, contentType: string | undefined): Promise<{ body?: string; truncated: boolean }> {
+async function readResponseBody(response: GuardedResponse, contentType: string | undefined): Promise<{ body?: string; truncated: boolean }> {
   // Only read text-based responses
   const isText = contentType && (
     contentType.includes("json") ||
@@ -271,6 +255,9 @@ async function readResponseBody(response: Response, contentType: string | undefi
 }
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "api-status-check", { limit: 10 });
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const { url, method: rawMethod } = body;
@@ -300,11 +287,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Only HTTP and HTTPS URLs are supported" }, { status: 400 });
     }
 
-    // SSRF: resolve and block private IPs
-    const serverIp = await resolveIP(parsed.hostname);
-    if (serverIp && isPrivateIP(serverIp)) {
-      return NextResponse.json({ error: "Cannot check private/internal addresses" }, { status: 400 });
+    // SSRF: fail closed. A private answer or a failed lookup both stop here,
+    // and every connection below resolves through the same guard again.
+    let serverIp: string | undefined;
+    try {
+      serverIp = (await resolvePublicAddress(parsed.hostname)).address;
+    } catch (err) {
+      return NextResponse.json(
+        {
+          error: isBlockedAddressError(err)
+            ? "Cannot check private/internal addresses"
+            : `DNS resolution failed for ${parsed.hostname}`,
+        },
+        { status: 400 }
+      );
     }
+
+    const deadline = createDeadline(TOTAL_BUDGET_MS);
 
     // Check TLS info in parallel (only for HTTPS)
     const tlsPromise = parsed.protocol === "https:" ? checkTLS(parsed.hostname) : Promise.resolve(undefined);
@@ -312,26 +311,25 @@ export async function POST(request: NextRequest) {
     // Follow redirects manually
     const redirectChain: RedirectHop[] = [];
     let currentUrl = targetUrl;
-    let finalResponse: Response | null = null;
+    let finalResponse: GuardedResponse | null = null;
     const maxRedirects = 10;
 
     const startTime = performance.now();
 
     for (let i = 0; i <= maxRedirects; i++) {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
-
       try {
-        const res = await fetch(currentUrl, {
+        // guardedFetch validates this hop's address and never follows a
+        // redirect itself, so each hop comes back through here.
+        const res = await guardedFetch(currentUrl, {
           method: i === 0 ? method : "GET", // Only use custom method on first request
-          redirect: "manual",
-          signal: controller.signal,
+          timeoutMs: 15000,
+          deadline,
+          maxBodyBytes: 64 * 1024,
           headers: {
             "User-Agent": "exit1.dev API Status Checker/1.0",
             Accept: "*/*",
           },
         });
-        clearTimeout(timeout);
 
         if (res.status >= 300 && res.status < 400) {
           const location = res.headers.get("location");
@@ -345,8 +343,6 @@ export async function POST(request: NextRequest) {
         finalResponse = res;
         break;
       } catch (err) {
-        clearTimeout(timeout);
-
         const responseTimeMs = Math.round(performance.now() - startTime);
 
         const result: ApiStatusResult = {
@@ -361,14 +357,16 @@ export async function POST(request: NextRequest) {
           cors: null,
           security: {},
           securityGrade: "F",
-          securityReasons: ["Connection failed — unable to assess security"],
+          securityReasons: ["Connection failed, unable to assess security"],
           caching: null,
           redirectChain,
           allHeaders: {},
           error: err instanceof Error
             ? err.name === "AbortError"
-              ? "Request timed out after 15 seconds"
-              : err.message
+              ? "Request timed out"
+              : isBlockedAddressError(err)
+                ? "Cannot check private/internal addresses"
+                : err.message
             : "Connection failed",
         };
 
@@ -391,7 +389,7 @@ export async function POST(request: NextRequest) {
         cors: null,
         security: {},
         securityGrade: "F",
-        securityReasons: ["Too many redirects — unable to assess security"],
+        securityReasons: ["Too many redirects, unable to assess security"],
         caching: null,
         redirectChain,
         allHeaders: {},

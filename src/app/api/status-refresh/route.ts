@@ -1,16 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { API_BASE, getPublicMonitor, statusTag } from "@/lib/publicMonitors";
+import { rateLimit } from "@/lib/rateLimit";
 
 // Called by the exit1 backend the moment a public monitor changes state
 // (functions/src/public-monitor-freshness.ts), so /status/<slug> stops saying
 // "up" an hour into an outage. No secret: the route re-reads the live status
 // itself and only re-renders when it differs from what the page cached, so a
-// stranger calling it can't do more than a real transition would.
+// stranger calling it can't force more re-renders than a real transition would.
+// Each call does cost one uncached read on the backend, so it is rate limited
+// per IP. The proper fix is a shared secret sent by the backend caller.
 
 const SLUG_RE = /^[a-z0-9.-]{1,200}$/;
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "status-refresh", { limit: 20 });
+  if (limited) return limited;
+
   let slug: unknown;
   try {
     slug = (await request.json())?.slug;

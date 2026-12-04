@@ -1,6 +1,15 @@
-import * as tls from "tls";
 import * as https from "https";
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
+import {
+  blockedPeerError,
+  guardedLookup,
+  guardedTlsConnect,
+  isBlockedAddressError,
+  resolvePublicAddress,
+} from "@/lib/ssrfGuard";
+
+export const maxDuration = 30;
 
 interface ChainCert {
   subject: string;
@@ -73,7 +82,7 @@ function computeGrade(result: SSLResult): { grade: string; reasons: string[] } {
   // Browser trust
   if (result.browserTrusted === false) {
     score -= 25;
-    reasons.push("Not trusted by browsers — " + (result.browserTrustedReason || "unknown reason"));
+    reasons.push("Not trusted by browsers, " + (result.browserTrustedReason || "unknown reason"));
   } else if (result.browserTrusted === true) {
     reasons.push("Trusted by browsers");
   }
@@ -81,19 +90,19 @@ function computeGrade(result: SSLResult): { grade: string; reasons: string[] } {
   // Protocol scoring
   const proto = result.protocol || "";
   if (proto === "TLSv1.3") {
-    reasons.push("TLS 1.3 — excellent protocol version");
+    reasons.push("TLS 1.3, excellent protocol version");
   } else if (proto === "TLSv1.2") {
     score -= 5;
-    reasons.push("TLS 1.2 — good, but TLS 1.3 is recommended");
+    reasons.push("TLS 1.2, good, but TLS 1.3 is recommended");
   } else if (proto === "TLSv1.1") {
     score -= 30;
-    reasons.push("TLS 1.1 — deprecated, upgrade immediately");
+    reasons.push("TLS 1.1, deprecated, upgrade immediately");
   } else if (proto === "TLSv1") {
     score -= 40;
-    reasons.push("TLS 1.0 — insecure, upgrade immediately");
+    reasons.push("TLS 1.0, insecure, upgrade immediately");
   } else if (proto.startsWith("SSL")) {
     score -= 60;
-    reasons.push(`${proto} — critically insecure`);
+    reasons.push(`${proto}, critically insecure`);
   }
 
   // Cipher suite scoring
@@ -105,7 +114,7 @@ function computeGrade(result: SSLResult): { grade: string; reasons: string[] } {
       reasons.push(`Acceptable cipher: ${result.cipherSuite}`);
     } else if (cipher.includes("RC4") || cipher.includes("DES") || cipher.includes("3DES")) {
       score -= 25;
-      reasons.push(`Weak cipher: ${result.cipherSuite} — upgrade immediately`);
+      reasons.push(`Weak cipher: ${result.cipherSuite}, upgrade immediately`);
     } else {
       reasons.push(`Cipher: ${result.cipherSuite}`);
     }
@@ -114,15 +123,15 @@ function computeGrade(result: SSLResult): { grade: string; reasons: string[] } {
   // Key size scoring
   if (result.keySize) {
     if (result.keySize >= 4096) {
-      reasons.push(`${result.keySize}-bit key — excellent`);
+      reasons.push(`${result.keySize}-bit key, excellent`);
     } else if (result.keySize >= 2048) {
-      reasons.push(`${result.keySize}-bit key — good`);
+      reasons.push(`${result.keySize}-bit key, good`);
     } else if (result.keySize >= 1024) {
       score -= 20;
-      reasons.push(`${result.keySize}-bit key — weak, upgrade to 2048+`);
+      reasons.push(`${result.keySize}-bit key, weak, upgrade to 2048+`);
     } else {
       score -= 40;
-      reasons.push(`${result.keySize}-bit key — critically weak`);
+      reasons.push(`${result.keySize}-bit key, critically weak`);
     }
   }
 
@@ -132,22 +141,22 @@ function computeGrade(result: SSLResult): { grade: string; reasons: string[] } {
     reasons.push("Strong signature algorithm");
   } else if (sig.includes("sha1")) {
     score -= 20;
-    reasons.push("SHA-1 signature — deprecated, should use SHA-256+");
+    reasons.push("SHA-1 signature, deprecated, should use SHA-256+");
   } else if (sig.includes("md5")) {
     score -= 40;
-    reasons.push("MD5 signature — critically insecure");
+    reasons.push("MD5 signature, critically insecure");
   }
 
   // HSTS scoring
   if (result.hsts) {
     if (result.hstsPreload && result.hstsIncludeSubdomains && (result.hstsMaxAge || 0) >= 31536000) {
-      reasons.push("HSTS enabled with preload — excellent");
+      reasons.push("HSTS enabled with preload, excellent");
     } else {
       reasons.push("HSTS enabled");
     }
   } else if (result.hsts === false) {
     score -= 5;
-    reasons.push("HSTS not enabled — recommended for security");
+    reasons.push("HSTS not enabled, recommended for security");
   }
 
   // Hostname match
@@ -160,10 +169,10 @@ function computeGrade(result: SSLResult): { grade: string; reasons: string[] } {
   if (result.daysUntilExpiry != null) {
     if (result.daysUntilExpiry <= 7) {
       score -= 15;
-      reasons.push(`Expires in ${result.daysUntilExpiry} days — renew immediately`);
+      reasons.push(`Expires in ${result.daysUntilExpiry} days, renew immediately`);
     } else if (result.daysUntilExpiry <= 30) {
       score -= 5;
-      reasons.push(`Expires in ${result.daysUntilExpiry} days — renew soon`);
+      reasons.push(`Expires in ${result.daysUntilExpiry} days, renew soon`);
     } else {
       reasons.push(`${result.daysUntilExpiry} days until expiry`);
     }
@@ -195,9 +204,17 @@ function checkHSTS(hostname: string): Promise<{ hsts: boolean; maxAge?: number; 
         method: "HEAD",
         timeout: 5000,
         headers: { "User-Agent": "exit1-ssl-checker/1.0" },
+        // SSRF guard: the socket connects to what this lookup returns.
+        lookup: guardedLookup,
+        agent: false,
       },
       (res) => {
         clearTimeout(timeout);
+        if (blockedPeerError(hostname, res.socket?.remoteAddress)) {
+          req.destroy();
+          resolve({ hsts: false });
+          return;
+        }
         const hstsHeader = res.headers["strict-transport-security"];
         if (!hstsHeader) {
           resolve({ hsts: false });
@@ -230,7 +247,7 @@ function checkHSTS(hostname: string): Promise<{ hsts: boolean; maxAge?: number; 
 
 function checkSSL(hostname: string): Promise<SSLResult & { hostname: string }> {
   return new Promise((resolve) => {
-    const socket = tls.connect(
+    const socket = guardedTlsConnect(
       {
         host: hostname,
         port: 443,
@@ -385,6 +402,9 @@ function checkSSL(hostname: string): Promise<SSLResult & { hostname: string }> {
 }
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "ssl-check", { limit: 10 });
+  if (limited) return limited;
+
   try {
     const { url } = await request.json();
 
@@ -411,6 +431,18 @@ export async function POST(request: NextRequest) {
         { error: "Invalid URL format" },
         { status: 400 }
       );
+    }
+
+    // SSRF: refuse private and local targets before connecting anywhere. The
+    // two probes below also resolve through the guard, so a second, different
+    // DNS answer cannot get past this.
+    try {
+      await resolvePublicAddress(hostname);
+    } catch (err) {
+      if (isBlockedAddressError(err)) {
+        return NextResponse.json({ error: "Cannot check private/internal addresses" }, { status: 400 });
+      }
+      // Any other lookup failure: let the probes report it as before.
     }
 
     // Run SSL check and HSTS check in parallel

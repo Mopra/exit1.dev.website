@@ -1,5 +1,8 @@
 import dns from "dns";
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
+
+export const maxDuration = 30;
 
 // ── Types ────────────────────────────────────────────────────────────
 
@@ -84,7 +87,7 @@ function calculateGrade(
     score += 5;
     good.push("IPv6 support (AAAA records)");
   } else {
-    issues.push("No AAAA records — no IPv6 support");
+    issues.push("No AAAA records, no IPv6 support");
   }
 
   // Nameservers (20 pts)
@@ -93,7 +96,7 @@ function calculateGrade(
     good.push(`${records.ns.length} nameservers for redundancy`);
   } else if (records.ns.length === 1) {
     score += 10;
-    issues.push("Only one nameserver — add redundancy");
+    issues.push("Only one nameserver, add redundancy");
   } else {
     issues.push("No NS records found");
   }
@@ -109,7 +112,7 @@ function calculateGrade(
     score += 15;
     good.push("Mail servers configured (MX)");
   } else {
-    issues.push("No MX records — cannot receive email");
+    issues.push("No MX records, cannot receive email");
   }
 
   // SPF (15 pts)
@@ -117,7 +120,7 @@ function calculateGrade(
     score += 15;
     good.push("SPF record protects against email spoofing");
   } else {
-    issues.push("No SPF record — vulnerable to email spoofing");
+    issues.push("No SPF record, vulnerable to email spoofing");
   }
 
   // DMARC (10 pts)
@@ -133,7 +136,7 @@ function calculateGrade(
     score += 10;
     good.push("CAA records restrict certificate issuance");
   } else {
-    issues.push("No CAA records — any CA can issue certificates");
+    issues.push("No CAA records, any CA can issue certificates");
   }
 
   let grade: string;
@@ -150,6 +153,9 @@ function calculateGrade(
 // ── Route Handler ────────────────────────────────────────────────────
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "dns-check", { limit: 20 });
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const input = body.domain || body.url;
@@ -183,7 +189,7 @@ export async function POST(request: NextRequest) {
     // Process TXT records (each record is an array of chunks)
     const txtRecords = (txtRes || []).map((r) => r.join(""));
 
-    // Process CAA records — Node returns { critical, issue/issuewild/iodef: value }
+    // Process CAA records, Node returns { critical, issue/issuewild/iodef: value }
     const caaRecords = (caaRes || []).map((r) => {
       const obj = r as unknown as Record<string, unknown>;
       const critical = (obj.critical as number) || 0;

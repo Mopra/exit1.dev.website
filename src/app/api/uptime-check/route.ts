@@ -1,6 +1,19 @@
 import dns from "dns";
-import * as tls from "tls";
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
+import {
+  createDeadline,
+  guardedFetch,
+  guardedTlsConnect,
+  isBlockedAddressError,
+  resolvePublicAddress,
+  type Deadline,
+  type GuardedResponse,
+} from "@/lib/ssrfGuard";
+
+export const maxDuration = 30;
+// One budget for every redirect hop of the main request.
+const TOTAL_BUDGET_MS = 20000;
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -116,26 +129,6 @@ interface UptimeCheckResult {
 }
 
 /* ------------------------------------------------------------------ */
-/*  SSRF protection                                                    */
-/* ------------------------------------------------------------------ */
-
-function isPrivateIP(ip: string): boolean {
-  const parts = ip.split(".").map(Number);
-  if (parts.length === 4) {
-    if (parts[0] === 10) return true;
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
-    if (parts[0] === 192 && parts[1] === 168) return true;
-    if (parts[0] === 127) return true;
-    if (parts[0] === 0) return true;
-    if (parts[0] === 169 && parts[1] === 254) return true;
-  }
-  if (ip === "::1" || ip.startsWith("fc") || ip.startsWith("fd") || ip.startsWith("fe80")) {
-    return true;
-  }
-  return false;
-}
-
-/* ------------------------------------------------------------------ */
 /*  Grade helpers                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -164,7 +157,9 @@ async function checkDns(hostname: string): Promise<{ result: DnsResult; grade: C
 
   const start = performance.now();
   try {
-    const { address } = await dns.promises.lookup(hostname);
+    // Through the SSRF guard: a private or local answer throws and is turned
+    // into a 400 by the handler.
+    const { address } = await resolvePublicAddress(hostname);
     const resolutionTimeMs = Math.round(performance.now() - start);
 
     // Check IPv6
@@ -175,22 +170,22 @@ async function checkDns(hostname: string): Promise<{ result: DnsResult; grade: C
     } catch { /* no IPv6 */ }
 
     if (resolutionTimeMs <= 50) {
-      reasons.push(`DNS resolved in ${resolutionTimeMs}ms — excellent`);
+      reasons.push(`DNS resolved in ${resolutionTimeMs}ms, excellent`);
     } else if (resolutionTimeMs <= 100) {
-      reasons.push(`DNS resolved in ${resolutionTimeMs}ms — good`);
+      reasons.push(`DNS resolved in ${resolutionTimeMs}ms, good`);
     } else if (resolutionTimeMs <= 300) {
       score -= 10;
-      reasons.push(`DNS resolved in ${resolutionTimeMs}ms — slow`);
+      reasons.push(`DNS resolved in ${resolutionTimeMs}ms, slow`);
     } else {
       score -= 25;
-      reasons.push(`DNS resolved in ${resolutionTimeMs}ms — very slow`);
+      reasons.push(`DNS resolved in ${resolutionTimeMs}ms, very slow`);
     }
 
     if (hasIPv6) {
-      reasons.push("IPv6 (AAAA) record found — dual-stack ready");
+      reasons.push("IPv6 (AAAA) record found, dual-stack ready");
     } else {
       score -= 5;
-      reasons.push("No IPv6 (AAAA) record — IPv4 only");
+      reasons.push("No IPv6 (AAAA) record, IPv4 only");
     }
 
     return {
@@ -198,10 +193,11 @@ async function checkDns(hostname: string): Promise<{ result: DnsResult; grade: C
       grade: { grade: scoreToGrade(score), score, reasons },
     };
   } catch (err) {
+    if (isBlockedAddressError(err)) throw err;
     const resolutionTimeMs = Math.round(performance.now() - start);
     return {
       result: { resolved: false, resolutionTimeMs, error: err instanceof Error ? err.message : "DNS resolution failed" },
-      grade: { grade: "F", score: 0, reasons: ["DNS resolution failed — domain may not exist or nameservers are unreachable"] },
+      grade: { grade: "F", score: 0, reasons: ["DNS resolution failed, domain may not exist or nameservers are unreachable"] },
     };
   }
 }
@@ -216,7 +212,7 @@ function checkSsl(hostname: string): Promise<{ result: SslResult | null; grade: 
       resolve({ result: null, grade: null });
     }, 8000);
 
-    const socket = tls.connect(
+    const socket = guardedTlsConnect(
       { host: hostname, port: 443, servername: hostname, rejectUnauthorized: false, timeout: 8000 },
       () => {
         clearTimeout(timeout);
@@ -256,7 +252,7 @@ function checkSsl(hostname: string): Promise<{ result: SslResult | null; grade: 
             reasons.push("Certificate is trusted by browsers");
           } else {
             score -= 30;
-            reasons.push("Certificate is NOT trusted — browsers will show warnings");
+            reasons.push("Certificate is NOT trusted, browsers will show warnings");
           }
 
           if (selfSigned) {
@@ -265,13 +261,13 @@ function checkSsl(hostname: string): Promise<{ result: SslResult | null; grade: 
           }
 
           if (protocol === "TLSv1.3") {
-            reasons.push("TLS 1.3 — latest protocol, excellent");
+            reasons.push("TLS 1.3, latest protocol, excellent");
           } else if (protocol === "TLSv1.2") {
             score -= 5;
-            reasons.push("TLS 1.2 — secure but not the latest");
+            reasons.push("TLS 1.2, secure but not the latest");
           } else {
             score -= 30;
-            reasons.push(`${protocol || "Unknown protocol"} — outdated, should upgrade`);
+            reasons.push(`${protocol || "Unknown protocol"}, outdated, should upgrade`);
           }
 
           if (daysUntilExpiry !== undefined) {
@@ -280,10 +276,10 @@ function checkSsl(hostname: string): Promise<{ result: SslResult | null; grade: 
               reasons.push("Certificate has EXPIRED");
             } else if (daysUntilExpiry <= 7) {
               score -= 25;
-              reasons.push(`Certificate expires in ${daysUntilExpiry} days — critical`);
+              reasons.push(`Certificate expires in ${daysUntilExpiry} days, critical`);
             } else if (daysUntilExpiry <= 30) {
               score -= 10;
-              reasons.push(`Certificate expires in ${daysUntilExpiry} days — renew soon`);
+              reasons.push(`Certificate expires in ${daysUntilExpiry} days, renew soon`);
             } else {
               reasons.push(`Certificate expires in ${daysUntilExpiry} days`);
             }
@@ -291,10 +287,10 @@ function checkSsl(hostname: string): Promise<{ result: SslResult | null; grade: 
 
           if (cert.bits) {
             if (cert.bits >= 2048) {
-              reasons.push(`Key size: ${cert.bits}-bit — strong`);
+              reasons.push(`Key size: ${cert.bits}-bit, strong`);
             } else {
               score -= 15;
-              reasons.push(`Key size: ${cert.bits}-bit — weak, use 2048+ bit keys`);
+              reasons.push(`Key size: ${cert.bits}-bit, weak, use 2048+ bit keys`);
             }
           }
 
@@ -317,8 +313,8 @@ function checkSsl(hostname: string): Promise<{ result: SslResult | null; grade: 
 /*  HTTP request with redirect tracking                                */
 /* ------------------------------------------------------------------ */
 
-async function checkHttp(targetUrl: string): Promise<{
-  response: Response | null;
+async function checkHttp(targetUrl: string, deadline: Deadline): Promise<{
+  response: GuardedResponse | null;
   redirectChain: RedirectHop[];
   finalUrl: string;
   ttfbMs: number;
@@ -333,21 +329,19 @@ async function checkHttp(targetUrl: string): Promise<{
   let ttfbMs = 0;
 
   for (let i = 0; i <= maxRedirects; i++) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
-
     try {
       const reqStart = performance.now();
-      const res = await fetch(currentUrl, {
+      // guardedFetch validates this hop's address and never follows a
+      // redirect itself, so each hop comes back through here.
+      const res = await guardedFetch(currentUrl, {
         method: "GET",
-        redirect: "manual",
-        signal: controller.signal,
+        timeoutMs: 15000,
+        deadline,
         headers: {
           "User-Agent": "exit1.dev Uptime Checker/1.0",
           Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         },
       });
-      clearTimeout(timeout);
 
       if (i === 0 || ttfbMs === 0) {
         ttfbMs = Math.round(performance.now() - reqStart);
@@ -370,7 +364,6 @@ async function checkHttp(targetUrl: string): Promise<{
         totalTimeMs: Math.round(performance.now() - totalStart),
       };
     } catch (err) {
-      clearTimeout(timeout);
       return {
         response: null,
         redirectChain,
@@ -378,7 +371,11 @@ async function checkHttp(targetUrl: string): Promise<{
         ttfbMs: Math.round(performance.now() - totalStart),
         totalTimeMs: Math.round(performance.now() - totalStart),
         error: err instanceof Error
-          ? err.name === "AbortError" ? "Request timed out after 15 seconds" : err.message
+          ? err.name === "AbortError"
+            ? "Request timed out"
+            : isBlockedAddressError(err)
+              ? "Cannot check private/internal addresses"
+              : err.message
           : "Connection failed",
       };
     }
@@ -404,17 +401,17 @@ function gradeSecurityHeaders(headers: SecurityHeadersResult, isHttps: boolean):
 
   if (!isHttps) {
     score -= 30;
-    reasons.push("Not using HTTPS — connection is not encrypted");
+    reasons.push("Not using HTTPS, connection is not encrypted");
   } else {
-    reasons.push("HTTPS enabled — connection is encrypted");
+    reasons.push("HTTPS enabled, connection is encrypted");
   }
 
   if (headers.strictTransportSecurity) {
     if (headers.strictTransportSecurity.includes("preload")) {
       score += 5;
-      reasons.push("HSTS with preload — excellent transport security");
+      reasons.push("HSTS with preload, excellent transport security");
     } else {
-      reasons.push("HSTS enabled — enforces HTTPS connections");
+      reasons.push("HSTS enabled, enforces HTTPS connections");
     }
   } else {
     score -= 15;
@@ -422,35 +419,35 @@ function gradeSecurityHeaders(headers: SecurityHeadersResult, isHttps: boolean):
   }
 
   if (headers.contentSecurityPolicy) {
-    reasons.push("Content-Security-Policy present — mitigates XSS attacks");
+    reasons.push("Content-Security-Policy present, mitigates XSS attacks");
   } else {
     score -= 20;
     reasons.push("Missing Content-Security-Policy header");
   }
 
   if (headers.xFrameOptions) {
-    reasons.push("X-Frame-Options present — prevents clickjacking");
+    reasons.push("X-Frame-Options present, prevents clickjacking");
   } else {
     score -= 10;
     reasons.push("Missing X-Frame-Options header");
   }
 
   if (headers.xContentTypeOptions) {
-    reasons.push("X-Content-Type-Options present — prevents MIME sniffing");
+    reasons.push("X-Content-Type-Options present, prevents MIME sniffing");
   } else {
     score -= 10;
     reasons.push("Missing X-Content-Type-Options header");
   }
 
   if (headers.referrerPolicy) {
-    reasons.push("Referrer-Policy present — controls referrer information");
+    reasons.push("Referrer-Policy present, controls referrer information");
   } else {
     score -= 10;
     reasons.push("Missing Referrer-Policy header");
   }
 
   if (headers.permissionsPolicy) {
-    reasons.push("Permissions-Policy present — restricts browser features");
+    reasons.push("Permissions-Policy present, restricts browser features");
   } else {
     score -= 5;
     reasons.push("Missing Permissions-Policy header");
@@ -512,14 +509,14 @@ function gradeContent(content: ContentResult): CategoryGrade {
     reasons.push(`Page has <title> tag: "${content.title!.slice(0, 60)}${content.title!.length > 60 ? "..." : ""}"`);
   } else {
     score -= 20;
-    reasons.push("Missing <title> tag — bad for SEO");
+    reasons.push("Missing <title> tag, bad for SEO");
   }
 
   if (content.hasMetaDescription) {
-    reasons.push("Meta description present — good for SEO");
+    reasons.push("Meta description present, good for SEO");
   } else {
     score -= 10;
-    reasons.push("Missing meta description — bad for SEO");
+    reasons.push("Missing meta description, bad for SEO");
   }
 
   if (content.hasFavicon) {
@@ -531,7 +528,7 @@ function gradeContent(content: ContentResult): CategoryGrade {
 
   if (content.contentLength < 500 && !content.isErrorPage) {
     score -= 10;
-    reasons.push("Very small page content — may indicate issues");
+    reasons.push("Very small page content, may indicate issues");
   } else if (content.contentLength >= 500) {
     reasons.push(`Page content: ${(content.contentLength / 1024).toFixed(1)} KB`);
   }
@@ -548,20 +545,20 @@ function gradeRedirects(redirects: RedirectResult): CategoryGrade {
   const reasons: string[] = [];
 
   if (redirects.httpToHttps) {
-    reasons.push("HTTP → HTTPS redirect in place — good");
+    reasons.push("HTTP → HTTPS redirect in place, good");
   }
 
   if (redirects.count === 0) {
-    reasons.push("No redirects — direct access");
+    reasons.push("No redirects, direct access");
   } else if (redirects.count === 1) {
     score -= 5;
-    reasons.push(`1 redirect — minimal overhead`);
+    reasons.push(`1 redirect, minimal overhead`);
   } else if (redirects.count <= 3) {
     score -= 15;
-    reasons.push(`${redirects.count} redirects — consider reducing the chain`);
+    reasons.push(`${redirects.count} redirects, consider reducing the chain`);
   } else {
     score -= 30;
-    reasons.push(`${redirects.count} redirects — excessive, will slow down page load`);
+    reasons.push(`${redirects.count} redirects, excessive, will slow down page load`);
   }
 
   return { grade: scoreToGrade(score), score, reasons };
@@ -580,39 +577,39 @@ function gradeResponse(res: ResponseResult): CategoryGrade {
   }
 
   if (res.statusCode >= 200 && res.statusCode < 300) {
-    reasons.push(`HTTP ${res.statusCode} — healthy response`);
+    reasons.push(`HTTP ${res.statusCode}, healthy response`);
   } else if (res.statusCode >= 300 && res.statusCode < 400) {
     score -= 10;
-    reasons.push(`HTTP ${res.statusCode} — redirect`);
+    reasons.push(`HTTP ${res.statusCode}, redirect`);
   } else if (res.statusCode >= 400 && res.statusCode < 500) {
     score -= 40;
-    reasons.push(`HTTP ${res.statusCode} — client error`);
+    reasons.push(`HTTP ${res.statusCode}, client error`);
   } else {
     score -= 50;
-    reasons.push(`HTTP ${res.statusCode} — server error`);
+    reasons.push(`HTTP ${res.statusCode}, server error`);
   }
 
   if (res.ttfbMs <= 200) {
-    reasons.push(`TTFB: ${res.ttfbMs}ms — excellent`);
+    reasons.push(`TTFB: ${res.ttfbMs}ms, excellent`);
   } else if (res.ttfbMs <= 500) {
     score -= 5;
-    reasons.push(`TTFB: ${res.ttfbMs}ms — good`);
+    reasons.push(`TTFB: ${res.ttfbMs}ms, good`);
   } else if (res.ttfbMs <= 1000) {
     score -= 15;
-    reasons.push(`TTFB: ${res.ttfbMs}ms — slow`);
+    reasons.push(`TTFB: ${res.ttfbMs}ms, slow`);
   } else {
     score -= 30;
-    reasons.push(`TTFB: ${res.ttfbMs}ms — very slow`);
+    reasons.push(`TTFB: ${res.ttfbMs}ms, very slow`);
   }
 
   if (res.responseTimeMs <= 500) {
-    reasons.push(`Total response: ${res.responseTimeMs}ms — fast`);
+    reasons.push(`Total response: ${res.responseTimeMs}ms, fast`);
   } else if (res.responseTimeMs <= 1500) {
     score -= 5;
-    reasons.push(`Total response: ${res.responseTimeMs}ms — acceptable`);
+    reasons.push(`Total response: ${res.responseTimeMs}ms, acceptable`);
   } else {
     score -= 15;
-    reasons.push(`Total response: ${res.responseTimeMs}ms — slow`);
+    reasons.push(`Total response: ${res.responseTimeMs}ms, slow`);
   }
 
   return { grade: scoreToGrade(score), score, reasons };
@@ -627,41 +624,41 @@ function gradePerformance(perf: PerformanceResult): CategoryGrade {
   const reasons: string[] = [];
 
   if (perf.compressed) {
-    reasons.push(`Compression enabled (${perf.contentEncoding}) — good`);
+    reasons.push(`Compression enabled (${perf.contentEncoding}), good`);
   } else {
     score -= 15;
-    reasons.push("No compression detected — enable gzip or brotli");
+    reasons.push("No compression detected, enable gzip or brotli");
   }
 
   if (perf.contentSize !== undefined) {
     if (perf.contentSize <= 100_000) {
-      reasons.push(`Content size: ${(perf.contentSize / 1024).toFixed(1)} KB — lightweight`);
+      reasons.push(`Content size: ${(perf.contentSize / 1024).toFixed(1)} KB, lightweight`);
     } else if (perf.contentSize <= 500_000) {
       score -= 5;
-      reasons.push(`Content size: ${(perf.contentSize / 1024).toFixed(1)} KB — moderate`);
+      reasons.push(`Content size: ${(perf.contentSize / 1024).toFixed(1)} KB, moderate`);
     } else {
       score -= 15;
-      reasons.push(`Content size: ${(perf.contentSize / 1024).toFixed(1)} KB — heavy, consider optimizing`);
+      reasons.push(`Content size: ${(perf.contentSize / 1024).toFixed(1)} KB, heavy, consider optimizing`);
     }
   }
 
   if (perf.httpVersion) {
     if (perf.httpVersion.includes("2") || perf.httpVersion.includes("3")) {
-      reasons.push(`HTTP/${perf.httpVersion.replace(/.*(\d)/, "$1")} — modern protocol`);
+      reasons.push(`HTTP/${perf.httpVersion.replace(/.*(\d)/, "$1")}, modern protocol`);
     } else {
       score -= 10;
-      reasons.push("HTTP/1.1 — consider upgrading to HTTP/2 or HTTP/3");
+      reasons.push("HTTP/1.1, consider upgrading to HTTP/2 or HTTP/3");
     }
   }
 
   if (perf.totalTimeMs <= 1000) {
-    reasons.push(`Total load time: ${perf.totalTimeMs}ms — fast`);
+    reasons.push(`Total load time: ${perf.totalTimeMs}ms, fast`);
   } else if (perf.totalTimeMs <= 3000) {
     score -= 10;
-    reasons.push(`Total load time: ${perf.totalTimeMs}ms — could be faster`);
+    reasons.push(`Total load time: ${perf.totalTimeMs}ms, could be faster`);
   } else {
     score -= 25;
-    reasons.push(`Total load time: ${perf.totalTimeMs}ms — slow`);
+    reasons.push(`Total load time: ${perf.totalTimeMs}ms, slow`);
   }
 
   return { grade: scoreToGrade(score), score, reasons };
@@ -672,6 +669,9 @@ function gradePerformance(perf: PerformanceResult): CategoryGrade {
 /* ------------------------------------------------------------------ */
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "uptime-check", { limit: 10 });
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const { url } = body;
@@ -696,12 +696,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Only HTTP and HTTPS URLs are supported" }, { status: 400 });
     }
 
-    // SSRF protection
-    const { result: dnsResult, grade: dnsGrade } = await checkDns(parsed.hostname);
-
-    if (dnsResult.ip && isPrivateIP(dnsResult.ip)) {
-      return NextResponse.json({ error: "Cannot check private/internal addresses" }, { status: 400 });
+    // SSRF protection: checkDns resolves through the guard and throws on a
+    // private or local address. Every connection below is guarded again.
+    let dnsCheck: Awaited<ReturnType<typeof checkDns>>;
+    try {
+      dnsCheck = await checkDns(parsed.hostname);
+    } catch (err) {
+      if (isBlockedAddressError(err)) {
+        return NextResponse.json({ error: "Cannot check private/internal addresses" }, { status: 400 });
+      }
+      throw err;
     }
+    const { result: dnsResult, grade: dnsGrade } = dnsCheck;
 
     if (!dnsResult.resolved) {
       const result: UptimeCheckResult = {
@@ -715,15 +721,15 @@ export async function POST(request: NextRequest) {
         ssl: null,
         sslGrade: null,
         redirects: { chain: [], finalUrl: targetUrl, httpToHttps: false, count: 0 },
-        redirectGrade: { grade: "F", score: 0, reasons: ["Cannot check redirects — DNS failed"] },
+        redirectGrade: { grade: "F", score: 0, reasons: ["Cannot check redirects, DNS failed"] },
         response: { statusCode: 0, statusText: "DNS Failed", responseTimeMs: 0, ttfbMs: 0, isUp: false, error: "DNS resolution failed" },
-        responseGrade: { grade: "F", score: 0, reasons: ["Website unreachable — DNS resolution failed"] },
+        responseGrade: { grade: "F", score: 0, reasons: ["Website unreachable, DNS resolution failed"] },
         performance: { totalTimeMs: 0, compressed: false },
-        performanceGrade: { grade: "F", score: 0, reasons: ["Cannot measure performance — site unreachable"] },
+        performanceGrade: { grade: "F", score: 0, reasons: ["Cannot measure performance, site unreachable"] },
         securityHeaders: {},
-        securityGrade: { grade: "F", score: 0, reasons: ["Cannot check security — site unreachable"] },
+        securityGrade: { grade: "F", score: 0, reasons: ["Cannot check security, site unreachable"] },
         content: { hasTitle: false, hasMetaDescription: false, hasFavicon: false, contentLength: 0, isErrorPage: false },
-        contentGrade: { grade: "F", score: 0, reasons: ["Cannot check content — site unreachable"] },
+        contentGrade: { grade: "F", score: 0, reasons: ["Cannot check content, site unreachable"] },
         error: "DNS resolution failed",
       };
       return NextResponse.json(result);
@@ -738,10 +744,7 @@ export async function POST(request: NextRequest) {
       ? (async () => {
           try {
             const httpUrl = targetUrl.replace(/^https:/, "http:");
-            const controller = new AbortController();
-            const t = setTimeout(() => controller.abort(), 5000);
-            const res = await fetch(httpUrl, { method: "HEAD", redirect: "manual", signal: controller.signal, headers: { "User-Agent": "exit1.dev Uptime Checker/1.0" } });
-            clearTimeout(t);
+            const res = await guardedFetch(httpUrl, { method: "HEAD", timeoutMs: 5000, headers: { "User-Agent": "exit1.dev Uptime Checker/1.0" } });
             if (res.status >= 300 && res.status < 400) {
               const loc = res.headers.get("location") || "";
               return loc.startsWith("https://");
@@ -754,7 +757,7 @@ export async function POST(request: NextRequest) {
       : Promise.resolve(false);
 
     // Main HTTP check
-    const httpResult = await checkHttp(targetUrl);
+    const httpResult = await checkHttp(targetUrl, createDeadline(TOTAL_BUDGET_MS));
     const [{ result: sslResult, grade: sslGrade }, httpToHttps] = await Promise.all([sslPromise, httpRedirectPromise]);
 
     // Build redirect result
@@ -796,11 +799,11 @@ export async function POST(request: NextRequest) {
         response: responseResult,
         responseGrade: responseGr,
         performance: { totalTimeMs: httpResult.totalTimeMs, compressed: false },
-        performanceGrade: { grade: "F", score: 0, reasons: ["Cannot measure performance — connection failed"] },
+        performanceGrade: { grade: "F", score: 0, reasons: ["Cannot measure performance, connection failed"] },
         securityHeaders: {},
-        securityGrade: { grade: "F", score: 0, reasons: ["Cannot check security — connection failed"] },
+        securityGrade: { grade: "F", score: 0, reasons: ["Cannot check security, connection failed"] },
         content: { hasTitle: false, hasMetaDescription: false, hasFavicon: false, contentLength: 0, isErrorPage: false },
-        contentGrade: { grade: "F", score: 0, reasons: ["Cannot check content — connection failed"] },
+        contentGrade: { grade: "F", score: 0, reasons: ["Cannot check content, connection failed"] },
         error: httpResult.error,
       };
       return NextResponse.json(result);

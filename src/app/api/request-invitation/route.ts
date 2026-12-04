@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { rateLimit } from "@/lib/rateLimit";
 
 // Adds a person who requests an invite to the Monitoring Summit Cannes 2026
 // landing page into a dedicated Resend audience (contact list). Nothing is
-// emailed automatically — the list is used for manual follow-up with invites.
+// emailed automatically, the list is used for manual follow-up with invites.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "request-invitation", { limit: 5, windowMs: 10 * 60_000 });
+  if (limited) return limited;
+
   const apiKey = process.env.RESEND_API_KEY;
   const audienceId = process.env.RESEND_CANNES_AUDIENCE_ID;
 
@@ -31,7 +35,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  if (typeof email !== "string" || !EMAIL_RE.test(email.trim())) {
+  if (typeof email !== "string" || email.length > 254 || !EMAIL_RE.test(email.trim())) {
     return NextResponse.json(
       { error: "Please enter a valid email address." },
       { status: 400 }
@@ -44,7 +48,7 @@ export async function POST(request: NextRequest) {
     const { error } = await resend.contacts.create({
       audienceId,
       email: email.trim().toLowerCase(),
-      firstName: typeof firstName === "string" ? firstName.trim() : undefined,
+      firstName: typeof firstName === "string" ? firstName.trim().slice(0, 80) || undefined : undefined,
       unsubscribed: false,
     });
 

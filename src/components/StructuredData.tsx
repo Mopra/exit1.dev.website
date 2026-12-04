@@ -16,7 +16,9 @@ const StructuredData: React.FC<StructuredDataProps> = ({ type, data }) => {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(structuredData, null, 2),
+        // Escape "<" so a value containing "</script>" (monitor names come
+        // from the backend) cannot close the tag and inject markup.
+        __html: JSON.stringify(structuredData, null, 2).replace(/</g, '\u003c'),
       }}
     />
   );
