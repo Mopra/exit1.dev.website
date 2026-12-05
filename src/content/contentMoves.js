@@ -95,11 +95,15 @@ const CONTENT_MOVES = [
   // meta descriptions promised a "free X lookup tool" while the real tool page
   // competed against them for the same query.
   { from: '/blog/free-nameserver-lookup', to: '/tools/nameserver-lookup', since: '2026-08-02' },
-  { from: '/blog/free-a-record-lookup', to: '/tools/dns-checker', since: '2026-08-02' },
-  { from: '/blog/free-mx-record-lookup', to: '/tools/dns-checker', since: '2026-08-02' },
-  { from: '/blog/free-txt-record-lookup', to: '/tools/dns-checker', since: '2026-08-02' },
-  { from: '/blog/free-cname-lookup-tool', to: '/tools/dns-checker', since: '2026-08-02' },
-  { from: '/blog/free-caa-record-check', to: '/tools/dns-checker', since: '2026-08-02' },
+  // Repointed 2026-12-05: the record-type posts first went to the top of the
+  // generic DNS checker, which answered none of them directly. MX now has its
+  // own tool, and the rest land on that record type's section of the checker.
+  // `since` is bumped so the sitemap re-advertises them for the new target.
+  { from: '/blog/free-a-record-lookup', to: '/tools/dns-checker#a', since: '2026-12-05' },
+  { from: '/blog/free-mx-record-lookup', to: '/tools/mx-lookup', since: '2026-12-05' },
+  { from: '/blog/free-txt-record-lookup', to: '/tools/dns-checker#txt', since: '2026-12-05' },
+  { from: '/blog/free-cname-lookup-tool', to: '/tools/dns-checker#cname', since: '2026-12-05' },
+  { from: '/blog/free-caa-record-check', to: '/tools/dns-checker#caa', since: '2026-12-05' },
   { from: '/blog/free-spf-record-checker', to: '/tools/dns-checker', since: '2026-08-02' },
   { from: '/blog/free-dmarc-checker', to: '/tools/dns-checker', since: '2026-08-02' },
 
