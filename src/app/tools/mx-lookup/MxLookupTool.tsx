@@ -135,7 +135,7 @@ function SectionCard({
         className="w-full flex items-center justify-between p-5 pb-4 cursor-pointer hover:bg-foreground/[0.02] transition-colors"
       >
         <div className="flex items-center gap-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap">
             {title}
           </h3>
           {badge}
@@ -630,7 +630,7 @@ export default function MxLookupTool() {
                   ) : (
                     <>
                       <Link2 className="w-3.5 h-3.5" />
-                      Share
+                      <span className="hidden sm:inline">Share</span>
                     </>
                   )}
                 </button>
@@ -647,7 +647,7 @@ export default function MxLookupTool() {
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" />
-                      Copy
+                      <span className="hidden sm:inline">Copy</span>
                     </>
                   )}
                 </button>
@@ -657,7 +657,7 @@ export default function MxLookupTool() {
                   aria-label="Download MX lookup report"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  Download
+                  <span className="hidden sm:inline">Download</span>
                 </button>
               </div>
             }
@@ -712,7 +712,7 @@ export default function MxLookupTool() {
                         {m.ipv6.map((ip) => (
                           <span
                             key={ip}
-                            className="text-xs font-mono px-1.5 py-0.5 rounded bg-secondary/10 border border-secondary/20 text-secondary"
+                            className="text-xs font-mono px-1.5 py-0.5 rounded bg-foreground/5 border border-foreground/10 text-foreground/80"
                           >
                             {ip}
                           </span>

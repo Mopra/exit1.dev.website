@@ -252,7 +252,7 @@ function StatusBadge({ result }: { result: DomainResult }) {
             </span>
           )}
           {result.createdDate && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border bg-secondary/10 border-secondary/20 text-secondary">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border bg-foreground/5 border-foreground/10 text-foreground/80">
               Age: {formatDomainAge(result.createdDate)}
             </span>
           )}

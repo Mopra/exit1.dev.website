@@ -179,18 +179,22 @@ function SectionCard({
 // A record type the visitor arrived for, from `?record=txt` or a `#txt` anchor
 // (the old per-record blog posts redirect to those anchors). The matching result
 // card opens first and is scrolled into view after a lookup.
-type RecordFocus = "a" | "cname" | "txt" | "caa";
-
-const RECORD_FOCUS: Record<RecordFocus, { label: string; resultId: string }> = {
+const RECORD_FOCUS = {
   a: { label: "A", resultId: "result-address" },
+  aaaa: { label: "AAAA", resultId: "result-address" },
   cname: { label: "CNAME", resultId: "result-address" },
+  ns: { label: "NS", resultId: "result-ns" },
+  soa: { label: "SOA", resultId: "result-soa" },
+  mx: { label: "MX", resultId: "result-mx" },
   txt: { label: "TXT", resultId: "result-txt" },
   caa: { label: "CAA", resultId: "result-caa" },
-};
+} satisfies Record<string, { label: string; resultId: string }>;
+
+type RecordFocus = keyof typeof RECORD_FOCUS;
 
 function parseRecordFocus(value: string | null | undefined): RecordFocus | null {
   const v = (value || "").replace(/^#/, "").toLowerCase();
-  return v === "a" || v === "cname" || v === "txt" || v === "caa" ? v : null;
+  return Object.prototype.hasOwnProperty.call(RECORD_FOCUS, v) ? (v as RecordFocus) : null;
 }
 
 function StatusPill({ ok, label }: { ok: boolean; label: string }) {
@@ -821,6 +825,7 @@ export default function DnsCheckerTool() {
           {/* Nameservers */}
           {result.records.ns.length > 0 && (
             <SectionCard
+              id="result-ns"
               title={`Nameservers (${result.records.ns.length})`}
             >
               <div className="flex flex-wrap gap-1.5">
@@ -838,7 +843,11 @@ export default function DnsCheckerTool() {
 
           {/* SOA Record */}
           {result.records.soa && (
-            <SectionCard title="SOA Record" defaultOpen={false}>
+            <SectionCard
+              id="result-soa"
+              title="SOA Record"
+              defaultOpen={focus === "soa"}
+            >
               <div className="divide-y divide-foreground/5">
                 <ResultRow
                   icon={Server}
@@ -890,6 +899,7 @@ export default function DnsCheckerTool() {
 
           {/* Mail & Email Security */}
           <SectionCard
+            id="result-mx"
             title="Mail & Email Security"
             badge={
               <StatusPill
@@ -1033,7 +1043,7 @@ export default function DnsCheckerTool() {
               <div className="space-y-2">
                 {result.records.caa.map((caa, i) => (
                   <div key={i} className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20">
+                    <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-foreground/5 text-foreground/80 border border-foreground/10">
                       {caa.tag}
                     </span>
                     <span className="text-xs font-mono text-foreground/80">

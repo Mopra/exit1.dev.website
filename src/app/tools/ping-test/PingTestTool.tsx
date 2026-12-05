@@ -688,7 +688,7 @@ export default function PingTestTool() {
                       </>
                     )}
                     {result.dnsTimeMs > 0 && (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border bg-secondary/10 border-secondary/20 text-secondary">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border bg-foreground/5 border-foreground/10 text-foreground/80">
                         DNS {result.dnsTimeMs}ms
                       </span>
                     )}

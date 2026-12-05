@@ -212,8 +212,8 @@ const METHOD_COLORS: Record<string, string> = {
   POST: "text-warning bg-warning/10 border-warning/20",
   PUT: "text-warning bg-warning/10 border-warning/20",
   DELETE: "text-destructive bg-destructive/10 border-destructive/20",
-  PATCH: "text-secondary bg-secondary/10 border-secondary/20",
-  OPTIONS: "text-secondary bg-secondary/10 border-secondary/20",
+  PATCH: "text-foreground/80 bg-foreground/5 border-foreground/10",
+  OPTIONS: "text-foreground/80 bg-foreground/5 border-foreground/10",
 };
 
 export default function ApiStatusCheckerTool() {
@@ -629,7 +629,7 @@ export default function ApiStatusCheckerTool() {
                       </span>
                     )}
                     {result.tlsInfo?.protocol && (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border bg-secondary/10 border-secondary/20 text-secondary">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border bg-foreground/5 border-foreground/10 text-foreground/80">
                         {result.tlsInfo.protocol}
                       </span>
                     )}

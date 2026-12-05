@@ -678,7 +678,7 @@ export default function NameserverLookupTool() {
                       {ns.ipv6.map((ip) => (
                         <span
                           key={ip}
-                          className="text-xs font-mono px-1.5 py-0.5 rounded bg-secondary/10 border border-secondary/20 text-secondary"
+                          className="text-xs font-mono px-1.5 py-0.5 rounded bg-foreground/5 border border-foreground/10 text-foreground/80"
                         >
                           {ip}
                         </span>
