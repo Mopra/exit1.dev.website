@@ -46,7 +46,7 @@ const cardData: BentoCardProps[] = [
   {
     color: "var(--card)",
     title: "Live Checks",
-    description: "Probes stream into your browser the moment they finish — sub-second paint, drag-to-zoom",
+    description: "Probes stream into your browser the moment they finish: sub-second paint, drag-to-zoom",
     label: "Core",
     href: "/live-checks",
   },

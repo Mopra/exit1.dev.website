@@ -3,7 +3,7 @@ title: "Free Server Monitoring Checklist 2025: No-Compromise Infrastructure Visi
 author: "Morten Pradsgaard"
 date: "2025-09-06"
 category: "infrastructure-monitoring"
-excerpt: "A complete free infrastructure monitoring program — the checklist, the open-source stack around it, and how to run it across hybrid cloud."
+excerpt: "A complete free infrastructure monitoring program: the checklist, the open-source stack around it, and how to run it across hybrid cloud."
 readTime: "9 min read"
 seoTitle: "Free Server & Infrastructure Monitoring Checklist"
 metaDescription: "Free server monitoring checklist: map critical services, wire heartbeats, add open-source metrics collection, route alerts without noise, and run it across hybrid cloud and on-prem."

@@ -21,7 +21,7 @@ export function SignalStatement() {
         <Reveal delay={0.08}>
           <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
             Flap detection filters the flicker, so the one alert you get is the one
-            that matters — delivered by SMS, email, Slack, Discord, Teams, or webhook.
+            that matters, delivered by SMS, email, Slack, Discord, Teams, or webhook.
           </p>
         </Reveal>
       </div>

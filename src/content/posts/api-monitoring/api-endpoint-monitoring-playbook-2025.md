@@ -2,7 +2,7 @@
 title: "API Endpoint Monitoring Playbook 2025"
 author: "Morten Pradsgaard"
 category: "api-monitoring"
-excerpt: "Instrument every endpoint like your revenue depends on it — payload validation, synthetic flows, automation, partner transparency, and audit-ready reporting."
+excerpt: "Instrument every endpoint like your revenue depends on it: payload validation, synthetic flows, automation, partner transparency, and audit-ready reporting."
 date: "2025-09-02"
 readTime: "11 min read"
 seoTitle: "API Endpoint Monitoring Playbook: Free & Complete"

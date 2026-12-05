@@ -39,10 +39,10 @@ export const metadata: Metadata = {
 };
 
 const schedule = [
-  { date: "June 22", day: "Monday", hours: "11:00 AM – 4:00 PM" },
-  { date: "June 23", day: "Tuesday", hours: "11:00 AM – 4:00 PM" },
-  { date: "June 24", day: "Wednesday", hours: "11:00 AM – 5:00 PM" },
-  { date: "June 25", day: "Thursday", hours: "10:00 AM – 5:00 PM" },
+  { date: "June 22", day: "Monday", hours: "11:00 AM to 4:00 PM" },
+  { date: "June 23", day: "Tuesday", hours: "11:00 AM to 4:00 PM" },
+  { date: "June 24", day: "Wednesday", hours: "11:00 AM to 5:00 PM" },
+  { date: "June 25", day: "Thursday", hours: "10:00 AM to 5:00 PM" },
 ];
 
 export default function CannesSummitPage() {

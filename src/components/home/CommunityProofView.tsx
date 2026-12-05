@@ -88,7 +88,7 @@ export function CommunityProofView({ inviteUrl, memberCount, avatars }: Props) {
         <Reveal delay={0.15}>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
             Real people running real monitors. Get support, ask questions, share
-            feedback, and see what we&rsquo;re shipping next — straight from the team.
+            feedback, and see what we&rsquo;re shipping next, straight from the team.
           </p>
         </Reveal>
 

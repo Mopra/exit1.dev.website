@@ -31,7 +31,7 @@ const sections = [
       {
         name: "Live Checks",
         href: "/live-checks",
-        description: "Streamed probes over WebSocket — sub-second paint, drag-to-zoom chart, per-stage DNS / Connect / TLS / TTFB phases, CSV + JSON export.",
+        description: "Streamed probes over WebSocket: sub-second paint, drag-to-zoom chart, per-stage DNS / Connect / TLS / TTFB phases, CSV + JSON export.",
         icon: <Radio className="w-6 h-6 text-foreground" />,
       },
       {
@@ -130,7 +130,7 @@ export default function FeaturesPage() {
               Everything you need to stay online
             </h1>
             <p className="text-xl text-foreground/70 max-w-2xl mx-auto leading-relaxed">
-              Monitoring, alerting, analytics, and integrations — all in one platform.
+              Monitoring, alerting, analytics, and integrations, all in one platform.
             </p>
           </SectionContent>
         </PageSection>

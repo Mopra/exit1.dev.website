@@ -34,7 +34,7 @@ function present(status: string): { label: string; tone: Tone } {
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "worst", label: "Issues first" },
-  { value: "name", label: "Name A–Z" },
+  { value: "name", label: "Name A to Z" },
   { value: "uptime-desc", label: "Highest uptime" },
   { value: "uptime-asc", label: "Lowest uptime" },
   { value: "recent", label: "Recently checked" },

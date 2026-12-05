@@ -243,7 +243,7 @@ const Alerting = () => {
       <ProductPage
         title="Alerts That Actually Work"
         subtitle="Instant notifications, smart suppression"
-        description="Get notified immediately when things break. Webhooks, email, custom rules—configure alerts that wake you up without driving you crazy. Free and intelligent."
+        description="Get notified immediately when things break. Webhooks, email, custom rules: configure alerts that wake you up without driving you crazy. Free and intelligent."
         features={features}
         ctaText="Set Up Alerts"
         ctaHref="https://app.exit1.dev/"
@@ -255,7 +255,7 @@ const Alerting = () => {
 relatedFeatures={relatedFeatures}
         nanoUpgrade={{
           title: "Want SMS alerts and team notifications?",
-          description: "Get texted when your site goes down — not hours later via email. API + MCP access is on every plan including Free; Slack, Discord and Microsoft Teams channels are free on every plan, and Pro adds SMS alerts for $24/month."
+          description: "Get texted when your site goes down, not hours later via email. API + MCP access is on every plan including Free; Slack, Discord and Microsoft Teams channels are free on every plan, and Pro adds SMS alerts for $24/month."
         }}
       />
     </>

@@ -12,19 +12,19 @@ const CAPABILITIES: Capability[] = [
   {
     n: '01',
     title: 'Every protocol your stack speaks.',
-    body: 'HTTP and HTTPS endpoints, raw TCP and UDP ports, WebSocket handshakes, and ICMP ping — one monitor type for each layer your product actually runs on.',
+    body: 'HTTP and HTTPS endpoints, raw TCP and UDP ports, WebSocket handshakes, and ICMP ping: one monitor type for each layer your product actually runs on.',
     meta: ['HTTP/S', 'TCP', 'UDP', 'WebSocket', 'ICMP'],
   },
   {
     n: '02',
     title: 'Watched from both sides of the Atlantic.',
-    body: 'Probes can run from both the US and EU, so a regional outage looks like a regional outage — not a false alarm from a single vantage point.',
+    body: 'Probes can run from both the US and EU, so a regional outage looks like a regional outage, not a false alarm from a single vantage point.',
     meta: ['US', 'EU', 'Multi-region'],
   },
   {
     n: '03',
     title: 'Domains, fully accounted for.',
-    body: 'SSL certificate expiry, WHOIS registrar data, and DNS records tracked alongside your uptime — so a renewal never surprises you at 2am.',
+    body: 'SSL certificate expiry, WHOIS registrar data, and DNS records tracked alongside your uptime, so a renewal never surprises you at 2am.',
     meta: ['SSL', 'WHOIS', 'DNS'],
   },
   {

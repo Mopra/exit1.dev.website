@@ -14,7 +14,7 @@ import { ClosingCTA } from "@/components/home/ClosingCTA";
 import { HeroCTA } from "@/components/home/HeroCTA";
 import { AgentSetupPrompt } from "@/components/home/AgentSetupPrompt";
 
-const title = "Free Uptime Monitor & Website Monitoring — exit1.dev";
+const title = "Free Uptime Monitor & Website Monitoring | exit1.dev";
 const description =
   "Uptime monitoring with checks down to 15 seconds and live probe streaming: watch DNS, connect, TLS and TTFB land in real time. 50 monitors free, no credit card. Paid plans from $3/mo, each with a 7-day free trial.";
 

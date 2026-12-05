@@ -28,7 +28,7 @@ const FEATURES: Feature[] = [
     icon: Radio,
     title: 'Watch every probe land in real time.',
     description:
-      'A streaming view of checks firing across regions — see status, latency, and failures the instant they happen.',
+      'A streaming view of checks firing across regions. See status, latency, and failures the instant they happen.',
     media: {
       kind: 'video',
       src: '/exit1-live-page-mockup-1.web.mp4',
@@ -43,7 +43,7 @@ const FEATURES: Feature[] = [
     icon: FolderTree,
     title: 'Group checks the way your team thinks.',
     description:
-      'Drag and drop checks into folders to organize by service, environment, or customer — no rigid tag schema required.',
+      'Drag and drop checks into folders to organize by service, environment, or customer, with no rigid tag schema required.',
     media: {
       kind: 'video',
       src: '/exit1-folder-view-mockup-1.web.mp4',
@@ -56,7 +56,7 @@ const FEATURES: Feature[] = [
     icon: Zap,
     title: 'Spin up a monitor in seconds.',
     description:
-      'Paste a URL or host, pick an interval, and you are live. No agents, no tags, no YAML — just monitoring.',
+      'Paste a URL or host, pick an interval, and you are live. No agents, no tags, no YAML. Just monitoring.',
     media: {
       kind: 'video',
       src: '/exit1-add-check-mockup-1.web.mp4',
@@ -69,7 +69,7 @@ const FEATURES: Feature[] = [
     icon: Activity,
     title: 'Replay every probe.',
     description:
-      'Full request history with status codes, response bodies, and timing — so postmortems take minutes, not afternoons.',
+      'Full request history with status codes, response bodies, and timing, so postmortems take minutes, not afternoons.',
     media: {
       kind: 'video',
       src: '/exit1-logs-mockup-1.web.mp4',
@@ -82,7 +82,7 @@ const FEATURES: Feature[] = [
     icon: ShieldCheck,
     title: 'SSL, WHOIS, and DNS in one place.',
     description:
-      'Track certificate expiry, registrar info, and domain health alongside your uptime checks — so renewals never surprise you.',
+      'Track certificate expiry, registrar info, and domain health alongside your uptime checks, so renewals never surprise you.',
     media: {
       kind: 'video',
       src: '/exit1-domain-intelligence-mockup-1.web.mp4',
@@ -95,7 +95,7 @@ const FEATURES: Feature[] = [
     id: 'status-pages',
     label: 'Custom status pages',
     icon: Globe,
-    title: 'Show customers you are up — without the design ticket.',
+    title: 'Show customers you are up, without the design ticket.',
     description:
       'Drag-and-drop builder, real-time updates, 30-day history, and your domain. Ship a polished status page in minutes.',
     media: {

@@ -104,7 +104,7 @@ export default function StickyCTABar() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-sm sm:text-base leading-tight">
-              Monitor your sites free — 24/7 checks, instant alerts
+              Monitor your sites free: 24/7 checks, instant alerts
             </p>
             <p className="hidden sm:block text-sm text-muted-foreground mt-0.5">
               Uptime, SSL &amp; domain monitoring. 50 monitors free, no credit card.

@@ -60,7 +60,7 @@ export default function ContactPage() {
 
                 <div className="prose prose-sm sm:prose lg:prose-lg max-w-none">
                   <p className="text-xl sm:text-2xl text-foreground/70 leading-relaxed mb-8">
-                    Have a question, feature request, or just want to say hi? I&apos;m here to help. <strong>I want the tough feedback</strong> — it&apos;s how we build better software.
+                    Have a question, feature request, or just want to say hi? I&apos;m here to help. <strong>I want the tough feedback</strong>. It&apos;s how we build better software.
                   </p>
                 </div>
             </PageHero>
@@ -156,7 +156,7 @@ export default function ContactPage() {
                           <p className="text-base text-foreground/70 font-medium mb-3">Founder & CTO</p>
                           <p className="text-base text-foreground/70 leading-relaxed">
                             I&apos;m the person behind exit1.dev. I build software that ships and stays up.
-                            When you reach out, you&apos;re talking directly to me — no support bots, no ticket queues,
+                            When you reach out, you&apos;re talking directly to me: no support bots, no ticket queues,
                             just straight talk about monitoring and building reliable software.
                           </p>
                         </div>

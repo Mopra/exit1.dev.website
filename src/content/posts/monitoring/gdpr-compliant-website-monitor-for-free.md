@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 date: "2025-01-10"
 updated: "2026-08-21"
 category: "monitoring"
-excerpt: "Get a free website monitor that respects GDPR by default—no cookie popups, no data hoarding, just fast uptime alerts."
+excerpt: "Get a free website monitor that respects GDPR by default: no cookie popups, no data hoarding, just fast uptime alerts."
 readTime: "6 min read"
 metaDescription: "How to monitor websites for free without breaking GDPR. Learn the exact setup, data practices, and alerting stack that keeps users and regulators happy."
 ---

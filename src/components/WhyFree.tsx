@@ -12,10 +12,10 @@ export default function WhyFree() {
             <span className="bg-gradient-to-r from-muted-foreground to-muted-foreground bg-clip-text text-transparent">(and stays free)</span>
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Uptime is table stakes. You shouldn&apos;t have to swipe a card or babysit a &ldquo;starter&rdquo; tier to know when your shop faceplants. We run a lean, boring stack—no VC, no ads, no tracking—so the free uptime monitor and free website monitor stay wide open.
+            Uptime is table stakes. You shouldn&apos;t have to swipe a card or babysit a &ldquo;starter&rdquo; tier to know when your shop faceplants. We run a lean, boring stack (no VC, no ads, no tracking), so the free uptime monitor and free website monitor stay wide open.
           </p>
           <p className="text-base sm:text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed mt-4">
-            50 monitors, 5-minute checks, SSL coverage, webhook and email alerts, a status page, the real-time Live view, and an API key with MCP access. That&apos;s the free tier — a real setup, not a trial. Step up to Indie ($4/mo) for 100 monitors at 1-minute checks and a fully branded status page, Nano ($9/mo) for 250 monitors at 30-second checks with domain intelligence and region choice, or Pro ($24/mo) for 1,000 monitors, 15-second checks, SMS and 3-year retention. No trial clock, no throttled &ldquo;lite&rdquo; experience. We built this to protect our own launches, and we refuse to play the upsell circus.
+            50 monitors, 5-minute checks, SSL coverage, webhook and email alerts, a status page, the real-time Live view, and an API key with MCP access. That&apos;s the free tier: a real setup, not a trial. Step up to Indie ($4/mo) for 100 monitors at 1-minute checks and a fully branded status page, Nano ($9/mo) for 250 monitors at 30-second checks with domain intelligence and region choice, or Pro ($24/mo) for 1,000 monitors, 15-second checks, SMS and 3-year retention. No trial clock, no throttled &ldquo;lite&rdquo; experience. We built this to protect our own launches, and we refuse to play the upsell circus.
           </p>
         </div>
 
@@ -74,7 +74,7 @@ export default function WhyFree() {
                 We built exit1.dev because the &ldquo;free&rdquo; competition couldn&apos;t keep a side project online without nagging us to upgrade. So we rolled our own uptime, SSL, domain, and log stack on boring infrastructure we control.
               </p>
               <p className="text-muted-foreground leading-relaxed">
-                If it helps you too, great. If someday there&apos;s a tip jar, toss a coin if you feel like it—monitoring stays free. We&apos;d rather earn trust than invoice.
+                If it helps you too, great. If someday there&apos;s a tip jar, toss a coin if you feel like it. Monitoring stays free. We&apos;d rather earn trust than invoice.
               </p>
               <p className="text-muted-foreground leading-relaxed">
                 Want a full tour of the website monitoring playbook? The <a href="/free-website-monitor" className="text-foreground underline decoration-dotted underline-offset-4 hover:text-primary transition-colors">Free Website Monitor</a> page spells out how we keep storefronts and landing pages awake without charging for oxygen.

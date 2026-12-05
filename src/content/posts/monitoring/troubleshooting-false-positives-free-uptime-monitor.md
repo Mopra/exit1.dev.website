@@ -3,7 +3,7 @@ title: "Why Your Free Uptime Monitor Throws False Positives (and How to Fix Them
 author: "Morten Pradsgaard"
 date: "2025-12-02"
 category: "monitoring"
-excerpt: "If your pager cries wolf, you’ll ignore the real fire. Here’s how to debug false positives in a free uptime monitor—fast, opinionated, and proven." 
+excerpt: "If your pager cries wolf, you’ll ignore the real fire. Here’s how to debug false positives in a free uptime monitor: fast, opinionated, and proven." 
 readTime: "9 min read"
 metaDescription: "Guide to fixing false positives in free uptime monitoring. Covers DNS/cache gotchas, TLS errors, timeouts, assertions, regional probes, and alert hygiene." 
 ---

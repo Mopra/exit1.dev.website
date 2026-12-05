@@ -95,7 +95,7 @@ export async function PopularStatusChecks() {
         </Reveal>
         <Reveal delay={0.1}>
           <p className="mx-auto mt-5 max-w-xl text-center text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Live status and 90-day uptime for tools you already depend on —
+            Live status and 90-day uptime for tools you already depend on,
             independently measured, not self-reported.
           </p>
         </Reveal>

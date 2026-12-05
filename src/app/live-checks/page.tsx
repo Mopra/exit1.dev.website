@@ -18,18 +18,18 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: "Live Website Monitoring — Streamed Probes, Sub-Second Charts",
-  description: "Live website monitoring that actually streams. Watch HTTP probes paint in your browser the moment they finish — over a dedicated WebSocket, not on a 30-second polling refresh. Per-stage DNS / Connect / TLS / TTFB phases, drag-to-zoom charts, CSV/JSON probe export.",
+  title: "Live Website Monitoring: Streamed Probes, Sub-Second Charts",
+  description: "Live website monitoring that actually streams. Watch HTTP probes paint in your browser the moment they finish, over a dedicated WebSocket, not on a 30-second polling refresh. Per-stage DNS / Connect / TLS / TTFB phases, drag-to-zoom charts, CSV/JSON probe export.",
   keywords: "live website monitoring, live response time chart, real-time uptime dashboard, streaming uptime monitoring, websocket monitoring dashboard, live HTTP probe stream, real-time TTFB monitoring, live API monitoring",
   openGraph: {
-    title: "Live Website Monitoring — Streamed Probes, Sub-Second Charts | exit1.dev",
-    description: "Watch HTTP probes paint in your browser the moment they finish — streamed over a dedicated WebSocket, not a 30-second polling refresh. Per-stage phases, drag-to-zoom, CSV/JSON probe export.",
+    title: "Live Website Monitoring: Streamed Probes, Sub-Second Charts | exit1.dev",
+    description: "Watch HTTP probes paint in your browser the moment they finish, streamed over a dedicated WebSocket, not a 30-second polling refresh. Per-stage phases, drag-to-zoom, CSV/JSON probe export.",
     type: "website",
     url: "https://exit1.dev/live-checks",
   },
   twitter: {
-    title: "Live Website Monitoring — Streamed Probes, Sub-Second Charts | exit1.dev",
-    description: "Watch HTTP probes paint in your browser the moment they finish — streamed over a dedicated WebSocket, not a 30-second polling refresh.",
+    title: "Live Website Monitoring: Streamed Probes, Sub-Second Charts | exit1.dev",
+    description: "Watch HTTP probes paint in your browser the moment they finish, streamed over a dedicated WebSocket, not a 30-second polling refresh.",
     card: "summary_large_image",
   },
   alternates: {
@@ -41,7 +41,7 @@ const LiveChecks = () => {
   const features = [
     {
       title: "Streamed, Not Polled",
-      description: "Probes flow from our VPS workers into your browser over a dedicated WebSocket. New points paint in well under a second — no dashboard auto-refresh, no Firestore round-trip, no 30-second lag.",
+      description: "Probes flow from our VPS workers into your browser over a dedicated WebSocket. New points paint in well under a second: no dashboard auto-refresh, no Firestore round-trip, no 30-second lag.",
       icon: <Radio className="w-6 h-6 text-foreground" />,
     },
     {
@@ -66,7 +66,7 @@ const LiveChecks = () => {
     },
     {
       title: "Raw Probe Table",
-      description: "Newest-first table beside the chart with timestamp, status, response time, per-stage timings, and status code. New rows flash green for 900ms as they land. Click a row to highlight the chart point — and vice versa.",
+      description: "Newest-first table beside the chart with timestamp, status, response time, per-stage timings, and status code. New rows flash green for 900ms as they land. Click a row to highlight the chart point, and vice versa.",
       icon: <Code className="w-6 h-6 text-foreground" />,
     },
     {
@@ -81,7 +81,7 @@ const LiveChecks = () => {
     },
     {
       title: "Replay-Buffer Resilience",
-      description: "Lose your connection on a flaky train Wi-Fi? Reconnects deliver a fresh snapshot plus any state transitions missed during the gap, from a 5-minute server-side replay ring buffer. Falls back to Firestore on outage — never an error.",
+      description: "Lose your connection on a flaky train Wi-Fi? Reconnects deliver a fresh snapshot plus any state transitions missed during the gap, from a 5-minute server-side replay ring buffer. Falls back to Firestore on outage, never an error.",
       icon: <Wifi className="w-6 h-6 text-foreground" />,
     },
     {
@@ -116,7 +116,7 @@ const LiveChecks = () => {
     {
       feature: "Sub-second paint from probe → browser",
       exit1: "Under 1s p50",
-      competitors: "30–60s dashboard refresh",
+      competitors: "30 to 60s dashboard refresh",
     },
     {
       feature: "Per-stage DNS / Connect / TLS / TTFB on every probe",
@@ -163,7 +163,7 @@ const LiveChecks = () => {
   const faq = [
     {
       question: "What does \"live\" actually mean here?",
-      answer: "Every other uptime tool we audited (Pingdom, UptimeRobot, Better Stack, Checkly, Hyperping, StatusCake) calls itself real-time, but the dashboard refreshes on a 30–60 second timer and re-renders from a polled API. Exit1's Live Checks stream individual probes from the VPS worker into your browser over a dedicated WebSocket transport. A probe finishing on the wire shows up on your chart in p50 well under a second — there is no polling layer.",
+      answer: "Every other uptime tool we audited (Pingdom, UptimeRobot, Better Stack, Checkly, Hyperping, StatusCake) calls itself real-time, but the dashboard refreshes on a 30 to 60 second timer and re-renders from a polled API. Exit1's Live Checks stream individual probes from the VPS worker into your browser over a dedicated WebSocket transport. A probe finishing on the wire shows up on your chart in p50 well under a second. There is no polling layer.",
     },
     {
       question: "Which check types does the Live page work for?",
@@ -171,11 +171,11 @@ const LiveChecks = () => {
     },
     {
       question: "How does the chart handle a spike I want to investigate later?",
-      answer: "The visible window keeps filling live, but the brush navigator below the main chart shows the entire buffer — you can drag it back to a 24-hour view, drag-zoom into a specific minute, and click the spike to highlight the corresponding row in the raw probe table. Or just export the visible window as CSV/JSON.",
+      answer: "The visible window keeps filling live, but the brush navigator below the main chart shows the entire buffer. You can drag it back to a 24-hour view, drag-zoom into a specific minute, and click the spike to highlight the corresponding row in the raw probe table. Or just export the visible window as CSV/JSON.",
     },
     {
       question: "What happens if my Wi-Fi drops while the Live page is open?",
-      answer: "The server holds a 5-minute replay ring buffer per region. When the socket reconnects, you get a fresh state snapshot plus any state transitions you missed during the gap — filtered to your verified user. If the WebSocket stays down longer, the UI silently falls back to Firestore onSnapshot with an 8-second debounce to prevent flicker, and a banner names the affected region so you know you're in fallback mode.",
+      answer: "The server holds a 5-minute replay ring buffer per region. When the socket reconnects, you get a fresh state snapshot plus any state transitions you missed during the gap, filtered to your verified user. If the WebSocket stays down longer, the UI silently falls back to Firestore onSnapshot with an 8-second debounce to prevent flicker, and a banner names the affected region so you know you're in fallback mode.",
     },
     {
       question: "Can I export the raw probe data for an incident report?",
@@ -183,7 +183,7 @@ const LiveChecks = () => {
     },
     {
       question: "How is this different from real-time monitoring as everyone else describes it?",
-      answer: "Most \"real-time\" features run a 30-second polled check and then auto-refresh a dashboard every 30–60 seconds. That's still 30–60 seconds of UI lag on top of detection lag. Exit1's Live page streams the probe payload itself — about 30 bytes on the wire — so the only lag is the network hop from Frankfurt or Boston to your browser. The chart, the phase breakdown, and the table all update in the same frame.",
+      answer: "Most \"real-time\" features run a 30-second polled check and then auto-refresh a dashboard every 30 to 60 seconds. That's still 30 to 60 seconds of UI lag on top of detection lag. Exit1's Live page streams the probe payload itself (about 30 bytes on the wire), so the only lag is the network hop from Frankfurt or Boston to your browser. The chart, the phase breakdown, and the table all update in the same frame.",
     },
     {
       question: "Does the Live page work on the Free tier?",
@@ -191,7 +191,7 @@ const LiveChecks = () => {
     },
     {
       question: "Will leaving the Live page open all day burn my data plan?",
-      answer: "No. The wire format is roughly 30 bytes per probe. A check running every 15 seconds (the platform floor) is about 7 KB/hour per check — small enough to leave open in a background tab indefinitely. A 30-second app-level keepalive plus protocol-level ping/pong keep the socket honest without adding meaningful overhead.",
+      answer: "No. The wire format is roughly 30 bytes per probe. A check running every 15 seconds (the platform floor) is about 7 KB/hour per check, small enough to leave open in a background tab indefinitely. A 30-second app-level keepalive plus protocol-level ping/pong keep the socket honest without adding meaningful overhead.",
     },
   ];
 
@@ -199,9 +199,9 @@ const LiveChecks = () => {
     architecture:
       "Probes are dispatched on a continuous worker pool with a 500ms dispatcher tick on dedicated VPS nodes in Frankfurt (vps-eu-1) and Boston (vps-us-1). When a probe completes, the result is pushed into a region-local WebSocket gateway (wss://live-eu.exit1.dev/ws, wss://live-us.exit1.dev/ws) and fanned out to subscribed clients filtered by verified Firebase uid. The browser opens one WebSocket per region the user has checks in, capped at 10 concurrent connections. Each region is independent and failure-isolated.",
     performance:
-      "Probe → paint p50 under 1 second. Wire format ~30 bytes per probe (compact float fields: {t, rt, sc?, st, dn?, cn?, tl?, ft?}), ~100 bytes in browser heap. Sub-minute check support (30-second on Nano, 15-second floor on Pro). Hardened DNS stack — c-ares resolver plus a local recursive Unbound cache on the VPS — so DNS phase noise stays out of the chart.",
+      "Probe → paint p50 under 1 second. Wire format ~30 bytes per probe (compact float fields: {t, rt, sc?, st, dn?, cn?, tl?, ft?}), ~100 bytes in browser heap. Sub-minute check support (30-second on Nano, 15-second floor on Pro). Hardened DNS stack (c-ares resolver plus a local recursive Unbound cache on the VPS), so DNS phase noise stays out of the chart.",
     api:
-      "Live Checks is a frontend feature on top of the same Firebase ID token bridge that backs the rest of the app — no new SDK. For programmatic export, the Public API (every plan, with the checks:read scope) exposes /v1/checks/{id}/history and /v1/checks/{id}/stats for the same data the Live page renders, and the exit1-mcp server gives AI assistants the same windows.",
+      "Live Checks is a frontend feature on top of the same Firebase ID token bridge that backs the rest of the app, with no new SDK. For programmatic export, the Public API (every plan, with the checks:read scope) exposes /v1/checks/{id}/history and /v1/checks/{id}/stats for the same data the Live page renders, and the exit1-mcp server gives AI assistants the same windows.",
   };
 
   const relatedFeatures = [
@@ -215,7 +215,7 @@ const LiveChecks = () => {
     {
       title: "Logs",
       description:
-        "Search and filter the full historical log behind every check — BigQuery-backed and exportable as CSV.",
+        "Search and filter the full historical log behind every check, BigQuery-backed and exportable as CSV.",
       href: "/logs",
       icon: <Code className="w-6 h-6 text-foreground" />,
     },
@@ -229,7 +229,7 @@ const LiveChecks = () => {
     {
       title: "SSL Monitoring",
       description:
-        "Every HTTPS probe on the Live page also validates the certificate — issuer, subject, days-until-expiry.",
+        "Every HTTPS probe on the Live page also validates the certificate: issuer, subject, days-until-expiry.",
       href: "/ssl-monitoring",
       icon: <Shield className="w-6 h-6 text-foreground" />,
     },
@@ -289,13 +289,13 @@ const LiveChecks = () => {
 
       <ProductPage
         title="Live monitoring that actually streams"
-        subtitle="Probes paint in your browser the moment they finish — not on the next 30-second refresh."
-        description="Most uptime tools call themselves real-time, then refresh a dashboard every 30–60 seconds. Live Checks streams each probe over a dedicated WebSocket: canvas chart, per-stage DNS / Connect / TLS / TTFB phases, drag-to-zoom, bidirectional probe selection, CSV + JSON export."
+        subtitle="Probes paint in your browser the moment they finish, not on the next 30-second refresh."
+        description="Most uptime tools call themselves real-time, then refresh a dashboard every 30 to 60 seconds. Live Checks streams each probe over a dedicated WebSocket: canvas chart, per-stage DNS / Connect / TLS / TTFB phases, drag-to-zoom, bidirectional probe selection, CSV + JSON export."
         features={features}
         ctaText="Open the Live Page"
         ctaHref="https://app.exit1.dev/"
-        seoTitle="Live Website Monitoring — Streamed Probes, Sub-Second Charts | exit1.dev"
-        seoDescription="Live website monitoring that actually streams. Watch HTTP probes paint in your browser the moment they finish — over a dedicated WebSocket, not a 30-second polling refresh."
+        seoTitle="Live Website Monitoring: Streamed Probes, Sub-Second Charts | exit1.dev"
+        seoDescription="Live website monitoring that actually streams. Watch HTTP probes paint in your browser the moment they finish, over a dedicated WebSocket, not a 30-second polling refresh."
         comparisonTable={comparisonTable}
         faq={faq}
         technicalDetails={technicalDetails}

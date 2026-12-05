@@ -17,7 +17,7 @@ import { AiLanding } from "./AiLanding";
 export const metadata: Metadata = {
   title: "Paste one prompt, get synthetic monitoring",
   description:
-    "Paste one prompt into Claude Code, Cursor or Codex. Your agent reads the repo and sets the synthetic monitoring up — HTTP checks with body assertions, TCP, SSL expiry, cron heartbeats. 50 monitors free, no card.",
+    "Paste one prompt into Claude Code, Cursor or Codex. Your agent reads the repo and sets the synthetic monitoring up: HTTP checks with body assertions, TCP, SSL expiry, cron heartbeats. 50 monitors free, no card.",
   robots: { index: false, follow: true },
 };
 

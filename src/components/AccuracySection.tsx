@@ -45,7 +45,7 @@ export default function AccuracySection() {
               </div>
               <div className="flex items-start gap-3 justify-center">
                 <div className="w-1.5 h-1.5 bg-primary-fill rounded-full mt-2 flex-shrink-0"></div>
-                <p className="text-muted-foreground">Zero-config monitoring — no agents, tags, or complex setup required. Deploy it faster than you can explain another vendor&apos;s pricing bundle.</p>
+                <p className="text-muted-foreground">Zero-config monitoring: no agents, tags, or complex setup required. Deploy it faster than you can explain another vendor&apos;s pricing bundle.</p>
               </div>
             </div>
 

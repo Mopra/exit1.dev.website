@@ -48,8 +48,8 @@ export function UptimeHeartbeat({
           }
           const tip =
             d.status === "unknown"
-              ? `${formatDay(d.day)} — no data`
-              : `${formatDay(d.day)} — ${d.uptimePercentage != null ? d.uptimePercentage.toFixed(2) : "?"}% uptime · ${d.totalChecks} checks`;
+              ? `${formatDay(d.day)}: no data`
+              : `${formatDay(d.day)}: ${d.uptimePercentage != null ? d.uptimePercentage.toFixed(2) : "?"}% uptime · ${d.totalChecks} checks`;
           return (
             <div
               key={d.day}

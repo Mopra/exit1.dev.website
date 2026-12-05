@@ -3,7 +3,7 @@ title: "How to Check When a Domain Expires: 3 Free Methods"
 author: "Exit1 Team"
 date: "2026-03-11"
 category: "domain-intelligence"
-excerpt: "Find out when any domain expires using free tools. Three methods to check domain expiration dates, registrar info, and nameservers — no signup required."
+excerpt: "Find out when any domain expires using free tools. Three methods to check domain expiration dates, registrar info, and nameservers, with no signup required."
 readTime: "6 min read"
 metaDescription: "How to check when a domain expires: 3 free methods to find domain expiration dates, registrar details, and nameservers. Includes free domain checker tool."
 ---

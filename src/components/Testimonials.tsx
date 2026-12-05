@@ -25,7 +25,7 @@ const TESTIMONIALS: Testimonial[] = [
   },
   {
     quote:
-      'The support at exit1.dev is absolutely absurd—I’ve never felt so backed by a tool, and the product itself is fabulous, delivering 10x the performance of our old stack at a mere fraction of the cost.',
+      'The support at exit1.dev is absolutely absurd. I’ve never felt so backed by a tool, and the product itself is fabulous, delivering 10x the performance of our old stack at a mere fraction of the cost.',
     name: 'Nicholas Schibuola',
     avatar: '/testimonials/Kerners Nicholas Schibuola.jpeg',
     company: 'Kerners',

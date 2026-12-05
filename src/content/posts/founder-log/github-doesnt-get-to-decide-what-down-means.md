@@ -2,7 +2,7 @@
 title: "GitHub Doesn't Get To Decide What 'Down' Means"
 author: "Morten Pradsgaard"
 category: "founder-log"
-excerpt: "GitHub has had three months of corrupted merges, broken search, and auth outages — and the status page is still mostly green. That's not because the platform is healthy. It's because GitHub gets to define the word 'down,' and they've defined it generously."
+excerpt: "GitHub has had three months of corrupted merges, broken search, and auth outages, and the status page is still mostly green. That's not because the platform is healthy. It's because GitHub gets to define the word 'down,' and they've defined it generously."
 date: "2026-05-01"
 metaDescription: "GitHub's recent outages, the status page math that hides them, and why the company running the service should never be the one grading its own uptime."
 ---

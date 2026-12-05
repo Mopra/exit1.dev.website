@@ -8,7 +8,7 @@ import {
 } from "@/lib/publicMonitors";
 
 export const runtime = "nodejs";
-export const alt = "Live status & uptime — exit1.dev";
+export const alt = "Live status & uptime | exit1.dev";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

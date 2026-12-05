@@ -18,17 +18,17 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: "Maintenance Mode — Suppress Alerts During Planned Downtime",
+  title: "Maintenance Mode: Suppress Alerts During Planned Downtime",
   description: "Schedule maintenance windows to suppress alerts and protect uptime stats during planned deployments. Immediate, scheduled, and recurring windows. No false alarms, no polluted uptime data.",
   keywords: "maintenance mode, maintenance window, suppress alerts, planned downtime, uptime monitoring, scheduled maintenance, recurring maintenance, alert suppression",
   openGraph: {
-    title: "Maintenance Mode — Suppress Alerts During Planned Downtime | exit1.dev",
+    title: "Maintenance Mode: Suppress Alerts During Planned Downtime | exit1.dev",
     description: "Schedule maintenance windows to suppress alerts and protect uptime stats during planned deployments. Immediate, scheduled, and recurring windows. No false alarms, no polluted uptime data.",
     type: "website",
     url: "https://exit1.dev/maintenance-mode",
   },
   twitter: {
-    title: "Maintenance Mode — Suppress Alerts During Planned Downtime | exit1.dev",
+    title: "Maintenance Mode: Suppress Alerts During Planned Downtime | exit1.dev",
     description: "Schedule maintenance windows to suppress alerts and protect uptime stats during planned deployments. No false alarms, no polluted uptime data.",
     card: "summary_large_image",
   },
@@ -41,7 +41,7 @@ const MaintenanceModePage = () => {
   const features = [
     {
       title: "Immediate Maintenance",
-      description: "Enter maintenance right now with a single click. Pick a duration — 5 minutes, 15 minutes, 30 minutes, or 1 hour — and get to work without worrying about alerts.",
+      description: "Enter maintenance right now with a single click. Pick a duration (5 minutes, 15 minutes, 30 minutes, or 1 hour) and get to work without worrying about alerts.",
       icon: <Wrench className="w-6 h-6 text-foreground" />,
     },
     {
@@ -61,7 +61,7 @@ const MaintenanceModePage = () => {
     },
     {
       title: "Alert Suppression",
-      description: "All alerts are suppressed during maintenance — email, webhook, SMS, SSL, and domain expiry. No false alarms. No 3 AM wake-up calls for planned work.",
+      description: "All alerts are suppressed during maintenance: email, webhook, SMS, SSL, and domain expiry. No false alarms. No 3 AM wake-up calls for planned work.",
       icon: <BellOff className="w-6 h-6 text-foreground" />,
     },
     {
@@ -127,7 +127,7 @@ const MaintenanceModePage = () => {
   const faq = [
     {
       question: "What happens to my checks during maintenance?",
-      answer: "Checks keep running normally — response times and status codes are still recorded. The difference is that alerts are suppressed, status transitions are frozen, and planned downtime doesn't count against your uptime percentage. You get full data for debugging without the noise.",
+      answer: "Checks keep running normally: response times and status codes are still recorded. The difference is that alerts are suppressed, status transitions are frozen, and planned downtime doesn't count against your uptime percentage. You get full data for debugging without the noise.",
     },
     {
       question: "How do I enter maintenance mode?",
@@ -139,7 +139,7 @@ const MaintenanceModePage = () => {
     },
     {
       question: "Does maintenance mode affect my uptime percentage?",
-      answer: "No. Maintenance periods count as uptime in all calculations. Planned maintenance is a good operational practice — it shouldn't penalize your uptime stats.",
+      answer: "No. Maintenance periods count as uptime in all calculations. Planned maintenance is a good operational practice. It shouldn't penalize your uptime stats.",
     },
     {
       question: "What happens when a maintenance window ends?",
@@ -248,11 +248,11 @@ const MaintenanceModePage = () => {
       <ProductPage
         title="Maintenance Mode"
         subtitle="Deploy without the 3 AM wake-up call"
-        description="Suppress alerts and protect uptime stats during planned maintenance. Checks keep running, data keeps flowing, but your phone stays silent. Immediate, scheduled, or recurring — you choose."
+        description="Suppress alerts and protect uptime stats during planned maintenance. Checks keep running, data keeps flowing, but your phone stays silent. Immediate, scheduled, or recurring: you choose."
         features={features}
         ctaText="Start Using Maintenance Mode"
         ctaHref="https://app.exit1.dev/"
-        seoTitle="Maintenance Mode — Suppress Alerts During Planned Downtime | exit1.dev"
+        seoTitle="Maintenance Mode: Suppress Alerts During Planned Downtime | exit1.dev"
         seoDescription="Schedule maintenance windows to suppress alerts and protect uptime stats during planned deployments. No false alarms, no polluted uptime data."
         comparisonTable={comparisonTable}
         faq={faq}

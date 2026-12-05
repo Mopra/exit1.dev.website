@@ -40,7 +40,7 @@ const Analytics = () => {
   const features = [
     {
       title: "Dashboards That Matter",
-      description: "Cut the fluff—real metrics on uptime, speed, errors. No vanity stats.",
+      description: "Cut the fluff: real metrics on uptime, speed, errors. No vanity stats.",
       icon: <BarChart3 className="w-6 h-6 text-foreground" />
     },
     {
@@ -50,7 +50,7 @@ const Analytics = () => {
     },
     {
       title: "Live Numbers",
-      description: "Response times, uptime now—not yesterday's news.",
+      description: "Response times, uptime now, not yesterday's news.",
       icon: <Activity className="w-6 h-6 text-foreground" />
     },
     {
@@ -60,7 +60,7 @@ const Analytics = () => {
     },
     {
       title: "Export Everything",
-      description: "Grab your data in CSV, JSON—own it, don't rent it.",
+      description: "Grab your data in CSV, JSON. Own it, don't rent it.",
       icon: <Download className="w-6 h-6 text-foreground" />
     },
     {

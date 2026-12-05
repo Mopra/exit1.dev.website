@@ -44,7 +44,7 @@ const Badges = () => {
   const features = [
     {
       title: "Status Badges",
-      description: "Show real-time up/down status for any monitored service. Green for online, red for offline, amber for maintenance — updates automatically.",
+      description: "Show real-time up/down status for any monitored service. Green for online, red for offline, amber for maintenance. It updates automatically.",
       icon: <BadgeCheck className="w-6 h-6 text-foreground" />
     },
     {
@@ -156,18 +156,18 @@ const Badges = () => {
     },
     {
       question: "Can I remove the exit1.dev branding?",
-      answer: "Yes — users on any paid plan (Indie, Nano, Pro) can toggle branding off in the dashboard. Free plan badges include a small exit1.dev footer."
+      answer: "Yes. Users on any paid plan (Indie, Nano, Pro) can toggle branding off in the dashboard. Free plan badges include a small exit1.dev footer."
     },
     {
       question: "What happens if my check is paused or deleted?",
-      answer: "Paused checks show a gray badge. If a check is deleted, the badge displays an 'unknown' state with a gray color. The badge endpoint never returns an error — it always renders a valid SVG."
+      answer: "Paused checks show a gray badge. If a check is deleted, the badge displays an 'unknown' state with a gray color. The badge endpoint never returns an error. It always renders a valid SVG."
     }
   ];
 
   const technicalDetails = {
     architecture: "Badges are rendered as inline SVGs by a dedicated Cloud Function. The endpoint reads check status from Firestore and uptime data from BigQuery daily summaries, then generates a crisp SVG with gradient styling.",
     performance: "Responses are cached with 5-minute TTL (Cache-Control: public, max-age=300). Error states cache for 1 minute. Rate limited to 60 requests per minute per IP. SVGs are typically under 2KB.",
-    api: "GET /v1/badge/{checkId}?type=status|uptime|response&branding=true|false — returns image/svg+xml. Available embed formats: script tag (auto-injects img), raw HTML img tag, and Markdown image syntax."
+    api: "GET /v1/badge/{checkId}?type=status|uptime|response&branding=true|false returns image/svg+xml. Available embed formats: script tag (auto-injects img), raw HTML img tag, and Markdown image syntax."
   };
 
   const relatedFeatures = [
@@ -249,7 +249,7 @@ const Badges = () => {
       <ProductPage
         title="Show Your Uptime Everywhere"
         subtitle="Embeddable status badges"
-        description="Drop real-time status, uptime percentage, and response time badges into your README, docs, or website. SVG badges that update automatically — no maintenance required."
+        description="Drop real-time status, uptime percentage, and response time badges into your README, docs, or website. SVG badges that update automatically, with no maintenance required."
         heroExtra={
           <PageSection className="py-16">
             <SectionContent size="md">

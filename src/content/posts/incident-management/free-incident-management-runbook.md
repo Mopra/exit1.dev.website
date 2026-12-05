@@ -2,7 +2,7 @@
 title: "The Free Incident Management Runbook Your Team Will Actually Use"
 author: "Morten Pradsgaard"
 category: "incident"
-excerpt: "Roles, triggers, the first fifteen minutes, and the evidence trail — a complete incident management practice built on free tooling."
+excerpt: "Roles, triggers, the first fifteen minutes, and the evidence trail: a complete incident management practice built on free tooling."
 date: "2025-09-10"
 readTime: "8 min read"
 seoTitle: "Free Incident Management Runbook, Roles & Toolkit"

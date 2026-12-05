@@ -23,7 +23,7 @@ const FEED: Notif[] = [
   {
     app: 'Messages',
     sender: 'exit1.dev',
-    body: 'api.acme.com is DOWN — HTTP 500',
+    body: 'api.acme.com is DOWN: HTTP 500',
     time: 'now',
     tileColor: '#34C759',
     status: 'down',
@@ -31,7 +31,7 @@ const FEED: Notif[] = [
   {
     app: 'Slack',
     sender: '#alerts',
-    body: 'cdn.acme.com slow — 1,240ms response',
+    body: 'cdn.acme.com slow: 1,240ms response',
     time: 'now',
     tileColor: '#4A154B',
     status: 'warn',
@@ -40,7 +40,7 @@ const FEED: Notif[] = [
   {
     app: 'Discord',
     sender: 'exit1 · #monitoring',
-    body: 'api.acme.com recovered — down 3m 12s',
+    body: 'api.acme.com recovered, down 3m 12s',
     time: 'now',
     tileColor: '#5865F2',
     status: 'up',

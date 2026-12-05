@@ -41,7 +41,7 @@ const LINES: DemoLine[] = [
   { kind: "check", text: "acme.com", detail: "SSL + domain expiry" },
   { kind: "check", text: "nightly-billing", detail: "heartbeat" },
   { kind: "done", text: "Created 6 checks · alerts to you@acme.com and #ops" },
-  { kind: "done", text: "Test alert sent — confirm it arrived." },
+  { kind: "done", text: "Test alert sent. Confirm it arrived." },
 ];
 
 // Must stay above FADE_MS below, or more than one line is mid-fade at a time and

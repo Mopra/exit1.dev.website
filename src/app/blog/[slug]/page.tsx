@@ -327,7 +327,7 @@ export default async function BlogPostPage({
                           About the author
                         </div>
                         <p className="text-base sm:text-lg text-foreground/70 leading-relaxed">
-                          <strong className="text-foreground">Morten Pradsgaard</strong> is the founder of <strong className="text-foreground">exit1.dev</strong> — the free uptime monitor for people who actually ship. He writes no-bullshit guides on monitoring, reliability, and building software that doesn&apos;t crumble under pressure.
+                          <strong className="text-foreground">Morten Pradsgaard</strong> is the founder of <strong className="text-foreground">exit1.dev</strong>, the free uptime monitor for people who actually ship. He writes no-bullshit guides on monitoring, reliability, and building software that doesn&apos;t crumble under pressure.
                         </p>
                         <Link
                           href="/about"

@@ -5,11 +5,11 @@ import type { Metadata } from 'next';
 // inherited the root layout's title and description verbatim.
 export const metadata: Metadata = {
   // `absolute` — brand already in the title, no template suffix wanted.
-  title: { absolute: 'Contact exit1.dev — Support, Feedback & Questions' },
+  title: { absolute: 'Contact exit1.dev: Support, Feedback & Questions' },
   description:
     'Get in touch with exit1.dev. Reach the founder directly by email, join the Discord community for fast help, or open an issue on GitHub. Real answers from the person who builds the product.',
   openGraph: {
-    title: 'Contact exit1.dev — Support, Feedback & Questions',
+    title: 'Contact exit1.dev: Support, Feedback & Questions',
     description:
       'Reach the founder directly by email, join the Discord community, or open an issue on GitHub.',
     type: 'website',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Contact exit1.dev — Support, Feedback & Questions',
+    title: 'Contact exit1.dev: Support, Feedback & Questions',
     description:
       'Reach the founder directly by email, join the Discord community, or open an issue on GitHub.',
   },

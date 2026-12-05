@@ -25,7 +25,7 @@ export type StatusBrandNote = {
 export const statusBrandNotes: Record<string, StatusBrandNote> = {
   "ahrefs.com": {
     whatItIs:
-      "Ahrefs is an SEO platform used by marketers and agencies for backlink analysis, keyword research, rank tracking, and site audits. Because so many workflows depend on it daily — client reports, keyword pulls, scheduled crawls — even a short outage gets noticed fast.",
+      "Ahrefs is an SEO platform used by marketers and agencies for backlink analysis, keyword research, rank tracking, and site audits. Because so many workflows depend on it daily (client reports, keyword pulls, scheduled crawls), even a short outage gets noticed fast.",
     downSymptoms:
       "When Ahrefs has problems, the dashboard at app.ahrefs.com typically hangs or fails to load, Site Explorer and Keywords Explorer reports stall, scheduled Site Audit crawls fail, and the Ahrefs API starts returning errors or timeouts. Login loops are also common during partial outages.",
     noOfficialStatusNote:
@@ -43,7 +43,7 @@ export const statusBrandNotes: Record<string, StatusBrandNote> = {
   },
   "anthropic.com": {
     whatItIs:
-      "Anthropic is the AI company behind Claude, the Claude API, and Claude Code. This page tracks anthropic.com itself — the main website. Note that the Claude app and API can have incidents independently of the website (and vice versa).",
+      "Anthropic is the AI company behind Claude, the Claude API, and Claude Code. This page tracks anthropic.com itself, the main website. Note that the Claude app and API can have incidents independently of the website (and vice versa).",
     downSymptoms:
       "Problems on Anthropic's side typically show up as the website failing to load, Claude conversations erroring or hanging mid-response, elevated error rates on the Claude API, or degraded model availability for specific models.",
     officialStatus: {

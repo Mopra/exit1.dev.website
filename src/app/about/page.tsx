@@ -95,7 +95,7 @@ export default function AboutPage() {
                   <div className="mb-12">
                     <h2 className="text-xl sm:text-2xl font-semibold mb-4">Why it&apos;s free</h2>
                     <p className="text-base sm:text-lg text-foreground/70 mb-4">
-                      We run a lean, boring stack and don&apos;t sell your data. No dark patterns, no tricks. Abuse is blocked; everyone else rides free. If there&apos;s ever a tip jar, toss a coin if you feel like it — <strong>monitoring stays free</strong>.
+                      We run a lean, boring stack and don&apos;t sell your data. No dark patterns, no tricks. Abuse is blocked; everyone else rides free. If there&apos;s ever a tip jar, toss a coin if you feel like it. <strong>Monitoring stays free</strong>.
                     </p>
                   </div>
 
@@ -134,7 +134,7 @@ export default function AboutPage() {
                           CTO, software architect, and the person responsible when things break. I&apos;ve led teams, shipped products, and cleaned up more &quot;clever&quot; over-engineering than I care to remember. I prefer clarity over ceremony, shipping over showmanship, and reliability over resume-driven design.
                         </p>
                         <p className="text-base sm:text-lg text-foreground/70 leading-relaxed">
-                          When I write on the <strong>Blog</strong>, it&apos;s not to chase keywords — it&apos;s to share what works: how to monitor properly, comparisons with the usual suspects, and pragmatic takes on AI/automation in monitoring. <strong>Expect straight talk, not marketing fog.</strong>
+                          When I write on the <strong>Blog</strong>, it&apos;s not to chase keywords. It&apos;s to share what works: how to monitor properly, comparisons with the usual suspects, and pragmatic takes on AI/automation in monitoring. <strong>Expect straight talk, not marketing fog.</strong>
                         </p>
                       </CardContent>
                     </InsetCard>
@@ -162,7 +162,7 @@ export default function AboutPage() {
                   <div className="mb-12">
                     <h2 className="text-xl sm:text-2xl font-semibold mb-4">Talk To Me</h2>
                     <p className="text-base sm:text-lg text-foreground/70 mb-4">
-                      Have a feature request, integration idea, or gripe? Great — <strong>I want the tough feedback</strong>.
+                      Have a feature request, integration idea, or gripe? Great. <strong>I want the tough feedback</strong>.
                     </p>
                     <ul className="space-y-2 text-base sm:text-lg text-foreground/70">
                       <li>Email: {email && (

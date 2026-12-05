@@ -56,7 +56,7 @@ export function Speed() {
             <Reveal delay={0.1}>
               <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
                 Most tools check once a minute. exit1 goes down to{' '}
-                <span className="font-medium text-primary">every 15 seconds</span> — so
+                <span className="font-medium text-primary">every 15 seconds</span>, so
                 you catch incidents up to four times sooner, with four times the detail
                 in every chart.
               </p>

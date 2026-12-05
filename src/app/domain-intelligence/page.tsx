@@ -256,7 +256,7 @@ const DomainIntelligence = () => {
         relatedFeatures={relatedFeatures}
         nanoUpgrade={{
           title: "Domain Intelligence is a Nano Feature",
-          description: "Get automatic domain expiration monitoring, smart alerts, and renewal detection starting with Nano — $7/month (annual) or $9/month (monthly). Included on Pro too."
+          description: "Get automatic domain expiration monitoring, smart alerts, and renewal detection starting with Nano: $7/month (annual) or $9/month (monthly). Included on Pro too."
         }}
       />
     </>

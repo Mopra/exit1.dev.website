@@ -2,7 +2,7 @@
 title: "Cronjob Monitoring Playbook: Free Scheduled Task Observability"
 author: "Morten Pradsgaard"
 category: "cronjob-monitoring"
-excerpt: "The complete free playbook for cron jobs, serverless schedules, and background workers — heartbeats, payload assertions, the metrics that predict failure, and retry verification."
+excerpt: "The complete free playbook for cron jobs, serverless schedules, and background workers: heartbeats, payload assertions, the metrics that predict failure, and retry verification."
 date: "2025-09-14"
 readTime: "10 min read"
 seoTitle: "Cronjob Monitoring: Free Scheduled Task Playbook"

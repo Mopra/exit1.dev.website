@@ -5,9 +5,9 @@ author: "Morten Pradsgaard"
 date: "2025-03-03"
 updated: "2026-08-28"
 category: "monitoring"
-excerpt: "Free vs paid uptime monitoring, with real ROI math, a decision framework, and the exact triggers that justify upgrading—so you never overpay."
+excerpt: "Free vs paid uptime monitoring, with real ROI math, a decision framework, and the exact triggers that justify upgrading, so you never overpay."
 readTime: "10 min read"
-metaDescription: "Free vs paid uptime monitoring: ROI math, a decision matrix, and the exact triggers for when to upgrade—so you stay covered without overpaying."
+metaDescription: "Free vs paid uptime monitoring: ROI math, a decision matrix, and the exact triggers for when to upgrade, so you stay covered without overpaying."
 ---
 
 # Free Uptime Monitor vs Paid Suites: Spend Where It Matters

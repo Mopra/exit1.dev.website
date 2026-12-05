@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     "Real-time status and 90-day uptime history for popular websites and APIs, monitored continuously by exit1.dev. Search and check if a site is down right now.",
   alternates: { canonical: "https://exit1.dev/status" },
   openGraph: {
-    title: "Live Status & Uptime of Popular Sites — exit1.dev",
+    title: "Live Status & Uptime of Popular Sites | exit1.dev",
     description:
       "Real-time status and 90-day uptime history for popular websites and APIs, monitored by exit1.dev.",
     type: "website",
@@ -67,7 +67,7 @@ export default async function StatusHubPage() {
               </h1>
               <p className="text-xl sm:text-2xl text-foreground/70 leading-relaxed">
                 Real-time status and 90-day uptime history for {total > 0 ? total : "hundreds of"} popular
-                sites and APIs — monitored continuously by exit1.dev.
+                sites and APIs, monitored continuously by exit1.dev.
               </p>
               <p className="mt-6 text-base text-foreground/60">
                 Want this for your own site?{" "}
@@ -118,7 +118,7 @@ export default async function StatusHubPage() {
                   <p className="text-sm leading-relaxed text-foreground/70">
                     Pick any site or API above to see whether it&apos;s down right now, its live
                     uptime percentage, average response time and a 90-day outage history. Every
-                    figure is an independent, third-party measurement — exit1.dev probes each
+                    figure is an independent, third-party measurement: exit1.dev probes each
                     target continuously from multiple regions, so the numbers aren&apos;t
                     self-reported by the services themselves.
                   </p>
@@ -126,8 +126,8 @@ export default async function StatusHubPage() {
                     Want this for your own website or API?{" "}
                     <Link href={buildSignupUrl({ campaign: "status_index", medium: "status_about" })} className="font-medium text-foreground hover:underline interactive">
                       Start monitoring free
-                    </Link>{" "}
-                    — 5-minute checks, instant alerts and a public{" "}
+                    </Link>
+                    : 5-minute checks, instant alerts and a public{" "}
                     <Link href="/status-pages" className="font-medium text-foreground hover:underline interactive">
                       status page
                     </Link>{" "}

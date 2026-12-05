@@ -122,7 +122,7 @@ const WebSocketMonitoring = () => {
   const faq = [
     {
       question: "What is WebSocket monitoring?",
-      answer: "WebSocket monitoring tests your WS and WSS endpoints by performing a full WebSocket handshake — the HTTP upgrade request followed by the protocol switch to WebSocket. If the handshake completes successfully, the endpoint is up. If it fails or times out, you get alerted. This catches issues that regular HTTP checks would miss."
+      answer: "WebSocket monitoring tests your WS and WSS endpoints by performing a full WebSocket handshake: the HTTP upgrade request followed by the protocol switch to WebSocket. If the handshake completes successfully, the endpoint is up. If it fails or times out, you get alerted. This catches issues that regular HTTP checks would miss."
     },
     {
       question: "Is WebSocket monitoring included in the free tier?",
@@ -138,7 +138,7 @@ const WebSocketMonitoring = () => {
     },
     {
       question: "How is WebSocket monitoring different from HTTP monitoring?",
-      answer: "HTTP checks request a page and validate the response. WebSocket checks perform the HTTP upgrade handshake that switches the connection from HTTP to the WebSocket protocol. A server might respond to regular HTTP requests just fine but fail to accept WebSocket upgrades — WebSocket checks catch exactly that failure mode."
+      answer: "HTTP checks request a page and validate the response. WebSocket checks perform the HTTP upgrade handshake that switches the connection from HTTP to the WebSocket protocol. A server might respond to regular HTTP requests just fine but fail to accept WebSocket upgrades. WebSocket checks catch exactly that failure mode."
     },
     {
       question: "What metrics do WebSocket checks provide?",

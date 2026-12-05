@@ -56,31 +56,31 @@ const TIERS: Tier[] = [
     index: '01',
     tier: 'Indie',
     plan: 'indie',
-    cumulative: 'Everything in Free, plus —',
+    cumulative: 'Everything in Free, plus:',
     personaLabel:
       'Solo makers and indie hackers whose work is now something other people see',
-    who: 'For the solo maker, indie hacker, or freelancer running things that people actually depend on. Free already gives you fifty monitors and an API key, so this is not about running out of room — it is about resolution and presentation. You want to know in a minute rather than five, and when a client or a user lands on your status page, you want it to carry your name rather than ours.',
+    who: 'For the solo maker, indie hacker, or freelancer running things that people actually depend on. Free already gives you fifty monitors and an API key, so this is not about running out of room. It is about resolution and presentation. You want to know in a minute rather than five, and when a client or a user lands on your status page, you want it to carry your name rather than ours.',
     outgrownLabel: 'You have outgrown Free when',
     outgrownSignals: [
-      'Five-minute checks are too slow — a short blip can start and finish before your monitor ever looks.',
+      'Five-minute checks are too slow: a short blip can start and finish before your monitor ever looks.',
       'Someone other than you is reading your status page, and it still shows exit1 branding.',
       'Sixty days of history is starting to fall short of the question you are being asked.',
       'You caught an outage from a customer message instead of an alert.',
     ],
     headline: 'When five minutes is long enough to miss it.',
     story:
-      'On Free, a check runs every five minutes — which means a two-minute outage can begin and end without your monitor ever noticing. Indie drops that to one minute, so a short blip surfaces as a real event instead of vanishing between polls. It also hands you the status page builder: your logo, your colours, your layout, with the exit1.dev badge gone. The page a client opens stops looking borrowed.',
+      'On Free, a check runs every five minutes, which means a two-minute outage can begin and end without your monitor ever noticing. Indie drops that to one minute, so a short blip surfaces as a real event instead of vanishing between polls. It also hands you the status page builder: your logo, your colours, your layout, with the exit1.dev badge gone. The page a client opens stops looking borrowed.',
     solvesLabel: 'How Indie fixes it',
     solves: [
       {
         pain: 'Outages that vanish between checks',
         solvedBy:
-          '1-minute checks — five times the resolution of Free, enough to catch the short ones.',
+          '1-minute checks: five times the resolution of Free, enough to catch the short ones.',
       },
       {
         pain: 'A status page that looks borrowed',
         solvedBy:
-          'The full status page builder on your page — your logo, colours and layout, with the exit1.dev badge removed.',
+          'The full status page builder on your page: your logo, colours and layout, with the exit1.dev badge removed.',
       },
       {
         pain: 'Fifty monitors starting to feel like a ceiling',
@@ -104,14 +104,14 @@ const TIERS: Tier[] = [
     index: '02',
     tier: 'Nano',
     plan: 'nano',
-    cumulative: 'Everything in Indie, plus —',
+    cumulative: 'Everything in Indie, plus:',
     personaLabel:
       'Small teams running production, and freelancers with a real roster of clients',
     who: 'For the small team running something in production, and the freelancer whose client list has become a fleet. Nano is where monitoring stops being a personal habit and starts being infrastructure: half-minute resolution, a page per client, domains watched alongside uptime, and a full year of history to answer questions from last quarter.',
     outgrownLabel: 'You have outgrown Indie when',
     outgrownSignals: [
       'A minute is still long enough to miss the failures you care about.',
-      'One status page is not enough — different clients or services need their own.',
+      'One status page is not enough: different clients or services need their own.',
       'You once renewed a domain late, or nearly did, and the registrar’s reminder got lost with everything else in your inbox.',
       'You ship planned work and want to stop the alerts firing during a deploy window.',
       'Your users are concentrated in one region and you want checks to run from there, not wherever they land.',
@@ -129,22 +129,22 @@ const TIERS: Tier[] = [
       {
         pain: 'One page for many clients',
         solvedBy:
-          'Up to 5 branded status pages — one per client, each with their own look.',
+          'Up to 5 branded status pages, one per client, each with their own look.',
       },
       {
         pain: 'A domain that quietly lapses',
         solvedBy:
-          'Domain Intelligence tracks WHOIS/DNS expiry alongside your uptime and warns you before a domain runs out — the renewal stops depending on memory.',
+          'Domain Intelligence tracks WHOIS/DNS expiry alongside your uptime and warns you before a domain runs out, so the renewal stops depending on memory.',
       },
       {
         pain: 'Deploys that page the whole channel',
         solvedBy:
-          'Maintenance mode — instant, scheduled, or recurring windows that suppress alerts during planned work.',
+          'Maintenance mode: instant, scheduled, or recurring windows that suppress alerts during planned work.',
       },
       {
         pain: 'Checks running from the wrong side of the world',
         solvedBy:
-          'Region choice — pin checks to the US, EU, or Asia. Plus 10 API keys, 10 webhooks, and a full year of retention.',
+          'Region choice: pin checks to the US, EU, or Asia. Plus 10 API keys, 10 webhooks, and a full year of retention.',
       },
     ],
     signatureValue:
@@ -158,13 +158,13 @@ const TIERS: Tier[] = [
     index: '03',
     tier: 'Pro',
     plan: 'pro',
-    cumulative: 'Everything in Nano, plus —',
+    cumulative: 'Everything in Nano, plus:',
     focal: true,
     personaLabel: 'Teams with paying users, someone on call, and a fleet to cover',
-    who: 'For product teams, startups, SaaS companies, agencies, and MSPs — anywhere the site going down means paying users notice first, and where uptime is part of what you deliver. Monitoring is no longer one person’s browser tab: a few people share responsibility, someone is on call, and a failure at 3am has to reach a human.',
+    who: 'For product teams, startups, SaaS companies, agencies, and MSPs: anywhere the site going down means paying users notice first, and where uptime is part of what you deliver. Monitoring is no longer one person’s browser tab: a few people share responsibility, someone is on call, and a failure at 3am has to reach a human.',
     outgrownLabel: 'You have outgrown Nano when',
     outgrownSignals: [
-      'An email alert isn’t enough anymore — you need a text or a Slack ping to reach whoever is on call.',
+      'An email alert isn’t enough anymore. You need a text or a Slack ping to reach whoever is on call.',
       'Thirty seconds is still slower than your error budget tolerates.',
       'You’re hand-rolling webhook glue to get alerts into Slack, Discord, or Teams, when those channels could just be native.',
       'A client or auditor has asked you to prove uptime from more than a year ago.',
@@ -172,7 +172,7 @@ const TIERS: Tier[] = [
     ],
     headline: 'When an outage has to wake someone, not just fill an inbox.',
     story:
-      'On the smaller plans, a failed check at 3am is an email read at 9am — and your incident channel hears nothing. On Pro, the same failure is a text on the on-call phone and a ping in your Slack channel as soon as the next fifteen-second check confirms it, so someone is on it before the support queue moves. Afterward you pull the full timeline from three years of retained logs to write the postmortem, and your REST keys and MCP connection mean the next question — “what broke last night?” — gets answered straight from your editor.',
+      'On the smaller plans, a failed check at 3am is an email read at 9am, and your incident channel hears nothing. On Pro, the same failure is a text on the on-call phone and a ping in your Slack channel as soon as the next fifteen-second check confirms it, so someone is on it before the support queue moves. Afterward you pull the full timeline from three years of retained logs to write the postmortem, and your REST keys and MCP connection mean the next question, “what broke last night?”, gets answered straight from your editor.',
     solvesLabel: 'How Pro fixes it',
     solves: [
       {
@@ -183,7 +183,7 @@ const TIERS: Tier[] = [
       {
         pain: 'Thirty seconds is still too slow',
         solvedBy:
-          '15-second checks — the fastest interval exit1 runs — across up to 1,000 monitors.',
+          '15-second checks, the fastest interval exit1 runs, across up to 1,000 monitors.',
       },
       {
         pain: 'Proof of uptime that expires before the contract',
@@ -243,8 +243,8 @@ export default function WhyUpgradePage() {
                 the signals that you&rsquo;ve{' '}
                 <span className="font-medium text-primary">
                   outgrown the step below
-                </span>{' '}
-                — when one sounds like you, that&rsquo;s your plan. The upgrades
+                </span>
+                . When one sounds like you, that&rsquo;s your plan. The upgrades
                 show up only as answers to a pain you already feel.
               </p>
             </Reveal>
@@ -411,7 +411,7 @@ export default function WhyUpgradePage() {
                     </Reveal>
                     <Reveal delay={0.05}>
                       <p className="mt-6 max-w-xs text-base leading-relaxed text-muted-foreground">
-                        Each upgrade below is the answer to a pain above — never a
+                        Each upgrade below is the answer to a pain above, never a
                         spec for its own sake.
                       </p>
                     </Reveal>

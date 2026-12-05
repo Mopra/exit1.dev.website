@@ -17,18 +17,18 @@ import { buildSignupUrl } from "@/lib/cta";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Getting Started — Your First Monitor in Five Minutes",
+  title: "Getting Started: Your First Monitor in Five Minutes",
   description:
-    "A calm, step-by-step guide to exit1.dev: create your first check, keep the sensible defaults, switch on alerts, and read the logs. A live monitor watching your URL — in about five minutes.",
+    "A calm, step-by-step guide to exit1.dev: create your first check, keep the sensible defaults, switch on alerts, and read the logs. A live monitor watching your URL in about five minutes.",
   openGraph: {
-    title: "Getting Started — Your First Monitor in Five Minutes | exit1.dev",
+    title: "Getting Started: Your First Monitor in Five Minutes | exit1.dev",
     description:
       "Create your first check, keep the sensible defaults, switch on alerts, and learn to read the logs. A live monitor watching your URL in about five minutes.",
     type: "article",
     url: "https://exit1.dev/getting-started",
   },
   twitter: {
-    title: "Getting Started — Your First Monitor in Five Minutes | exit1.dev",
+    title: "Getting Started: Your First Monitor in Five Minutes | exit1.dev",
     description:
       "A calm, step-by-step guide to your first uptime monitor on exit1.dev.",
     card: "summary",
@@ -51,21 +51,21 @@ const OVERVIEW = [
 ];
 
 const CHECK_TYPES: { name: string; tag: string; body: string }[] = [
-  { name: "Web", tag: "HTTP/S", body: "Website and page availability — the default, and the right pick for most sites." },
+  { name: "Web", tag: "HTTP/S", body: "Website and page availability. The default, and the right pick for most sites." },
   { name: "API", tag: "REST", body: "REST endpoints: assert status codes and response content." },
   { name: "Redirect", tag: "3xx", body: "Verify a URL redirects exactly where it should." },
   { name: "TCP / UDP", tag: "Ports", body: "Port reachability for databases, mail, and game servers." },
   { name: "Ping", tag: "ICMP", body: "Host reachability over ICMP." },
   { name: "WS", tag: "WebSocket", body: "WebSocket handshake checks." },
   { name: "DNS", tag: "Records", body: "Watch DNS records for unexpected changes." },
-  { name: "Domain", tag: "WHOIS", body: "Track domain registration expiry — no uptime probing." },
+  { name: "Domain", tag: "WHOIS", body: "Track domain registration expiry, with no uptime probing." },
 ];
 
 const BEHAVIORS: { name: string; tag: string; body: string }[] = [
   {
     name: "Immediate recheck",
     tag: "On by default",
-    body: "When a probe fails, exit1 re-checks about 30 seconds later — so a one-off blip never wakes you.",
+    body: "When a probe fails, exit1 re-checks about 30 seconds later, so a one-off blip never wakes you.",
   },
   {
     name: "Confirm down after",
@@ -75,7 +75,7 @@ const BEHAVIORS: { name: string; tag: string; body: string }[] = [
   {
     name: "Max response time",
     tag: "Off by default",
-    body: "Mark a check down when a response takes longer than your threshold — catches “up, but painfully slow.”",
+    body: "Mark a check down when a response takes longer than your threshold. Catches “up, but painfully slow.”",
   },
   {
     name: "Peer confirmation",
@@ -94,7 +94,7 @@ const CHANNELS: { icon: typeof Mail; name: string; avail?: string; body: string 
 const RECAP = [
   "Probes your URL on the interval you chose",
   "Confirms outages before crying wolf",
-  "Alerts you by email — and any channel you added",
+  "Alerts you by email and any channel you added",
   "Records every result in the logs for review",
 ];
 
@@ -202,7 +202,7 @@ export default function GettingStartedPage() {
             <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
               Create a check, keep the sensible defaults, switch on alerts, and learn to
               read what actually happened. By the end you have a live monitor watching one
-              of your URLs — and telling you the moment it goes down.
+              of your URLs and telling you the moment it goes down.
             </p>
           </Reveal>
 
@@ -330,7 +330,7 @@ export default function GettingStartedPage() {
           title="Create your first check"
           lead={
             <>
-              A <Strong>check</Strong> is one thing you want to watch — a website, an API
+              A <Strong>check</Strong> is one thing you want to watch: a website, an API
               endpoint, a server port, a DNS record. Open <Strong>Checks</Strong> in the
               sidebar and click <Strong>Add Check</Strong>; a panel slides in from the
               right.
@@ -353,7 +353,7 @@ export default function GettingStartedPage() {
                   <span className="font-mono text-foreground/80">example.com</span>.
                 </>,
                 <>
-                  <Strong>Name it.</Strong> The display name fills in from the URL — edit
+                  <Strong>Name it.</Strong> The display name fills in from the URL. Edit
                   it to whatever you’ll recognize on your dashboard.
                 </>,
                 <>
@@ -367,7 +367,7 @@ export default function GettingStartedPage() {
               <div className="mt-8 rounded-2xl bg-primary/[0.05] p-5 ring-1 ring-primary/15">
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   <Strong>You’re done in four clicks.</Strong> Sensible defaults are
-                  applied automatically — the steps below just show you how to fine-tune
+                  applied automatically. The steps below just show you how to fine-tune
                   them.
                 </p>
               </div>
@@ -409,7 +409,7 @@ export default function GettingStartedPage() {
           title="Set the basics"
           lead={
             <>
-              In the New Check panel — or later, by editing a check — expand{" "}
+              In the New Check panel (or later, by editing a check), expand{" "}
               <Strong>Settings</Strong> to reveal <Strong>Schedule</Strong>. Three small
               choices, and the defaults are good for almost everyone.
             </>
@@ -423,7 +423,7 @@ export default function GettingStartedPage() {
               value: "5 min",
               body: (
                 <>
-                  How often exit1 probes your URL — from a few seconds up to once a day.
+                  How often exit1 probes your URL, from a few seconds up to once a day.
                   Shorter catches outages faster; the fastest intervals (down to{" "}
                   <Strong>15 seconds</Strong>) are on paid plans.
                 </>
@@ -469,7 +469,7 @@ export default function GettingStartedPage() {
 
         <Reveal delay={0.1}>
           <p className="mt-8 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Checks run on a shared schedule, so the interval is approximate — a “5 minute”
+            Checks run on a shared schedule, so the interval is approximate: a “5 minute”
             check fires roughly every five minutes, not to the exact second.
           </p>
         </Reveal>
@@ -485,7 +485,7 @@ export default function GettingStartedPage() {
             <>
               Still inside <Strong>Settings</Strong>, the <Strong>Alert behavior</Strong>{" "}
               section decides how aggressively exit1 calls something down. Defaults are
-              tuned for most people — reach for these only if you see false alarms or want
+              tuned for most people. Reach for these only if you see false alarms or want
               stricter checking.
             </>
           }
@@ -518,12 +518,12 @@ export default function GettingStartedPage() {
             </p>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               For <Strong>API</Strong> checks, an extra HTTP section lets you set the
-              request method (<Strong>GET</Strong> is best for uptime — some hosts block
+              request method (<Strong>GET</Strong> is best for uptime, since some hosts block
               HEAD), expected status codes (e.g.{" "}
               <span className="font-mono text-foreground/80">200, 201, 301-308</span>),
               request headers and body, and response-text validation. exit1 treats{" "}
               <span className="font-mono text-foreground/80">2xx</span> and{" "}
-              <span className="font-mono text-foreground/80">3xx</span> as up — and{" "}
+              <span className="font-mono text-foreground/80">3xx</span> as up, and{" "}
               <span className="font-mono text-foreground/80">401</span>/
               <span className="font-mono text-foreground/80">403</span> count as up for
               protected endpoints.
@@ -538,7 +538,7 @@ export default function GettingStartedPage() {
           n="04"
           eyebrow="Step four"
           title="Turn on alerts"
-          lead="Monitoring only helps if it tells you when something breaks. exit1 delivers alerts through several channels — each set up from the sidebar."
+          lead="Monitoring only helps if it tells you when something breaks. exit1 delivers alerts through several channels, each set up from the sidebar."
         />
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -584,7 +584,7 @@ export default function GettingStartedPage() {
                       change recipients as needed.
                     </>,
                     <>
-                      Choose which events to hear about — <Strong>Down</Strong>,{" "}
+                      Choose which events to hear about: <Strong>Down</Strong>,{" "}
                       <Strong>Up</Strong>, SSL warnings, and domain changes.
                     </>,
                     <>
@@ -610,7 +610,7 @@ export default function GettingStartedPage() {
             <Reveal delay={0.05}>
               <ul className="mt-6 space-y-4">
                 {[
-                  "Alerts fire only when a check changes state — up to down, or back again. No status-quo spam.",
+                  "Alerts fire only when a check changes state: up to down, or back again. No status-quo spam.",
                   "Flap detection waits for the consecutive results you choose, so a flickering endpoint doesn’t flood you.",
                   "Each channel has its own hourly budget to keep storms in check.",
                 ].map((line) => (
@@ -640,7 +640,7 @@ export default function GettingStartedPage() {
           n="05"
           eyebrow="Step five"
           title="Watch the logs"
-          lead="Once your check is running, you can see exactly what exit1 observed on every probe — and why an alert fired."
+          lead="Once your check is running, you can see exactly what exit1 observed on every probe, and why an alert fired."
         />
 
         <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-16">
@@ -648,7 +648,7 @@ export default function GettingStartedPage() {
             <div>
               <Eyebrow>Logs</Eyebrow>
               <p className="mt-5 leading-relaxed text-muted-foreground">
-                Each row is a single probe result — status (online, offline, paused,
+                Each row is a single probe result: status (online, offline, paused,
                 unknown), response time and HTTP code, the error reason on failure, and a
                 full timing breakdown:
               </p>
@@ -674,7 +674,7 @@ export default function GettingStartedPage() {
               <Eyebrow dot>Live</Eyebrow>
               <p className="mt-5 leading-relaxed text-muted-foreground">
                 For a real-time view, open <Strong>Live</Strong> to watch a continuously
-                scrolling response-time chart for a single check — like a task-manager
+                scrolling response-time chart for a single check, like a task-manager
                 graph for your endpoint. Outages and recoveries land as markers on the
                 timeline.
               </p>
@@ -758,7 +758,7 @@ export default function GettingStartedPage() {
           </Reveal>
           <Reveal delay={0.05}>
             <p className="mx-auto mt-5 max-w-md text-lg text-muted-foreground">
-              It takes about a minute. No credit card — 50 monitors free.
+              It takes about a minute. No credit card. 50 monitors free.
             </p>
           </Reveal>
           <Reveal delay={0.1}>

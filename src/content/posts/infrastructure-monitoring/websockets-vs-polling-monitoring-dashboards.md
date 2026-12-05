@@ -3,7 +3,7 @@ title: "WebSockets vs Polling for Monitoring Dashboards: Why We Stream 30-Byte P
 author: "Morten Pradsgaard"
 category: "infrastructure-monitoring"
 date: "2026-05-22"
-excerpt: "An engineering breakdown of why polling is the wrong default for a probe stream — and how we built a WebSocket transport that paints in sub-second time with a 30-byte wire format."
+excerpt: "An engineering breakdown of why polling is the wrong default for a probe stream, and how we built a WebSocket transport that paints in sub-second time with a 30-byte wire format."
 readTime: "8 min read"
 metaDescription: "Architecture deep dive: why most monitoring dashboards use polling, when polling falls apart, and how to design a streaming probe transport with replay buffer, multi-region multi-connect, and Firestore fallback."
 ---

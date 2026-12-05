@@ -2,7 +2,7 @@
 title: "Maintenance Windows for Uptime Monitoring: The Complete Playbook"
 author: "Morten Pradsgaard"
 category: "monitoring"
-excerpt: "Immediate, scheduled, and recurring maintenance windows — when to use each, how to set them up, and the mistakes that catch teams off guard."
+excerpt: "Immediate, scheduled, and recurring maintenance windows: when to use each, how to set them up, and the mistakes that catch teams off guard."
 date: "2026-02-13"
 metaDescription: "Complete guide to maintenance windows in uptime monitoring. Learn immediate, scheduled, and recurring window types, setup steps, and common mistakes to avoid."
 ---

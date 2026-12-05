@@ -3,7 +3,7 @@ title: "Integrate AI and Ditch Monitoring Drudgery"
 author: "Morten Pradsgaard"
 date: "2025-01-05"
 category: "ai"
-excerpt: "Manual monitoring wastes time. AI automates. Hook it up easy—code included."
+excerpt: "Manual monitoring wastes time. AI automates. Hook it up easy, code included."
 readTime: "6 min read"
 metaDescription: "Plug AI into your monitoring stack to kill busywork. Get code and steps to catch issues before they blow up."
 ---

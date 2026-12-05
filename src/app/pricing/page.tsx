@@ -76,7 +76,7 @@ const featureGroups: FeatureGroup[] = [
   {
     title: "Team",
     rows: [
-      { label: "Team seats", values: { free: "—", indie: "—", nano: "—", pro: "10" } },
+      { label: "Team seats", values: { free: "None", indie: "None", nano: "None", pro: "10" } },
     ],
   },
 ];
@@ -155,12 +155,12 @@ const PricingPage = () => {
             "sameAs": [PRODUCT_REPO],
             "offers": [
               { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "50 monitors, 5-minute checks, API + MCP" },
-              { "@type": "Offer", "name": "Indie (Annual)", "price": "3", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "100 monitors, 1-minute checks, branded status page, API + MCP — billed annually ($36/yr)" },
-              { "@type": "Offer", "name": "Indie (Monthly)", "price": "4", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "100 monitors, 1-minute checks, branded status page, API + MCP — billed monthly" },
-              { "@type": "Offer", "name": "Nano (Annual)", "price": "7", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "250 monitors, 30-second checks, domain intelligence, region choice — billed annually ($84/yr)" },
-              { "@type": "Offer", "name": "Nano (Monthly)", "price": "9", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "250 monitors, 30-second checks, domain intelligence, region choice — billed monthly" },
-              { "@type": "Offer", "name": "Pro (Annual)", "price": "20", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "1,000 monitors, 15-second checks, 3-year retention, SMS, API + MCP — billed annually ($240/yr)" },
-              { "@type": "Offer", "name": "Pro (Monthly)", "price": "24", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "1,000 monitors, 15-second checks, 3-year retention, SMS, API + MCP — billed monthly" },
+              { "@type": "Offer", "name": "Indie (Annual)", "price": "3", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "100 monitors, 1-minute checks, branded status page, API + MCP, billed annually ($36/yr)" },
+              { "@type": "Offer", "name": "Indie (Monthly)", "price": "4", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "100 monitors, 1-minute checks, branded status page, API + MCP, billed monthly" },
+              { "@type": "Offer", "name": "Nano (Annual)", "price": "7", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "250 monitors, 30-second checks, domain intelligence, region choice, billed annually ($84/yr)" },
+              { "@type": "Offer", "name": "Nano (Monthly)", "price": "9", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "250 monitors, 30-second checks, domain intelligence, region choice, billed monthly" },
+              { "@type": "Offer", "name": "Pro (Annual)", "price": "20", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "1,000 monitors, 15-second checks, 3-year retention, SMS, API + MCP, billed annually ($240/yr)" },
+              { "@type": "Offer", "name": "Pro (Monthly)", "price": "24", "priceCurrency": "USD", "url": "https://exit1.dev/pricing", "description": "1,000 monitors, 15-second checks, 3-year retention, SMS, API + MCP, billed monthly" },
             ],
           }),
         }}

@@ -3,9 +3,9 @@ title: "Most 'Real-Time' Uptime Monitors Refresh Every 30 Seconds. Here's What A
 author: "Morten Pradsgaard"
 category: "monitoring"
 date: "2026-05-22"
-excerpt: "Pingdom, UptimeRobot, Better Stack, Checkly, Hyperping, StatusCake — every 'real-time' dashboard is just a polled API on a 30–60s refresh timer. There's another way."
+excerpt: "Pingdom, UptimeRobot, Better Stack, Checkly, Hyperping, StatusCake: every 'real-time' dashboard is just a polled API on a 30 to 60s refresh timer. There's another way."
 readTime: "6 min read"
-metaDescription: "Audit of how the leading uptime monitors implement 'real-time' dashboards — and why most are just 30-second polls. Compare to a true streamed-probe model with sub-second paint."
+metaDescription: "Audit of how the leading uptime monitors implement 'real-time' dashboards, and why most are just 30-second polls. Compare to a true streamed-probe model with sub-second paint."
 ---
 
 # Most "Real-Time" Uptime Monitors Refresh Every 30 Seconds

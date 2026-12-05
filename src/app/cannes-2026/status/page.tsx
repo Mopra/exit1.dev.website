@@ -15,9 +15,9 @@ import { classifyStatus, makeComparator } from "@/lib/publicMonitors";
 // often than the data refreshes just burns ISR write units on identical output.
 export const revalidate = 3600;
 
-const title = "Live Event Status — Monitoring Summit Cannes 2026";
+const title = "Live Event Status: Monitoring Summit Cannes 2026";
 const description =
-  "Live status and uptime for the industry events at the Monitoring Summit, Cannes 2026 — monitored continuously and independently by exit1.dev.";
+  "Live status and uptime for the industry events at the Monitoring Summit, Cannes 2026, monitored continuously and independently by exit1.dev.";
 
 export const metadata: Metadata = {
   title,
@@ -86,7 +86,7 @@ export default async function CannesEventStatusPage() {
           <Reveal delay={0.1}>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-foreground sm:text-xl">
               Live status and 90-day uptime for the events joining us at the
-              Monitoring Summit — measured independently by exit1.dev.
+              Monitoring Summit, measured independently by exit1.dev.
             </p>
           </Reveal>
 
@@ -111,7 +111,7 @@ export default async function CannesEventStatusPage() {
             </h2>
             <p className="mt-4 text-base text-muted-foreground">
               We&apos;re bringing the attending events online. Check back soon to
-              see who&apos;s up — or{" "}
+              see who&apos;s up, or{" "}
               <Link
                 href={buildSignupUrl({ campaign: "cannes_2026", medium: "status_empty" })}
                 className="font-medium text-foreground hover:underline interactive"
@@ -161,7 +161,7 @@ export default async function CannesEventStatusPage() {
               <h2 className="mb-3 text-xl font-semibold">How this board works</h2>
               <p className="text-sm leading-relaxed text-foreground/70">
                 Each event above is probed continuously by exit1.dev from multiple
-                regions — the status and uptime you see are independent,
+                regions. The status and uptime you see are independent,
                 third-party measurements, not self-reported. Pick any event to see
                 its live status, uptime percentage, average response time and a
                 90-day outage history.
@@ -174,8 +174,8 @@ export default async function CannesEventStatusPage() {
                 >
                   Start monitoring free
                   <ArrowRight className="h-4 w-4" />
-                </Link>{" "}
-                — 5-minute checks, instant alerts and a public status page of your
+                </Link>
+                : 5-minute checks, instant alerts and a public status page of your
                 own, no credit card required.
               </p>
             </div>

@@ -59,7 +59,7 @@ export function Integrations() {
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-              The moment a check fails, the right people hear about it — a text on
+              The moment a check fails, the right people hear about it: a text on
               your phone, a ping in your team channel, in the tools you already live
               in.
             </p>
