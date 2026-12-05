@@ -30,24 +30,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const url = `https://exit1.dev/compare/${c.slug}`;
   return {
-    // `absolute` — every competitor seoTitle already reads "X vs exit1.dev",
+    // `absolute`: every competitor seoTitle already ends in "| exit1.dev",
     // so the root layout's "%s | exit1.dev" template would repeat the brand.
     title: { absolute: c.seoTitle },
     description: c.seoDescription,
     keywords: c.keywords,
     alternates: { canonical: url },
+    // No `images` here on purpose: ./opengraph-image.tsx generates the card,
+    // and listing an image would override it with the square logo.
     openGraph: {
       title: c.seoTitle,
       description: c.seoDescription,
       type: 'website',
       url,
-      images: ['/e_-logo-large.png'],
     },
     twitter: {
       card: 'summary_large_image',
       title: c.seoTitle,
       description: c.seoDescription,
-      images: ['/e_-logo-large.png'],
     },
   };
 }
@@ -185,7 +185,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
             {
               '@type': 'ListItem',
               position: 2,
-              name: `${c.name} vs exit1.dev`,
+              name: `${c.name} alternative`,
               item: `https://exit1.dev/compare/${c.slug}`,
             },
           ],
@@ -205,8 +205,12 @@ export default async function CompareCompetitorPage({ params }: Props) {
           </div>
 
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-6 leading-tight tracking-tight">
-            {c.name} vs <span className="text-primary">exit1.dev</span>
+            {c.name} <span className="text-primary">alternative</span>
           </h1>
+
+          <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-foreground/50">
+            exit1.dev vs {c.name}, side by side
+          </p>
 
           <p className="text-xl sm:text-2xl text-foreground/70 leading-relaxed max-w-2xl">
             {c.heroSubtitle}
@@ -239,7 +243,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
           <p className="mt-4 text-sm text-foreground/50">{c.bestKnownFor}</p>
         </PageHero>
 
-        {/* Discontinued warning (Freshping) */}
+        {/* Shutdown warning (Freshping) */}
         {c.discontinuedNote && (
           <PageSection className="pt-4 pb-8">
             <SectionContent size="lg">
@@ -268,8 +272,8 @@ export default async function CompareCompetitorPage({ params }: Props) {
           <PageSection className="pt-2 pb-8">
             <SectionContent size="lg">
               <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-5 sm:p-6 text-sm text-foreground/70">
-                <strong className="text-foreground">{c.name} has no free tier.</strong> exit1.dev&apos;s
-                free plan is free forever — 50 monitors, every protocol, SSL monitoring, API access, no credit card.
+                <strong className="text-foreground">{c.name} has no free plan.</strong> exit1.dev&apos;s
+                free plan covers 50 monitors, every protocol, SSL monitoring and API access, with no credit card.
               </div>
             </SectionContent>
           </PageSection>
@@ -330,7 +334,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
         <PageSection className="pt-4 pb-12">
           <SectionContent size="md">
             <h2 className="text-2xl sm:text-3xl font-bold mb-6">
-              {c.name} vs exit1.dev — FAQ
+              {c.name} alternative: common questions
             </h2>
             <div className="space-y-3">
               {c.faq.map((item, i) => (
@@ -358,7 +362,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
               <div className="flex flex-col sm:flex-row items-start gap-5">
                 <div className="flex-1">
                   <h3 className="text-xl sm:text-2xl font-bold mb-2">
-                    Try exit1.dev free — no credit card
+                    Try exit1.dev free, no credit card
                   </h3>
                   <p className="text-foreground/70 text-sm sm:text-base">
                     50 monitors, every protocol, SSL monitoring, and instant alerts on the free plan.
@@ -370,7 +374,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
                         href={`/blog/${c.relatedPost.slug}`}
                         className="text-primary hover:underline interactive cursor-pointer"
                       >
-                        Read the full guide: {c.relatedPost.title} →
+                        Related guide: {c.relatedPost.title}
                       </Link>
                     </p>
                   )}
@@ -391,7 +395,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
             {/* Other comparisons */}
             <div className="mt-10">
               <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground/50 mb-4">
-                Compare exit1.dev to others
+                More alternatives compared
               </h3>
               <div className="flex flex-wrap gap-2.5">
                 {competitors
@@ -402,7 +406,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
                       href={`/compare/${other.slug}`}
                       className="rounded-full border border-foreground/15 bg-foreground/[0.03] px-4 py-1.5 text-sm text-foreground/75 hover:bg-foreground/[0.06] hover:text-foreground transition-colors cursor-pointer interactive"
                     >
-                      {other.name} vs exit1.dev
+                      {other.name} alternative
                     </Link>
                   ))}
               </div>

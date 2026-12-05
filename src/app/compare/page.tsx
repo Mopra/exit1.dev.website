@@ -7,14 +7,16 @@ import { Metadata } from 'next';
 import { competitors } from '@/content/competitors';
 
 export const metadata: Metadata = {
-  // `absolute` — brand sits mid-title here, so the template would repeat it.
-  title: { absolute: 'Compare Uptime Monitors | exit1.dev vs UptimeRobot vs Better Stack vs Hyperping' },
+  // `absolute`: the brand is already in the title, so the template would repeat it.
+  title: { absolute: 'Uptime Monitor Alternatives Compared | exit1.dev' },
   description:
-    'Tier-by-tier comparison of exit1.dev against UptimeRobot, Better Stack, Hyperping, and Pingdom. Matching free plans against free plans, and similarly-priced paid plans against each other.',
+    'exit1.dev as an alternative to UptimeRobot, Better Stack, Pingdom, StatusCake and 11 more. Free plans against free plans, paid against paid, with sources.',
+  alternates: { canonical: 'https://exit1.dev/compare' },
   openGraph: {
-    title: 'Compare Uptime Monitors | exit1.dev',
+    title: 'Uptime Monitor Alternatives Compared | exit1.dev',
     description:
-      'See how exit1.dev stacks up against UptimeRobot, Better Stack, Hyperping, and Pingdom — priced tier against priced tier.',
+      'exit1.dev next to UptimeRobot, Better Stack, Hyperping, Pingdom and more, free plan against free plan and paid against paid.',
+    url: 'https://exit1.dev/compare',
   },
 };
 
@@ -40,16 +42,10 @@ const freeColumns: Column[] = [
 const freeRows: Row[] = [
   { feature: 'Monitors', values: ['50', '50', '10', '20'] },
   { feature: 'Check interval', values: ['5 min', '5 min', '3 min', '5 min'] },
-  { feature: 'Multi-region checks', values: [false, false, false, false] },
-  { feature: 'HTTP / TCP / UDP / ICMP / WebSocket', values: [true, 'HTTP, port, ping', 'HTTP only', 'HTTP, port, ping'] },
-  { feature: 'SSL certificate monitoring', values: [true, false, false, false] },
-  { feature: 'Domain expiry alerts', values: [false, false, false, false] },
+  { feature: 'HTTP / TCP / UDP / ICMP / WebSocket', values: [true, 'HTTP, port, ping', 'See their site', 'HTTP, port, ping'] },
   { feature: 'Public status page', values: ['1', '1', '1', '1'] },
-  { feature: 'Webhooks', values: ['1', false, false, true] },
-  { feature: 'Slack / Discord / Teams', values: [false, 'Discord only', 'Slack only', 'Basic'] },
-  { feature: 'SMS alerts', values: [false, false, false, false] },
-  { feature: 'REST API', values: [true, true, true, true] },
-  { feature: 'Log retention', values: ['60 days', '90 days', '3 days', '2 days'] },
+  { feature: 'Slack / Discord / Teams', values: [true, 'Discord only', 'Slack only', 'See their site'] },
+  { feature: 'MCP server', values: [true, 'See their site', 'See their site', 'Paid plans only'] },
 ];
 
 const paidColumns: Column[] = [
@@ -63,24 +59,15 @@ const paidColumns: Column[] = [
   },
   { key: 'ur', product: 'UptimeRobot', plan: 'Team', price: '€35/mo', note: '€41 monthly' },
   { key: 'bs', product: 'Better Stack', plan: 'Responder', price: '$34/mo', note: '$29 annual' },
-  { key: 'hp', product: 'Hyperping', plan: 'Essentials', price: '$24/mo', note: 'Annual only' },
+  { key: 'hp', product: 'Hyperping', plan: 'Essentials', price: '$24/mo', note: '$290 a year' },
 ];
 
 const paidRows: Row[] = [
   { feature: 'Monitors included', values: ['1,000', '100', '10 (add-ons extra)', '50'] },
   { feature: 'Minimum check interval', values: ['15 sec', '30 sec', '30 sec', '30 sec'] },
-  { feature: 'Multi-region checks', values: [true, true, true, true] },
-  { feature: 'HTTP / TCP / UDP / ICMP / WebSocket', values: [true, 'HTTP + keyword', 'HTTP + TCP + DNS', 'HTTP + TCP + DNS'] },
-  { feature: 'SSL certificate monitoring', values: [true, true, true, true] },
-  { feature: 'Domain expiry alerts', values: [true, true, true, true] },
-  { feature: 'SMS alerts', values: ['50 / month', '30 credits / month', 'Unlimited', '20 / month'] },
-  { feature: 'Slack / Discord / Teams', values: [true, true, true, true] },
-  { feature: 'Webhooks', values: ['100', true, true, true] },
-  { feature: 'REST API', values: [true, true, true, true] },
-  { feature: 'Hosted MCP server', values: [true, true, true, true] },
-  { feature: 'Branded status pages', values: ['50 + custom domains', 'Unlimited', 'Multiple', '1 + custom domain'] },
-  { feature: 'CSV bulk export', values: [true, false, false, false] },
-  { feature: 'Log retention', values: ['3 years', '24 months', 'Unlimited incidents', '7 days'] },
+  { feature: 'SMS alerts', values: ['50 / month', '30 SMS or voice credits', 'Unlimited', '20 credits'] },
+  { feature: 'MCP server', values: [true, true, true, true] },
+  { feature: 'Status pages', values: ['50', '100', '1, then $15/mo each', '1'] },
 ];
 
 function CellValue({ value }: { value: Cell }) {
@@ -239,8 +226,8 @@ export default function ComparePage() {
           </h1>
 
           <p className="text-xl sm:text-2xl text-foreground/70 leading-relaxed max-w-2xl">
-            Tier against tier. Free plans compared to free plans, similarly-priced paid plans next
-            to each other — so you can actually tell who wins.
+            Looking for an alternative to the monitor you use now? Free plans next to free plans,
+            similarly priced paid plans next to each other, so you can tell who wins.
           </p>
         </PageHero>
 
@@ -255,20 +242,21 @@ export default function ComparePage() {
                 </p>
               </div>
               <p className="text-xs text-foreground/40">
-                Pingdom has no free tier — 14-day trial only.
+                Pingdom has no free plan, only a free trial.
               </p>
             </div>
 
             <ComparisonTable columns={freeColumns} rows={freeRows} />
 
             <p className="mt-4 text-xs text-foreground/40">
-              UptimeRobot matches the 50-monitor count, but its free tier has no SSL expiry
-              tracking, and keyword matching in place of real response validation.
+              UptimeRobot matches the 50-monitor count, but its free plan has no SSL expiry
+              tracking, and keyword matching in place of real response validation. Competitor
+              figures were checked against each pricing page on 2026-12-05.
             </p>
           </SectionContent>
         </PageSection>
 
-        {/* Paid tier comparison — the upsell */}
+        {/* Paid tier comparison: the upsell */}
         <PageSection className="pt-12 pb-12">
           <SectionContent size="lg">
             <div className="mb-6">
@@ -276,10 +264,10 @@ export default function ComparePage() {
                 <Sparkles className="w-3 h-3" />
                 Best value
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold">Around $24–$34 / month</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold">Around $24 to $34 a month</h2>
               <p className="text-foreground/60 text-sm mt-1">
-                The tier where most teams actually land. Apples-to-apples against the cheapest
-                real paid plan from each competitor.
+                The tier where most teams land. exit1.dev Pro next to a similarly priced plan
+                from each competitor.
               </p>
             </div>
 
@@ -287,9 +275,9 @@ export default function ComparePage() {
 
             <div className="mt-6 rounded-xl border border-foreground/10 bg-foreground/[0.03] p-5 text-sm text-foreground/70">
               <strong className="text-foreground">A fair comparison note:</strong> Better Stack&apos;s
-              Responder plan includes just 10 monitors at its base price. Scaling to 50 adds
-              roughly $21 to $25/month. UptimeRobot Team includes 30 SMS and voice credits a month. Hyperping Essentials includes 20 SMS. Exit1 Pro bundles 50 SMS
-              and 1,000 monitors at $24/mo. All four have a REST API and a hosted MCP server.
+              responder license includes just 10 monitors at its base price. Each extra 50 adds
+              $21 to $25 a month. UptimeRobot Team includes 30 SMS and voice credits a month. Hyperping Essentials includes 20 SMS. Exit1 Pro bundles 50 SMS
+              and 1,000 monitors at $24/mo. All four have an MCP server.
             </div>
           </SectionContent>
         </PageSection>
@@ -323,14 +311,14 @@ export default function ComparePage() {
           </SectionContent>
         </PageSection>
 
-        {/* Head-to-head pages — one focused comparison per competitor */}
+        {/* One focused "<competitor> alternative" page per competitor */}
         <PageSection className="pt-8 pb-12">
           <SectionContent size="lg">
             <div className="mb-6">
-              <h2 className="text-2xl sm:text-3xl font-bold">Head-to-head comparisons</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold">Alternatives, one by one</h2>
               <p className="text-foreground/60 text-sm mt-1">
-                Prefer a one-on-one breakdown? Each page compares exit1.dev to a single competitor,
-                free tier and paid tier.
+                Each page puts exit1.dev next to a single competitor, free plan and paid plan,
+                and says where the competitor is the better pick.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -342,7 +330,7 @@ export default function ComparePage() {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <h3 className="text-lg font-semibold">
-                      {c.name} <span className="text-foreground/40">vs</span> exit1.dev
+                      {c.name} <span className="text-foreground/40">alternative</span>
                     </h3>
                     <ArrowRight className="w-4 h-4 text-foreground/40 group-hover:translate-x-0.5 transition-transform flex-shrink-0" />
                   </div>
@@ -362,22 +350,23 @@ export default function ComparePage() {
                 <li className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
                   <span>
-                    <strong className="text-foreground">Exit1 Free</strong> is the only free tier here with
-                    UDP and WebSocket checks, on top of HTTP, TCP and ICMP.
+                    <strong className="text-foreground">Exit1 Free</strong> includes UDP and WebSocket
+                    checks on top of HTTP, TCP and ICMP, plus SSL monitoring. UptimeRobot and
+                    Hyperping keep their free plans to HTTP, port, ping and keyword checks.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-warning mt-0.5 flex-shrink-0" />
                   <span>
                     <strong className="text-foreground">Exit1 Pro at $24/mo</strong> is the cheapest
-                    plan in this comparison that ships with 15-second checks, 50 SMS, a REST API
+                    plan in this comparison that ships with 15-second checks, 1,000 monitors, 50 SMS
                     and an MCP server, all bundled with no add-ons.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-warning mt-0.5 flex-shrink-0" />
                   <span>
-                    <strong className="text-foreground">1,000 monitors</strong> on Pro vs. 10–100 on the
+                    <strong className="text-foreground">1,000 monitors</strong> on Pro vs. 10 to 100 on the
                     same-priced tier from competitors.
                   </span>
                 </li>
