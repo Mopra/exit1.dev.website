@@ -6,6 +6,7 @@ import { ArrowRight, Bell, BellOff, Check, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buildSignupUrl } from "@/lib/cta";
 import { API_BASE } from "@/lib/publicMonitors";
+import { FOLLOW_CONFIRMED_EVENT, FOLLOW_UNSUBSCRIBED_EVENT, trackFollowOutcome } from "./followAnalytics";
 
 type Action = "confirm" | "unsubscribe";
 
@@ -37,6 +38,7 @@ export function FollowAction({ action, token }: { action: Action; token: string 
       });
       const json = (await res.json().catch(() => null)) as { ok?: boolean; slug?: string; name?: string } | null;
       if (res.ok && json?.ok && json.slug && SLUG_PATTERN.test(json.slug)) {
+        trackFollowOutcome(action === "confirm" ? FOLLOW_CONFIRMED_EVENT : FOLLOW_UNSUBSCRIBED_EVENT, json.slug);
         setState({ kind: "done", slug: json.slug, name: json.name || json.slug });
       } else if (res.status === 404) {
         setState({ kind: "invalid" });

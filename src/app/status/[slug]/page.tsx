@@ -189,8 +189,10 @@ export default async function MonitorStatusPage({
       <PageShell>
         <main>
           <PageContainer>
+            {/* Tighter than the default hero so the follow form sits above the fold. */}
             <PageHero
               size="lg"
+              contentClassName="pt-6 sm:pt-8 lg:pt-10"
               breadcrumb={
                 <Breadcrumbs
                   items={[
@@ -210,14 +212,23 @@ export default async function MonitorStatusPage({
 
               <div className="mb-6 flex items-center gap-4">
                 <BrandLogo host={monitor.host} name={name} size={56} className="rounded-lg" />
-                <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold leading-tight tracking-tight">
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight">
                   {name} status
                 </h1>
               </div>
 
-              <StatusAnswer monitor={monitor} />
+              {/* The one ask on the page, right under the live status: a developer who
+                  depends on this service wants to know when it breaks. */}
+              <FollowCTA
+                slug={monitor.slug}
+                name={name}
+                host={monitor.host}
+                placement="hero"
+                isDown={isDown}
+                className="mb-8"
+              />
 
-              <FollowCTA slug={monitor.slug} name={name} host={monitor.host} placement="hero" isDown={isDown} />
+              <StatusAnswer monitor={monitor} />
 
               <a
                 href={monitor.url}

@@ -173,8 +173,10 @@ export default async function OutageDayPage({ params }: { params: Params }) {
       <PageShell>
         <main>
           <PageContainer>
+            {/* Tighter than the default hero so the follow form sits above the fold. */}
             <PageHero
               size="lg"
+              contentClassName="pt-6 sm:pt-8 lg:pt-10"
               breadcrumb={
                 <Breadcrumbs
                   items={[
