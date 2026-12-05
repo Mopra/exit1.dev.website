@@ -60,9 +60,9 @@ That's it. No marketing drip campaigns, no "just one more field" forms. You get 
 | Tool | GDPR Stance | Data Residency | Personal Data Collected | Free Tier Limits |
 |------|-------------|----------------|-------------------------|------------------|
 | **Exit1.dev** | EU-first, transparent | EU regions only | None beyond uptime metadata | 50 monitors, 5-min checks (1-min on Indie $4/mo) |
-| UptimeRobot | Claims compliance, vague docs | Mixed EU/US | Emails, team data, IP logs | 50 monitors, 5-min checks |
-| Pingdom | Compliance add-on | Primarily US | Extensive user analytics | 1 monitor, 1-min checks |
-| StatusCake | Optional EU zones | EU & US mix | Team + visitor data | 10 monitors, 5-min checks |
+| [UptimeRobot](/compare/uptimerobot) | Claims compliance, vague docs | Mixed EU/US | Emails, team data, IP logs | 50 monitors, 5-min checks |
+| [Pingdom](/compare/pingdom) | Compliance add-on | Primarily US | Extensive user analytics | No free plan, trial only |
+| [StatusCake](/compare/statuscake) | Optional EU zones | EU & US mix | Team + visitor data | 10 monitors, 5-min checks |
 | DIY scripts | Your responsibility | Wherever you deploy | Depends on your logging | Maintenance headache |
 
 If the vendor can't tell you exactly where data sits or how to delete it, you already lost.

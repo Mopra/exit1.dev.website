@@ -1,6 +1,6 @@
 ---
 title: 'Freshping Replacement: Free Uptime Monitoring That Stays Simple'
-seoTitle: 'Freshping Shut Down: Free Alternative With 50 Monitors'
+seoTitle: 'Freshping Shut Down: How to Replace It (50 Free Monitors)'
 author: 'Exit1 Team'
 date: '2026-01-15'
 updated: '2026-10-20'
@@ -16,7 +16,7 @@ Freshping shut down in March 2026. Uptime still matters. The replacement should 
 
 The free tier gives you 50 monitors with 5-minute checks, SSL expiration alerts, email + webhook alerting, and no credit card. Need 30-second checks and 250 monitors? The Nano plan is $9/month.
 
-> **Prefer a side-by-side breakdown?** See the full [Freshping vs exit1.dev comparison](/compare/freshping) — feature by feature, plus where to migrate.
+> **Want the short version?** The [Freshping alternative comparison](/compare/freshping) puts the old Freshping free plan next to exit1.dev, feature by feature.
 
 ## Why Freshping worked
 

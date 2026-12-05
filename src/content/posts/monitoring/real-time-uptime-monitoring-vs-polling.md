@@ -26,12 +26,12 @@ Here's what that looks like across the major tools:
 
 | Tool | Check interval (min) | Dashboard "live" mechanism |
 |---|---|---|
-| Pingdom | 60s | Polled `/api/uptime` calls; "Live Map" re-renders on a timer |
-| UptimeRobot | 30s (Enterprise), 5min (Free) | Auto-refresh of the monitor list |
-| Better Stack | 30s | Auto-refresh of the "real-time" timeline |
-| Checkly | 10s (high-frequency) | "Near real-time" — polled aggregates |
-| Hyperping | 30s | "Real-world response times" — polled |
-| StatusCake | 30s | Dashboard refresh + polled "live view" |
+| [Pingdom](/compare/pingdom) | 60s | Polled `/api/uptime` calls; "Live Map" re-renders on a timer |
+| [UptimeRobot](/compare/uptimerobot) | 30s (Enterprise), 5min (Free) | Auto-refresh of the monitor list |
+| [Better Stack](/compare/better-stack) | 30s | Auto-refresh of the "real-time" timeline |
+| [Checkly](/compare/checkly) | 10s (high-frequency) | "Near real-time" — polled aggregates |
+| [Hyperping](/compare/hyperping) | 30s | "Real-world response times" — polled |
+| [StatusCake](/compare/statuscake) | 30s | Dashboard refresh + polled "live view" |
 
 None of these push the probe result to your browser. They all run a poll loop in JavaScript, hit a REST endpoint, and re-render. The lag is the polling interval *on top of* the detection interval.
 

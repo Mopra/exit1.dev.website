@@ -23,7 +23,7 @@ Most teams pay for monitoring features they never use. Modern free tiers cover t
 - **Exit1.dev free**: 50 monitors, 5-minute checks, SSL certificate tracking, response-header checks, webhooks, a full REST API, and a status page—no credit card required.
 - **Need more?** Exit1.dev Nano is $9/month for 250 monitors and 30-second checks.
 
-For comparison, other free tiers are similarly bounded: UptimeRobot gives 50 monitors at 5-minute checks, StatusCake gives 10 monitors at 5-minute checks, and Pingdom's free coverage is a single 1-minute check. The takeaway: free uptime monitoring is real coverage, not a demo.
+For comparison, other free tiers are similarly bounded: [UptimeRobot](/compare/uptimerobot) gives 50 monitors at 5-minute checks, [StatusCake](/compare/statuscake) gives 10 monitors at 5-minute checks, and [Pingdom](/compare/pingdom) has a free trial but no free plan. The takeaway: free uptime monitoring is real coverage, not a demo.
 
 ## Cost Comparison
 

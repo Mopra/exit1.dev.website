@@ -10,7 +10,9 @@ metaDescription: "Migrate from UptimeRobot to exit1.dev with this checklist. Imp
 
 # exit1.dev vs UptimeRobot: Migration Checklist
 
-UptimeRobot’s “free” tier is a museum exhibit: 5-minute checks, limited monitors, and paywalled alerts. exit1.dev gives you 50 free monitors with 5-minute checks, and the Nano tier ($9/month) unlocks 250 monitors with 30-second checks. Here’s the practical migration plan—no fluff.
+UptimeRobot’s “free” tier is a museum exhibit: 5-minute checks, limited monitors, and paywalled alerts. exit1.dev gives you 50 free monitors with 5-minute checks, and the Nano tier ($9/month) unlocks 250 monitors with 30-second checks. Here’s the practical migration plan, no fluff.
+
+> **Still deciding?** The [UptimeRobot alternative comparison](/compare/uptimerobot) puts both free plans and both paid plans side by side, with current prices.
 
 ## 1. Inventory the monitors you actually need
 

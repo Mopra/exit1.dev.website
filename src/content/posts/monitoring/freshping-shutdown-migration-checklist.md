@@ -12,6 +12,8 @@ metaDescription: 'Freshping shutdown migration checklist: inventory monitors, re
 
 Freshping is shutting down. You need a replacement now, not next quarter. Use this checklist to move fast without breaking alerting.
 
+> **Not sure where to move?** The [Freshping alternative comparison](/compare/freshping) shows what exit1.dev's free plan covers next to the old Freshping one.
+
 ## Before you start (5 minutes)
 
 Gather:

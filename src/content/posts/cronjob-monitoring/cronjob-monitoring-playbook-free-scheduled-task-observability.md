@@ -15,6 +15,8 @@ Cron jobs are the janitors of your platform. When they fail, customer-facing upt
 
 This covers traditional crontabs, serverless schedules (Lambda, Cloudflare Workers, Cloud Functions), and background queue workers. They all speak HTTP, so they all monitor the same way.
 
+Coming from a dedicated cron monitor? See how exit1.dev compares as a [Cronitor alternative](/compare/cronitor) or a [Healthchecks.io alternative](/compare/healthchecks-io).
+
 ## Step 1: Inventory the jobs you actually rely on
 
 Most teams don't know how many scheduled tasks they run. List them. Tag every cronjob, queue worker, and timed function. **If it changes state or data, it gets a monitor.** Skip this and you'll only discover what exists when something burns down.

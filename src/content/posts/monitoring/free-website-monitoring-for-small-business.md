@@ -37,7 +37,7 @@ For: Pro without cost.
 - Headers
 - API (limited)
 
-For: Multi-sites.
+For: Multi-sites. See the [UptimeRobot alternative comparison](/compare/uptimerobot).
 
 3. Pingdom
 - Perf metrics
@@ -46,7 +46,7 @@ For: Multi-sites.
 - Transactions
 - 1-min (paid)
 
-For: E-comm UX.
+For: E-comm UX. Pingdom has no free plan, see the [Pingdom alternative comparison](/compare/pingdom).
 
 ## Setup
 

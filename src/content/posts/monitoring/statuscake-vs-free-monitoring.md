@@ -13,7 +13,7 @@ metaDescription: "StatusCake vs free tools 2025: Worth paying?"
 
 StatusCake solid, but free might suffice.
 
-> **Prefer a side-by-side breakdown?** See the full [StatusCake vs exit1.dev comparison](/compare/statuscake) — free tier and paid tier, feature by feature.
+> **Looking for a StatusCake alternative?** The [StatusCake alternative comparison](/compare/statuscake) puts its free and paid plans next to exit1.dev, with current prices. There are matching pages for [UptimeRobot](/compare/uptimerobot) and [Freshping](/compare/freshping).
 
 ## StatusCake
 

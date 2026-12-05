@@ -47,9 +47,9 @@ Modern cloud infrastructure makes monitoring incredibly cheap to provide. Exit1.
 - ✅ Global monitoring locations
 
 **Avoid limited alternatives:**
-- UptimeRobot: 50-site limit, 5-minute checks
-- Pingdom: 1-site limit, requires credit card
-- StatusCake: 10-site limit, 5-minute checks
+- [UptimeRobot](/compare/uptimerobot): 50-site limit, 5-minute checks, SSL monitoring on paid plans
+- [Pingdom](/compare/pingdom): no free plan, only a free trial
+- [StatusCake](/compare/statuscake): 10-site limit, 5-minute checks
 
 ### Step 2: Sign Up (30 seconds)
 

@@ -31,10 +31,10 @@ Use this as the checklist before you trust a platform with an SLA promise.
 | **Free monitors** | 50 | 50 | 10 | 10 |
 | **Free check interval** | 5 min | 5 min | 3 min | 5 min |
 | **Public status page** | 1 | 1 | 1 | 1 |
-| **Free chat alerts** | None (1 webhook) | Slack | Slack | See their pricing page |
-| **Free history retention** | 60 days | 3 months | 3 days | 7 days |
+| **Free chat alerts** | Slack, Discord, Teams | Discord, Google Chat | Slack | See their pricing page |
+| **Free history retention** | 60 days | 3 months | See their pricing page | See their pricing page |
 
-Competitor figures come from our [comparison pages](/compare). Plans change, so confirm on their sites before you commit.
+Competitor figures come from our comparison pages, checked against each pricing page on 2026-12-05: [UptimeRobot alternative](/compare/uptimerobot), [Better Stack alternative](/compare/better-stack) and [StatusCake alternative](/compare/statuscake). Plans change, so confirm on their sites before you commit.
 
 On exit1.dev the free plan includes SSL certificate monitoring, JSON validation, a REST API and MCP access. Paid tiers move the check interval, not the feature set:
 
@@ -98,4 +98,4 @@ Teams that win renewals show customers their uptime numbers before being asked. 
 - [Free SLA Monitoring: How to Track Service Levels Without Paying a Dime](/blog/free-sla-monitoring-strategy)
 - [Free Uptime Monitors With No Limits](/blog/best-free-uptime-monitoring-tools)
 - [UptimeRobot Alternative: Free & Unlimited Monitoring](/blog/uptimerobot-alternative-free-unlimited)
-- [Pingdom Alternative: Free Unlimited Monitoring](/blog/pingdom-alternative-free-unlimited-monitoring)
+- [Pingdom alternative: exit1.dev and Pingdom side by side](/compare/pingdom)

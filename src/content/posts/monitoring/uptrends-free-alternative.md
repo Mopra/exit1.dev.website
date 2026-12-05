@@ -47,7 +47,7 @@ For: Pro without enterprise cost.
 - Headers
 - API limited
 
-For: Multi-sites basic.
+For: Multi-sites basic. See the [UptimeRobot alternative comparison](/compare/uptimerobot).
 
 3. StatusCake
 - 10 sites
@@ -57,7 +57,7 @@ For: Multi-sites basic.
 - Email/webhook
 - Team limited
 
-For: Small teams basic.
+For: Small teams basic. See the [StatusCake alternative comparison](/compare/statuscake).
 
 4. Freshping
 - 50 sites
@@ -66,7 +66,7 @@ For: Small teams basic.
 - Email/webhook
 - Clean UI
 
-For: Simple reliable.
+For: Simple reliable. Freshping shut down in March 2026, so see the [Freshping alternative comparison](/compare/freshping).
 
 ## Compare
 
