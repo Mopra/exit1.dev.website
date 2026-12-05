@@ -45,7 +45,7 @@ const freeRows: Row[] = [
   { feature: 'HTTP / TCP / UDP / ICMP / WebSocket', values: [true, 'HTTP, port, ping', 'See their site', 'HTTP, port, ping'] },
   { feature: 'Public status page', values: ['1', '1', '1', '1'] },
   { feature: 'Slack / Discord / Teams', values: [true, 'Discord only', 'Slack only', 'See their site'] },
-  { feature: 'MCP server', values: [true, 'See their site', 'See their site', 'Paid plans only'] },
+  { feature: 'MCP server', values: [true, 'Yes, plans not stated', 'Yes, plans not stated', 'Paid plans only'] },
 ];
 
 const paidColumns: Column[] = [
@@ -57,7 +57,7 @@ const paidColumns: Column[] = [
     note: '$20/mo annual',
     highlight: 'hero',
   },
-  { key: 'ur', product: 'UptimeRobot', plan: 'Team', price: '€35/mo', note: '€41 monthly' },
+  { key: 'ur', product: 'UptimeRobot', plan: 'Team', price: '€35/mo', note: 'annual, €41 monthly' },
   { key: 'bs', product: 'Better Stack', plan: 'Responder', price: '$34/mo', note: '$29 annual' },
   { key: 'hp', product: 'Hyperping', plan: 'Essentials', price: '$24/mo', note: '$290 a year' },
 ];
@@ -264,10 +264,10 @@ export default function ComparePage() {
                 <Sparkles className="w-3 h-3" />
                 Best value
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold">Around $24 to $34 a month</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold">Similarly priced paid plans</h2>
               <p className="text-foreground/60 text-sm mt-1">
                 The tier where most teams land. exit1.dev Pro next to a similarly priced plan
-                from each competitor.
+                from each competitor. Each price is in the currency that vendor lists.
               </p>
             </div>
 
@@ -276,8 +276,10 @@ export default function ComparePage() {
             <div className="mt-6 rounded-xl border border-foreground/10 bg-foreground/[0.03] p-5 text-sm text-foreground/70">
               <strong className="text-foreground">A fair comparison note:</strong> Better Stack&apos;s
               responder license includes just 10 monitors at its base price. Each extra 50 adds
-              $21 to $25 a month. UptimeRobot Team includes 30 SMS and voice credits a month. Hyperping Essentials includes 20 SMS. Exit1 Pro bundles 50 SMS
-              and 1,000 monitors at $24/mo. All four have an MCP server.
+              $21 to $25 a month. UptimeRobot Team includes 30 SMS and voice credits a month, and its
+              prices are the euro amounts its pricing page shows to EU visitors. Hyperping Essentials
+              includes 20 SMS. exit1.dev Pro bundles 50 SMS and 1,000 monitors at $24/mo. All four have
+              an MCP server. UptimeRobot and Better Stack do not say which plans include theirs.
             </div>
           </SectionContent>
         </PageSection>
@@ -290,7 +292,7 @@ export default function ComparePage() {
                 <div className="flex-1">
                   <h3 className="text-xl font-bold mb-2">Running 500+ monitors?</h3>
                   <p className="text-foreground/70 text-sm">
-                    Exit1 Pro is $24/month (or $20 billed annually) for 1,000 monitors,
+                    exit1.dev Pro is $24/month (or $20 billed annually) for 1,000 monitors,
                     15-second checks, and 3-year retention, and it starts with a 7-day
                     free trial. For comparison: Hyperping Pro is $74/mo for 250 monitors,
                     Checkly Team is $64/mo for 75 monitors.
@@ -350,7 +352,7 @@ export default function ComparePage() {
                 <li className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
                   <span>
-                    <strong className="text-foreground">Exit1 Free</strong> includes UDP and WebSocket
+                    <strong className="text-foreground">exit1.dev Free</strong> includes UDP and WebSocket
                     checks on top of HTTP, TCP and ICMP, plus SSL monitoring. UptimeRobot and
                     Hyperping keep their free plans to HTTP, port, ping and keyword checks.
                   </span>
@@ -358,7 +360,7 @@ export default function ComparePage() {
                 <li className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-warning mt-0.5 flex-shrink-0" />
                   <span>
-                    <strong className="text-foreground">Exit1 Pro at $24/mo</strong> is the cheapest
+                    <strong className="text-foreground">exit1.dev Pro at $24/mo</strong> is the cheapest
                     plan in this comparison that ships with 15-second checks, 1,000 monitors, 50 SMS
                     and an MCP server, all bundled with no add-ons.
                   </span>

@@ -90,13 +90,13 @@ export const competitors: Competitor[] = [
     name: "UptimeRobot",
     seoTitle: "UptimeRobot Alternative With Free SSL Checks | exit1.dev",
     seoDescription:
-      "A UptimeRobot alternative with the same 50 free monitors, plus free SSL monitoring, webhooks and every protocol. Pro: 1,000 monitors for $24/mo.",
+      "An UptimeRobot alternative with the same 50 free monitors, plus free SSL monitoring, webhooks and every protocol. Pro: 1,000 monitors for $24/mo.",
     keywords:
       "uptimerobot alternative, uptimerobot alternatives, free uptimerobot alternative, uptimerobot vs exit1, uptimerobot free plan",
     heroSubtitle:
       "The same 50 free monitors, plus SSL monitoring, webhooks and every protocol at $0.",
     intro:
-      "Looking for a UptimeRobot alternative? exit1.dev matches its 50 free monitors at 5-minute checks, then adds what UptimeRobot keeps for paid plans: SSL monitoring, Slack and Teams alerts, a webhook, and UDP and WebSocket checks. On paid plans you get 1,000 monitors for $24/mo where UptimeRobot Team gives 100 for €35. Below is the side by side comparison, including where UptimeRobot is the better pick.",
+      "Looking for an UptimeRobot alternative? exit1.dev matches its 50 free monitors at 5-minute checks, then adds what UptimeRobot keeps for paid plans: SSL monitoring, Slack and Teams alerts, a webhook, and UDP and WebSocket checks. On paid plans you get 1,000 monitors for $24/mo where UptimeRobot Team gives 100 for €35. Below is the side by side comparison, including where UptimeRobot is the better pick.",
     bestKnownFor: "UptimeRobot is best known for 50 free HTTP monitors and a huge install base.",
     verdict:
       "Both free plans give you 50 monitors at 5-minute checks, so the choice comes down to what each monitor can do. exit1.dev Free includes SSL monitoring, Slack and Teams alerts, a webhook, and UDP and WebSocket checks. UptimeRobot starts those on Solo or Team. On paid plans, exit1.dev Pro is $24/mo for 1,000 monitors at 15-second checks, and UptimeRobot Team is €35/mo on annual billing for 100 monitors at 30 seconds. UptimeRobot keeps free logs longer and includes voice calls.",
