@@ -62,6 +62,7 @@ exit1.dev independently monitors 500+ developer services (package registries and
 - [SSL Checker](https://exit1.dev/tools/ssl-checker): Certificate validity, chain, issuer, and expiry for any host
 - [DNS Checker](https://exit1.dev/tools/dns-checker): All record types (A, AAAA, MX, TXT, CNAME, CAA, NS, SOA) for any domain
 - [Nameserver Lookup](https://exit1.dev/tools/nameserver-lookup): Authoritative nameservers for any domain
+- [MX Record Lookup](https://exit1.dev/tools/mx-lookup): Mail servers with priority for any domain, the email provider behind them, and SPF and DMARC status
 - [Redirect Checker](https://exit1.dev/tools/redirect-checker): Trace 301/302/307/308 chains hop by hop with status codes, Location headers, and timing
 - [Ping Test](https://exit1.dev/tools/ping-test): Latency, jitter, and packet loss to any host
 - [Live Status](https://exit1.dev/status): Independently monitored live uptime for popular sites and APIs

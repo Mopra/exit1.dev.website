@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { Shield, Globe, Activity, Wifi, ArrowRight, Network, HeartPulse, Server } from "lucide-react";
+import { Shield, Globe, Activity, Wifi, ArrowRight, Network, HeartPulse, Server, Mail } from "lucide-react";
 import StructuredData from "@/components/StructuredData";
 import {
   PageShell,
@@ -15,20 +15,20 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "Free Website & Server Checkers: SSL, Domain, DNS, API, Ping",
   description:
-    "Free online tools for developers and sysadmins. Check SSL certificates, domain expiration, DNS records, nameservers, API endpoint status, server latency, redirect chains, and website uptime health. No signup required.",
+    "Free online tools for developers and sysadmins. Check SSL certificates, domain expiration, DNS records, nameservers, MX records, API endpoint status, server latency, redirect chains, and website uptime health. No signup required.",
   keywords:
-    "free ssl checker, domain expiration checker, dns lookup tool, nameserver lookup, check nameservers, api status checker, ping test, redirect checker, uptime checker, free web tools, server monitoring tools, website checker, developer tools",
+    "free ssl checker, domain expiration checker, dns lookup tool, nameserver lookup, check nameservers, mx record lookup, api status checker, ping test, redirect checker, uptime checker, free web tools, server monitoring tools, website checker, developer tools",
   openGraph: {
     title: "Free Website & Server Checkers: SSL, Domain, DNS, API, Ping | exit1.dev",
     description:
-      "Free online tools for developers and sysadmins. Check SSL certificates, domain expiration, DNS records, nameservers, API endpoint status, server latency, redirect chains, and website uptime health. No signup required.",
+      "Free online tools for developers and sysadmins. Check SSL certificates, domain expiration, DNS records, nameservers, MX records, API endpoint status, server latency, redirect chains, and website uptime health. No signup required.",
     type: "website",
     url: "https://exit1.dev/tools",
   },
   twitter: {
     title: "Free Website & Server Checkers: SSL, Domain, DNS, API, Ping | exit1.dev",
     description:
-      "Free online tools for developers and sysadmins. Check SSL certificates, domain expiration, DNS records, nameservers, API endpoint status, server latency, redirect chains, and website uptime health. No signup required.",
+      "Free online tools for developers and sysadmins. Check SSL certificates, domain expiration, DNS records, nameservers, MX records, API endpoint status, server latency, redirect chains, and website uptime health. No signup required.",
     card: "summary_large_image",
   },
   alternates: {
@@ -90,6 +90,19 @@ const tools = [
     ],
   },
   {
+    name: "MX Record Lookup",
+    description:
+      "Look up the MX records for any domain. See each mail server with its priority, the email provider behind them, and whether SPF and DMARC are set.",
+    href: "/tools/mx-lookup",
+    icon: Mail,
+    features: [
+      "MX records with priority & IP addresses",
+      "Email provider detection",
+      "SPF record check",
+      "DMARC policy check",
+    ],
+  },
+  {
     name: "API Status Checker",
     description:
       "Test any API endpoint's health. Check response time, HTTP status, security headers, CORS configuration, and redirect chains in real time.",
@@ -147,7 +160,7 @@ const tools = [
  * Symptom-to-tool routing.
  *
  * This hub was `Crawled - currently not indexed` for months while all eight of
- * its children indexed fine (measured 2026-08-25 via the URL Inspection sweep in
+ * its children (nine since the MX lookup was added) indexed fine (measured 2026-08-25 via the URL Inspection sweep in
  * scripts/seo/pull-index-coverage.mjs). A hub whose entire content is links plus
  * the same descriptions its children already carry gives Google nothing to index
  * that the children do not already cover.
@@ -181,8 +194,8 @@ const symptoms: Array<{
     symptom: "Email to your domain silently stops arriving",
     cause:
       "An MX, SPF, DKIM or DMARC record was edited or dropped. None of it breaks the website, so nothing else alerts.",
-    tool: "DNS Lookup Tool",
-    href: "/tools/dns-checker",
+    tool: "MX Record Lookup",
+    href: "/tools/mx-lookup",
   },
   {
     symptom: "The domain stops working entirely, all at once",
@@ -249,7 +262,7 @@ export default function ToolsPage() {
     <>
       {/*
         CollectionPage + ItemList rather than WebPage: this route is a hub over
-        eight child tools, and `WebPage` described it as a standalone document
+        nine child tools, and `WebPage` described it as a standalone document
         with no stated relationship to them. The ItemList names the children in
         order so the hub and its members are one entity group.
       */}
@@ -258,7 +271,7 @@ export default function ToolsPage() {
         data={{
           name: "Free Website & Server Tools",
           description:
-            "Free online tools for developers and sysadmins. Check SSL certificates, domain expiration, DNS records, nameservers, API endpoint status, server latency, and redirect chains.",
+            "Free online tools for developers and sysadmins. Check SSL certificates, domain expiration, DNS records, nameservers, MX records, API endpoint status, server latency, and redirect chains.",
           url: "https://exit1.dev/tools",
           publisher: {
             "@type": "Organization",
@@ -301,7 +314,7 @@ export default function ToolsPage() {
               </h1>
               <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
                 Free tools to check SSL certificates, domain expiration, DNS
-                records, nameservers, API health, server latency, redirect chains, and website uptime. No signup required.
+                records, nameservers, MX records, API health, server latency, redirect chains, and website uptime. No signup required.
               </p>
             </div>
           </PageHero>

@@ -23,6 +23,11 @@ const tools = [
     description: "Check a domain's nameservers",
   },
   {
+    name: "MX Lookup",
+    href: "/tools/mx-lookup",
+    description: "Find a domain's mail servers",
+  },
+  {
     name: "API Status",
     href: "/tools/api-status-checker",
     description: "Test API endpoint health",

@@ -7,7 +7,7 @@ import blogData from '@/content/blog.json';
 import { competitors } from '@/content/competitors';
 import { movesAwaitingRecrawl } from '@/content/contentMoves';
 
-// NOTE — this route is ISR'd (it inherits the hourly revalidate from the
+// NOTE: this route is ISR'd (it inherits the hourly revalidate from the
 // monitors fetch) and Vercel only charges write units when the output actually
 // changes. Keep every field deterministic per data snapshot: no `new Date()`
 // timestamps, and day-granular lastmod. An hourly-churning lastmod across ~300
@@ -40,6 +40,9 @@ type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'y
  * 2026-08-28: site-wide pricing audit after Free moved to 50 monitors. Corrected
  * stale tier numbers, removed unlimited-retention and invented API rate-limit
  * claims, and stripped fabricated aggregateRating markup from 14 pages.
+ *
+ * 2026-12-05: free tools. New titles, descriptions, FAQ entries and related
+ * links on every tool page, plus the new /tools/mx-lookup.
  */
 const CONTENT_REVISIONS: Record<string, string> = {
   '/': '2026-08-28',
@@ -64,9 +67,16 @@ const CONTENT_REVISIONS: Record<string, string> = {
   '/saas': '2026-11-29',
   '/ssl-monitoring': '2026-08-28',
   '/status-pages': '2026-08-28',
-  '/tools/redirect-checker': '2026-08-28',
-  '/tools/ssl-checker': '2026-08-28',
-  '/tools/uptime-checker': '2026-08-28',
+  '/tools': '2026-12-05',
+  '/tools/api-status-checker': '2026-12-05',
+  '/tools/dns-checker': '2026-12-05',
+  '/tools/domain-expiration-checker': '2026-12-05',
+  '/tools/mx-lookup': '2026-12-05',
+  '/tools/nameserver-lookup': '2026-12-05',
+  '/tools/ping-test': '2026-12-05',
+  '/tools/redirect-checker': '2026-12-05',
+  '/tools/ssl-checker': '2026-12-05',
+  '/tools/uptime-checker': '2026-12-05',
   '/websocket-monitoring': '2026-08-28',
 };
 
@@ -78,13 +88,13 @@ const COMPARE_PAGES_REVISED = '2026-11-14';
  * Routes that have a `page.tsx` but must never be advertised to crawlers.
  *
  * The filesystem scan below finds every `page.tsx`, which silently swept in
- * redirect stubs and internal pages — a sitemap full of 301s and off-site
+ * redirect stubs and internal pages: a sitemap full of 301s and off-site
  * bounces wastes crawl budget and tells Google the file is unmaintained.
  *
  * When adding a `redirect()` stub or an internal-only route, add it here.
  */
 const SITEMAP_EXCLUDED_ROUTES = new Set<string>([
-  // Redirect stubs — the real 301 lives in next.config.js. Listing the source
+  // Redirect stubs: the real 301 lives in next.config.js. Listing the source
   // URL asks Google to crawl a page whose only job is to point elsewhere.
   '/real-time-monitoring', // -> /live-checks
   '/install', // -> /getting-started
@@ -106,7 +116,7 @@ const SITEMAP_EXCLUDED_ROUTES = new Set<string>([
 
   // Internal-only routes. Both also carry `robots: { index: false }`.
   '/badge-lab', // component sandbox
-  '/ai', // kickbacks.ai campaign landing page — /mcp is the indexed equivalent
+  '/ai', // kickbacks.ai campaign landing page, /mcp is the indexed equivalent
 ]);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -174,7 +184,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages = await getStaticPages();
 
   // Blog posts. `lastModified` comes from the post's own frontmatter
-  // (`updated`, falling back to `date`) — NOT the file mtime, which was the
+  // (`updated`, falling back to `date`), NOT the file mtime, which was the
   // previous source. Git does not preserve mtimes, so a fresh clone stamps
   // every `.md` with the checkout time: on Vercel that made all 103 posts
   // report a lastmod of "today" on every single deploy. That is exactly the
@@ -187,7 +197,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  // Topic-cluster hub pages (/blog/category/<slug>) — dynamic segments are
+  // Topic-cluster hub pages (/blog/category/<slug>): dynamic segments are
   // skipped by the filesystem scan, so add them explicitly.
   const blogCategoryPages: MetadataRoute.Sitemap = blogData.categories.map((cat) => ({
     url: `${baseUrl}/blog/category/${cat.slug}`,
@@ -279,9 +289,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // Combine all. Pages without a known modification date simply omit
-  // lastModified — a fabricated "now" is worse than none for crawlers.
+  // lastModified: a fabricated "now" is worse than none for crawlers.
   return [
-    // llms.txt — machine-readable site summary for LLMs
+    // llms.txt: machine-readable site summary for LLMs
     {
       url: `${baseUrl}/llms.txt`,
       changeFrequency: 'monthly',
