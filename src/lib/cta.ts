@@ -1,12 +1,12 @@
 // Centralised helpers for the "start monitoring" calls-to-action across the
-// marketing site. Keeping the destination + UTM tagging in one place means
+// marketing site. Keeping the destination + placement tagging in one place means
 // every CTA (inline tool result, sticky bar, page footers) is consistent and
 // measurable in analytics, and the checked target can be deep-linked into the
 // app so the first in-app action is pre-filled.
 
-// Land on the sign-up screen specifically — the app's root ("/") renders sign-in,
+// Land on the sign-up screen specifically. The app's root ("/") renders sign-in,
 // so a bare app URL sends new visitors to the wrong form. The query string
-// (UTM + ?website= prefill) is read by App.tsx on any route, so it survives here.
+// (placement + ?website= prefill) is read by the app on any route, so it survives here.
 const APP_URL = "https://app.exit1.dev/sign-up";
 
 interface SignupUrlOptions {
@@ -23,17 +23,17 @@ interface SignupUrlOptions {
 export function buildSignupUrl(opts: SignupUrlOptions = {}): string {
   const { campaign = "website", medium = "cta", target, follow } = opts;
 
-  const params = new URLSearchParams({
-    utm_source: "exit1_website",
-    utm_medium: medium,
-    utm_campaign: campaign,
-  });
+  // Placement goes in `ref` and `ref_c`, not utm tags. A utm on our own link
+  // made GA4 replace the visitor's real source with "exit1_website". The app
+  // stores `ref` and sends it on the sign_up event (src/lib/acquisition.ts
+  // there); parseCtaParams reads the same two names for sign_up_click.
+  const params = new URLSearchParams({ ref: medium, ref_c: campaign });
 
   const cleanedTarget = target?.trim();
   if (cleanedTarget) {
     // The app (app.exit1.dev) reads this back as the `website` param in App.tsx
     // and stashes it for the onboarding's first-check pre-fill. Keep the name in
-    // sync with that consumer — a mismatch silently drops the pre-fill.
+    // sync with that consumer: a mismatch silently drops the pre-fill.
     params.set("website", cleanedTarget);
   }
 
@@ -69,9 +69,9 @@ export function buildBillingUrl(opts: BillingUrlOptions = {}): string {
   const params = new URLSearchParams({ tab: "plans" });
   if (plan) params.set("plan", plan);
   if (period) params.set("period", period);
-  params.set("utm_source", "exit1_website");
-  params.set("utm_medium", medium);
-  params.set("utm_campaign", campaign);
+  // Same non-utm placement tags as buildSignupUrl.
+  params.set("ref", medium);
+  params.set("ref_c", campaign);
 
   return `${BILLING_URL}?${params.toString()}`;
 }

@@ -40,7 +40,11 @@ export function isAppSignupUrl(href: string): boolean {
   }
 }
 
-/** Pull the UTM campaign/medium that buildSignupUrl() encodes into the CTA. */
+/**
+ * Pull the placement and campaign that buildSignupUrl() encodes into the CTA:
+ * `ref` and `ref_c`. The old utm names are still read so a link built before
+ * the switch keeps reporting.
+ */
 export function parseCtaParams(href: string): { campaign: string; medium: string } {
   try {
     const url = new URL(
@@ -48,8 +52,8 @@ export function parseCtaParams(href: string): { campaign: string; medium: string
       typeof window !== "undefined" ? window.location.origin : "https://exit1.dev",
     );
     return {
-      campaign: url.searchParams.get("utm_campaign") || "(unknown)",
-      medium: url.searchParams.get("utm_medium") || "(unknown)",
+      campaign: url.searchParams.get("ref_c") || url.searchParams.get("utm_campaign") || "(unknown)",
+      medium: url.searchParams.get("ref") || url.searchParams.get("utm_medium") || "(unknown)",
     };
   } catch {
     return { campaign: "(unknown)", medium: "(unknown)" };

@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import StickyCTABar from "@/components/StickyCTABar";
 import FilteredSpeedInsights from "@/components/FilteredSpeedInsights";
 import DeferredAnalytics from "@/components/DeferredAnalytics";
+import FirstTouch from "@/components/FirstTouch";
 import { siteGraph } from "@/lib/siteSchema";
 
 const dmSans = DM_Sans({
@@ -157,6 +158,9 @@ export default function RootLayout({
             (or a 12s fallback) so third-party JS stays out of the
             Core Web Vitals measurement window. */}
         <DeferredAnalytics />
+        {/* First and last touch source cookie on .exit1.dev, read by the app
+            at signup. First party, no third-party script. */}
+        <FirstTouch />
       </body>
     </html>
   );

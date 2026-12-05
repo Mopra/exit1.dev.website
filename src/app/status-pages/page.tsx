@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import ProductPage from '@/components/ProductPage';
 import StructuredData from '@/components/StructuredData';
 import { PageSection, SectionContent } from '@/components/PageLayout';
+import { buildSignupUrl } from '@/lib/cta';
 import {
   Globe,
   Calendar,
@@ -330,7 +331,7 @@ const StatusPages = () => {
         }
         features={features}
         ctaText="Create Your Status Page"
-        ctaHref="https://app.exit1.dev/"
+        ctaHref={buildSignupUrl({ campaign: "feature_status_pages", medium: "feature_hero" })}
         seoTitle="Public Status Pages | exit1.dev"
         seoDescription="Create beautiful public status pages to share your service health with customers. Real-time updates, 30-day history, and drag & drop builder."
         comparisonTable={comparisonTable}

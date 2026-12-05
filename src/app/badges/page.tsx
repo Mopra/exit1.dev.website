@@ -4,6 +4,7 @@ import ProductPage from '@/components/ProductPage';
 import StructuredData from '@/components/StructuredData';
 import { PageSection, SectionContent } from '@/components/PageLayout';
 import { UptimeBadge } from '@/components/UptimeBadge';
+import { buildSignupUrl } from '@/lib/cta';
 import {
   BadgeCheck,
   Clock,
@@ -279,7 +280,7 @@ const Badges = () => {
         }
         features={features}
         ctaText="Get Your Badge"
-        ctaHref="https://app.exit1.dev/"
+        ctaHref={buildSignupUrl({ campaign: "feature_badges", medium: "feature_hero" })}
         seoTitle="Embeddable Status Badges | exit1.dev"
         seoDescription="Add real-time status, uptime percentage, and response time badges to your README, docs, or website. SVG badges that update automatically every 5 minutes."
         comparisonTable={comparisonTable}
