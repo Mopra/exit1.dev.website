@@ -76,8 +76,33 @@ export type MonitorPage = MonitorIndexEntry & {
   incidents?: PublicIncident[];
 };
 
+/**
+ * The few fields the status line and the instant answer print. Small on
+ * purpose: it is passed to client components, which refresh it on load
+ * (components/status/useLiveStatus.ts).
+ */
+export type StatusSnapshot = Pick<
+  MonitorPage,
+  "slug" | "name" | "host" | "status" | "lastChecked" | "updatedAt" | "statusChangedAt" | "statusChangedTo" | "source"
+> & { stats: Pick<MonitorStats, "uptime30d" | "avgResponseMs"> };
+
+export function toStatusSnapshot(m: MonitorPage): StatusSnapshot {
+  return {
+    slug: m.slug,
+    name: m.name,
+    host: m.host,
+    status: m.status,
+    lastChecked: m.lastChecked,
+    updatedAt: m.updatedAt,
+    statusChangedAt: m.statusChangedAt,
+    statusChangedTo: m.statusChangedTo,
+    source: m.source,
+    stats: { uptime30d: m.stats.uptime30d, avgResponseMs: m.stats.avgResponseMs },
+  };
+}
+
 /** When the current status began, or null when we can't say for sure. */
-export function statusSince(m: MonitorPage): number | null {
+export function statusSince(m: Pick<MonitorPage, "status" | "statusChangedAt" | "statusChangedTo">): number | null {
   return m.statusChangedAt && m.statusChangedTo === m.status ? m.statusChangedAt : null;
 }
 
@@ -87,7 +112,7 @@ export function statusSince(m: MonitorPage): number | null {
  * minutes of updatedAt (a transition push sets it later still). A value well
  * before updatedAt means a stalled check or the old deferred field: don't print it.
  */
-export function lastProbed(m: MonitorPage): number | null {
+export function lastProbed(m: Pick<MonitorPage, "lastChecked" | "updatedAt">): number | null {
   if (!m.lastChecked) return null;
   return m.lastChecked >= (m.updatedAt || 0) - 30 * 60 * 1000 ? m.lastChecked : null;
 }
@@ -136,13 +161,13 @@ export function statusPresentation(status: string): { label: string; tone: "up" 
 }
 
 export function formatUptime(pct: number | null): string {
-  if (pct == null) return "—";
+  if (pct == null) return "n/a";
   // Show two decimals only when not a whole number, capped sensibly.
   return `${pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(2)}%`;
 }
 
 export function formatResponse(ms: number | null): string {
-  if (ms == null) return "—";
+  if (ms == null) return "n/a";
   return `${Math.round(ms)} ms`;
 }
 
@@ -377,7 +402,7 @@ export function incidentFailure(i: PublicIncident): string {
 }
 
 export function lastCheckedLabel(ms: number, now: number = Date.now()): string {
-  if (!ms) return "—";
+  if (!ms) return "n/a";
   const hrs = Math.floor((now - ms) / 3_600_000);
   if (hrs < 1) return "within the last hour";
   if (hrs < 24) return `${hrs} ${hrs === 1 ? "hour" : "hours"} ago`;

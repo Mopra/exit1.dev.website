@@ -197,7 +197,7 @@ export default async function OutageDayPage({ params }: { params: Params }) {
 
               <div className="mb-6 flex items-center gap-4">
                 <BrandLogo host={monitor.host} name={name} size={56} className="rounded-lg" />
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight">
+                <h1 className="min-w-0 wrap-anywhere text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight">
                   {name} outage on {d.dateLabel}
                 </h1>
               </div>

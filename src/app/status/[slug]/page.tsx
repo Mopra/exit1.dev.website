@@ -11,6 +11,7 @@ import { UptimeHeartbeat } from "@/components/status/UptimeHeartbeat";
 import { UptimeStatCards } from "@/components/status/UptimeStatCards";
 import { ResponseTimeChart } from "@/components/status/ResponseTimeChart";
 import { StatusAnswer } from "@/components/status/StatusAnswer";
+import { StatusBadge } from "@/components/status/StatusBadge";
 import { IncidentHistory } from "@/components/status/IncidentHistory";
 import { StatusFaq } from "@/components/status/StatusFaq";
 import { RelatedStatusList } from "@/components/status/RelatedStatusList";
@@ -23,10 +24,8 @@ import {
   getAllPublicMonitors,
   getPublicMonitor,
   isMonitorPageMature,
-  formatUtc,
-  statusSince,
   statusPhrase,
-  statusPresentation,
+  toStatusSnapshot,
   formatUptime,
 } from "@/lib/publicMonitors";
 import { getStatusBrandNote } from "@/content/statusBrandNotes";
@@ -58,7 +57,7 @@ export async function generateMetadata({
   // Question-form title matches the dominant search intent ("is X down") and
   // wins CTR; "status & uptime" still captures the informational variants.
   const title = `Is ${name} Down? ${name} Status & Uptime`;
-  const description = `Is ${name} down right now? Live status, ${uptime} 30-day uptime, response times and a 90-day outage history for ${monitor.host} — independently monitored by exit1.dev.`;
+  const description = `Is ${name} down right now? Live status, ${uptime} 30-day uptime, response times and a 90-day outage history for ${monitor.host}, independently monitored by exit1.dev.`;
 
   // Thin-content guard: pages without enough history are crawlable for users but
   // kept out of the index until they mature (links still followed).
@@ -89,12 +88,6 @@ export async function generateMetadata({
   };
 }
 
-const dotTone: Record<"up" | "down" | "muted", string> = {
-  up: "bg-emerald-500",
-  down: "bg-red-500",
-  muted: "bg-foreground/30",
-};
-
 export default async function MonitorStatusPage({
   params,
 }: {
@@ -111,7 +104,7 @@ export default async function MonitorStatusPage({
   }
 
   const name = displayName(monitor);
-  const { label, tone } = statusPresentation(monitor.status);
+  const snapshot = toStatusSnapshot(monitor);
   const { isDown } = statusPhrase(monitor.status);
   const brandNote = getStatusBrandNote(monitor.host);
   const faqs = buildFaqs(monitor, brandNote);
@@ -202,17 +195,11 @@ export default async function MonitorStatusPage({
                 />
               }
             >
-              <div className="mb-5 flex items-center gap-2.5">
-                <span className={`inline-block h-2.5 w-2.5 rounded-full ${dotTone[tone]}`} />
-                <span className="text-sm font-medium text-foreground/80">{label}</span>
-                <span className="text-sm text-muted-foreground">
-                  {statusSince(monitor) ? <>· since {formatUtc(statusSince(monitor)!)}</> : "· monitored around the clock"}
-                </span>
-              </div>
+              <StatusBadge monitor={snapshot} />
 
               <div className="mb-6 flex items-center gap-4">
                 <BrandLogo host={monitor.host} name={name} size={56} className="rounded-lg" />
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight">
+                <h1 className="min-w-0 wrap-anywhere text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight">
                   {name} status
                 </h1>
               </div>
@@ -228,7 +215,7 @@ export default async function MonitorStatusPage({
                 className="mb-8"
               />
 
-              <StatusAnswer monitor={monitor} />
+              <StatusAnswer monitor={snapshot} />
 
               <a
                 href={monitor.url}

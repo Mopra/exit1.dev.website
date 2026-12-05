@@ -1,3 +1,5 @@
+"use client";
+
 import {
   displayName,
   formatResponse,
@@ -6,17 +8,23 @@ import {
   lastProbed,
   statusPhrase,
   statusSince,
-  type MonitorPage,
+  type StatusSnapshot,
 } from "@/lib/publicMonitors";
+import { useLiveStatus } from "./useLiveStatus";
 
 /**
  * The crawlable instant answer. This is the single most important block for
- * "is X down" queries — Google's featured snippets and AI Overviews lift
+ * "is X down" queries: Google's featured snippets and AI Overviews lift
  * *visible* text, so the current state, uptime %, and response time all live
  * here in a plain leading sentence (not just in JSON-LD). Times are absolute
  * UTC so the sentence stays true when an LLM quotes it later.
+ *
+ * Rendered on the server from the ISR snapshot, then refreshed once on load
+ * (useLiveStatus), so a page nobody opened for hours does not show an old
+ * state or an old "last checked" time.
  */
-export function StatusAnswer({ monitor }: { monitor: MonitorPage }) {
+export function StatusAnswer({ monitor: initial }: { monitor: StatusSnapshot }) {
+  const monitor = useLiveStatus(initial);
   const name = displayName(monitor);
   const { isDown, phrase } = statusPhrase(monitor.status);
   const uptime = formatUptime(monitor.stats.uptime30d);
