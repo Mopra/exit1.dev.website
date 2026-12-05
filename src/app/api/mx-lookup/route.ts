@@ -151,6 +151,23 @@ async function safeResolve<T>(fn: () => Promise<T>): Promise<T | null> {
   }
 }
 
+/**
+ * Like safeResolve, but gives up after `ms`. Only for checks the report can do
+ * without: some resolvers leave a CNAME query for a provider's mail host
+ * unanswered, and the retries held the whole lookup for five seconds.
+ */
+async function resolveWithin<T>(fn: () => Promise<T>, ms: number): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  try {
+    return await Promise.race([safeResolve(fn), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function parseSpfAll(record: string): SpfAll {
   const match = record.toLowerCase().match(/(?:^|\s)([-~?+]?)all(?:\s|$)/);
   if (!match) return null;
@@ -356,7 +373,7 @@ export async function POST(request: NextRequest) {
         const [v4, v6, cname] = await Promise.all([
           safeResolve(() => dns.promises.resolve4(exchange)),
           safeResolve(() => dns.promises.resolve6(exchange)),
-          safeResolve(() => dns.promises.resolveCname(exchange)),
+          resolveWithin(() => dns.promises.resolveCname(exchange), 1500),
         ]);
         const ipv4 = v4 || [];
         const ipv6 = v6 || [];
