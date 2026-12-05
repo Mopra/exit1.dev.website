@@ -19,27 +19,30 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ToolsNav } from "@/components/ToolsNav";
+import { RelatedTools } from "@/components/tools/RelatedTools";
 
-// Title is deliberately exact-match and brand-suffix-free: this page exists to
-// intercept the "nameserver lookup" / "check nameservers" cluster, which was
-// previously landing on a blog post at ~0.1% CTR.
+// This page exists to intercept the "nameserver lookup" / "check nameservers"
+// cluster, which was previously landing on a blog post at ~0.1% CTR.
+// Absolute title (no brand suffix) so the query people type leads and the
+// whole title fits in a search result. Set from Search Console, 2026-12-05.
+const TITLE = "Nameserver Lookup: Check Any Domain's Nameservers, Free";
+const DESCRIPTION =
+  "Free nameserver lookup. See any domain's nameservers (NS records), the IPs behind each one, its DNS provider and a delegation health grade. No signup.";
+
 export const metadata: Metadata = {
-  title: "Check Nameservers for Any Domain: Free Nameserver Lookup",
-  description:
-    "Look up any domain's nameservers, the IPs behind each one, its DNS provider and a delegation health grade. Free, no signup.",
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   keywords:
     "nameserver lookup, check nameservers, nameserver check, ns record lookup, check domain nameservers, find nameservers for domain, ns lookup, dns delegation check, who hosts my dns, soa record lookup",
   openGraph: {
-    title: "Check Nameservers for Any Domain: Free Nameserver Lookup",
-    description:
-      "Free nameserver lookup. Check NS records for any domain, see the IPs behind each nameserver, identify the DNS provider, and get a delegation health grade.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
     url: "https://exit1.dev/tools/nameserver-lookup",
   },
   twitter: {
-    title: "Check Nameservers for Any Domain: Free Nameserver Lookup",
-    description:
-      "Free nameserver lookup. Check NS records for any domain, see the IPs behind each nameserver, identify the DNS provider, and get a delegation health grade.",
+    title: TITLE,
+    description: DESCRIPTION,
     card: "summary_large_image",
   },
   alternates: {
@@ -47,13 +50,13 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-10-20";
-const LAST_UPDATED_DISPLAY = "October 20, 2026";
+const LAST_UPDATED_ISO = "2026-12-05";
+const LAST_UPDATED_DISPLAY = "December 5, 2026";
 
 const howToSteps = [
   {
     name: "Enter a domain",
-    text: "Type any domain or full URL — example.com or https://example.com/path. The tool extracts the registrable hostname for you.",
+    text: "Type any domain or full URL: example.com or https://example.com/path. The tool extracts the registrable hostname for you.",
   },
   {
     name: "Run the nameserver lookup",
@@ -69,12 +72,12 @@ const nameserverIssues = [
   {
     code: "Single nameserver",
     title: "One nameserver is one point of failure",
-    body: "Every RFC and every registry recommends at least two nameservers. With one, a single host or network outage makes your entire domain unresolvable — the website, the API, and the email all go dark at once. Add a second nameserver, ideally on a different network.",
+    body: "Every RFC and every registry recommends at least two nameservers. With one, a single host or network outage makes your entire domain unresolvable: the website, the API, and the email all go dark at once. Add a second nameserver, ideally on a different network.",
   },
   {
     code: "Lame delegation",
     title: "A listed nameserver does not answer for the zone",
-    body: "The parent zone delegates your domain to a nameserver that either does not resolve or does not hold the zone. Resolvers that happen to pick that nameserver get no answer, so the domain fails intermittently — which is far harder to debug than a total outage. If a nameserver here shows as not resolving, that is a lame delegation.",
+    body: "The parent zone delegates your domain to a nameserver that either does not resolve or does not hold the zone. Resolvers that happen to pick that nameserver get no answer, so the domain fails intermittently, which is far harder to debug than a total outage. If a nameserver here shows as not resolving, that is a lame delegation.",
   },
   {
     code: "SOA mismatch",
@@ -84,22 +87,22 @@ const nameserverIssues = [
   {
     code: "Single network",
     title: "All nameservers sit in the same network",
-    body: "Two nameservers in one /16 give you host redundancy but not network redundancy — a routing problem takes them down together. One important exception: anycast providers like Cloudflare and Route 53 deliberately serve every nameserver from a single announced prefix, which is reachable from hundreds of locations worldwide. This tool knows the difference and only flags a shared network when it is genuinely a shared failure domain.",
+    body: "Two nameservers in one /16 give you host redundancy but not network redundancy: a routing problem takes them down together. One important exception: anycast providers like Cloudflare and Route 53 deliberately serve every nameserver from a single announced prefix, which is reachable from hundreds of locations worldwide. This tool knows the difference and only flags a shared network when it is genuinely a shared failure domain.",
   },
   {
     code: "No IPv6",
     title: "No nameserver has an AAAA record",
-    body: "IPv6-only resolvers cannot reach an IPv4-only nameserver directly and must rely on translation, which adds latency and a failure mode you do not control. Every major managed DNS provider publishes IPv6 addresses for its nameservers — if yours does not, that is worth asking about.",
+    body: "IPv6-only resolvers cannot reach an IPv4-only nameserver directly and must rely on translation, which adds latency and a failure mode you do not control. Every major managed DNS provider publishes IPv6 addresses for its nameservers: if yours does not, that is worth asking about.",
   },
   {
     code: "Unexpected change",
     title: "Nameservers changed and nobody noticed",
-    body: "A nameserver change is exactly what a domain hijack looks like — an attacker who gains registrar access repoints delegation to their own DNS and takes over your traffic and email. It is also what a fumbled migration looks like. Either way, you want to find out from an alert, not from a customer.",
+    body: "A nameserver change is exactly what a domain hijack looks like: an attacker who gains registrar access repoints delegation to their own DNS and takes over your traffic and email. It is also what a fumbled migration looks like. Either way, you want to find out from an alert, not from a customer.",
   },
 ];
 
 // Preserved from the former /blog/free-nameserver-lookup post, which now 301s
-// here — these are the parts the tool page did not already cover.
+// here: these are the parts the tool page did not already cover.
 const cliCommands = [
   {
     label: "Find a domain's nameservers",
@@ -109,12 +112,12 @@ const cliCommands = [
   {
     label: "Ask the registry directly",
     command: "dig example.com NS @a.gtld-servers.net +short",
-    body: "Queries the .com TLD servers directly, bypassing every cache. This is what the registry actually publishes — use it when a change seems not to have taken effect.",
+    body: "Queries the .com TLD servers directly, bypassing every cache. This is what the registry actually publishes: use it when a change seems not to have taken effect.",
   },
   {
     label: "Test one specific nameserver",
     command: "dig @ns1.example-dns.com example.com A +short",
-    body: "Asks a single nameserver for a record. If this returns nothing while other nameservers answer, that nameserver is lame — it is listed in the delegation but does not serve the zone.",
+    body: "Asks a single nameserver for a record. If this returns nothing while other nameservers answer, that nameserver is lame: it is listed in the delegation but does not serve the zone.",
   },
 ];
 
@@ -136,15 +139,15 @@ const glossary = [
   },
   {
     term: "Registry vs zone delegation",
-    body: "NS records are set in two places: at the registry (via your registrar, telling .com where to find your DNS) and inside your own DNS zone. Both should agree. If your registrar points at Cloudflare but your zone still claims Route 53, the delegation is inconsistent — and registry-level NS changes carry TTLs of 24–48 hours, so there is no way to rush the fix.",
+    body: "NS records are set in two places: at the registry (via your registrar, telling .com where to find your DNS) and inside your own DNS zone. Both should agree. If your registrar points at Cloudflare but your zone still claims Route 53, the delegation is inconsistent, and registry-level NS changes carry TTLs of 24 to 48 hours, so there is no way to rush the fix.",
   },
   {
     term: "Authoritative vs recursive",
-    body: "Authoritative nameservers hold the actual zone data and give definitive answers — those are the ones in your NS records. Recursive resolvers (like 1.1.1.1 or 8.8.8.8) are what your devices talk to; they walk the chain to the authoritative servers and cache the answer.",
+    body: "Authoritative nameservers hold the actual zone data and give definitive answers: those are the ones in your NS records. Recursive resolvers (like 1.1.1.1 or 8.8.8.8) are what your devices talk to; they walk the chain to the authoritative servers and cache the answer.",
   },
   {
     term: "Glue records",
-    body: "The IP addresses of your nameservers, stored at the registry alongside the delegation. Without glue, a resolver looking for ns1.example.com would need to resolve example.com first — which requires ns1.example.com. Glue breaks that circle. This tool resolves each nameserver hostname to show you whether that lookup works at all.",
+    body: "The IP addresses of your nameservers, stored at the registry alongside the delegation. Without glue, a resolver looking for ns1.example.com would need to resolve example.com first, which requires ns1.example.com. Glue breaks that circle. This tool resolves each nameserver hostname to show you whether that lookup works at all.",
   },
   {
     term: "SOA record",
@@ -152,15 +155,15 @@ const glossary = [
   },
   {
     term: "Registrar vs DNS host",
-    body: "Two separate jobs that are often — but not always — the same company. Your registrar controls the domain registration and which nameservers the registry publishes. Your DNS host runs those nameservers and holds the actual records. Pointing NS records at a new provider moves the DNS without moving the registration.",
+    body: "Two separate jobs that are often, but not always, the same company. Your registrar controls the domain registration and which nameservers the registry publishes. Your DNS host runs those nameservers and holds the actual records. Pointing NS records at a new provider moves the DNS without moving the registration.",
   },
   {
     term: "Secondary DNS",
-    body: "A second, independent set of nameservers that keeps a synchronised copy of your zone, usually via AXFR/IXFR zone transfers. It is the standard defence against a single DNS provider having a bad day — the 2016 Dyn outage taught a lot of large sites this lesson at once.",
+    body: "A second, independent set of nameservers that keeps a synchronised copy of your zone, usually via AXFR/IXFR zone transfers. It is the standard defence against a single DNS provider having a bad day: the 2016 Dyn outage taught a lot of large sites this lesson at once.",
   },
   {
     term: "Delegation and propagation",
-    body: "Changing nameservers updates the delegation at the registry. Resolvers worldwide keep caching the old NS records until their TTL expires, so both old and new nameservers must serve correct data during the overlap — typically up to 48 hours.",
+    body: "Changing nameservers updates the delegation at the registry. Resolvers worldwide keep caching the old NS records until their TTL expires, so both old and new nameservers must serve correct data during the overlap, typically up to 48 hours.",
   },
 ];
 
@@ -168,12 +171,12 @@ const faq = [
   {
     question: "What is a nameserver lookup?",
     answer:
-      "A nameserver lookup queries a domain's NS records to find out which servers are authoritative for its DNS. Those nameservers hold every other record for the domain — A, AAAA, MX, TXT — so they determine where your website, API, and email traffic actually goes. This tool shows the NS records, resolves each nameserver to its IPv4 and IPv6 addresses, reads the SOA record, and grades how resilient the delegation is.",
+      "A nameserver lookup queries a domain's NS records to find out which servers are authoritative for its DNS. Those nameservers hold every other record for the domain (A, AAAA, MX, TXT), so they determine where your website, API, and email traffic actually goes. This tool shows the NS records, resolves each nameserver to its IPv4 and IPv6 addresses, reads the SOA record, and grades how resilient the delegation is.",
   },
   {
     question: "How do I check the nameservers for a domain?",
     answer:
-      "Enter the domain above and the lookup runs instantly — no signup. On the command line the equivalents are 'dig NS example.com +short' on macOS and Linux, or 'nslookup -type=ns example.com' on Windows. This tool goes further than either by also resolving each nameserver's addresses, identifying the DNS provider, and flagging redundancy problems.",
+      "Enter the domain above and the lookup runs instantly, no signup. On the command line the equivalents are 'dig NS example.com +short' on macOS and Linux, or 'nslookup -type=ns example.com' on Windows. This tool goes further than either by also resolving each nameserver's addresses, identifying the DNS provider, and flagging redundancy problems.",
   },
   {
     question: "Is this nameserver checker free?",
@@ -188,17 +191,17 @@ const faq = [
   {
     question: "Why do my nameservers differ from what my registrar shows?",
     answer:
-      "Usually caching. The registry publishes the delegation, and resolvers worldwide cache the old NS records until their TTL expires — up to 48 hours after a change. If the difference persists well beyond that, the change was probably never saved at the registrar, or it was saved on a different domain than you think. A genuinely unexpected difference is more serious: nameserver changes you did not make are the classic signature of a domain hijack.",
+      "Usually caching. The registry publishes the delegation, and resolvers worldwide cache the old NS records until their TTL expires, up to 48 hours after a change. If the difference persists well beyond that, the change was probably never saved at the registrar, or it was saved on a different domain than you think. A genuinely unexpected difference is more serious: nameserver changes you did not make are the classic signature of a domain hijack.",
   },
   {
     question: "What does it mean if a nameserver does not resolve?",
     answer:
-      "It means the domain is delegated to a nameserver whose own hostname has no A or AAAA record, so resolvers cannot reach it. This is called a lame delegation. Resolvers that happen to pick that nameserver get no answer, so the domain fails for some visitors and works for others — an intermittent failure that is much harder to diagnose than a clean outage.",
+      "It means the domain is delegated to a nameserver whose own hostname has no A or AAAA record, so resolvers cannot reach it. This is called a lame delegation. Resolvers that happen to pick that nameserver get no answer, so the domain fails for some visitors and works for others: an intermittent failure that is much harder to diagnose than a clean outage.",
   },
   {
     question: "Can I get alerted when my nameservers change?",
     answer:
-      "Yes. A manual lookup tells you the state right now, which is no help at 3am. exit1.dev monitors your domains continuously and alerts you when uptime, SSL, or domain records change — so an unexpected nameserver change reaches you as a notification rather than as a support ticket.",
+      "Yes. A manual lookup tells you the state right now, which is no help at 3am. exit1.dev monitors your domains continuously and alerts you when uptime, SSL, or domain records change, so an unexpected nameserver change reaches you as a notification rather than as a support ticket.",
   },
 ];
 
@@ -294,7 +297,7 @@ export default function NameserverLookupPage() {
             </SectionContent>
           </PageSection>
 
-          {/* Example Result — static, crawlable by Google */}
+          {/* Example Result: static, crawlable by Google */}
           <PageSection>
             <SectionContent size="md" className="py-16 sm:py-20">
               <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4">
@@ -317,7 +320,7 @@ export default function NameserverLookupPage() {
                       Nameserver Health: A
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      example.com — 2 nameservers found in 38ms · Cloudflare
+                      example.com · 2 nameservers found in 38ms · Cloudflare
                     </p>
                   </div>
                 </div>
@@ -379,7 +382,7 @@ export default function NameserverLookupPage() {
               <div className="mt-8 space-y-4 text-sm text-muted-foreground leading-relaxed max-w-3xl mx-auto">
                 <p>
                   A nameserver lookup starts with the domain&apos;s{" "}
-                  <strong className="text-foreground">NS records</strong> — the
+                  <strong className="text-foreground">NS records</strong>: the
                   servers the registry says are authoritative for your DNS. Those
                   nameservers hold every other record you have, so if they are
                   wrong or unreachable, nothing else about your DNS matters.
@@ -484,7 +487,7 @@ export default function NameserverLookupPage() {
                 Common Nameserver Problems
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                What a nameserver lookup can tell you is broken — and why each one
+                What a nameserver lookup can tell you is broken, and why each one
                 matters.
               </p>
               <div className="space-y-4 max-w-3xl mx-auto">
@@ -514,7 +517,7 @@ export default function NameserverLookupPage() {
                 Check Nameservers From the Command Line
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                Prefer a terminal? These are the equivalent lookups — including
+                Prefer a terminal? These are the equivalent lookups, including
                 the one that bypasses every cache.
               </p>
               <div className="space-y-4 max-w-3xl mx-auto">
@@ -585,9 +588,16 @@ export default function NameserverLookupPage() {
                 >
                   full DNS lookup tool
                 </Link>{" "}
-                returns every record type — A, AAAA, MX, TXT, CAA, CNAME — with
-                SPF and DMARC analysis. For registration data and expiry dates,
-                use the{" "}
+                returns every record type (A, AAAA, MX, TXT, CAA, CNAME) with
+                SPF and DMARC analysis. For mail servers only, the{" "}
+                <Link
+                  href="/tools/mx-lookup"
+                  className="text-primary underline underline-offset-2"
+                >
+                  MX record lookup
+                </Link>{" "}
+                shows priorities and the email provider. For registration data
+                and expiry dates, use the{" "}
                 <Link
                   href="/tools/domain-expiration-checker"
                   className="text-primary underline underline-offset-2"
@@ -598,6 +608,8 @@ export default function NameserverLookupPage() {
               </div>
             </SectionContent>
           </PageSection>
+
+          <RelatedTools current="/tools/nameserver-lookup" />
 
           {/* FAQ Section */}
           <PageSection>
@@ -645,7 +657,7 @@ export default function NameserverLookupPage() {
                     DNS Record Types Explained
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    A, AAAA, MX, CNAME, TXT, NS, SOA, CAA — what every record
+                    A, AAAA, MX, CNAME, TXT, NS, SOA, CAA: what every record
                     type does and when you need it.
                   </p>
                 </Link>
@@ -658,7 +670,7 @@ export default function NameserverLookupPage() {
                   </h3>
                   <p className="text-sm text-muted-foreground">
                     Why putting every nameserver at one provider is a single
-                    point of failure — and what secondary DNS fixes.
+                    point of failure, and what secondary DNS fixes.
                   </p>
                 </Link>
                 <Link
@@ -702,7 +714,7 @@ export default function NameserverLookupPage() {
                 >
                   exit1.dev
                 </Link>
-                {" "}— uptime, SSL, and domain monitoring with instant alerts.
+                : uptime, SSL, and domain monitoring with instant alerts.
               </p>
             </SectionContent>
           </PageSection>
@@ -717,7 +729,7 @@ export default function NameserverLookupPage() {
                 <p className="text-muted-foreground max-w-xl mx-auto mb-8">
                   A manual lookup tells you the state right now. exit1.dev
                   monitors your domains around the clock and alerts you the
-                  moment something changes — so a hijack or a fumbled migration
+                  moment something changes, so a hijack or a fumbled migration
                   reaches you as a notification, not a support ticket.
                 </p>
                 <Button

@@ -10,7 +10,7 @@ type Tone = "alert" | "positive";
 interface ToolResultCTAProps {
   /** Campaign id for UTM tagging, e.g. "uptime_checker". */
   campaign: string;
-  /** The URL/host the visitor checked — deep-linked into signup. */
+  /** The URL/host the visitor checked: deep-linked into signup. */
   target?: string;
   tone?: Tone;
   headline: React.ReactNode;
@@ -19,7 +19,7 @@ interface ToolResultCTAProps {
 }
 
 /**
- * Result-aware inline CTA shown the moment a free-tool check finishes — the
+ * Result-aware inline CTA shown the moment a free-tool check finishes: the
  * peak-intent moment. Copy is personalised by the calling tool (issue count,
  * grade, the exact host the visitor checked) and the checked target is carried
  * into the signup link. Visually lighter than the page-bottom CTA so it informs

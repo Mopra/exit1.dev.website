@@ -19,24 +19,28 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ToolsNav } from "@/components/ToolsNav";
+import { RelatedTools } from "@/components/tools/RelatedTools";
+
+// Absolute title (no brand suffix) so the query people type leads and the
+// whole title fits in a search result. Set from Search Console, 2026-12-05.
+const TITLE = "Redirect Chain Checker: Trace 301 and 302 Redirects Free";
+const DESCRIPTION =
+  "Free redirect checker. Enter a URL and see every hop in the redirect chain: 301, 302, 307 or 308, with status code, Location header and timing. No signup.";
 
 export const metadata: Metadata = {
-  title: "301 Redirect Checker: Trace Any URL's Redirect Chain Free",
-  description:
-    "Check 301, 302, 307 and 308 redirects for any URL. See every hop in the redirect chain with its status code, Location header and timing. Free, no signup.",
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   keywords:
     "redirect checker, 301 redirect checker, 301 checker, check redirect, http redirect checker, redirect chain, 302 redirect, redirect trace, url redirect tester, redirect validator, free redirect tool",
   openGraph: {
-    title: "301 Redirect Checker: Trace Any URL's Redirect Chain Free",
-    description:
-      "Check 301, 302, 307 and 308 redirects for any URL. See every hop in the redirect chain with its status code, Location header and timing. Free, no signup.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
     url: "https://exit1.dev/tools/redirect-checker",
   },
   twitter: {
-    title: "301 Redirect Checker: Trace Any URL's Redirect Chain Free",
-    description:
-      "Check 301, 302, 307 and 308 redirects for any URL. See every hop in the redirect chain with its status code, Location header and timing. Free, no signup.",
+    title: TITLE,
+    description: DESCRIPTION,
     card: "summary_large_image",
   },
   alternates: {
@@ -44,8 +48,8 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-10-13";
-const LAST_UPDATED_DISPLAY = "October 13, 2026";
+const LAST_UPDATED_ISO = "2026-12-05";
+const LAST_UPDATED_DISPLAY = "December 5, 2026";
 
 const howToSteps = [
   {
@@ -162,6 +166,11 @@ const faq = [
     question: "Does this tool follow JavaScript or meta refresh redirects?",
     answer:
       "No, this tool follows server-side HTTP redirects only (3xx status codes). JavaScript redirects (window.location) and HTML meta refresh redirects happen in the browser and are not visible at the HTTP level. For those, you would need a browser-based testing tool.",
+  },
+  {
+    question: "How do I check a redirect chain?",
+    answer:
+      "Enter the first URL above, for example the http:// version of your address. The checker follows each redirect in turn and lists every hop with its status code, the Location header it pointed to and how long it took, down to the final page. A healthy chain is one hop: a single 301 to a page that answers 200.",
   },
   {
     question: "Can I monitor my redirects automatically?",
@@ -501,6 +510,8 @@ export default function RedirectCheckerPage() {
               </div>
             </SectionContent>
           </PageSection>
+
+          <RelatedTools current="/tools/redirect-checker" />
 
           {/* FAQ Section */}
           <PageSection>

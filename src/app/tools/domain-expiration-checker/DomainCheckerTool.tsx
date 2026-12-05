@@ -538,7 +538,7 @@ export default function DomainCheckerTool() {
           {/* Status Banner */}
           <StatusBadge result={result} />
 
-          {/* Conversion CTA — result-aware */}
+          {/* Conversion CTA: result-aware */}
           {(() => {
             const domain = result.domain;
             if (result.status === "expired") {
@@ -741,7 +741,7 @@ export default function DomainCheckerTool() {
                 <ResultRow
                   icon={Lock}
                   label="DNSSEC"
-                  value={result.dnssec ? "Signed — domain is DNSSEC protected" : "Not signed"}
+                  value={result.dnssec ? "Signed: domain is DNSSEC protected" : "Not signed"}
                   className={result.dnssec ? "text-success" : "text-muted-foreground"}
                 />
               )}

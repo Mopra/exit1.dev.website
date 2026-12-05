@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "Free Ping Test — exit1.dev";
+export const alt = "Free Ping Test by exit1.dev";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -140,7 +140,7 @@ export default async function Image() {
               display: "flex",
             }}
           >
-            Latency, jitter, and packet loss to any host — TCP-based, works even when ICMP is blocked.
+            Latency, jitter, and packet loss to any host. TCP-based, so it works even when ICMP is blocked.
           </div>
         </div>
 

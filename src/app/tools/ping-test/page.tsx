@@ -19,24 +19,28 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ToolsNav } from "@/components/ToolsNav";
+import { RelatedTools } from "@/components/tools/RelatedTools";
+
+// Absolute title (no brand suffix) so the query people type leads and the
+// whole title fits in a search result. Set from Search Console, 2026-12-05.
+const TITLE = "Ping Test Online: Latency, Packet Loss and Jitter, Free";
+const DESCRIPTION =
+  "Free online ping test. Ping any website, server or IP from our servers and get latency, packet loss and jitter in seconds. No download, no signup.";
 
 export const metadata: Metadata = {
-  title: "Online Ping Test — Check Latency, Packet Loss & Jitter Free",
-  description:
-    "Ping any host or IP from our servers and see latency, packet loss, and jitter in seconds. Free online ping test — no download, no signup, no limits.",
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   keywords:
     "ping test, online ping, free ping tool, ping website, check latency, packet loss test, ping server, network latency test, jitter test, response time checker, tcp ping",
   openGraph: {
-    title: "Online Ping Test — Check Latency, Packet Loss & Jitter Free",
-    description:
-      "Ping any host or IP from our servers and see latency, packet loss, and jitter in seconds. Free online ping test — no download, no signup, no limits.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
     url: "https://exit1.dev/tools/ping-test",
   },
   twitter: {
-    title: "Online Ping Test — Check Latency, Packet Loss & Jitter Free",
-    description:
-      "Ping any host or IP from our servers and see latency, packet loss, and jitter in seconds. Free online ping test — no download, no signup, no limits.",
+    title: TITLE,
+    description: DESCRIPTION,
     card: "summary_large_image",
   },
   alternates: {
@@ -44,13 +48,13 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-05-04";
-const LAST_UPDATED_DISPLAY = "May 4, 2026";
+const LAST_UPDATED_ISO = "2026-12-05";
+const LAST_UPDATED_DISPLAY = "December 5, 2026";
 
 const howToSteps = [
   {
     name: "Enter a host",
-    text: "Type any hostname, domain, or IP — example.com, 1.1.1.1, or my-server.internal. Pick how many pings to send (1–10).",
+    text: "Type any hostname, domain, or IP: example.com, 1.1.1.1, or my-server.internal. Pick how many pings to send (1 to 10).",
   },
   {
     name: "Run the test",
@@ -65,22 +69,22 @@ const howToSteps = [
 const pingResults = [
   {
     code: "Latency under 50 ms",
-    title: "Excellent — same-region performance",
+    title: "Excellent: same-region performance",
     body: "Typical of a server in the same city or country. Real-time apps (gaming, voice, live trading) feel instant. If a critical user-facing endpoint is over 50 ms, consider edge deployment or a closer region.",
   },
   {
-    code: "Latency 50–150 ms",
-    title: "Good — typical cross-region",
+    code: "Latency 50 to 150 ms",
+    title: "Good: typical cross-region",
     body: "Normal for cross-country or transatlantic traffic. Web browsing and most apps feel responsive. Above ~120 ms, voice and video start to feel slightly sluggish.",
   },
   {
-    code: "Latency 150–300 ms",
-    title: "Acceptable — long-haul connection",
+    code: "Latency 150 to 300 ms",
+    title: "Acceptable: long-haul connection",
     body: "Cross-continental traffic (Europe ↔ Asia, US ↔ Australia). Web works fine; real-time interactivity is noticeably degraded. CDN edges and regional replicas help close the gap.",
   },
   {
     code: "Latency over 300 ms",
-    title: "Poor — investigate the path",
+    title: "Poor: investigate the path",
     body: "Either a genuinely long path (satellite link, far region) or a routing problem. Check whether the result is consistent. If it spikes only sometimes, the path has congestion or an unstable hop.",
   },
   {
@@ -96,7 +100,7 @@ const pingResults = [
   {
     code: "100% packet loss",
     title: "Host is unreachable",
-    body: "Either the host is down, a firewall is blocking the chosen port, or there is no route to it. TCP ping (this tool) checks ports 80/443 — many servers respond on those even when ICMP is filtered.",
+    body: "Either the host is down, a firewall is blocking the chosen port, or there is no route to it. TCP ping (this tool) checks ports 80/443: many servers respond on those even when ICMP is filtered.",
   },
   {
     code: "TCP timeout",
@@ -108,7 +112,7 @@ const pingResults = [
 const glossary = [
   {
     term: "Latency (RTT)",
-    body: "Round-trip time — the time for a packet to travel from your machine to the server and back. Bound by physics: light through fibre is roughly 2/3 the speed of light in vacuum, so any path adds a real, unavoidable floor.",
+    body: "Round-trip time: the time for a packet to travel from your machine to the server and back. Bound by physics: light through fibre is roughly 2/3 the speed of light in vacuum, so any path adds a real, unavoidable floor.",
   },
   {
     term: "Jitter",
@@ -116,7 +120,7 @@ const glossary = [
   },
   {
     term: "Packet loss",
-    body: "Percentage of packets that never received a response. A small amount (< 1%) is tolerable; anything more degrades streaming, calls, and TCP throughput. Always measured over a sample — a single missing packet on a 5-ping test is 20% loss but probably noise.",
+    body: "Percentage of packets that never received a response. A small amount (< 1%) is tolerable; anything more degrades streaming, calls, and TCP throughput. Always measured over a sample: a single missing packet on a 5-ping test is 20% loss but probably noise.",
   },
   {
     term: "TCP ping vs ICMP ping",
@@ -124,11 +128,11 @@ const glossary = [
   },
   {
     term: "Hop",
-    body: "Each router along the path between you and the destination. Latency accumulates per hop. A traceroute shows them all; a ping just shows the round-trip total. Most internet paths cross 10–20 hops.",
+    body: "Each router along the path between you and the destination. Latency accumulates per hop. A traceroute shows them all; a ping just shows the round-trip total. Most internet paths cross 10 to 20 hops.",
   },
   {
     term: "MTU",
-    body: "Maximum Transmission Unit — the largest packet a link will carry. Default for Ethernet is 1500 bytes. PMTU mismatches cause fragmentation or black-hole drops, which look like inexplicable timeouts on otherwise healthy paths.",
+    body: "Maximum Transmission Unit: the largest packet a link will carry. Default for Ethernet is 1500 bytes. PMTU mismatches cause fragmentation or black-hole drops, which look like inexplicable timeouts on otherwise healthy paths.",
   },
 ];
 
@@ -136,7 +140,7 @@ const faq = [
   {
     question: "What does this ping test do?",
     answer:
-      "This tool sends multiple TCP connection requests to any server or website and measures the round-trip time for each one. It reports individual ping times, packet loss percentage, jitter, and min/avg/max latency statistics — similar to the ping command but from your browser.",
+      "This tool sends multiple TCP connection requests to any server or website and measures the round-trip time for each one. It reports individual ping times, packet loss percentage, jitter, and min/avg/max latency statistics, similar to the ping command but from your browser.",
   },
   {
     question: "Is this ping test free?",
@@ -162,6 +166,21 @@ const faq = [
     question: "What does packet loss mean?",
     answer:
       "Packet loss is the percentage of ping requests that didn't receive a response. 0% loss is ideal. Any packet loss above 1-2% can indicate network problems and may cause noticeable issues with web browsing, streaming, and real-time communications.",
+  },
+  {
+    question: "How do I test for packet loss?",
+    answer:
+      "Enter a host above and send 10 pings. The result shows how many were answered and the loss as a percentage. Zero is normal. Loss that shows up on repeated runs points at a problem on the path to that server or at the server itself. To test the path from your own computer, run 'ping -n 50 example.com' on Windows or 'ping -c 50 example.com' on macOS and Linux.",
+  },
+  {
+    question: "How do I run a jitter test?",
+    answer:
+      "Run the ping test with several pings. Jitter is the average difference between one round trip and the next, and the tool reports it in milliseconds beside the minimum, average and maximum latency. Under 5 ms is steady. Above 30 ms, calls, video and games start to stutter.",
+  },
+  {
+    question: "Does this ping test measure my own internet connection?",
+    answer:
+      "No. The pings are sent from our server to the host you enter, so the result tells you how reachable and how fast that host is from the internet. It does not measure the link between your device and your provider. For that, run the ping command on your own machine.",
   },
   {
     question: "Can I monitor ping continuously?",
@@ -196,7 +215,7 @@ export default function PingTestPage() {
           operatingSystem: "Web",
           url: "https://exit1.dev/tools/ping-test",
           description:
-            "Free online ping test. Measures latency, jitter, and packet loss to any server using TCP connections — works even when ICMP is blocked.",
+            "Free online ping test. Measures latency, jitter, and packet loss to any server using TCP connections, so it works even when ICMP is blocked.",
           offers: {
             "@type": "Offer",
             price: "0",
@@ -243,7 +262,7 @@ export default function PingTestPage() {
             toolName="Ping Test"
             href="/tools/ping-test"
             title="Ping Test"
-            description="Instantly test latency, packet loss, and jitter to any server or website. Free, no signup required."
+            description="Ping any website, server or IP address from our servers and see latency, packet loss and jitter in seconds. A free online ping, packet loss and jitter test with no download and no signup."
           />
 
           {/* Tools Navigation */}
@@ -262,7 +281,7 @@ export default function PingTestPage() {
             </SectionContent>
           </PageSection>
 
-          {/* Example Result — static, crawlable by Google */}
+          {/* Example Result: static, crawlable by Google */}
           <PageSection>
             <SectionContent size="md" className="py-16 sm:py-20">
               <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4">
@@ -279,7 +298,7 @@ export default function PingTestPage() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-success">All Pings Successful</p>
-                    <p className="text-xs text-muted-foreground">example.com — 0% packet loss</p>
+                    <p className="text-xs text-muted-foreground">example.com · 0% packet loss</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
@@ -395,7 +414,7 @@ export default function PingTestPage() {
                 Network Glossary
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                The terms behind every ping result — explained without the textbook detour.
+                The terms behind every ping result, explained without the textbook detour.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto">
                 {glossary.map((item) => (
@@ -419,7 +438,7 @@ export default function PingTestPage() {
                 What Your Ping Results Actually Mean
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                The latency, jitter, and loss numbers you will see — and what action they should trigger.
+                The latency, jitter, and loss numbers you will see, and what action they should trigger.
               </p>
               <div className="space-y-4 max-w-3xl mx-auto">
                 {pingResults.map((r) => (
@@ -438,6 +457,8 @@ export default function PingTestPage() {
               </div>
             </SectionContent>
           </PageSection>
+
+          <RelatedTools current="/tools/ping-test" />
 
           {/* FAQ Section */}
           <PageSection>
@@ -478,7 +499,7 @@ export default function PingTestPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
                 <Link href="/blog/online-ping-test-guide" className="group block p-6 rounded-xl border border-foreground/10 hover:border-primary/30 transition-colors">
                   <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors">Online Ping Test Guide</h3>
-                  <p className="text-sm text-muted-foreground">How to measure latency, jitter, and packet loss — and what the results actually mean.</p>
+                  <p className="text-sm text-muted-foreground">How to measure latency, jitter, and packet loss, and what the results actually mean.</p>
                 </Link>
                 <Link href="/blog/what-is-network-jitter" className="group block p-6 rounded-xl border border-foreground/10 hover:border-primary/30 transition-colors">
                   <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors">What Is Network Jitter?</h3>
@@ -506,7 +527,7 @@ export default function PingTestPage() {
                 <Link href="/" className="underline underline-offset-2 hover:text-foreground transition-colors">
                   exit1.dev
                 </Link>
-                {" "}— uptime, SSL, and domain monitoring with instant alerts.
+                : uptime, SSL, and domain monitoring with instant alerts.
               </p>
             </SectionContent>
           </PageSection>

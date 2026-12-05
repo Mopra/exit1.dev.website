@@ -496,7 +496,7 @@ export default function SSLCheckerTool() {
                 {result.hostname}
                 {result.valid && result.daysUntilExpiry != null && (
                   <>
-                    {" — "}
+                    {" · "}
                     {result.daysUntilExpiry <= 30 ? (
                       <span className="text-warning">
                         Expires in {result.daysUntilExpiry} days
@@ -506,7 +506,7 @@ export default function SSLCheckerTool() {
                     )}
                   </>
                 )}
-                {!result.valid && result.error && <> — {result.error}</>}
+                {!result.valid && result.error && <> · {result.error}</>}
               </div>
               {/* Quick status pills */}
               <div className="flex flex-wrap gap-2 mt-3">
@@ -528,7 +528,7 @@ export default function SSLCheckerTool() {
             </div>
           </div>
 
-          {/* Conversion CTA — result-aware */}
+          {/* Conversion CTA: result-aware */}
           {(() => {
             const host = result.hostname;
             if (!result.valid) {
@@ -550,7 +550,7 @@ export default function SSLCheckerTool() {
                   target={host}
                   tone="alert"
                   headline={`${host}'s certificate expires in ${result.daysUntilExpiry} days`}
-                  subline="Don't let an expired cert take your site down. exit1 alerts you weeks ahead — and monitors uptime too."
+                  subline="Don't let an expired cert take your site down. exit1 alerts you weeks ahead, and monitors uptime too."
                   ctaLabel="Monitor SSL free"
                 />
               );
@@ -561,7 +561,7 @@ export default function SSLCheckerTool() {
                 target={host}
                 tone="positive"
                 headline={`${host}'s SSL is valid`}
-                subline="Get alerted weeks before it expires — and the moment your site goes down. exit1 watches both, free."
+                subline="Get alerted weeks before it expires, and the moment your site goes down. exit1 watches both, free."
                 ctaLabel="Monitor SSL free"
               />
             );
@@ -677,7 +677,7 @@ export default function SSLCheckerTool() {
                   value={
                     result.browserTrusted
                       ? "Trusted by all major browsers"
-                      : `Not trusted — ${result.browserTrustedReason || "unknown reason"}`
+                      : `Not trusted: ${result.browserTrustedReason || "unknown reason"}`
                   }
                   className={result.browserTrusted ? "text-success" : "text-destructive"}
                 />
@@ -742,12 +742,12 @@ export default function SSLCheckerTool() {
                     result.hsts ? (
                       <span>
                         Enabled
-                        {result.hstsMaxAge && ` — max-age=${result.hstsMaxAge}s`}
+                        {result.hstsMaxAge && `, max-age=${result.hstsMaxAge}s`}
                         {result.hstsIncludeSubdomains && ", includeSubDomains"}
                         {result.hstsPreload && ", preload"}
                       </span>
                     ) : (
-                      "Not enabled — recommended for security"
+                      "Not enabled: recommended for security"
                     )
                   }
                   className={result.hsts ? "text-success" : "text-warning"}

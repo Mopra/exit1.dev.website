@@ -19,24 +19,28 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ToolsNav } from "@/components/ToolsNav";
+import { RelatedTools } from "@/components/tools/RelatedTools";
+
+// Absolute title (no brand suffix) so the query people type leads and the
+// whole title fits in a search result. Set from Search Console, 2026-12-05.
+const TITLE = "SSL Checker: Check Any SSL Certificate and Its Expiry, Free";
+const DESCRIPTION =
+  "Free SSL checker. See if a site's SSL certificate is valid, when it expires, who issued it, the TLS version and the full chain. No signup.";
 
 export const metadata: Metadata = {
-  title: "Free SSL Checker Tool: Check SSL Certificate Instantly",
-  description:
-    "Free SSL checker tool. Instantly check any website's SSL certificate status, expiration date, issuer, and security details. No signup required.",
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   keywords:
     "free ssl checker, ssl checker tool, ssl certificate checker, check ssl certificate, ssl test, ssl certificate expiration, ssl validation, ssl security check",
   openGraph: {
-    title: "Free SSL Checker Tool: Check SSL Certificate Instantly | exit1.dev",
-    description:
-      "Free SSL checker tool. Instantly check any website's SSL certificate status, expiration date, issuer, and security details. No signup required.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
     url: "https://exit1.dev/tools/ssl-checker",
   },
   twitter: {
-    title: "Free SSL Checker Tool: Check SSL Certificate Instantly | exit1.dev",
-    description:
-      "Free SSL checker tool. Instantly check any website's SSL certificate status, expiration date, issuer, and security details. No signup required.",
+    title: TITLE,
+    description: DESCRIPTION,
     card: "summary_large_image",
   },
   alternates: {
@@ -44,8 +48,8 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-10-20";
-const LAST_UPDATED_DISPLAY = "October 20, 2026";
+const LAST_UPDATED_ISO = "2026-12-05";
+const LAST_UPDATED_DISPLAY = "December 5, 2026";
 
 const howToSteps = [
   {
@@ -433,6 +437,8 @@ export default function SSLCheckerPage() {
               </div>
             </SectionContent>
           </PageSection>
+
+          <RelatedTools current="/tools/ssl-checker" />
 
           {/* FAQ Section */}
           <PageSection>

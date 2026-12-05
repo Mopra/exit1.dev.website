@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "MX Record Lookup & DNS Checker by exit1.dev";
+export const alt = "Free DNS Checker by exit1.dev";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -142,7 +142,7 @@ export default async function Image() {
               display: "flex",
             }}
           >
-            Every DNS record for any domain — plus SPF, DMARC, CAA, and a health grade.
+            Every DNS record for any domain, plus SPF, DMARC, CAA, and a health grade.
           </div>
         </div>
 

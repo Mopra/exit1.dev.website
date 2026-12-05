@@ -134,17 +134,22 @@ function SectionCard({
   actions,
   defaultOpen = true,
   badge,
+  id,
 }: {
   title: string;
   children: React.ReactNode;
   actions?: React.ReactNode;
   defaultOpen?: boolean;
   badge?: React.ReactNode;
+  id?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl overflow-hidden">
+    <div
+      id={id}
+      className="bg-foreground/[0.02] border border-foreground/10 rounded-xl overflow-hidden scroll-mt-24"
+    >
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -169,6 +174,23 @@ function SectionCard({
       {open && <div className="px-5 pb-5">{children}</div>}
     </div>
   );
+}
+
+// A record type the visitor arrived for, from `?record=txt` or a `#txt` anchor
+// (the old per-record blog posts redirect to those anchors). The matching result
+// card opens first and is scrolled into view after a lookup.
+type RecordFocus = "a" | "cname" | "txt" | "caa";
+
+const RECORD_FOCUS: Record<RecordFocus, { label: string; resultId: string }> = {
+  a: { label: "A", resultId: "result-address" },
+  cname: { label: "CNAME", resultId: "result-address" },
+  txt: { label: "TXT", resultId: "result-txt" },
+  caa: { label: "CAA", resultId: "result-caa" },
+};
+
+function parseRecordFocus(value: string | null | undefined): RecordFocus | null {
+  const v = (value || "").replace(/^#/, "").toLowerCase();
+  return v === "a" || v === "cname" || v === "txt" || v === "caa" ? v : null;
 }
 
 function StatusPill({ ok, label }: { ok: boolean; label: string }) {
@@ -253,7 +275,7 @@ function GradeBadge({ result }: { result: DnsCheckResult }) {
           </span>
         </div>
         <div className="text-sm text-muted-foreground mt-0.5">
-          {result.domain} — {result.totalRecords} records found in{" "}
+          {result.domain} · {result.totalRecords} records found in{" "}
           {result.responseTimeMs}ms
         </div>
         <div className="flex flex-wrap gap-2 mt-3">
@@ -283,6 +305,26 @@ export default function DnsCheckerTool() {
   const [copied, setCopied] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [hasChecked, setHasChecked] = useState(false);
+  const [focus, setFocus] = useState<RecordFocus | null>(null);
+
+  useEffect(() => {
+    const read = () =>
+      setFocus(
+        parseRecordFocus(searchParams.get("record")) ??
+          parseRecordFocus(window.location.hash)
+      );
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [searchParams]);
+
+  // After a lookup, bring the record type the visitor came for into view.
+  useEffect(() => {
+    if (!result || !focus) return;
+    document
+      .getElementById(RECORD_FOCUS[focus].resultId)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [result, focus]);
 
   const checkDns = useCallback(
     async (input: string) => {
@@ -531,6 +573,13 @@ export default function DnsCheckerTool() {
         </Button>
       </form>
 
+      {focus && !result && !loading && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          Looking for {RECORD_FOCUS[focus].label} records? Run a lookup and that
+          section of the result opens first.
+        </p>
+      )}
+
       {/* Example Domains */}
       {!result && !error && !loading && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -595,7 +644,7 @@ export default function DnsCheckerTool() {
           {/* Grade Badge */}
           <GradeBadge result={result} />
 
-          {/* Conversion CTA — result-aware */}
+          {/* Conversion CTA: result-aware */}
           {(() => {
             const domain = result.domain;
             const issues = result.issues?.length ?? 0;
@@ -616,13 +665,14 @@ export default function DnsCheckerTool() {
                 target={domain}
                 tone="positive"
                 headline={`${domain}'s DNS looks healthy`}
-                subline="Catch the next change before your users do. exit1 monitors uptime, SSL and domain expiry 24/7 — free."
+                subline="Catch the next change before your users do. exit1 monitors uptime, SSL and domain expiry 24/7, free."
               />
             );
           })()}
 
           {/* Address Records */}
           <SectionCard
+            id="result-address"
             title="Address Records"
             actions={
               <div
@@ -916,7 +966,7 @@ export default function DnsCheckerTool() {
                       </div>
                     ) : (
                       <div className="text-sm font-medium text-destructive">
-                        Not found — vulnerable to email spoofing
+                        Not found: vulnerable to email spoofing
                       </div>
                     )}
                   </div>
@@ -944,7 +994,7 @@ export default function DnsCheckerTool() {
                       </div>
                     ) : (
                       <div className="text-sm font-medium text-destructive">
-                        Not found — no email impersonation protection
+                        Not found, no email impersonation protection
                       </div>
                     )}
                   </div>
@@ -956,8 +1006,9 @@ export default function DnsCheckerTool() {
           {/* TXT Records */}
           {result.records.txt.length > 0 && (
             <SectionCard
+              id="result-txt"
               title={`TXT Records (${result.records.txt.length})`}
-              defaultOpen={false}
+              defaultOpen={focus === "txt"}
             >
               <div className="space-y-2">
                 {result.records.txt.map((txt, i) => (
@@ -975,8 +1026,9 @@ export default function DnsCheckerTool() {
           {/* CAA Records */}
           {result.records.caa.length > 0 && (
             <SectionCard
+              id="result-caa"
               title={`CAA Records (${result.records.caa.length})`}
-              defaultOpen={false}
+              defaultOpen={focus === "caa"}
             >
               <div className="space-y-2">
                 {result.records.caa.map((caa, i) => (

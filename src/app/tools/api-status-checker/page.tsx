@@ -19,27 +19,28 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ToolsNav } from "@/components/ToolsNav";
+import { RelatedTools } from "@/components/tools/RelatedTools";
+
+// Absolute title (no brand suffix) so the query people type leads and the
+// whole title fits in a search result. Set from Search Console, 2026-12-05.
+const TITLE = "API Status Checker: Check Any API's Status and Health Free";
+const DESCRIPTION =
+  "Free API status checker. Test any endpoint in one request: status code, response time, security headers, CORS and the redirect chain. No signup.";
 
 export const metadata: Metadata = {
-  title:
-    "Free API Status Checker: Test Endpoint Health & Uptime",
-  description:
-    "Check any API endpoint in one request: status code, response time, security headers, CORS and the full redirect chain. Free, no signup.",
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   keywords:
     "api status checker, api health check, check api status, website status checker, http header checker, security header checker, cors checker, api uptime checker, endpoint checker, response time checker",
   openGraph: {
-    title:
-      "Free API Status Checker: Test Endpoint Health & Uptime | exit1.dev",
-    description:
-      "Check any API endpoint in one request: status code, response time, security headers, CORS and the full redirect chain. Free, no signup.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
     url: "https://exit1.dev/tools/api-status-checker",
   },
   twitter: {
-    title:
-      "Free API Status Checker: Test Endpoint Health & Uptime | exit1.dev",
-    description:
-      "Check any API endpoint in one request: status code, response time, security headers, CORS and the full redirect chain. Free, no signup.",
+    title: TITLE,
+    description: DESCRIPTION,
     card: "summary_large_image",
   },
   alternates: {
@@ -47,13 +48,13 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-05-04";
-const LAST_UPDATED_DISPLAY = "May 4, 2026";
+const LAST_UPDATED_ISO = "2026-12-05";
+const LAST_UPDATED_DISPLAY = "December 5, 2026";
 
 const howToSteps = [
   {
     name: "Enter the endpoint URL",
-    text: "Paste any API endpoint or website URL. Choose the HTTP method if you need POST/HEAD/PUT — GET is the default.",
+    text: "Paste any API endpoint or website URL. Choose the HTTP method if you need POST/HEAD/PUT. GET is the default.",
   },
   {
     name: "Run the check",
@@ -69,7 +70,7 @@ const apiErrors = [
   {
     code: "400 Bad Request",
     title: "The server rejected the request",
-    body: "The request was malformed — missing required parameters, invalid JSON, wrong content type, or an unsupported query string. Inspect the response body for the server's specific complaint and fix the request.",
+    body: "The request was malformed: missing required parameters, invalid JSON, wrong content type, or an unsupported query string. Inspect the response body for the server's specific complaint and fix the request.",
   },
   {
     code: "401 Unauthorized",
@@ -79,7 +80,7 @@ const apiErrors = [
   {
     code: "403 Forbidden",
     title: "Authenticated but not allowed",
-    body: "Credentials were accepted but the caller does not have permission for this resource. Different from 401 — re-authenticating will not help. Check IAM/role policy or per-resource ACLs.",
+    body: "Credentials were accepted but the caller does not have permission for this resource. Different from 401: re-authenticating will not help. Check IAM/role policy or per-resource ACLs.",
   },
   {
     code: "404 Not Found",
@@ -94,7 +95,7 @@ const apiErrors = [
   {
     code: "500 Internal Server Error",
     title: "Generic server-side failure",
-    body: "Something blew up on the server — unhandled exception, uncaught database error, deployment in a broken state. Repeat the request to confirm it is consistent, then check server logs / your error tracker.",
+    body: "Something blew up on the server: unhandled exception, uncaught database error, deployment in a broken state. Repeat the request to confirm it is consistent, then check server logs / your error tracker.",
   },
   {
     code: "502 Bad Gateway",
@@ -104,7 +105,7 @@ const apiErrors = [
   {
     code: "503 Service Unavailable",
     title: "Server is temporarily overloaded or down",
-    body: "The server is intentionally refusing requests — maintenance mode, graceful shutdown, or autoscaler still booting capacity. Honor Retry-After if present. If you see 503s without one, the origin is likely overwhelmed.",
+    body: "The server is intentionally refusing requests: maintenance mode, graceful shutdown, or autoscaler still booting capacity. Honor Retry-After if present. If you see 503s without one, the origin is likely overwhelmed.",
   },
   {
     code: "504 Gateway Timeout",
@@ -114,18 +115,18 @@ const apiErrors = [
   {
     code: "CORS error (no status)",
     title: "Browser blocked the response",
-    body: "Returned in browser dev tools, not at the HTTP level — the server did not send the right Access-Control-Allow-Origin. Test from this checker (which bypasses CORS) to confirm the endpoint works server-side, then fix the CORS headers.",
+    body: "Returned in browser dev tools, not at the HTTP level: the server did not send the right Access-Control-Allow-Origin. Test from this checker (which bypasses CORS) to confirm the endpoint works server-side, then fix the CORS headers.",
   },
 ];
 
 const glossary = [
   {
-    term: "Status codes (1xx–5xx)",
+    term: "Status codes (1xx to 5xx)",
     body: "1xx informational, 2xx success, 3xx redirection, 4xx client error (your fault), 5xx server error (their fault). Knowing the family tells you who needs to fix what before you read a single byte of the body.",
   },
   {
     term: "TTFB",
-    body: "Time To First Byte — how long after the request was sent until the first response byte arrived. Captures DNS, TCP, TLS, and server processing time. Under 200 ms is excellent; over 600 ms hurts perceived performance and Core Web Vitals.",
+    body: "Time To First Byte: how long after the request was sent until the first response byte arrived. Captures DNS, TCP, TLS, and server processing time. Under 200 ms is excellent; over 600 ms hurts perceived performance and Core Web Vitals.",
   },
   {
     term: "CORS",
@@ -133,7 +134,7 @@ const glossary = [
   },
   {
     term: "HSTS",
-    body: "Strict-Transport-Security tells browsers to always use HTTPS for the domain. With max-age and the preload flag, the very first connection is forced to HTTPS — eliminating downgrade attacks.",
+    body: "Strict-Transport-Security tells browsers to always use HTTPS for the domain. With max-age and the preload flag, the very first connection is forced to HTTPS, eliminating downgrade attacks.",
   },
   {
     term: "Content-Security-Policy",
@@ -149,7 +150,7 @@ const faq = [
   {
     question: "What does this API status checker do?",
     answer:
-      "This tool sends a request to any URL or API endpoint and reports its status (up, down, or redirecting), response time, HTTP headers, security headers grade, CORS configuration, caching headers, and redirect chain — all in real time.",
+      "This tool sends a request to any URL or API endpoint and reports its status (up, down, or redirecting), response time, HTTP headers, security headers grade, CORS configuration, caching headers, and redirect chain, all in real time.",
   },
   {
     question: "Is this API status checker free?",
@@ -275,7 +276,7 @@ export default function ApiStatusCheckerPage() {
             </SectionContent>
           </PageSection>
 
-          {/* Example Result — static, crawlable by Google */}
+          {/* Example Result: static, crawlable by Google */}
           <PageSection>
             <SectionContent size="md" className="py-16 sm:py-20">
               <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4">
@@ -292,7 +293,7 @@ export default function ApiStatusCheckerPage() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-success">Endpoint Healthy</p>
-                    <p className="text-xs text-muted-foreground">https://api.example.com — 142 ms response time</p>
+                    <p className="text-xs text-muted-foreground">https://api.example.com · 142 ms response time</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 mb-6">
@@ -407,7 +408,7 @@ export default function ApiStatusCheckerPage() {
                 HTTP &amp; API Glossary
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                The headers and terms that appear in any API check — explained without the spec-speak.
+                The headers and terms that appear in any API check, explained without the spec-speak.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto">
                 {glossary.map((item) => (
@@ -450,6 +451,8 @@ export default function ApiStatusCheckerPage() {
               </div>
             </SectionContent>
           </PageSection>
+
+          <RelatedTools current="/tools/api-status-checker" />
 
           {/* FAQ Section */}
           <PageSection>
@@ -518,7 +521,7 @@ export default function ApiStatusCheckerPage() {
                 <Link href="/" className="underline underline-offset-2 hover:text-foreground transition-colors">
                   exit1.dev
                 </Link>
-                {" "}— uptime, SSL, and domain monitoring with instant alerts.
+                : uptime, SSL, and domain monitoring with instant alerts.
               </p>
             </SectionContent>
           </PageSection>

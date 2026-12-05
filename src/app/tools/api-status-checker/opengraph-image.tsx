@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "Free API Status Checker — exit1.dev";
+export const alt = "Free API Status Checker by exit1.dev";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -148,7 +148,7 @@ export default async function Image() {
               display: "flex",
             }}
           >
-            Status code, response time, security headers, CORS, and the full redirect chain — for any endpoint.
+            Status code, response time, security headers, CORS, and the full redirect chain, for any endpoint.
           </div>
         </div>
 

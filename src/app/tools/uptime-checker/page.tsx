@@ -19,28 +19,29 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ToolsNav } from "@/components/ToolsNav";
+import { RelatedTools } from "@/components/tools/RelatedTools";
 import { cn } from "@/lib/utils";
 
+// Absolute title (no brand suffix) so the query people type leads and the
+// whole title fits in a search result. Set from Search Console, 2026-12-05.
+const TITLE = "Website Uptime Checker: Is My Website Up Right Now? Free";
+const DESCRIPTION =
+  "Free website uptime checker. See if any site is up or down right now, with grades for DNS, SSL, redirects, response time and security headers. No signup.";
+
 export const metadata: Metadata = {
-  title:
-    "Is My Website Up? Free Uptime and Health Checker",
-  description:
-    "Check if any website is up right now. Instant grades for DNS, SSL, redirects, response time and security headers. Free, no signup.",
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   keywords:
     "uptime checker, website uptime checker, is my website down, website health check, check if website is up, website status checker, site uptime test, website availability checker, HSTS checker, security headers checker, TTFB checker, website performance checker",
   openGraph: {
-    title:
-      "Is My Website Up? Free Uptime and Health Checker | exit1.dev",
-    description:
-      "Check if any website is up right now. Instant grades for DNS, SSL, redirects, response time and security headers. Free, no signup.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
     url: "https://exit1.dev/tools/uptime-checker",
   },
   twitter: {
-    title:
-      "Is My Website Up? Free Uptime and Health Checker | exit1.dev",
-    description:
-      "Check if any website is up right now. Instant grades for DNS, SSL, redirects, response time and security headers. Free, no signup.",
+    title: TITLE,
+    description: DESCRIPTION,
     card: "summary_large_image",
   },
   alternates: {
@@ -48,8 +49,8 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-10-13";
-const LAST_UPDATED_DISPLAY = "October 13, 2026";
+const LAST_UPDATED_ISO = "2026-12-05";
+const LAST_UPDATED_DISPLAY = "December 5, 2026";
 
 const howToSteps = [
   {
@@ -62,7 +63,7 @@ const howToSteps = [
   },
   {
     name: "Read the graded report",
-    text: "See an A+ to F grade per category — DNS, SSL, response, security, performance, content — plus an overall score and prioritised recommendations.",
+    text: "See an A+ to F grade per category (DNS, SSL, response, security, performance, content), plus an overall score and prioritised recommendations.",
   },
 ];
 
@@ -80,7 +81,7 @@ const uptimeIssues = [
   {
     code: "SSL certificate expired",
     title: "TLS certificate has passed its expiry date",
-    body: "Browsers block the page completely. Renew immediately. The SSL Checker tool shows exact validFrom/validTo and which CA issued the certificate. Modern setups (Let's Encrypt, Caddy, Cloudflare) auto-renew — re-enable it.",
+    body: "Browsers block the page completely. Renew immediately. The SSL Checker tool shows exact validFrom/validTo and which CA issued the certificate. Modern setups (Let's Encrypt, Caddy, Cloudflare) auto-renew: re-enable it.",
   },
   {
     code: "5xx server errors",
@@ -105,7 +106,7 @@ const uptimeIssues = [
   {
     code: "No compression",
     title: "Responses sent uncompressed",
-    body: "Without gzip or brotli, text payloads are 4–10× larger than they should be. Hurts bandwidth costs and load time. Enable at the CDN or origin — almost every server framework supports it with one flag.",
+    body: "Without gzip or brotli, text payloads are 4 to 10× larger than they should be. Hurts bandwidth costs and load time. Enable at the CDN or origin. Almost every server framework supports it with one flag.",
   },
 ];
 
@@ -119,7 +120,7 @@ const uptimeTable = [
 const glossary = [
   {
     term: "TTFB",
-    body: "Time To First Byte. The wall-clock time from request sent to first response byte received. Includes DNS, TCP, TLS, and server processing. A core Web Vitals input — Google considers under 800 ms 'good' and over 1.8 s 'poor'.",
+    body: "Time To First Byte. The wall-clock time from request sent to first response byte received. Includes DNS, TCP, TLS, and server processing. A core Web Vitals input: Google considers under 800 ms 'good' and over 1.8 s 'poor'.",
   },
   {
     term: "HSTS",
@@ -190,6 +191,11 @@ const faq = [
       "Common reasons for low security grades include: missing HSTS header (no HTTPS enforcement), missing Content-Security-Policy (no XSS protection), missing X-Frame-Options (vulnerable to clickjacking), missing X-Content-Type-Options (MIME sniffing risk), not using HTTPS, or using an outdated TLS version. Each missing header reduces your security score.",
   },
   {
+    question: "Is my website down for everyone or just me?",
+    answer:
+      "Run the check above. It requests your site from our server, not from your computer. If we get an answer while your browser does not, the site is up and the problem is local: your network, your DNS cache or a browser extension. If we cannot reach it either, it is down for other visitors too.",
+  },
+  {
     question: "Can I monitor my website's uptime continuously?",
     answer:
       "Yes. exit1.dev monitors websites and APIs from multiple regions, every 5 minutes on the free plan, every minute on Indie, every 30 seconds on Nano and every 15 seconds on Pro. You get alerts via email or webhooks when your site goes down, responds slowly, or has SSL/domain issues, with native Slack, Discord, and Microsoft Teams channels on every plan. Start free at app.exit1.dev.",
@@ -240,7 +246,7 @@ export default function UptimeCheckerPage() {
         data={{
           name: "How to check if a website is up and healthy",
           description:
-            "Use the exit1.dev uptime checker to run a deep health analysis on any website — DNS, SSL, security, performance, and content — in seconds.",
+            "Use the exit1.dev uptime checker to run a deep health analysis on any website (DNS, SSL, security, performance, and content) in seconds.",
           step: howToSteps.map((s, i) => ({
             "@type": "HowToStep",
             position: i + 1,
@@ -269,7 +275,7 @@ export default function UptimeCheckerPage() {
             toolName="Uptime Checker"
             href="/tools/uptime-checker"
             title="Is My Website Up?"
-            description="Paste a URL. We request it from our server, follow the redirects, and tell you if it's up (a 2xx or 3xx answer) or down. Then we grade DNS, SSL, response time, security headers and content so you see why."
+            description="A free website uptime checker. Paste a URL. We request it from our server, follow the redirects, and tell you if it's up (a 2xx or 3xx answer) or down. Then we grade DNS, SSL, response time, security headers and content so you see why."
           />
 
           {/* Tools Navigation */}
@@ -338,7 +344,7 @@ export default function UptimeCheckerPage() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-success">Website is Up &amp; Healthy</p>
-                    <p className="text-xs text-muted-foreground">https://example.com — 187ms response time</p>
+                    <p className="text-xs text-muted-foreground">https://example.com · 187ms response time</p>
                   </div>
                 </div>
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-4">Category Grades</p>
@@ -391,7 +397,7 @@ export default function UptimeCheckerPage() {
                 </p>
                 <p>
                   <strong className="text-foreground">Security headers</strong> evaluate
-                  protection against common web attacks — HSTS, CSP, clickjacking
+                  protection against common web attacks: HSTS, CSP, clickjacking
                   prevention, and more. <strong className="text-foreground">Performance</strong> measures
                   response time, TTFB, content size, and compression. <strong className="text-foreground">Content
                   health</strong> checks that your page has proper HTML structure
@@ -454,7 +460,7 @@ export default function UptimeCheckerPage() {
                 Website Health Glossary
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                The terms behind every grade in your health report — without the marketing fluff.
+                The terms behind every grade in your health report, without the marketing fluff.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto">
                 {glossary.map((item) => (
@@ -478,7 +484,7 @@ export default function UptimeCheckerPage() {
                 Common Issues That Hurt Your Grade
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                The findings that drag the overall score down — what each one means and how to fix it.
+                The findings that drag the overall score down: what each one means and how to fix it.
               </p>
               <div className="space-y-4 max-w-3xl mx-auto">
                 {uptimeIssues.map((s) => (
@@ -497,6 +503,8 @@ export default function UptimeCheckerPage() {
               </div>
             </SectionContent>
           </PageSection>
+
+          <RelatedTools current="/tools/uptime-checker" />
 
           {/* FAQ Section */}
           <PageSection>

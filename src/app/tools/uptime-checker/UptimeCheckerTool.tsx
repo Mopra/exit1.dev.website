@@ -451,7 +451,7 @@ export default function UptimeCheckerTool() {
     checkUrl(exampleUrl);
   }
 
-  /* Grade color for the big overall display — returns a CSS variable name */
+  /* Grade color for the big overall display: returns a CSS variable name */
   function gradeColor(grade: string): "success" | "info" | "warning" | "destructive" {
     if (grade.startsWith("A")) return "success";
     if (grade === "B") return "info";
@@ -631,7 +631,7 @@ export default function UptimeCheckerTool() {
             );
           })()}
 
-          {/* Conversion CTA — result-aware */}
+          {/* Conversion CTA: result-aware */}
           {(() => {
             const host = hostFromUrl(result.url);
             const grades = [
@@ -665,7 +665,7 @@ export default function UptimeCheckerTool() {
                   target={result.url}
                   tone="alert"
                   headline={`${issues} issue${issues > 1 ? "s" : ""} found on ${host}`}
-                  subline="exit1 watches your uptime, SSL, response time and more 24/7 — and alerts you the moment any of it breaks."
+                  subline="exit1 watches your uptime, SSL, response time and more 24/7, and alerts you the moment any of it breaks."
                 />
               );
             }

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "Free SSL Checker — exit1.dev";
+export const alt = "Free SSL Checker by exit1.dev";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -150,7 +150,7 @@ export default async function Image() {
               display: "flex",
             }}
           >
-            Inspect any website&apos;s SSL certificate. Expiration, issuer, TLS version, and full chain — in seconds.
+            Inspect any website&apos;s SSL certificate. Expiration, issuer, TLS version, and full chain, in seconds.
           </div>
         </div>
 

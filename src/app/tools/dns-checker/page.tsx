@@ -19,27 +19,28 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ToolsNav } from "@/components/ToolsNav";
+import { RelatedTools } from "@/components/tools/RelatedTools";
+
+// Absolute title (no brand suffix) so the query people type leads and the
+// whole title fits in a search result. Set from Search Console, 2026-12-05.
+const TITLE = "DNS Checker: Look Up All DNS Records for a Domain, Free";
+const DESCRIPTION =
+  "Free DNS checker. Look up A, AAAA, MX, NS, TXT, SOA, CAA and CNAME records for any domain, with SPF and DMARC checks and a DNS health grade. No signup.";
 
 export const metadata: Metadata = {
-  title:
-    "MX Record Lookup & DNS Checker: All Records, Free",
-  description:
-    "MX record lookup for any domain, plus A, AAAA, NS, TXT, SOA, CAA and CNAME. A free DNS checker that also grades SPF, DMARC and overall DNS health. No signup.",
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   keywords:
-    "mx record lookup, check mx records, mx lookup, free dns lookup, dns checker, check dns records, dns lookup tool, mx record checker, spf record checker, dmarc checker, dns health check, nslookup online, dns record lookup, caa record check, nameserver lookup",
+    "dns checker, dns lookup, free dns lookup, check dns records, dns lookup tool, dns record checker, spf record checker, dmarc checker, dns health check, nslookup online, dns record lookup, caa record check, nameserver lookup",
   openGraph: {
-    title:
-      "MX Record Lookup & DNS Checker: All Records, Free | exit1.dev",
-    description:
-      "MX record lookup for any domain, plus A, AAAA, NS, TXT, SOA, CAA and CNAME. A free DNS checker that also grades SPF, DMARC and overall DNS health. No signup.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
     url: "https://exit1.dev/tools/dns-checker",
   },
   twitter: {
-    title:
-      "MX Record Lookup & DNS Checker: All Records, Free | exit1.dev",
-    description:
-      "MX record lookup for any domain, plus A, AAAA, NS, TXT, SOA, CAA and CNAME. A free DNS checker that also grades SPF, DMARC and overall DNS health. No signup.",
+    title: TITLE,
+    description: DESCRIPTION,
     card: "summary_large_image",
   },
   alternates: {
@@ -47,17 +48,17 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-05-04";
-const LAST_UPDATED_DISPLAY = "May 4, 2026";
+const LAST_UPDATED_ISO = "2026-12-05";
+const LAST_UPDATED_DISPLAY = "December 5, 2026";
 
 const howToSteps = [
   {
     name: "Enter a domain",
-    text: "Type any domain or full URL — example.com or https://example.com/path. The tool extracts the registrable hostname for you.",
+    text: "Type any domain or full URL: example.com or https://example.com/path. The tool extracts the registrable hostname for you.",
   },
   {
     name: "Run the lookup",
-    text: "Our server queries authoritative nameservers for every standard record type in parallel — A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, plus the _dmarc subdomain.",
+    text: "Our server queries authoritative nameservers for every standard record type in parallel: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, plus the _dmarc subdomain.",
   },
   {
     name: "Inspect the report",
@@ -69,12 +70,12 @@ const dnsIssues = [
   {
     code: "NXDOMAIN",
     title: "Non-existent domain",
-    body: "The DNS resolver returned NXDOMAIN — the domain has no record at all. Either the domain is unregistered, the nameservers do not know it, or the apex record is missing. Confirm the domain is spelled correctly and the registrar's nameservers match what is configured at the registry.",
+    body: "The DNS resolver returned NXDOMAIN: the domain has no record at all. Either the domain is unregistered, the nameservers do not know it, or the apex record is missing. Confirm the domain is spelled correctly and the registrar's nameservers match what is configured at the registry.",
   },
   {
     code: "SERVFAIL",
     title: "Server failure",
-    body: "The authoritative nameserver could not produce an answer — usually a DNSSEC validation failure, an unreachable upstream, or a misconfigured zone. Re-check zone data and DNSSEC signing if you have it enabled.",
+    body: "The authoritative nameserver could not produce an answer, usually a DNSSEC validation failure, an unreachable upstream, or a misconfigured zone. Re-check zone data and DNSSEC signing if you have it enabled.",
   },
   {
     code: "No MX record",
@@ -99,14 +100,14 @@ const dnsIssues = [
   {
     code: "Single nameserver",
     title: "No DNS redundancy",
-    body: "Best practice is at least two nameservers, ideally on different networks. A single NS is a single point of failure — when it goes down, your entire domain becomes unreachable.",
+    body: "Best practice is at least two nameservers, ideally on different networks. A single NS is a single point of failure: when it goes down, your entire domain becomes unreachable.",
   },
 ];
 
 const glossary = [
   {
     term: "A vs AAAA",
-    body: "A records map a hostname to an IPv4 address (4 bytes, e.g. 93.184.216.34). AAAA records map to IPv6 (16 bytes). Modern domains should publish both — IPv6 traffic is now significant on every major network.",
+    body: "A records map a hostname to an IPv4 address (4 bytes, e.g. 93.184.216.34). AAAA records map to IPv6 (16 bytes). Modern domains should publish both: IPv6 traffic is now significant on every major network.",
   },
   {
     term: "CNAME",
@@ -114,7 +115,7 @@ const glossary = [
   },
   {
     term: "MX",
-    body: "Mail exchanger records — where email for the domain should be delivered. Each record has a priority (lower = preferred) and a target hostname. The target must itself resolve to an A/AAAA — never to a CNAME.",
+    body: "Mail exchanger records, where email for the domain should be delivered. Each record has a priority (lower = preferred) and a target hostname. The target must itself resolve to an A/AAAA, never to a CNAME.",
   },
   {
     term: "TXT, SPF, DKIM, DMARC",
@@ -122,15 +123,130 @@ const glossary = [
   },
   {
     term: "NS and SOA",
-    body: "NS records list the authoritative nameservers for the zone. SOA (Start of Authority) holds zone metadata — primary nameserver, admin email, serial number, and refresh/retry timers used by secondary nameservers.",
+    body: "NS records list the authoritative nameservers for the zone. SOA (Start of Authority) holds zone metadata: primary nameserver, admin email, serial number, and refresh/retry timers used by secondary nameservers.",
   },
   {
     term: "CAA",
-    body: "Certificate Authority Authorization. Restricts which CAs are allowed to issue certificates for the domain. Without a CAA record, any public CA can issue. With one, only the listed CAs can — a cheap and effective defense against misissuance.",
+    body: "Certificate Authority Authorization. Restricts which CAs are allowed to issue certificates for the domain. Without a CAA record, any public CA can issue. With one, only the listed CAs can: a cheap and effective defense against misissuance.",
   },
   {
     term: "TTL (Time To Live)",
     body: "How long resolvers may cache a record before re-querying. Low TTL (60s) makes changes propagate fast but increases DNS load. High TTL (24h) reduces load but means changes take longer to take effect. Lower TTLs before planned migrations.",
+  },
+];
+
+// One linkable section per record type (/tools/dns-checker#a, #cname, #txt,
+// #caa). These carry the content of the per-record blog posts that were folded
+// into this page in August 2026, whose old URLs now redirect to these anchors.
+// The tool reads the same anchor and opens that part of the result first.
+const recordGuides = [
+  {
+    id: "a",
+    heading: "A Record Lookup",
+    intro:
+      "An A record maps a hostname to an IPv4 address. It is the record a browser needs before it can connect, so with no A record (and no AAAA record for IPv6) there is no website. A domain may publish several A records. Resolvers return all of them and rotate the order, which spreads visitors across servers but does not notice when one of them is down.",
+    example: "example.com.    300    IN    A    93.184.216.34",
+    command: "dig example.com A +short",
+    where:
+      "In the result above, A and AAAA records are listed under Address Records, each with its TTL.",
+    points: [
+      "The TTL is how long resolvers cache the address: 60 to 300 seconds is common before a planned move, 3600 for stable records.",
+      "Lower the TTL a day before you change hosting, so the old address has expired everywhere by the time you switch.",
+      "After a hosting move, an A record that still points at the old server shows the wrong site, or nothing at all.",
+    ],
+    faq: [
+      {
+        question: "How do I find the IP address of a domain?",
+        answer:
+          "Look up its A record. Enter the domain in the tool above and read the Address Records section, or run 'dig example.com A +short' in a terminal. The answer is the IPv4 address the domain points to. The AAAA record holds the IPv6 address.",
+      },
+      {
+        question: "Can a domain have more than one A record?",
+        answer:
+          "Yes. Several A records for the same name are valid and common. Resolvers return all of them in rotating order and the client usually connects to the first, which gives simple load spreading. DNS does not check whether a server is up, so real failover needs a load balancer or a DNS provider with health checks.",
+      },
+    ],
+  },
+  {
+    id: "cname",
+    heading: "CNAME Lookup",
+    intro:
+      "A CNAME record is an alias: it points one hostname at another hostname instead of at an IP address. The resolver follows the alias and then looks up the address of the target. CNAMEs are how a subdomain is connected to a hosted service, for example blog.example.com to a site builder or cdn.example.com to a CDN.",
+    example: "blog.example.com.    3600    IN    CNAME    mysite.netlify.app.",
+    command: "dig www.example.com CNAME +short",
+    where:
+      "In the result above, a CNAME appears under Address Records. Look up the exact subdomain, since a CNAME belongs to one name only.",
+    points: [
+      "A name with a CNAME cannot hold any other record, which is why the root of a domain (which needs MX and NS records) cannot be a plain CNAME. Use an A record there, or your DNS provider's ALIAS or CNAME flattening.",
+      "The target must resolve. If the service changes or removes its hostname, your subdomain breaks with it.",
+      "Keep chains short. Every extra alias is another lookup and another place to fail.",
+    ],
+    faq: [
+      {
+        question: "What is the difference between a CNAME and an A record?",
+        answer:
+          "An A record points a name at an IP address. A CNAME points a name at another name. Use a CNAME for a subdomain that should follow a third-party service when its addresses change. Use an A record when you control the address, or at the root of the domain where other records must live beside it.",
+      },
+      {
+        question: "Why is my CNAME not working?",
+        answer:
+          "Check four things. The CNAME exists on the exact subdomain you are testing. Its target resolves to an address. There is no A record on the same name competing with it. And the change has had time to spread, which takes as long as the old record's TTL. For a custom domain on a hosting platform, the domain must also be added in that platform's dashboard.",
+      },
+    ],
+  },
+  {
+    id: "txt",
+    heading: "TXT Record Lookup",
+    intro:
+      "A TXT record stores a line of text in DNS. Today that text is mostly read by machines: SPF lists who may send email for the domain, DKIM publishes signing keys, DMARC sets the policy for failed mail, and services such as Google, Microsoft 365 and Stripe ask for a TXT record to prove you own the domain. One domain can hold many TXT records at once.",
+    example: 'example.com.    IN    TXT    "v=spf1 include:_spf.google.com -all"',
+    command: "dig example.com TXT +short",
+    where:
+      "In the result above, every TXT record is listed in the TXT Records section, and SPF and DMARC are also read out under Mail & Email Security.",
+    points: [
+      "SPF must start with exactly v=spf1, and a domain may have only one SPF record. Two is an error.",
+      "DMARC lives at _dmarc.yourdomain and DKIM at selector._domainkey.yourdomain, not on the domain itself.",
+      "Verification records such as google-site-verification= are safe to leave in place. Remove the ones for services you no longer use, since a very long TXT answer can be cut off.",
+    ],
+    faq: [
+      {
+        question: "How do I check the TXT records of a domain?",
+        answer:
+          "Enter the domain in the tool above and open the TXT Records section of the result, or run 'dig example.com TXT +short' in a terminal. For DMARC, look up _dmarc.example.com instead. This tool checks that name for you.",
+      },
+      {
+        question: "Why can a service not see the TXT record I added?",
+        answer:
+          "Usually it is too early: allow 5 to 15 minutes, longer if the old answer had a long TTL. Otherwise the record is on the wrong name (the root when the service wanted a subdomain, or the other way round), or your DNS provider wrapped the value in an extra pair of quotes. Look the domain up here to see the record exactly as the world sees it.",
+      },
+    ],
+  },
+  {
+    id: "caa",
+    heading: "CAA Record Check",
+    intro:
+      "A CAA record names the certificate authorities that may issue SSL certificates for your domain. Every public CA must check it before issuing and must refuse if it is not listed. Without a CAA record, any CA may issue a certificate for the domain.",
+    example: 'example.com.    IN    CAA    0 issue "letsencrypt.org"',
+    command: "dig example.com CAA +short",
+    where:
+      "In the result above, CAA records have their own section with the tag and value of each, and a missing CAA record is noted in the grade details.",
+    points: [
+      "issue allows a CA to issue normal certificates, issuewild covers wildcard certificates, and iodef gives an address for reports about refused requests.",
+      "Common identifiers: letsencrypt.org, digicert.com, sectigo.com, pki.goog (Google Trust Services) and amazon.com (AWS Certificate Manager).",
+      "If a certificate renewal fails with a CAA error, the CA you use is missing from the record. Add it, or switch to a CA that is listed.",
+    ],
+    faq: [
+      {
+        question: "Do I need a CAA record?",
+        answer:
+          "It is optional, and your certificates work without one. Adding it is a small change that stops certificate authorities you never chose from issuing for your domain, and security audits often ask for it. List every CA you use before you add it, or the next renewal will be refused.",
+      },
+      {
+        question: "How do I check which CAs can issue certificates for my domain?",
+        answer:
+          "Look up the domain's CAA records with the tool above or with 'dig example.com CAA +short'. Each issue or issuewild line names one allowed certificate authority. If there are no CAA records at all, every public CA is allowed.",
+      },
+    ],
   },
 ];
 
@@ -173,7 +289,7 @@ const faq = [
   {
     question: "Can I monitor my DNS continuously?",
     answer:
-      "Yes! exit1.dev is rolling out continuous DNS monitoring. You can track DNS record changes, get alerts when records change unexpectedly, and monitor DNS resolution health around the clock — catching misconfigurations and hijacking attempts before they affect your users.",
+      "Yes! exit1.dev is rolling out continuous DNS monitoring. You can track DNS record changes, get alerts when records change unexpectedly, and monitor DNS resolution health around the clock, catching misconfigurations and hijacking attempts before they affect your users.",
   },
 ];
 
@@ -185,7 +301,7 @@ export default function DnsCheckerPage() {
         data={{
           name: "Free DNS Lookup Tool",
           description:
-            "Free DNS lookup tool to check all DNS records for any domain — A, AAAA, MX, NS, TXT, SOA, CAA, CNAME — with email security analysis and DNS health grading.",
+            "Free DNS lookup tool to check all DNS records for any domain (A, AAAA, MX, NS, TXT, SOA, CAA, CNAME), with email security analysis and DNS health grading.",
           url: "https://exit1.dev/tools/dns-checker",
           dateModified: LAST_UPDATED_ISO,
           publisher: {
@@ -233,7 +349,7 @@ export default function DnsCheckerPage() {
       <StructuredData
         type="FAQPage"
         data={{
-          mainEntity: faq.map((item) => ({
+          mainEntity: [...faq, ...recordGuides.flatMap((g) => g.faq)].map((item) => ({
             "@type": "Question",
             name: item.question,
             acceptedAnswer: {
@@ -269,7 +385,7 @@ export default function DnsCheckerPage() {
             </SectionContent>
           </PageSection>
 
-          {/* Example Result — static, crawlable by Google */}
+          {/* Example Result: static, crawlable by Google */}
           <PageSection>
             <SectionContent size="md" className="py-16 sm:py-20">
               <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4">
@@ -292,7 +408,7 @@ export default function DnsCheckerPage() {
                       DNS Health: A
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      example.com — 14 records found in 42ms
+                      example.com · 14 records found in 42ms
                     </p>
                   </div>
                 </div>
@@ -377,9 +493,20 @@ export default function DnsCheckerPage() {
                   >
                     nameserver lookup tool
                   </Link>{" "}
-                  goes deeper on NS records specifically — it resolves each
+                  goes deeper on NS records specifically: it resolves each
                   nameserver to its own IP addresses, identifies which provider
                   runs your DNS, and grades redundancy across networks.
+                </p>
+                <p>
+                  Only checking email? The{" "}
+                  <Link
+                    href="/tools/mx-lookup"
+                    className="text-primary underline underline-offset-2"
+                  >
+                    MX record lookup
+                  </Link>{" "}
+                  lists the mail servers with their priority, names the email
+                  provider behind them, and shows whether SPF and DMARC are set.
                 </p>
               </div>
             </SectionContent>
@@ -410,8 +537,8 @@ export default function DnsCheckerPage() {
                     We Query DNS Servers
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    Our server resolves all record types in parallel — A, AAAA,
-                    MX, NS, TXT, SOA, CAA, and CNAME — plus DMARC.
+                    Our server resolves all record types in parallel: A, AAAA,
+                    MX, NS, TXT, SOA, CAA, and CNAME, plus DMARC.
                   </p>
                 </div>
                 <div className="text-center">
@@ -426,6 +553,88 @@ export default function DnsCheckerPage() {
                     health grade. Copy, download, or share results instantly.
                   </p>
                 </div>
+              </div>
+            </SectionContent>
+          </PageSection>
+
+          {/* Record type guides: one anchor per record type */}
+          <PageSection>
+            <SectionContent size="md" className="py-16 sm:py-20">
+              <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4">
+                Look Up a Specific DNS Record Type
+              </h2>
+              <p className="text-center text-muted-foreground mb-8 max-w-xl mx-auto">
+                One lookup returns every record type. These guides explain the
+                four that people most often come to check on their own.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
+                {recordGuides.map((g) => (
+                  <a
+                    key={g.id}
+                    href={`#${g.id}`}
+                    className="text-xs font-mono px-3 py-1.5 rounded-full border border-foreground/10 bg-foreground/5 text-muted-foreground hover:text-foreground hover:border-primary/30 hover:bg-primary/5 transition-colors"
+                  >
+                    {g.heading}
+                  </a>
+                ))}
+                <Link
+                  href="/tools/mx-lookup"
+                  className="text-xs font-mono px-3 py-1.5 rounded-full border border-foreground/10 bg-foreground/5 text-muted-foreground hover:text-foreground hover:border-primary/30 hover:bg-primary/5 transition-colors"
+                >
+                  MX Record Lookup
+                </Link>
+                <Link
+                  href="/tools/nameserver-lookup"
+                  className="text-xs font-mono px-3 py-1.5 rounded-full border border-foreground/10 bg-foreground/5 text-muted-foreground hover:text-foreground hover:border-primary/30 hover:bg-primary/5 transition-colors"
+                >
+                  Nameserver Lookup
+                </Link>
+              </div>
+              <div className="space-y-6 max-w-3xl mx-auto">
+                {recordGuides.map((g) => (
+                  <section
+                    key={g.id}
+                    id={g.id}
+                    className="scroll-mt-24 p-6 sm:p-8 rounded-xl border border-foreground/10 bg-foreground/[0.02]"
+                  >
+                    <h3 className="text-xl font-semibold mb-3">{g.heading}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                      {g.intro}
+                    </p>
+                    <pre className="text-xs sm:text-sm font-mono text-foreground/80 bg-background/40 border border-foreground/5 rounded-lg p-3 mb-2 overflow-x-auto">
+                      <code>{g.example}</code>
+                    </pre>
+                    <p className="text-xs text-muted-foreground mb-4">
+                      Command line: <code className="font-mono">{g.command}</code>
+                    </p>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                      {g.where}
+                    </p>
+                    <ul className="space-y-2 mb-6">
+                      {g.points.map((point) => (
+                        <li
+                          key={point}
+                          className="text-sm text-muted-foreground leading-relaxed flex items-start gap-2"
+                        >
+                          <span className="w-1 h-1 mt-2 rounded-full bg-primary/60 flex-shrink-0" />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="space-y-4 pt-4 border-t border-foreground/10">
+                      {g.faq.map((item) => (
+                        <div key={item.question}>
+                          <h4 className="text-sm font-semibold mb-1">
+                            {item.question}
+                          </h4>
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            {item.answer}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                ))}
               </div>
             </SectionContent>
           </PageSection>
@@ -461,7 +670,7 @@ export default function DnsCheckerPage() {
                 Common DNS Issues
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                The misconfigurations and resolver errors that hurt DNS health — and how to spot them.
+                The misconfigurations and resolver errors that hurt DNS health, and how to spot them.
               </p>
               <div className="space-y-4 max-w-3xl mx-auto">
                 {dnsIssues.map((err) => (
@@ -480,6 +689,8 @@ export default function DnsCheckerPage() {
               </div>
             </SectionContent>
           </PageSection>
+
+          <RelatedTools current="/tools/dns-checker" />
 
           {/* FAQ Section */}
           <PageSection>
@@ -527,7 +738,7 @@ export default function DnsCheckerPage() {
                     DNS Record Types Explained
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    A, AAAA, MX, CNAME, TXT, NS, SOA, CAA — what every record
+                    A, AAAA, MX, CNAME, TXT, NS, SOA, CAA: what every record
                     type does and when you need it.
                   </p>
                 </Link>
@@ -551,7 +762,7 @@ export default function DnsCheckerPage() {
                     How to Check DNS Records
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    Three free methods to look up DNS records for any domain —
+                    Three free methods to look up DNS records for any domain:
                     web tools, command line, and more.
                   </p>
                 </Link>
@@ -581,7 +792,7 @@ export default function DnsCheckerPage() {
                 <Link href="/" className="underline underline-offset-2 hover:text-foreground transition-colors">
                   exit1.dev
                 </Link>
-                {" "}— uptime, SSL, and domain monitoring with instant alerts.
+                : uptime, SSL, and domain monitoring with instant alerts.
               </p>
             </SectionContent>
           </PageSection>

@@ -703,7 +703,7 @@ export default function PingTestTool() {
             );
           })()}
 
-          {/* Conversion CTA — result-aware */}
+          {/* Conversion CTA: result-aware */}
           {(() => {
             const host = result.host;
             const isDown = result.stats.received === 0;
@@ -736,7 +736,7 @@ export default function PingTestTool() {
                 target={host}
                 tone="positive"
                 headline={`${host} is reachable`}
-                subline="Catch the next outage before your users do. exit1 monitors uptime and latency around the clock — free."
+                subline="Catch the next outage before your users do. exit1 monitors uptime and latency around the clock, free."
               />
             );
           })()}
@@ -752,7 +752,7 @@ export default function PingTestTool() {
                     ? [gradeColor(result.grade).bg, gradeColor(result.grade).border, gradeColor(result.grade).text].map(c => c)
                     : []
                 )}>
-                  {result.stats.minMs}ms — {result.stats.maxMs}ms
+                  {result.stats.minMs}ms to {result.stats.maxMs}ms
                 </span>
               }
             >

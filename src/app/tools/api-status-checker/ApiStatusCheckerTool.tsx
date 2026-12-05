@@ -601,7 +601,7 @@ export default function ApiStatusCheckerTool() {
                       )}
                     >
                       {config.label}
-                      {result.statusText ? ` — ${result.statusText}` : ""}
+                      {result.statusText ? ` · ${result.statusText}` : ""}
                     </span>
                   </div>
                   <div className="text-sm text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -639,7 +639,7 @@ export default function ApiStatusCheckerTool() {
             );
           })()}
 
-          {/* Conversion CTA — result-aware */}
+          {/* Conversion CTA: result-aware */}
           {(() => {
             const host = hostFromUrl(result.url);
             const isDown = result.status === "down" || result.status === "error";

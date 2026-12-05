@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "Free Domain Expiration Checker — exit1.dev";
+export const alt = "Free Domain Expiration Checker by exit1.dev";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -148,7 +148,7 @@ export default async function Image() {
               display: "flex",
             }}
           >
-            Expiry, registrar, nameservers, and EPP status codes for any domain — in seconds.
+            Expiry, registrar, nameservers, and EPP status codes for any domain, in seconds.
           </div>
         </div>
 

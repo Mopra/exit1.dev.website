@@ -74,7 +74,7 @@ const LOADING_STEPS = [
 
 /**
  * Anycast providers serve every nameserver from one announced prefix, so a
- * single /16 is by design there — not a shared failure domain. Mirrors the
+ * single /16 is by design there, not a shared failure domain. Mirrors the
  * grading rule in /api/nameserver-lookup.
  */
 function hasNetworkRedundancy(r: NameserverLookupResult): boolean {
@@ -250,7 +250,7 @@ function GradeBadge({ result }: { result: NameserverLookupResult }) {
           </span>
         </div>
         <div className="text-sm text-muted-foreground mt-0.5">
-          {result.domain} — {nsCount} nameserver{nsCount === 1 ? "" : "s"} found in{" "}
+          {result.domain} · {nsCount} nameserver{nsCount === 1 ? "" : "s"} found in{" "}
           {result.responseTimeMs}ms
           {result.providers.length > 0 && <> · {result.providers.join(", ")}</>}
         </div>
@@ -371,7 +371,7 @@ export default function NameserverLookupTool() {
       lines.push(`  Expire:      ${formatTtl(r.soa.expire)}`);
       lines.push(`  Min TTL:     ${formatTtl(r.soa.minttl)}`);
       lines.push(
-        `  Matches NS:  ${r.soaMatchesNs ? "Yes" : "No — primary is not in the NS set"}`
+        `  Matches NS:  ${r.soaMatchesNs ? "Yes" : "No: primary is not in the NS set"}`
       );
       lines.push(``);
     }
@@ -564,7 +564,7 @@ export default function NameserverLookupTool() {
         <div className="mt-6 space-y-4">
           <GradeBadge result={result} />
 
-          {/* Conversion CTA — result-aware */}
+          {/* Conversion CTA: result-aware */}
           {(() => {
             const issues = result.issues?.length ?? 0;
             if (issues > 0) {
@@ -574,7 +574,7 @@ export default function NameserverLookupTool() {
                   target={result.domain}
                   tone="alert"
                   headline={`${issues} nameserver issue${issues > 1 ? "s" : ""} found on ${result.domain}`}
-                  subline="A broken delegation takes the whole domain offline — email included. exit1 watches your domain around the clock and alerts you the moment it stops resolving."
+                  subline="A broken delegation takes the whole domain offline, email included. exit1 watches your domain around the clock and alerts you the moment it stops resolving."
                 />
               );
             }
@@ -584,7 +584,7 @@ export default function NameserverLookupTool() {
                 target={result.domain}
                 tone="positive"
                 headline={`${result.domain}'s nameservers look healthy`}
-                subline="Nameservers change during migrations and hijacks. exit1 monitors uptime, SSL and domain expiry 24/7 — free."
+                subline="Nameservers change during migrations and hijacks. exit1 monitors uptime, SSL and domain expiry 24/7, free."
               />
             );
           })()}
@@ -703,7 +703,7 @@ export default function NameserverLookupTool() {
                 value={
                   result.providers.length > 0
                     ? result.providers.join(", ")
-                    : "Not recognised — likely self-hosted or a niche provider"
+                    : "Not recognised: likely self-hosted or a niche provider"
                 }
                 className="text-primary"
               />
@@ -719,10 +719,10 @@ export default function NameserverLookupTool() {
                 label="Distinct IPv4 Networks"
                 value={
                   result.distinctNetworks >= 2
-                    ? `${result.distinctNetworks} — good separation`
+                    ? `${result.distinctNetworks}, good separation`
                     : hasNetworkRedundancy(result)
-                      ? `${result.distinctNetworks} prefix — anycast, announced from many locations`
-                      : `${result.distinctNetworks} — all nameservers share one network`
+                      ? `${result.distinctNetworks} prefix, anycast, announced from many locations`
+                      : `${result.distinctNetworks}, all nameservers share one network`
                 }
                 className={
                   hasNetworkRedundancy(result) ? "text-success" : "text-warning"

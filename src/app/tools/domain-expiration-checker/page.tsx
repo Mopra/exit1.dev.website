@@ -19,24 +19,28 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ToolsNav } from "@/components/ToolsNav";
+import { RelatedTools } from "@/components/tools/RelatedTools";
+
+// Absolute title (no brand suffix) so the query people type leads and the
+// whole title fits in a search result. Set from Search Console, 2026-12-05.
+const TITLE = "Domain Expiry Checker: Check Any Domain's Expiry Date Free";
+const DESCRIPTION =
+  "Free domain expiry checker. See when any domain expires, the days left, whether it has already expired, plus its registrar and nameservers. No signup.";
 
 export const metadata: Metadata = {
-  title: "Domain Expiry Checker — Check Any Domain's Expiration Free",
-  description:
-    "Check when any domain expires — instant RDAP + WHOIS lookup shows the expiry date, days remaining, registrar, and nameservers. Free, no signup, no limits.",
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   keywords:
     "free domain checker, domain expiration checker, domain expiry checker, check domain expiration, domain whois lookup, domain age checker, domain registration checker, whois lookup tool, domain name checker, domain expiry date",
   openGraph: {
-    title: "Domain Expiry Checker — Check Any Domain's Expiration Free",
-    description:
-      "Check when any domain expires — instant RDAP + WHOIS lookup shows the expiry date, days remaining, registrar, and nameservers. Free, no signup, no limits.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
     url: "https://exit1.dev/tools/domain-expiration-checker",
   },
   twitter: {
-    title: "Domain Expiry Checker — Check Any Domain's Expiration Free",
-    description:
-      "Check when any domain expires — instant RDAP + WHOIS lookup shows the expiry date, days remaining, registrar, and nameservers. Free, no signup, no limits.",
+    title: TITLE,
+    description: DESCRIPTION,
     card: "summary_large_image",
   },
   alternates: {
@@ -44,13 +48,13 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-10-11";
-const LAST_UPDATED_DISPLAY = "October 11, 2026";
+const LAST_UPDATED_ISO = "2026-12-05";
+const LAST_UPDATED_DISPLAY = "December 5, 2026";
 
 const howToSteps = [
   {
     name: "Enter a domain",
-    text: "Type any domain or full URL. The tool extracts the registrable name (apex) for you — example.com from https://www.example.com/path.",
+    text: "Type any domain or full URL. The tool extracts the registrable name (apex) for you: example.com from https://www.example.com/path.",
   },
   {
     name: "Run the lookup",
@@ -66,12 +70,12 @@ const domainStatuses = [
   {
     code: "ok / active",
     title: "Domain is registered and unrestricted",
-    body: "The default healthy state. The domain is registered, in good standing, and has no active locks. Allow it does not mean any action is permitted — combined with other status codes, more specific restrictions still apply.",
+    body: "The default healthy state. The domain is registered, in good standing, and has no active locks. Allow it does not mean any action is permitted. Combined with other status codes, more specific restrictions still apply.",
   },
   {
     code: "clientTransferProhibited",
-    title: "Transfer lock — the recommended default",
-    body: "Set by your registrar to prevent unauthorised transfers. You should always have this lock enabled on important domains — disable it only briefly when actually transferring. Without it, a leaked auth code is enough to steal the domain.",
+    title: "Transfer lock: the recommended default",
+    body: "Set by your registrar to prevent unauthorised transfers. You should always have this lock enabled on important domains: disable it only briefly when actually transferring. Without it, a leaked auth code is enough to steal the domain.",
   },
   {
     code: "clientDeleteProhibited",
@@ -90,8 +94,8 @@ const domainStatuses = [
   },
   {
     code: "redemptionPeriod",
-    title: "Expired — last chance to renew",
-    body: "The domain expired and is now in the 30-day redemption period. The original owner can still recover it, but the registrar will charge a redemption fee on top of the renewal cost (often $80–$200).",
+    title: "Expired: last chance to renew",
+    body: "The domain expired and is now in the 30-day redemption period. The original owner can still recover it, but the registrar will charge a redemption fee on top of the renewal cost (often $80 to $200).",
   },
   {
     code: "autoRenewPeriod",
@@ -101,26 +105,26 @@ const domainStatuses = [
   {
     code: "serverHold",
     title: "Removed from the DNS by the registry",
-    body: "The registry has put the domain on hold — usually due to non-payment, a UDRP/legal action, or abuse. The domain still exists but does not resolve.",
+    body: "The registry has put the domain on hold, usually due to non-payment, a UDRP/legal action, or abuse. The domain still exists but does not resolve.",
   },
 ];
 
 const glossary = [
   {
     term: "RDAP vs WHOIS",
-    body: "RDAP is the modern replacement for WHOIS — structured JSON over HTTPS, with proper internationalisation. WHOIS is the legacy text-based protocol over port 43. RDAP is the future; WHOIS still has the longest tail of registry support.",
+    body: "RDAP is the modern replacement for WHOIS: structured JSON over HTTPS, with proper internationalisation. WHOIS is the legacy text-based protocol over port 43. RDAP is the future; WHOIS still has the longest tail of registry support.",
   },
   {
     term: "Registrar vs registry",
-    body: "The registry runs the TLD (Verisign for .com, Public Interest Registry for .org). The registrar is the company you bought the domain from (Namecheap, Cloudflare, GoDaddy). Registrars sell — registries store the authoritative record.",
+    body: "The registry runs the TLD (Verisign for .com, Public Interest Registry for .org). The registrar is the company you bought the domain from (Namecheap, Cloudflare, GoDaddy). Registrars sell, registries store the authoritative record.",
   },
   {
     term: "EPP status codes",
-    body: "Standardised codes that describe the current state of a domain — clientTransferProhibited, pendingDelete, redemptionPeriod, etc. Codes prefixed with 'client' are set by your registrar; 'server' codes are set by the registry.",
+    body: "Standardised codes that describe the current state of a domain: clientTransferProhibited, pendingDelete, redemptionPeriod, etc. Codes prefixed with 'client' are set by your registrar; 'server' codes are set by the registry.",
   },
   {
     term: "Grace period",
-    body: "After the expiry date, most registrars give a 30–45 day grace period where you can renew at the normal price. Your domain still works during this window in many TLDs.",
+    body: "After the expiry date, most registrars give a 30 to 45 day grace period where you can renew at the normal price. Your domain still works during this window in many TLDs.",
   },
   {
     term: "Redemption period",
@@ -132,7 +136,7 @@ const glossary = [
   },
   {
     term: "ccTLD vs gTLD",
-    body: "ccTLDs are country-code TLDs (.de, .fr, .uk) — each runs under that country's policies. gTLDs are generic TLDs (.com, .org, .dev) governed by ICANN. ccTLDs often have stricter privacy rules and may not expose all registration data publicly.",
+    body: "ccTLDs are country-code TLDs (.de, .fr, .uk): each runs under that country's policies. gTLDs are generic TLDs (.com, .org, .dev) governed by ICANN. ccTLDs often have stricter privacy rules and may not expose all registration data publicly.",
   },
 ];
 
@@ -140,7 +144,7 @@ const faq = [
   {
     question: "What does this domain expiration checker do?",
     answer:
-      "This tool queries RDAP and WHOIS databases to retrieve your domain's registration details. It shows you the expiry date, days until expiry, registrar, nameservers, creation date, and registry status codes — all in real time.",
+      "This tool queries RDAP and WHOIS databases to retrieve your domain's registration details. It shows you the expiry date, days until expiry, registrar, nameservers, creation date, and registry status codes, all in real time.",
   },
   {
     question: "Is this domain checker free?",
@@ -171,6 +175,16 @@ const faq = [
     question: "Why can't I find information for my domain?",
     answer:
       "Some registries have rate limits or don't expose all data publicly. Country-code TLDs (like .de, .fr) may have stricter privacy policies. If a lookup fails, try again after a minute. For some TLDs, only basic information like expiry date and nameservers may be available.",
+  },
+  {
+    question: "How do I check a domain's expiry date?",
+    answer:
+      "Enter the domain above and run the check. The result shows the exact expiry date and the number of days remaining, read from the registry through RDAP, with WHOIS as the fallback. It works for domains you do not own, since expiry dates are public registration data.",
+  },
+  {
+    question: "How do I check if a domain is expired?",
+    answer:
+      "Look the domain up above. If the registration has lapsed, the result is marked Expired and shows how many days ago it ran out. An expired domain usually still appears in the registry for a while: most registrars allow a grace period, then a redemption period, before the name is released for anyone to register.",
   },
   {
     question: "Can I monitor my domain expiration automatically?",
@@ -251,8 +265,8 @@ export default function DomainExpirationCheckerPage() {
           <ToolPageHero
             toolName="Domain Checker"
             href="/tools/domain-expiration-checker"
-            title="Domain Expiration Checker"
-            description="Instantly check any domain&apos;s expiry date, registrar, nameservers, and registration details. Free, no signup required."
+            title="Domain Expiry Checker"
+            description="Check when any domain expires. Enter a domain to see its expiration date, the days remaining, whether it has already expired, and its registrar and nameservers. Free, no signup required."
           />
 
           {/* Tools Navigation */}
@@ -271,7 +285,7 @@ export default function DomainExpirationCheckerPage() {
             </SectionContent>
           </PageSection>
 
-          {/* Example Result — static, crawlable by Google */}
+          {/* Example Result: static, crawlable by Google */}
           <PageSection>
             <SectionContent size="md" className="py-16 sm:py-20">
               <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4">
@@ -288,7 +302,7 @@ export default function DomainExpirationCheckerPage() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-success">Domain Active</p>
-                    <p className="text-xs text-muted-foreground">example.com — Expires in 243 days</p>
+                    <p className="text-xs text-muted-foreground">example.com · Expires in 243 days</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
@@ -392,7 +406,7 @@ export default function DomainExpirationCheckerPage() {
                 Domain Registration Glossary
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                The terms that appear on every domain lookup — explained without the registrar marketing fluff.
+                The terms that appear on every domain lookup, explained without the registrar marketing fluff.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto">
                 {glossary.map((item) => (
@@ -416,7 +430,7 @@ export default function DomainExpirationCheckerPage() {
                 EPP Status Codes &amp; Domain Lifecycle
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                The codes you will see in the lookup result — what they mean and which ones to actually worry about.
+                The codes you will see in the lookup result: what they mean and which ones to actually worry about.
               </p>
               <div className="space-y-4 max-w-3xl mx-auto">
                 {domainStatuses.map((s) => (
@@ -435,6 +449,8 @@ export default function DomainExpirationCheckerPage() {
               </div>
             </SectionContent>
           </PageSection>
+
+          <RelatedTools current="/tools/domain-expiration-checker" />
 
           {/* FAQ Section */}
           <PageSection>
@@ -503,7 +519,7 @@ export default function DomainExpirationCheckerPage() {
                 <Link href="/" className="underline underline-offset-2 hover:text-foreground transition-colors">
                   exit1.dev
                 </Link>
-                {" "}— uptime, SSL, and domain monitoring with instant alerts.
+                : uptime, SSL, and domain monitoring with instant alerts.
               </p>
             </SectionContent>
           </PageSection>
