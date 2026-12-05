@@ -116,6 +116,20 @@ const billingFaq: { q: string; a: ReactNode }[] = [
   },
 ];
 
+// Slugs from src/content/competitors.ts. Listed by hand because this is a
+// client component and importing the full comparison data would ship it all
+// to the browser.
+const compareLinks: { slug: string; name: string }[] = [
+  { slug: 'uptimerobot', name: 'UptimeRobot' },
+  { slug: 'better-stack', name: 'Better Stack' },
+  { slug: 'pingdom', name: 'Pingdom' },
+  { slug: 'statuscake', name: 'StatusCake' },
+  { slug: 'hyperping', name: 'Hyperping' },
+  { slug: 'checkly', name: 'Checkly' },
+  { slug: 'site24x7', name: 'Site24x7' },
+  { slug: 'uptime-kuma', name: 'Uptime Kuma' },
+];
+
 const tierOrder: TierKey[] = ['free', 'indie', 'nano', 'pro'];
 const tierLabels: Record<TierKey, string> = { free: 'Free', indie: 'Indie', nano: 'Nano', pro: 'Pro' };
 
@@ -294,6 +308,22 @@ const PricingPage = () => {
                     Ask in Discord
                   </a>
                 </Button>
+              </div>
+              <div className="mt-10">
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground/50 mb-4">
+                  Switching from another monitor?
+                </h3>
+                <div className="flex flex-wrap justify-center gap-2.5">
+                  {compareLinks.map((c) => (
+                    <Link
+                      key={c.slug}
+                      href={`/compare/${c.slug}`}
+                      className="rounded-full border border-foreground/15 bg-foreground/[0.03] px-4 py-1.5 text-sm text-foreground/75 hover:bg-foreground/[0.06] hover:text-foreground transition-colors cursor-pointer interactive"
+                    >
+                      {c.name} alternative
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
           </SectionContent>
