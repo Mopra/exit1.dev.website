@@ -41,6 +41,7 @@
         { "name": "SSL Checker", "href": "/tools/ssl-checker" },
         { "name": "DNS Checker", "href": "/tools/dns-checker" },
         { "name": "Nameserver Lookup", "href": "/tools/nameserver-lookup" },
+        { "name": "MX Record Lookup", "href": "/tools/mx-lookup" },
         { "name": "API Status Checker", "href": "/tools/api-status-checker" },
         { "name": "Ping Test", "href": "/tools/ping-test" },
         { "name": "Live Status", "href": "/status" }

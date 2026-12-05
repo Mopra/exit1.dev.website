@@ -74,6 +74,7 @@ const toolsMenu = {
     { name: "Domain Checker", href: "/tools/domain-expiration-checker", description: "Check any domain's expiry date" },
     { name: "DNS Checker", href: "/tools/dns-checker", description: "Look up all DNS records for any domain" },
     { name: "Nameserver Lookup", href: "/tools/nameserver-lookup", description: "Check the nameservers for any domain" },
+    { name: "MX Record Lookup", href: "/tools/mx-lookup", description: "Find the mail servers for any domain" },
     { name: "API Status Checker", href: "/tools/api-status-checker", description: "Check any API endpoint's status & headers" },
     { name: "Ping Test", href: "/tools/ping-test", description: "Test latency to any host" },
     { name: "Redirect Checker", href: "/tools/redirect-checker", description: "Trace HTTP redirect chains for any URL" },
