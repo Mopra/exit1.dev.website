@@ -222,9 +222,12 @@ export function statusPresentation(status: string): { label: string; tone: "up" 
 }
 
 export function formatUptime(pct: number | null): string {
-  if (pct == null) return "n/a";
-  // Show two decimals only when not a whole number, capped sensibly.
-  return `${pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(2)}%`;
+  // Unknown is not 0.
+  if (typeof pct !== "number" || !Number.isFinite(pct) || pct < 0) return "n/a";
+  // Rounded down, so only a true 100 reads 100%. The nudge absorbs floating
+  // point error (99.99 held as 99.98999...). Decimals only when there are any.
+  const floored = pct >= 100 ? 100 : Math.min(9999, Math.floor(pct * 100 + 1e-7)) / 100;
+  return `${floored % 1 === 0 ? floored.toFixed(0) : floored.toFixed(2)}%`;
 }
 
 export function formatResponse(ms: number | null): string {
