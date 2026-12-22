@@ -2,7 +2,6 @@ import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { InsetCard } from "@/components/InsetCard";
 import {
-  daysAgo,
   displayName,
   downtimeOnDay,
   formatDateUTC,
@@ -15,6 +14,7 @@ import {
   outagePath,
   parseUtcDayKey,
   summarizeIncidents,
+  unlistedNote,
   type HeartbeatDay,
   type MonitorPage,
   type PublicIncident,
@@ -58,6 +58,17 @@ export function IncidentHistory({ monitor }: { monitor: MonitorPage }) {
           })
       : outages.map((h) => ({ day: h.day, href: null, incidents: [], heartbeat: h }));
 
+  // The status is live, this list is not. Never say "no outages" during or right after one.
+  const unlisted = unlistedNote(monitor, name);
+
+  if (rows.length === 0 && unlisted) {
+    return (
+      <InsetCard className="p-5 sm:p-6">
+        <p className="text-sm text-foreground/80">{unlisted}</p>
+      </InsetCard>
+    );
+  }
+
   if (rows.length === 0) {
     return (
       <InsetCard className="flex items-center gap-3 p-5 sm:p-6">
@@ -91,9 +102,10 @@ export function IncidentHistory({ monitor }: { monitor: MonitorPage }) {
         in the last 90 days. The most recent was{" "}
         <strong className="font-semibold text-foreground">
           {dateText(last, "hover:text-foreground/80 transition-colors")}
-        </strong>{" "}
-        ({daysAgo(last.day)} days ago).
+        </strong>
+        .
       </p>
+      {unlisted && <p className="mb-5 text-sm text-foreground/80">{unlisted}</p>}
 
       <InsetCard className="p-5 sm:p-6">
         <ul className="space-y-3">
@@ -106,7 +118,9 @@ export function IncidentHistory({ monitor }: { monitor: MonitorPage }) {
                     {dateText(r, "decoration-foreground/30 hover:decoration-foreground transition-colors")}
                   </span>
                   <span className="text-muted-foreground">
-                    {r.incidents.length > 0
+                    {r.incidents.some((i) => i.ongoing)
+                      ? "down, ongoing"
+                      : r.incidents.length > 0
                       ? `down ${formatDuration(downtimeOnDay(r.incidents, r.day))}`
                       : "downtime detected"}
                   </span>

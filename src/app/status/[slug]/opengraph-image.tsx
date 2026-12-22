@@ -4,21 +4,12 @@ import {
   formatResponse,
   formatUptime,
   getPublicMonitor,
-  statusPresentation,
 } from "@/lib/publicMonitors";
 
 export const runtime = "nodejs";
 export const alt = "Live status & uptime | exit1.dev";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-
-// tone (from statusPresentation) → signal color. Green/red carries the same
-// up/down motif used across the status pages and homepage.
-const toneColor: Record<"up" | "down" | "muted", string> = {
-  up: "#277E61",
-  down: "#DC2626",
-  muted: "#9CA3AF",
-};
 
 export default async function Image({
   params,
@@ -31,10 +22,9 @@ export default async function Image({
   // Falls back to a generic-but-branded card if the monitor is missing or the
   // API is unreachable at render time, so a share never produces a broken image.
   const name = monitor ? displayName(monitor) : "Service status";
-  const { label, tone } = monitor
-    ? statusPresentation(monitor.status)
-    : { label: "Live monitoring", tone: "muted" as const };
-  const signal = toneColor[tone];
+  // No current state on the card: it is cached for a day here and for longer by
+  // the network it was shared on, so "Down" would outlive the outage.
+  const signal = "#277E61";
   const uptime = monitor ? formatUptime(monitor.stats.uptime30d) : null;
   const response =
     monitor && monitor.stats.avgResponseMs != null
@@ -103,7 +93,7 @@ export default async function Image({
           </div>
         </div>
 
-        {/* Center: status dot + host + question */}
+        {/* Center: host + question */}
         <div
           style={{
             display: "flex",
@@ -138,7 +128,7 @@ export default async function Image({
                 display: "flex",
               }}
             >
-              {label}
+              Status page
             </div>
           </div>
           <div
@@ -214,7 +204,7 @@ export default async function Image({
       ...size,
       // Image routes under a dynamic segment render as a plain function (no
       // ISR), so without this every social unfurl re-renders the PNG. CDN-cache
-      // it for a day — a card doesn't need fresher stats than that.
+      // it for a day: a card doesn't need fresher stats than that.
       headers: {
         "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=86400",
       },

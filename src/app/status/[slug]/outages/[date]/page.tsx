@@ -24,7 +24,7 @@ import { ORG_ID } from "@/lib/siteSchema";
 import { lastFactAt, leadSentence, loadOutageDay, shortSummary, startLabel, type OutageDay } from "./outageDay";
 
 // Same cadence as the live status page and the data fetch behind it.
-export const revalidate = 3600;
+export const revalidate = 21600;
 export const dynamicParams = true;
 
 // Rendered on first request, then ISR. Prebuilding every outage day of ~600
@@ -40,7 +40,7 @@ function titleFor(d: OutageDay): string {
   // Start time dated when it falls on an earlier day, so a tail day never
   // claims the service went down at 23:50 on the page's own date.
   return d.ongoing
-    ? `${base}: Down Since ${startLabel(d.ongoing, d.dayStart)}`
+    ? `${base}: Started ${startLabel(d.ongoing, d.dayStart)}`
     : `${base}: Down ${formatDuration(d.totalMs, true)}`;
 }
 
@@ -99,10 +99,7 @@ function IncidentCard({ incident, index, total }: { incident: PublicIncident; in
       <dl className="space-y-2.5 text-sm">
         <Fact label="Started">{formatUtc(incident.startedAt)}</Fact>
         <Fact label="Ended">{incident.ongoing ? "Ongoing" : formatUtc(incidentEnd(incident))}</Fact>
-        <Fact label="Duration">
-          {formatDuration(incident.durationMs)}
-          {incident.ongoing && " so far"}
-        </Fact>
+        {!incident.ongoing && <Fact label="Duration">{formatDuration(incident.durationMs)}</Fact>}
         <Fact label="What failed">
           {incident.error && incident.error.startsWith(incidentFailure(incident)) ? (
             // The backend's error text often already leads with "HTTP 503".
@@ -192,7 +189,7 @@ export default async function OutageDayPage({ params }: { params: Params }) {
                 <span className="text-sm font-medium text-foreground/80">
                   {d.ongoing ? "Outage in progress" : "Outage resolved"}
                 </span>
-                <span className="text-sm text-muted-foreground">· {formatDuration(d.totalMs)} of downtime that day</span>
+                <span className="text-sm text-muted-foreground">· {d.ongoing ? `since ${formatUtc(d.ongoing.startedAt)}` : `${formatDuration(d.totalMs)} of downtime that day`}</span>
               </div>
 
               <div className="mb-6 flex items-center gap-4">
@@ -220,7 +217,7 @@ export default async function OutageDayPage({ params }: { params: Params }) {
                 {/* No "uptime that day": the daily summary comes from sparse history
                     and can read 82% next to 10 minutes of confirmed downtime. */}
                 <div className="grid grid-cols-2">
-                  <Stat label="Downtime that day" value={formatDuration(d.totalMs)} />
+                  <Stat label="Downtime that day" value={d.ongoing ? "Ongoing" : formatDuration(d.totalMs)} />
                   <Stat label="Outages" value={String(d.incidents.length)} />
                 </div>
 

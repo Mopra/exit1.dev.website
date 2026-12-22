@@ -1,7 +1,9 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { MetadataRoute } from 'next';
-import { getAllPublicMonitors, isIndexEntryMature } from '@/lib/publicMonitors';
+import { isIndexEntryMature } from '@/lib/publicMonitors';
+import { lastMeaningfulChange, latestChange } from '@/lib/liveStatus';
+import { getStatusIndex } from '@/lib/statusPageData';
 import { getAllPosts } from '@/lib/markdownLoader';
 import blogData from '@/content/blog.json';
 import { competitors } from '@/content/competitors';
@@ -10,9 +12,10 @@ import { movesAwaitingRecrawl } from '@/content/contentMoves';
 // NOTE: this route is ISR'd (it inherits the hourly revalidate from the
 // monitors fetch) and Vercel only charges write units when the output actually
 // changes. Keep every field deterministic per data snapshot: no `new Date()`
-// timestamps, and day-granular lastmod. An hourly-churning lastmod across ~300
-// URLs also tells Google "everything changed", inviting recrawl storms that
-// trigger more ISR regenerations.
+// timestamps, and no lastmod that moves without a real change. An hourly-churning
+// lastmod across hundreds of URLs tells Google "everything changed", inviting
+// recrawl storms that trigger more ISR regenerations. Status pages carry the
+// exact time their status last changed, everything else a day.
 
 /** Day-granular ISO date (sitemaps don't need more, and it keeps output stable). */
 function isoDay(ms: number): string {
@@ -239,24 +242,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The index payload carries no incidents, so listing them would mean one
   // monitor fetch per mature monitor (~600, with fresh=1 past the backend
   // cache) on every hourly sitemap regeneration. Each outage day is linked from
-  // its status page's outage history, which is in this sitemap and recrawled
-  // daily, and outage pages chain to each other with previous/next links. If
+  // its status page's outage history, which is in this sitemap, and outage pages
+  // chain to each other with previous/next links. If
   // the backend ever adds outage day keys to the index entry, list them here,
   // with the page's own rule: mature monitor and one outage that day of at
   // least 10 minutes confirmed from two regions (see outageDay.ts).
-  const monitors = await getAllPublicMonitors();
+  const monitors = await getStatusIndex();
+  // The same date the pages print and put in dateModified. Omitted when unknown.
+  const lastmod = (ms: number | null) => (ms ? { lastModified: new Date(ms).toISOString() } : {});
   const statusPages: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/status`,
       changeFrequency: 'daily',
       priority: 0.7,
+      ...lastmod(latestChange(monitors)),
     },
     ...monitors.filter(isIndexEntryMature).map((m) => ({
       url: `${baseUrl}/status/${m.slug}`,
       changeFrequency: 'daily' as const,
       priority: 0.6,
-      // Real freshness signal: last time we recorded a check, day-granular.
-      ...(m.lastChecked ? { lastModified: isoDay(m.lastChecked) } : {}),
+      ...lastmod(lastMeaningfulChange(m)),
     })),
   ];
 

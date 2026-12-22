@@ -7,17 +7,23 @@ import { PageHero } from "@/components/PageHero";
 import { PageContainer, PageSection, PageShell, SectionContent } from "@/components/PageLayout";
 import { StatusDirectory } from "@/components/status/StatusDirectory";
 import { buildSignupUrl } from "@/lib/cta";
-import { classifyStatus, getAllPublicMonitors, isIndexEntryMature, makeComparator } from "@/lib/publicMonitors";
+import { latestChange, liveFeedUrl } from "@/lib/liveStatus";
+import { getStatusIndex } from "@/lib/statusPageData";
 
-// Match the data-fetch cache (publicMonitors REVALIDATE_SECONDS): regenerating
-// more often than the data refreshes just burns ISR write units on identical output.
+// Bounds how old the uptime figures get, at the pace the backend rebuilds them.
+// Status changes do not wait for it: the runners push /api/status-refresh with
+// hub=true, which expires this page at once. It is one page, so hourly is cheap.
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Live Status & Uptime of Popular Sites",
   description:
     "Real-time status and 90-day uptime history for popular websites and APIs, monitored continuously by exit1.dev. Search and check if a site is down right now.",
-  alternates: { canonical: "https://exit1.dev/status" },
+  alternates: {
+    canonical: "https://exit1.dev/status",
+    // The same statuses as JSON, for tools and agents that want the state now.
+    types: { "application/json": liveFeedUrl() },
+  },
   openGraph: {
     title: "Live Status & Uptime of Popular Sites | exit1.dev",
     description:
@@ -28,33 +34,23 @@ export const metadata: Metadata = {
 };
 
 export default async function StatusHubPage() {
-  const monitors = await getAllPublicMonitors();
-  // Worst-first so the (usually few) incidents lead the SSR'd HTML; the client
-  // island re-sorts on demand but defaults to this same order.
-  const sorted = [...monitors].sort(makeComparator("worst"));
-
-  const counts = { operational: 0, down: 0, degraded: 0, other: 0 };
-  for (const m of monitors) counts[classifyStatus(m.status)]++;
+  const monitors = await getStatusIndex();
   const total = monitors.length;
+  const changedAt = latestChange(monitors);
 
-  // Only point the ItemList at pages mature enough to index — no sense
-  // advertising thin, noindexed pages to crawlers.
-  const indexable = sorted.filter(isIndexEntryMature);
-  const itemListData = {
+  // No ItemList: Google shows no list result for this kind of page, and 600
+  // entries repeated what the plain links below already say, in 180 KB.
+  const structuredData = {
     name: "Live status & uptime of popular sites",
-    description: "Curated uptime monitors tracked by exit1.dev.",
-    numberOfItems: indexable.length,
-    itemListElement: indexable.map((m, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      url: `https://exit1.dev/status/${m.slug}`,
-      name: m.host,
-    })),
+    description: `Current status and 30-day uptime of ${total} popular websites and APIs, measured independently by exit1.dev.`,
+    url: "https://exit1.dev/status",
+    ...(changedAt ? { dateModified: new Date(changedAt).toISOString() } : {}),
+    isPartOf: { "@type": "WebSite", name: "exit1.dev", url: "https://exit1.dev" },
   };
 
   return (
     <>
-      {indexable.length > 0 && <StructuredData type="ItemList" data={itemListData} />}
+      {total > 0 && <StructuredData type="CollectionPage" data={structuredData} />}
       <PageShell>
         <main>
           <PageContainer>
@@ -86,41 +82,20 @@ export default async function StatusHubPage() {
                 {total === 0 ? (
                   <p className="text-muted-foreground">No public monitors are available yet. Check back soon.</p>
                 ) : (
-                  <>
-                    {/* Server-rendered overview (crawlable, no-JS friendly) */}
-                    <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-                      <span>
-                        <strong className="tabular-nums text-foreground">{counts.operational}</strong>{" "}
-                        <span className="text-muted-foreground">of {total} operational</span>
-                      </span>
-                      {counts.degraded > 0 && (
-                        <span className="flex items-center gap-1.5 text-amber-500">
-                          <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
-                          <strong className="tabular-nums">{counts.degraded}</strong> degraded
-                        </span>
-                      )}
-                      {counts.down > 0 && (
-                        <span className="flex items-center gap-1.5 text-red-500">
-                          <span className="h-2 w-2 rounded-full bg-red-500" aria-hidden="true" />
-                          <strong className="tabular-nums">{counts.down}</strong> down
-                        </span>
-                      )}
-                    </div>
-
-                    <StatusDirectory monitors={sorted} />
-                  </>
+                  <StatusDirectory monitors={monitors} live />
                 )}
 
-                {/* Crawlable explainer — targets "website status checker",
+                {/* Crawlable explainer: targets "website status checker",
                     "is it down right now", "real-time uptime" intent. */}
                 <div className="mt-16 max-w-3xl">
                   <h2 className="mb-3 text-xl font-semibold">Is it down right now?</h2>
                   <p className="text-sm leading-relaxed text-foreground/70">
-                    Pick any site or API above to see whether it&apos;s down right now, its live
+                    Pick any site or API above to see whether it&apos;s down right now, its
                     uptime percentage, average response time and a 90-day outage history. Every
                     figure is an independent, third-party measurement: exit1.dev probes each
                     target continuously from multiple regions, so the numbers aren&apos;t
-                    self-reported by the services themselves.
+                    self-reported by the services themselves. A status change shows here within
+                    minutes. Uptime percentages are updated several times a day.
                   </p>
                   <p className="mt-4 text-sm leading-relaxed text-foreground/70">
                     Want this for your own website or API?{" "}

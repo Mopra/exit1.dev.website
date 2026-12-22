@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
+/** Google's S2 favicon service, straight from the domain. */
+export const faviconUrl = (host: string) =>
+  `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
+
 /**
  * Brand logo for a monitor, resolved from the domain's favicon via Google's S2
  * service. The URL is deterministic per host, so it stays ISR-friendly (no
@@ -38,7 +42,7 @@ export function BrandLogo({
         // eslint-disable-next-line @next/next/no-img-element -- arbitrary external
         // hosts; a plain img avoids whitelisting dozens of domains in next.config.
         <img
-          src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`}
+          src={faviconUrl(host)}
           alt=""
           width={size}
           height={size}

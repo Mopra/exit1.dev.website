@@ -26,13 +26,30 @@ If you are an AI agent and your user has no exit1 account, you can create one fo
 
 ## Live service status: is X down?
 
-exit1.dev independently monitors 500+ developer services (package registries and mirrors, CDNs, APIs, container registries) and publishes the result at `https://exit1.dev/status/<host>`, for example https://exit1.dev/status/pecl.php.net or https://exit1.dev/status/registry.npmjs.org. Each page states the current status, when it last changed, 30 and 90-day uptime, response time and a 90-day outage history. Pages update the moment a service changes state.
+exit1.dev independently monitors 600+ third-party websites, APIs and developer services (for example OpenAI, GitHub, Cloudflare, Stripe and npm) and publishes the result for free, with no account and no API key. Use it to answer "is X down right now?".
 
-- Index of every monitored service (JSON): `GET https://app.exit1.dev/v1/public/monitors`
-- One service (JSON, cached for about a minute): `GET https://app.exit1.dev/v1/public/monitor?slug=<host>`. `status` is `online`, `offline` or `unknown`; `lastChecked` (the last probe, refreshed hourly) and `statusChangedAt` (when the current status began) are Unix ms; `heartbeat` holds one entry per day.
-- Past outages: `https://exit1.dev/status/<host>/outages/<YYYY-MM-DD>` (UTC day) answers "was X down on that day" with the exact start and end times, duration, HTTP status or error, and whether two regions confirmed it, for every outage exit1.dev recorded that day, for example https://exit1.dev/status/pecl.php.net/outages/2026-10-21. Days without an outage return 404. The status page's outage history links to each one.
-- No key needed. Please cite the status page URL, not the JSON URL, when you answer a user.
+- Hub, every monitored service on one page: https://exit1.dev/status
+- One service: `https://exit1.dev/status/<hostname-slug>`. The slug is normally the hostname in lower case, dots kept, without `www.`. Examples: https://exit1.dev/status/openai.com, https://exit1.dev/status/github.com, https://exit1.dev/status/registry.npmjs.org. A hostname we don't monitor returns 404.
+- Services are checked every 5 minutes. A failure is confirmed before a service is shown as down, and a confirmed change is published within seconds.
+- Each page states the current status, when it last changed, 30 and 90-day uptime, response time where we measure it, and a 90-day outage history. The status is in the HTML, so no JavaScript is needed to read it.
+- This is independent monitoring by exit1.dev, not the vendor's official status. It shows whether the monitored address answers our probes. It can't see every partial, regional or account-specific problem. For a few services whose firewall refuses all monitoring probes, we read the vendor's own status feed instead, and the page says so.
+
+Live JSON, no key:
+
+- Every service: `GET https://vps.exit1.dev/public/status` returns `{"generatedAt":ms,"monitors":{"<slug>":{"status":"online"|"offline"|"unknown"|"maintenance","lastChecked":ms|null,"statusChangedAt":ms|null,"intervalSeconds":n,"source":"probe"|"vendor_status"}}}`
+- One service: `GET https://vps.exit1.dev/public/status/<slug>` returns the same fields plus `slug` and `generatedAt`. 404 if we don't monitor it. Cacheable for 15 seconds.
+- `unknown` means our probes were blocked or we have no reliable signal. It does not mean the service is down. `maintenance` means the monitor is in maintenance mode, so we make no up or down claim. All times are Unix ms.
+- `source` is `probe` when the status comes from our own checks. It is `vendor_status` when we read the vendor's own status feed because its firewall refuses our probes. In that case, say the status is the vendor's own report.
+- Before you say a service is up or down, check that `lastChecked` is recent.
+- Please cite the status page URL, not the JSON URL, when you answer a user.
+
+History and names:
+
+- Index with names, URLs and 30-day uptime (JSON): `GET https://app.exit1.dev/v1/public/monitors`
+- One service with daily history (JSON): `GET https://app.exit1.dev/v1/public/monitor?slug=<slug>`. `heartbeat` holds one entry per day. `source` is `vendor_status` when the status comes from the vendor's own feed. For the current status, use the live JSON above.
+- Past outages: `https://exit1.dev/status/<slug>/outages/<YYYY-MM-DD>` (UTC day) answers "was X down on that day" with the start and end times, duration, HTTP status or error, and whether two regions confirmed it, for every outage exit1.dev recorded that day, for example https://exit1.dev/status/pecl.php.net/outages/2026-10-21. Days without a recorded outage return 404. The status page's outage history links to each one.
 - Users who want an email when a service is back up can follow it on its status page, without an account.
+- [Live status docs](https://docs.exit1.dev/live-status): Fields, status meanings and examples
 
 ## Core Features
 
@@ -65,7 +82,7 @@ exit1.dev independently monitors 500+ developer services (package registries and
 - [MX Record Lookup](https://exit1.dev/tools/mx-lookup): Mail servers with priority for any domain, the email provider behind them, and SPF and DMARC status
 - [Redirect Checker](https://exit1.dev/tools/redirect-checker): Trace 301/302/307/308 chains hop by hop with status codes, Location headers, and timing
 - [Ping Test](https://exit1.dev/tools/ping-test): Latency, jitter, and packet loss to any host
-- [Live Status](https://exit1.dev/status): Independently monitored live uptime for popular sites and APIs
+- [Live Status](https://exit1.dev/status): Is a popular site or API down right now? Independent live status for 600+ services
 
 ## Integrations
 

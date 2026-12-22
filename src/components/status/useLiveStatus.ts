@@ -1,66 +1,69 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { API_BASE, type StatusSnapshot } from "@/lib/publicMonitors";
+import { useCallback, useSyncExternalStore } from "react";
+import {
+  liveFeedUrl,
+  liveMonitorUrl,
+  parseLiveFeed,
+  parseLiveMonitor,
+  resolveStatus,
+  type LiveFeed,
+  type ResolvedStatus,
+} from "@/lib/liveStatus";
+import type { StatusSnapshot } from "@/lib/publicMonitors";
+import { createVisiblePoller, type Poller } from "@/lib/visiblePoller";
 
-// The page is ISR: a visit to a page nobody opened for hours is served the old
-// render first, with a "last checked" time that old. This re-reads the status
-// once on load from the public endpoint the page was built from, so the state
-// and the time on screen are current.
-//
-// Cost: the endpoint is cached at the CDN for 60 s and in the function for
-// longer, and the call is skipped while the render is younger than the hourly
-// backend refresh (nothing newer can exist: a status change re-renders the
-// page through /api/status-refresh). So it is at most about one extra cached
-// GET per page per hour, on pages that were stale anyway.
+// The page HTML is right as of the last push. This keeps an open tab right: it
+// reads the runners' live feed on load and once a minute while the tab is
+// visible. The browser asks the runner directly, so none of it touches Vercel.
 
-type LiveFields = Pick<
-  StatusSnapshot,
-  "status" | "lastChecked" | "updatedAt" | "statusChangedAt" | "statusChangedTo"
->;
+const POLL_MS = 60_000;
+const TIMEOUT_MS = 10_000;
 
-const REFRESH_INTERVAL_MS = 60 * 60 * 1000;
+// One poller per URL, shared by every component on the page that asks.
+const pollers = new Map<string, Poller<unknown>>();
 
-// One request per slug per page view, shared by every component that asks.
-const inflight = new Map<string, Promise<LiveFields | null>>();
-
-function fetchLive(slug: string): Promise<LiveFields | null> {
-  let p = inflight.get(slug);
-  if (!p) {
-    p = fetch(`${API_BASE}/v1/public/monitor?slug=${encodeURIComponent(slug)}`)
-      .then((res) => (res.ok ? (res.json() as Promise<{ monitor?: LiveFields }>) : null))
-      .then((json) => {
-        const m = json?.monitor;
-        if (!m || typeof m.status !== "string" || typeof m.updatedAt !== "number") return null;
-        return {
-          status: m.status,
-          lastChecked: m.lastChecked,
-          updatedAt: m.updatedAt,
-          statusChangedAt: m.statusChangedAt,
-          statusChangedTo: m.statusChangedTo,
-        };
-      })
-      .catch(() => null);
-    inflight.set(slug, p);
+function pollerFor<T>(url: string, parse: (raw: unknown) => T | null): Poller<T> {
+  let poller = pollers.get(url) as Poller<T> | undefined;
+  if (!poller) {
+    poller = createVisiblePoller<T>({
+      load: async () => {
+        // no-cache asks every time, but an unchanged feed is an empty 304.
+        const res = await fetch(url, { cache: "no-cache", signal: AbortSignal.timeout(TIMEOUT_MS) });
+        return res.ok ? parse(await res.json()) : null;
+      },
+      intervalMs: POLL_MS,
+      isVisible: () => document.visibilityState === "visible",
+      onVisibilityChange: (listener) => {
+        document.addEventListener("visibilitychange", listener);
+        return () => document.removeEventListener("visibilitychange", listener);
+      },
+    });
+    pollers.set(url, poller);
   }
-  return p;
+  return poller;
 }
 
-/** The server snapshot, replaced by the endpoint's newer status once it is read. */
-export function useLiveStatus(initial: StatusSnapshot): StatusSnapshot {
-  const [live, setLive] = useState<LiveFields | null>(null);
-  const { slug, updatedAt } = initial;
+const nothing = () => null;
+const noSubscription = () => () => {};
 
-  useEffect(() => {
-    if (Date.now() - (updatedAt || 0) < REFRESH_INTERVAL_MS) return;
-    let active = true;
-    fetchLive(slug).then((m) => {
-      if (active && m && m.updatedAt > (updatedAt || 0)) setLive(m);
-    });
-    return () => {
-      active = false;
-    };
-  }, [slug, updatedAt]);
+/** Null on the server and during hydration, so the first client render equals the HTML. */
+function useLiveJson<T>(url: string | null, parse: (raw: unknown) => T | null): T | null {
+  const subscribe = useCallback(
+    (listener: () => void) => (url ? pollerFor(url, parse).subscribe(listener) : noSubscription()),
+    [url, parse],
+  );
+  const get = useCallback(() => (url ? pollerFor(url, parse).get() : null), [url, parse]);
+  return useSyncExternalStore(subscribe, get, nothing);
+}
 
-  return live && live.updatedAt > (updatedAt || 0) ? { ...initial, ...live } : initial;
+/** The server's snapshot with the live status over it. */
+export function useLiveStatus(initial: StatusSnapshot): StatusSnapshot & ResolvedStatus {
+  const live = useLiveJson(liveMonitorUrl(initial.slug), parseLiveMonitor);
+  return { ...initial, ...resolveStatus(initial, live) };
+}
+
+/** The feed with every monitor, for the hub. */
+export function useLiveFeed(enabled: boolean): LiveFeed | null {
+  return useLiveJson(enabled ? liveFeedUrl() : null, parseLiveFeed);
 }

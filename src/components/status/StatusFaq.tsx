@@ -1,9 +1,8 @@
-import type { Faq } from "@/lib/publicMonitors";
+import type { Faq } from "@/lib/statusFaqs";
 
 /**
- * Visible FAQ. The exact same array is emitted as FAQPage JSON-LD on the page,
- * so the rendered text and the structured data never drift. Pure server markup
- * — no accordion JS, so every answer is crawlable on first paint.
+ * Visible FAQ. Pure server markup, no accordion JS, so every answer is
+ * crawlable on first paint.
  */
 export function StatusFaq({ faqs }: { faqs: Faq[] }) {
   return (

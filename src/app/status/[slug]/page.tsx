@@ -18,25 +18,29 @@ import { RelatedStatusList } from "@/components/status/RelatedStatusList";
 import { BrandLogo } from "@/components/status/BrandLogo";
 import { FollowCTA } from "@/components/status/FollowCTA";
 import {
-  buildFaqs,
   displayName,
   formatResponse,
-  getAllPublicMonitors,
-  getPublicMonitor,
   isMonitorPageMature,
+  loadPublicMonitors,
+  MONITOR_REVALIDATE_SECONDS,
   statusPhrase,
   toStatusSnapshot,
   formatUptime,
 } from "@/lib/publicMonitors";
+import { lastMeaningfulChange, liveMonitorUrl } from "@/lib/liveStatus";
+import { buildFaqs } from "@/lib/statusFaqs";
+import { getStatusMonitor } from "@/lib/statusPageData";
 import { getStatusBrandNote } from "@/content/statusBrandNotes";
 
-// Match the data-fetch cache (publicMonitors REVALIDATE_SECONDS): regenerating
-// more often than the data refreshes just burns ISR write units on identical output.
-export const revalidate = 3600;
+// 6 hours, the same as MONITOR_REVALIDATE_SECONDS (Next needs a literal here).
+// A status change does not wait for it: the runners push /api/status-refresh,
+// which expires this page at once. So this only bounds how old the uptime
+// figures, the charts and the outage history get.
+export const revalidate = 21600;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  const monitors = await getAllPublicMonitors();
+  const monitors = await loadPublicMonitors();
   return monitors.map((m) => ({ slug: m.slug }));
 }
 
@@ -46,7 +50,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const monitor = await getPublicMonitor(slug);
+  const monitor = await getStatusMonitor(slug);
 
   if (!monitor) {
     return { title: "Status Not Found" };
@@ -84,6 +88,8 @@ export async function generateMetadata({
     },
     alternates: {
       canonical: `https://exit1.dev/status/${monitor.slug}`,
+      // The live status as JSON, for tools and agents that want the state now.
+      types: { "application/json": liveMonitorUrl(monitor.slug) },
     },
   };
 }
@@ -95,8 +101,8 @@ export default async function MonitorStatusPage({
 }) {
   const { slug } = await params;
   const [monitor, allMonitors] = await Promise.all([
-    getPublicMonitor(slug),
-    getAllPublicMonitors(),
+    getStatusMonitor(slug),
+    loadPublicMonitors(MONITOR_REVALIDATE_SECONDS),
   ]);
 
   if (!monitor) {
@@ -112,13 +118,15 @@ export default async function MonitorStatusPage({
   const fromVendor = monitor.source === "vendor_status";
   const indexEntry = allMonitors.find((m) => m.slug === monitor.slug) ?? monitor;
 
+  const changedAt = lastMeaningfulChange(snapshot);
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: `Is ${name} down? ${name} status & uptime`,
     description: `Live uptime status, response times and 90-day outage history for ${monitor.host}.`,
     url: `https://exit1.dev/status/${monitor.slug}`,
-    dateModified: new Date(monitor.updatedAt || monitor.lastChecked || Date.now()).toISOString(),
+    ...(changedAt ? { dateModified: new Date(changedAt).toISOString() } : {}),
     isPartOf: {
       "@type": "WebSite",
       name: "exit1.dev",
@@ -131,20 +139,10 @@ export default async function MonitorStatusPage({
     },
   };
 
-  const faqStructuredData = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.question,
-      acceptedAnswer: { "@type": "Answer", text: f.answer },
-    })),
-  };
-
-  // Dataset schema — the uptime/response-time series is genuinely a dataset, and
-  // marking it up makes it eligible for Google Dataset Search and signals these
-  // are real, free, measured data (not a thin template). temporalCoverage uses
-  // the actual heartbeat window.
+  // Dataset schema: the uptime/response-time series is genuinely a dataset, and
+  // marking it up makes it eligible for Google Dataset Search. It describes the
+  // history only, never the current status. temporalCoverage uses the actual
+  // heartbeat window.
   const firstDay = monitor.heartbeat[0]?.day;
   const lastDay = monitor.heartbeat[monitor.heartbeat.length - 1]?.day;
   const datasetStructuredData = {
@@ -166,7 +164,6 @@ export default async function MonitorStatusPage({
     creator: { "@type": "Organization", name: "exit1.dev", url: "https://exit1.dev" },
     variableMeasured: fromVendor ? ["Uptime percentage"] : ["Uptime percentage", "Average response time (ms)"],
     measurementTechnique: fromVendor ? "Automated polling of the official status page" : "Automated HTTP uptime monitoring",
-    dateModified: new Date(monitor.updatedAt || monitor.lastChecked || Date.now()).toISOString(),
     ...(firstDay && lastDay
       ? {
           temporalCoverage: `${new Date(firstDay).toISOString().slice(0, 10)}/${new Date(lastDay).toISOString().slice(0, 10)}`,
@@ -177,7 +174,6 @@ export default async function MonitorStatusPage({
   return (
     <>
       <StructuredData type="WebPage" data={structuredData} />
-      <StructuredData type="FAQPage" data={faqStructuredData} />
       <StructuredData type="Dataset" data={datasetStructuredData} />
       <PageShell>
         <main>
@@ -231,6 +227,10 @@ export default async function MonitorStatusPage({
             <PageSection className="py-12 sm:py-16">
               <SectionContent size="lg">
                 <UptimeStatCards stats={monitor.stats} />
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Uptime, response times and outage history are updated several times a day. The
+                  status at the top follows each change within minutes.
+                </p>
 
                 <div className="mt-10">
                   <h2 className="mb-1 text-lg font-semibold">90-day uptime history</h2>
@@ -313,7 +313,7 @@ export default async function MonitorStatusPage({
                 <div className="mt-12">
                   <h2 className="mb-1 text-lg font-semibold">Other monitored services</h2>
                   <p className="mb-5 text-sm text-muted-foreground">
-                    Live status and uptime for more popular sites and APIs.
+                    Status pages and 30-day uptime for more popular sites and APIs.
                   </p>
                   <RelatedStatusList current={indexEntry} all={allMonitors} />
                 </div>

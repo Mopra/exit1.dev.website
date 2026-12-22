@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { formatDuration } from "@/lib/publicMonitors";
-import { loadOutageDay } from "./outageDay";
+import { loadOutageDay, startLabel } from "./outageDay";
 
 export const runtime = "nodejs";
 export const alt = "Outage report by exit1.dev";
@@ -15,14 +15,15 @@ export default async function Image({
   params: Promise<{ slug: string; date: string }>;
 }) {
   const { slug, date } = await params;
-  const d = await loadOutageDay(slug, date);
+  const d = await loadOutageDay(slug, date).catch(() => null);
 
   // Branded fallback so a share never produces a broken image.
   const name = d ? d.name : "Service outage";
   const dateLabel = d ? d.dateLabel : null;
-  const total = d ? formatDuration(d.totalMs) : null;
+  // Shared cards outlive the outage: a running one shows its start, not a duration or a state.
+  const total = d ? (d.ongoing ? startLabel(d.ongoing, d.dayStart) : formatDuration(d.totalMs)) : null;
   const count = d ? d.incidents.length : 0;
-  const label = d?.ongoing ? "Outage in progress" : "Outage";
+  const label = "Outage";
 
   const nameSize = name.length > 24 ? 56 : name.length > 16 ? 72 : 88;
 
@@ -121,7 +122,7 @@ export default async function Image({
               <div style={{ display: "flex", flexDirection: "column" }}>
                 <div style={{ fontSize: "44px", fontWeight: 700, color: RED, display: "flex" }}>{total}</div>
                 <div style={{ fontSize: "18px", color: "#5a5a5a", display: "flex" }}>
-                  {d?.ongoing ? "Downtime so far" : "Total downtime"}
+                  {d?.ongoing ? "Started" : "Total downtime"}
                 </div>
               </div>
             ) : null}

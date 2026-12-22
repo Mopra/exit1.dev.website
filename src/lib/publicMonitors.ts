@@ -1,14 +1,20 @@
 /**
  * Client for the public-monitors endpoints exposed by the exit1 Cloud Functions
  * (via app.exit1.dev hosting rewrites). These power the curated uptime landing
- * pages at /status and /status/<slug>. All data is precomputed server-side and
- * CDN-cached; we fetch it with ISR (hourly) so pages stay fresh without rebuilds.
+ * pages at /status and /status/<slug>. Stats and history are precomputed there
+ * and cached here for hours. The current status does not wait for that: it comes
+ * from the check runners' live feed (liveStatus.ts, statusPageData.ts).
  */
-
-import type { StatusBrandNote } from "@/content/statusBrandNotes";
 
 export const API_BASE = process.env.NEXT_PUBLIC_EXIT1_API_BASE || "https://app.exit1.dev";
 const REVALIDATE_SECONDS = 3600;
+/**
+ * How old one monitor's stats and history may get. Status changes do not wait
+ * for this (a push expires the page), so it only bounds uptime figures, the
+ * response chart and outage history. Must equal `revalidate` in
+ * app/status/[slug]/page.tsx: Next uses the lowest value on the page.
+ */
+export const MONITOR_REVALIDATE_SECONDS = 21600;
 
 export type HeartbeatDay = {
   day: number; // start-of-day UTC, ms
@@ -71,6 +77,8 @@ export type MonitorPage = MonitorIndexEntry & {
   // status: a missed push leaves an old timestamp behind (see statusSince).
   statusChangedAt?: number;
   statusChangedTo?: string;
+  // How often the check runs. Only the runners' live feed knows it.
+  intervalSeconds?: number | null;
   // Newest first, last 90 days. Optional: the site may deploy before the
   // backend, and a missing field renders exactly like no incidents.
   incidents?: PublicIncident[];
@@ -78,13 +86,15 @@ export type MonitorPage = MonitorIndexEntry & {
 
 /**
  * The few fields the status line and the instant answer print. Small on
- * purpose: it is passed to client components, which refresh it on load
- * (components/status/useLiveStatus.ts).
+ * purpose: it is passed to client components, which keep it live
+ * (components/status/useLiveStatus.ts). No check or refresh times in here: they
+ * differ on every render, which turns each regeneration into a paid ISR write.
  */
-export type StatusSnapshot = Pick<
-  MonitorPage,
-  "slug" | "name" | "host" | "status" | "lastChecked" | "updatedAt" | "statusChangedAt" | "statusChangedTo" | "source"
-> & { stats: Pick<MonitorStats, "uptime30d" | "avgResponseMs"> };
+export type StatusSnapshot = Pick<MonitorPage, "slug" | "name" | "host" | "status" | "source"> & {
+  statusChangedAt: number | null;
+  intervalSeconds: number | null;
+  stats: Pick<MonitorStats, "uptime30d" | "avgResponseMs">;
+};
 
 export function toStatusSnapshot(m: MonitorPage): StatusSnapshot {
   return {
@@ -92,11 +102,9 @@ export function toStatusSnapshot(m: MonitorPage): StatusSnapshot {
     name: m.name,
     host: m.host,
     status: m.status,
-    lastChecked: m.lastChecked,
-    updatedAt: m.updatedAt,
-    statusChangedAt: m.statusChangedAt,
-    statusChangedTo: m.statusChangedTo,
     source: m.source,
+    statusChangedAt: statusSince(m),
+    intervalSeconds: m.intervalSeconds ?? null,
     stats: { uptime30d: m.stats.uptime30d, avgResponseMs: m.stats.avgResponseMs },
   };
 }
@@ -107,20 +115,13 @@ export function statusSince(m: Pick<MonitorPage, "status" | "statusChangedAt" | 
 }
 
 /**
- * When exit1 last probed the service, or null when that is not known to be
- * fresh. The hourly refresh takes it from the probe history, so it sits within
- * minutes of updatedAt (a transition push sets it later still). A value well
- * before updatedAt means a stalled check or the old deferred field: don't print it.
+ * `revalidate` is the caller's own page window: this response is shared, and a
+ * shorter window here would pull a longer-lived page down to it.
  */
-export function lastProbed(m: Pick<MonitorPage, "lastChecked" | "updatedAt">): number | null {
-  if (!m.lastChecked) return null;
-  return m.lastChecked >= (m.updatedAt || 0) - 30 * 60 * 1000 ? m.lastChecked : null;
-}
-
-export async function getAllPublicMonitors(): Promise<MonitorIndexEntry[]> {
+export async function getAllPublicMonitors(revalidate = REVALIDATE_SECONDS): Promise<MonitorIndexEntry[]> {
   try {
     const res = await fetch(`${API_BASE}/v1/public/monitors`, {
-      next: { revalidate: REVALIDATE_SECONDS },
+      next: { revalidate },
     });
     if (!res.ok) return [];
     const json = (await res.json()) as { monitors?: MonitorIndexEntry[] };
@@ -130,24 +131,83 @@ export async function getAllPublicMonitors(): Promise<MonitorIndexEntry[]> {
   }
 }
 
+const LIST_ATTEMPTS = 3;
+const READ_TIMEOUT_MS = 8000;
+
+/**
+ * The list for pages that are wrong without it. Throws after a few tries, so a
+ * regeneration keeps the last good page and a build fails instead of deploying
+ * an empty directory. Only local development may go without a backend.
+ */
+export async function loadPublicMonitors(revalidate = REVALIDATE_SECONDS): Promise<MonitorIndexEntry[]> {
+  for (let attempt = 1; attempt <= LIST_ATTEMPTS; attempt++) {
+    try {
+      const res = await fetch(`${API_BASE}/v1/public/monitors`, {
+        next: { revalidate },
+        // Also keeps React from answering a retry with the failed response.
+        signal: AbortSignal.timeout(READ_TIMEOUT_MS),
+      });
+      const json = res.ok ? ((await res.json()) as { monitors?: MonitorIndexEntry[] }) : null;
+      if (Array.isArray(json?.monitors) && json.monitors.length > 0) return json.monitors;
+    } catch {
+      // Try again below.
+    }
+    if (process.env.NODE_ENV !== "production") return [];
+    if (attempt < LIST_ATTEMPTS) await new Promise((r) => setTimeout(r, attempt * 500));
+  }
+  throw new Error("public monitors could not be read");
+}
+
 /** Cache tag for one monitor's data; /api/status-refresh expires it on a transition. */
 export const statusTag = (slug: string) => `status:${slug}`;
 
-export async function getPublicMonitor(slug: string): Promise<MonitorPage | null> {
+/** The monitor, null when the backend says it does not exist, "failed" when it could not be read. */
+async function readMonitor(slug: string, fresh: boolean, revalidate = MONITOR_REVALIDATE_SECONDS): Promise<MonitorPage | null | "failed"> {
   try {
     // fresh=1 skips the backend's own caches. Next's data cache (and ISR) is
     // the only cache this needs, and /api/status-refresh can expire that one;
     // a CDN copy it can't reach would re-render a page from pre-outage data.
     const res = await fetch(
-      `${API_BASE}/v1/public/monitor?slug=${encodeURIComponent(slug)}&fresh=1`,
-      { next: { revalidate: REVALIDATE_SECONDS, tags: [statusTag(slug)] } },
+      `${API_BASE}/v1/public/monitor?slug=${encodeURIComponent(slug)}${fresh ? "&fresh=1" : ""}`,
+      {
+        next: { revalidate, tags: [statusTag(slug)] },
+        // Also keeps React from answering a retry with the failed response.
+        signal: AbortSignal.timeout(READ_TIMEOUT_MS),
+      },
     );
-    if (!res.ok) return null;
+    // 400 is a path that cannot be a slug, like /status/_.
+    if (res.status === 404 || res.status === 400) return null;
+    if (!res.ok) return "failed";
     const json = (await res.json()) as { monitor?: MonitorPage };
-    return json.monitor ?? null;
+    return json.monitor ?? "failed";
   } catch {
-    return null;
+    return "failed";
   }
+}
+
+export async function getPublicMonitor(slug: string): Promise<MonitorPage | null> {
+  const monitor = await readMonitor(slug, true);
+  return monitor === "failed" ? null : monitor;
+}
+
+/**
+ * For pages: a backend hiccup falls back to the backend's CDN copy, then
+ * throws. Next retries a render that threw. A null here would be stored as a
+ * 404 for the page's whole revalidation window.
+ */
+export async function loadPublicMonitor(slug: string, revalidate?: number): Promise<MonitorPage | null> {
+  let monitor = await readMonitor(slug, true, revalidate);
+  if (monitor === "failed") monitor = await readMonitor(slug, false, revalidate);
+  // A build asks for every page in one burst, which the backend can turn away
+  // for a moment. One such answer must not fail the whole deploy.
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    for (let wait = 1000; monitor === "failed" && wait <= 8000; wait *= 2) {
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      monitor = await readMonitor(slug, true, revalidate);
+    }
+  }
+  if (monitor === "failed") throw new Error(`public monitor ${slug} could not be read`);
+  return monitor;
 }
 
 /** Human-readable status label + tone for badges. */
@@ -157,6 +217,7 @@ export function statusPresentation(status: string): { label: string; tone: "up" 
   if (s === "offline" || s === "down") return { label: "Down", tone: "down" };
   if (s === "degraded") return { label: "Degraded", tone: "down" };
   if (s === "disabled") return { label: "Paused", tone: "muted" };
+  if (s === "maintenance") return { label: "Maintenance", tone: "muted" };
   return { label: "Unknown", tone: "muted" };
 }
 
@@ -179,7 +240,7 @@ export function classifyStatus(status: string): StatusClass {
   if (s === "online" || s === "up") return "operational";
   if (s === "offline" || s === "down") return "down";
   if (s === "degraded") return "degraded";
-  return "other"; // disabled / paused / unknown
+  return "other"; // disabled / paused / maintenance / unknown
 }
 
 /** Coarse type bucket for the Websites vs APIs filter. */
@@ -192,9 +253,13 @@ export type SortKey = "worst" | "name" | "uptime-desc" | "uptime-asc" | "recent"
 // Surface problems first: down → degraded → other → operational.
 const STATUS_RANK: Record<StatusClass, number> = { down: 0, degraded: 1, other: 2, operational: 3 };
 
-const byName = (a: MonitorIndexEntry, b: MonitorIndexEntry) => a.host.localeCompare(b.host);
+/** The fields sorting needs, so the directory can sort rows smaller than an index entry. */
+export type SortableMonitor = Pick<MonitorIndexEntry, "host" | "status" | "uptime30d" | "lastChecked">;
+
+// Fixed locale: the server and a visitor's browser must agree on the order.
+const byName = (a: SortableMonitor, b: SortableMonitor) => a.host.localeCompare(b.host, "en");
 // Nulls always sort last regardless of direction.
-const cmpUptime = (a: MonitorIndexEntry, b: MonitorIndexEntry, dir: 1 | -1) => {
+const cmpUptime = (a: SortableMonitor, b: SortableMonitor, dir: 1 | -1) => {
   const av = a.uptime30d;
   const bv = b.uptime30d;
   if (av == null && bv == null) return 0;
@@ -204,7 +269,7 @@ const cmpUptime = (a: MonitorIndexEntry, b: MonitorIndexEntry, dir: 1 | -1) => {
 };
 
 /** Comparator factory backed entirely by real index fields. */
-export function makeComparator(sortKey: SortKey): (a: MonitorIndexEntry, b: MonitorIndexEntry) => number {
+export function makeComparator(sortKey: SortKey): (a: SortableMonitor, b: SortableMonitor) => number {
   switch (sortKey) {
     case "name":
       return byName;
@@ -259,16 +324,9 @@ export function uptimeBarClass(pct: number | null): string {
   return "bg-red-500/70";
 }
 
-/**
- * Coarse "last checked" label, e.g. "within the last hour".
- *
- * Deliberately hour-granular: Vercel charges no ISR write units when a
- * regeneration produces byte-identical output, so everything rendered into
- * these ISR pages must be deterministic for a given data snapshot. A
- * minute-level "3 min ago" re-derives from Date.now() and changes on every
- * regeneration, forcing a full write each time — and it overstates precision
- * anyway, since the underlying fetch cache refreshes hourly.
- */
+// Vercel charges no ISR write units when a regeneration produces byte-identical
+// output, so everything rendered into these pages must be deterministic for a
+// given data snapshot: absolute dates, never "3 min ago".
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /**
@@ -315,6 +373,11 @@ export function formatDuration(ms: number, compact = false): string {
 
 const DAY_MS = 86_400_000;
 
+/** Today or yesterday (UTC): an outage of that day may still be on its way into the incident list. */
+export function isRecentDay(dayStart: number, now: number): boolean {
+  return dayStart <= now && now - dayStart < 2 * DAY_MS;
+}
+
 /** "2026-10-21" for the UTC day containing ms. */
 export function utcDayKey(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
@@ -328,18 +391,49 @@ export function parseUtcDayKey(key: string): number | null {
   return ms;
 }
 
+/** The backend rebuilds incidents hourly, so a snapshot is at most this far behind a recovery. */
+const MAX_INCIDENT_LAG_MS = 90 * 60_000;
+
 /**
- * The monitor's incidents as every page should read them. The status push
- * updates monitor.status at once but incidents only hourly, so an incident is
- * ongoing only while the monitor is down right now. Anything else gets a
- * concrete end (startedAt + durationMs when the backend left endedAt null).
+ * The monitor's incidents as every page should read them. The status is live
+ * but incidents are rebuilt hourly, so an incident is ongoing only while the
+ * monitor is down right now. One that was still open in the snapshot ends when
+ * the status changed back, if that is near enough to be the same outage, else
+ * where the snapshot ends.
  */
 export function liveIncidents(m: MonitorPage): PublicIncident[] {
   const downNow = classifyStatus(m.status) === "down";
+  const upSince = classifyStatus(m.status) === "operational" ? statusSince(m) : null;
   return (m.incidents ?? []).map((i) => {
-    const ongoing = i.ongoing && downNow;
-    return { ...i, ongoing, endedAt: ongoing ? null : (i.endedAt ?? i.startedAt + i.durationMs) };
+    if (i.ongoing && downNow) return { ...i, endedAt: null };
+    const seenUntil = i.startedAt + i.durationMs;
+    const lag = upSince && i.ongoing ? upSince - seenUntil : -1;
+    const endedAt = i.endedAt ?? (lag > 0 && lag <= MAX_INCIDENT_LAG_MS ? upSince! : seenUntil);
+    return { ...i, ongoing: false, endedAt, durationMs: i.ongoing ? endedAt - i.startedAt : i.durationMs };
   });
+}
+
+const SAME_CHANGE_MS = 10 * 60_000;
+
+/** The status changed after the backend last built the incident list, and no incident in it covers that. */
+export function hasUnlistedChange(m: MonitorPage): boolean {
+  const incidents = liveIncidents(m);
+  if (classifyStatus(m.status) === "down") return !incidents.some((i) => i.ongoing);
+  const since = statusSince(m);
+  if (!since || !m.updatedAt || since <= m.updatedAt) return false;
+  return !incidents.some((i) => Math.abs(incidentEnd(i) - since) <= SAME_CHANGE_MS);
+}
+
+/** What the outage history has to admit while it lags the live status, or null. */
+export function unlistedNote(m: MonitorPage, name: string): string | null {
+  if (!hasUnlistedChange(m)) return null;
+  // "unknown" means a probe was refused, so its start is no date of a change.
+  const since = m.status === "unknown" ? null : statusSince(m);
+  const what =
+    classifyStatus(m.status) === "down"
+      ? `${name} is down right now${since ? `, since ${formatUtc(since)}` : ""}. This outage`
+      : `The status of ${name} changed${since ? ` at ${formatUtc(since)}` : " recently"}. That change`;
+  return `${what} is not in the outage history yet. It usually appears within two hours.`;
 }
 
 /** When the incident stopped (or, while ongoing, the latest point the snapshot covers). */
@@ -401,15 +495,6 @@ export function incidentFailure(i: PublicIncident): string {
   return i.statusCode ? `HTTP ${i.statusCode}` : "no response";
 }
 
-export function lastCheckedLabel(ms: number, now: number = Date.now()): string {
-  if (!ms) return "n/a";
-  const hrs = Math.floor((now - ms) / 3_600_000);
-  if (hrs < 1) return "within the last hour";
-  if (hrs < 24) return `${hrs} ${hrs === 1 ? "hour" : "hours"} ago`;
-  const days = Math.floor(hrs / 24);
-  return `${days} ${days === 1 ? "day" : "days"} ago`;
-}
-
 // ---------------------------------------------------------------------------
 // SEO / data-maturity helpers
 //
@@ -453,7 +538,18 @@ export function statusPhrase(status: string): { isDown: boolean; phrase: string 
   if (c === "down") return { isDown: true, phrase: "appears to be down" };
   if (c === "degraded") return { isDown: false, phrase: "is up but degraded" };
   if (c === "operational") return { isDown: false, phrase: "is up and running normally" };
-  return { isDown: false, phrase: "has an unknown status right now" };
+  if (status.toLowerCase() === "maintenance") return { isDown: false, phrase: "is in maintenance" };
+  return { isDown: false, phrase: "could not be verified at the last check" };
+}
+
+/** The status and when it began, as one clause: "github.com has been down since 06:10 UTC on 21 Oct 2026". */
+export function statusSentence(host: string, status: string, changedAt: number | null): string {
+  const { isDown, phrase } = statusPhrase(status);
+  if (!changedAt) return `${host} ${phrase}`;
+  const since = `since ${formatUtc(changedAt)}`;
+  if (isDown) return `${host} has been down ${since}`;
+  if (status.toLowerCase() === "maintenance") return `${host} has been in maintenance ${since}`;
+  return `${host} ${phrase}, with no status change ${since}`;
 }
 
 /** "Sep 14, 2025" in UTC (heartbeat days are UTC day-starts). */
@@ -464,11 +560,6 @@ export function formatDateUTC(ms: number): string {
     day: "numeric",
     timeZone: "UTC",
   });
-}
-
-/** Whole days elapsed since `ms`. */
-export function daysAgo(ms: number, now: number = Date.now()): number {
-  return Math.max(0, Math.floor((now - ms) / 86_400_000));
 }
 
 export type IncidentSummary = {
@@ -499,78 +590,4 @@ export function summarizeIncidents(heartbeat: HeartbeatDay[]): IncidentSummary {
     lastOutage: outages[0] ?? null,
     cleanStreakDays,
   };
-}
-
-export type Faq = { question: string; answer: string };
-
-/**
- * Query-matched FAQ set, rendered both visibly (crawlable) and as FAQPage
- * JSON-LD. Covers the real search variants: is-it-down, uptime %, response
- * time, recent outages, and how it's measured (E-E-A-T / trust). Curated brand
- * notes add an official-status-page answer: the "X status" query in FAQ form.
- */
-export function buildFaqs(m: MonitorPage, note?: StatusBrandNote): Faq[] {
-  const name = displayName(m);
-  const { isDown, phrase } = statusPhrase(m.status);
-  const incidents = summarizeIncidents(m.heartbeat);
-
-  const faqs: Faq[] = [
-    {
-      question: `Is ${name} down right now?`,
-      answer: `${
-        lastProbed(m) ? `As of ${formatUtc(lastProbed(m)!)}, ` : ""
-      }${m.host} ${phrase}${
-        isDown && statusSince(m) ? ` (down since ${formatUtc(statusSince(m)!)})` : ""
-      }. exit1.dev probes it continuously and updates this page the moment its status changes.`,
-    },
-    {
-      question: `What is ${name}'s uptime?`,
-      answer: `${m.host} has recorded ${formatUptime(m.stats.uptime30d)} uptime over the last 30 days and ${formatUptime(m.stats.uptime90d)} over the last 90 days, based on exit1.dev's independent monitoring.`,
-    },
-  ];
-
-  if (m.stats.avgResponseMs != null) {
-    faqs.push({
-      question: `What is ${name}'s average response time?`,
-      answer: `${m.host} responds in about ${formatResponse(m.stats.avgResponseMs)} on average over the last 30 days.`,
-    });
-  }
-
-  // One source per render, matching IncidentHistory: exact incidents when the
-  // backend sent any, heartbeat outage days otherwise.
-  const live = liveIncidents(m).sort((a, b) => b.startedAt - a.startedAt);
-  const latest = live[0];
-  const outageDays = latest ? outageDayKeys(live).length : incidents.totalOutageDays;
-  const latestText = latest
-    ? latest.ongoing
-      ? ` It is down right now: the current outage started at ${formatUtc(latest.startedAt)} and has lasted ${formatDuration(latest.durationMs)} so far.`
-      : ` The most recent outage started at ${formatUtc(latest.startedAt)} and lasted ${formatDuration(latest.durationMs)}.`
-    : incidents.lastOutage
-      ? ` The most recent was ${formatDateUTC(incidents.lastOutage.day)}.`
-      : "";
-  faqs.push({
-    question: `Has ${name} had any outages recently?`,
-    answer: outageDays
-      ? `exit1.dev detected downtime on ${outageDays} ${outageDays === 1 ? "day" : "days"} in the last 90 days.${latestText}`
-      : `No outages have been detected for ${m.host} in the last 90 days.`,
-  });
-
-  if (note?.officialStatus) {
-    faqs.push({
-      question: `Does ${name} have an official status page?`,
-      answer: `Yes. ${name} publishes its own status page at ${note.officialStatus.label}. This exit1.dev page complements it with independent measurements, which often catch issues before they are officially acknowledged.`,
-    });
-  } else if (note?.noOfficialStatusNote) {
-    faqs.push({
-      question: `Does ${name} have an official status page?`,
-      answer: note.noOfficialStatusNote,
-    });
-  }
-
-  faqs.push({
-    question: `How does exit1.dev measure ${name}'s status?`,
-    answer: `exit1.dev runs automated uptime checks against ${m.host} around the clock from multiple regions, recording status and response time on every probe. The figures here are exit1.dev's own independent measurements. ${name} does not supply them.`,
-  });
-
-  return faqs;
 }

@@ -1,0 +1,61 @@
+/* The directory renders 600 cards, so a card carries almost no classes of its
+   own: 1.5 KB of utilities per card was two thirds of the /status HTML. The
+   grid styles its cards by position instead. Markup: StatusDirectoryClient. */
+@reference "../../app/globals.css";
+
+.grid > li > a {
+  @apply block h-full cursor-pointer overflow-hidden rounded-xl p-4 text-foreground outline-none transition-colors motion-safe:duration-150 hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset;
+  @apply bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent;
+}
+/* The hairline sits on its own layer: a box-shadow here would be replaced by the focus ring. */
+.grid > li {
+  @apply relative;
+}
+.grid > li::after {
+  content: "";
+  @apply pointer-events-none absolute inset-0 rounded-xl;
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklch, var(--foreground) 20%, transparent);
+}
+.grid > li[data-s="down"] > a {
+  @apply from-red-500/10;
+}
+.grid > li[data-s="degraded"] > a {
+  @apply from-amber-500/10;
+}
+.grid > li[data-s="muted"] > a {
+  @apply from-transparent;
+}
+
+/* First line: logo, host, API tag, uptime. */
+.grid > li > a > div:first-child {
+  @apply flex items-center gap-2.5;
+}
+.grid > li > a > div:first-child > :is(img, i) {
+  @apply flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-foreground/[0.03] object-contain p-1 text-sm font-semibold not-italic text-muted-foreground;
+}
+.grid > li > a > div:first-child > b {
+  @apply truncate font-medium;
+}
+.grid > li > a > div:first-child > small {
+  @apply shrink-0 rounded border border-border px-1 py-px text-[10px] font-medium uppercase tracking-wider text-muted-foreground;
+}
+.grid > li > a > div:first-child > span {
+  @apply ml-auto shrink-0 pl-0.5 text-sm tabular-nums;
+}
+
+/* Second line: status label, uptime bar. */
+.grid > li > a > div:last-child {
+  @apply mt-2.5 flex items-center justify-between gap-3 text-xs text-muted-foreground;
+}
+.grid > li[data-s="down"] > a > div:last-child {
+  @apply text-red-500;
+}
+.grid > li[data-s="degraded"] > a > div:last-child {
+  @apply text-amber-500;
+}
+.grid > li > a > div:last-child > i {
+  @apply h-1 w-16 overflow-hidden rounded-full bg-foreground/10;
+}
+.grid > li > a > div:last-child > i > i {
+  @apply block h-full rounded-full;
+}
