@@ -33,7 +33,7 @@ The obvious move is to disable the monitor before you deploy and re-enable it af
 
 - **Alerts are suppressed** — email, SMS, webhook, Slack, Discord. All of them. No false alarms.
 - **Checks keep running** — response times and status codes are still recorded. You can verify the deploy succeeded by looking at the data.
-- **Uptime stats are protected** — maintenance periods count as uptime, not downtime. Your [SLA numbers stay honest](/blog/planned-maintenance-destroying-uptime-numbers).
+- **Uptime stats are protected**: maintenance periods are never counted as downtime. Your [SLA numbers stay honest](/blog/planned-maintenance-destroying-uptime-numbers).
 - **It auto-exits** — set a duration (5 min, 15 min, 1 hour) and it ends automatically. A verification check runs immediately on exit to confirm the service is healthy.
 
 No forgotten pauses. No data gaps. No manual cleanup.

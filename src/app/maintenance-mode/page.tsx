@@ -56,7 +56,7 @@ const MaintenanceModePage = () => {
     },
     {
       title: "Clean Uptime Stats",
-      description: "Planned maintenance counts as uptime, not downtime. Your uptime percentage reflects real incidents, not scheduled work you already know about.",
+      description: "Planned maintenance is never counted as downtime. Your uptime percentage reflects real incidents, not scheduled work you already know about.",
       icon: <ShieldCheck className="w-6 h-6 text-foreground" />,
     },
     {
@@ -139,7 +139,7 @@ const MaintenanceModePage = () => {
     },
     {
       question: "Does maintenance mode affect my uptime percentage?",
-      answer: "No. Maintenance periods count as uptime in all calculations. Planned maintenance is a good operational practice. It shouldn't penalize your uptime stats.",
+      answer: "No. Maintenance periods are never counted as downtime. Planned maintenance is a good operational practice. It shouldn't penalize your uptime stats.",
     },
     {
       question: "What happens when a maintenance window ends?",
