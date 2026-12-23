@@ -170,7 +170,7 @@ const Footer = () => {
                   className="rounded"
                 />
                 <div className="flex flex-col">
-                  <span className="text-sm font-medium text-brand-eu">Made and hosted in the</span>
+                  <span className="text-sm font-medium text-brand-eu">Made in the</span>
                   <span className="text-sm font-bold text-brand-eu">European Union</span>
                 </div>
               </div>
