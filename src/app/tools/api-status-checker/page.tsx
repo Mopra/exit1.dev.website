@@ -260,19 +260,19 @@ export default function ApiStatusCheckerPage() {
             description="Instantly check any API endpoint&apos;s status, response time, security headers, and CORS configuration. Free, no signup required."
           />
 
+          {/* Tool Section: directly under the title, so the form shows without scrolling */}
+          <PageSection>
+            <SectionContent size="md" className="pt-8 pb-12 sm:pt-10 sm:pb-16">
+              <Suspense>
+                <ApiStatusCheckerTool />
+              </Suspense>
+            </SectionContent>
+          </PageSection>
+
           {/* Tools Navigation */}
           <PageSection>
             <SectionContent size="md" className="py-6">
               <ToolsNav current="/tools/api-status-checker" />
-            </SectionContent>
-          </PageSection>
-
-          {/* Tool Section */}
-          <PageSection>
-            <SectionContent size="md" className="py-12 sm:py-16">
-              <Suspense>
-                <ApiStatusCheckerTool />
-              </Suspense>
             </SectionContent>
           </PageSection>
 

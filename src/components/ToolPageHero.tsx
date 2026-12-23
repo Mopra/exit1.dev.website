@@ -17,6 +17,9 @@ export function ToolPageHero({
   return (
     <PageHero
       size="lg"
+      // Tight on purpose: the tool itself has to be on the first screen.
+      className="pt-2 sm:pt-4 pb-0"
+      contentClassName="pt-4 sm:pt-6 lg:pt-6 pb-8 sm:pb-8 lg:pb-8"
       breadcrumb={
         <Breadcrumbs
           items={[
@@ -27,10 +30,10 @@ export function ToolPageHero({
       }
     >
       <div className="text-center">
-        <p className="text-sm font-mono text-primary mb-4 tracking-wide uppercase">
+        <p className="text-sm font-mono text-primary mb-3 tracking-wide uppercase">
           Free Tool
         </p>
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
           {title}
         </h1>
         <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">

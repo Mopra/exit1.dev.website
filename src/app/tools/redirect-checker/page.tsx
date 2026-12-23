@@ -255,19 +255,19 @@ export default function RedirectCheckerPage() {
             description="Enter a URL. We follow every redirect and show each hop's status code and Location header, down to the final page. A good chain is one 301 straight to a 200. Anything longer, a 302 where you meant 301, or a loop is a fix."
           />
 
+          {/* Tool Section: directly under the title, so the form shows without scrolling */}
+          <PageSection>
+            <SectionContent size="md" className="pt-8 pb-12 sm:pt-10 sm:pb-16">
+              <Suspense fallback={null}>
+                <RedirectCheckerTool />
+              </Suspense>
+            </SectionContent>
+          </PageSection>
+
           {/* Tools Navigation */}
           <PageSection>
             <SectionContent size="md" className="py-6">
               <ToolsNav current="/tools/redirect-checker" />
-            </SectionContent>
-          </PageSection>
-
-          {/* Tool Section */}
-          <PageSection>
-            <SectionContent size="md" className="py-12 sm:py-16">
-              <Suspense fallback={null}>
-                <RedirectCheckerTool />
-              </Suspense>
             </SectionContent>
           </PageSection>
 

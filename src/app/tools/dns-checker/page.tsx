@@ -369,19 +369,19 @@ export default function DnsCheckerPage() {
             description="Look up all DNS records for any domain - A, AAAA, MX, NS, TXT, SOA, CAA, and CNAME. Analyze email security and get a DNS health grade. Free, no signup required."
           />
 
+          {/* Tool Section: directly under the title, so the form shows without scrolling */}
+          <PageSection>
+            <SectionContent size="md" className="pt-8 pb-12 sm:pt-10 sm:pb-16">
+              <Suspense>
+                <DnsCheckerTool />
+              </Suspense>
+            </SectionContent>
+          </PageSection>
+
           {/* Tools Navigation */}
           <PageSection>
             <SectionContent size="md" className="py-6">
               <ToolsNav current="/tools/dns-checker" />
-            </SectionContent>
-          </PageSection>
-
-          {/* Tool Section */}
-          <PageSection>
-            <SectionContent size="md" className="py-12 sm:py-16">
-              <Suspense>
-                <DnsCheckerTool />
-              </Suspense>
             </SectionContent>
           </PageSection>
 

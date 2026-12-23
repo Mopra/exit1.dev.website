@@ -9,6 +9,10 @@ Allow: /
 User-agent: OAI-SearchBot
 Allow: /
 
+# ChatGPT user-requested page fetches
+User-agent: ChatGPT-User
+Allow: /
+
 # Anthropic training crawler
 User-agent: ClaudeBot
 Allow: /

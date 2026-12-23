@@ -49,6 +49,7 @@ type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'y
  *
  * 2026-12-23: check regions. Removed the Asia and "all locations" claims:
  * checks run from Frankfurt or Boston and the other one confirms a failure.
+ * Same day: /ssl-monitoring rewritten against the docs, uptime checker H1.
  */
 const CONTENT_REVISIONS: Record<string, string> = {
   '/': '2026-12-23',
@@ -71,7 +72,7 @@ const CONTENT_REVISIONS: Record<string, string> = {
   '/logs': '2026-08-28',
   '/maintenance-mode': '2026-08-28',
   '/saas': '2026-11-29',
-  '/ssl-monitoring': '2026-08-28',
+  '/ssl-monitoring': '2026-12-23',
   '/status-pages': '2026-08-28',
   '/tools': '2026-12-05',
   '/tools/api-status-checker': '2026-12-05',

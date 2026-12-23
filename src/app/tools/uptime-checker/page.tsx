@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 
 // Absolute title (no brand suffix) so the query people type leads and the
 // whole title fits in a search result. Set from Search Console, 2026-12-05.
-const TITLE = "Website Uptime Checker: Is My Website Up Right Now? Free";
+const TITLE = "Website Uptime Checker: Check If Any Site Is Up, Free";
 const DESCRIPTION =
   "Free website uptime checker. See if any site is up or down right now, with grades for DNS, SSL, redirects, response time and security headers. No signup.";
 
@@ -49,8 +49,8 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-12-05";
-const LAST_UPDATED_DISPLAY = "December 5, 2026";
+const LAST_UPDATED_ISO = "2026-12-23";
+const LAST_UPDATED_DISPLAY = "December 23, 2026";
 
 const howToSteps = [
   {
@@ -274,9 +274,18 @@ export default function UptimeCheckerPage() {
           <ToolPageHero
             toolName="Uptime Checker"
             href="/tools/uptime-checker"
-            title="Is My Website Up?"
-            description="A free website uptime checker. Paste a URL. We request it from our server, follow the redirects, and tell you if it's up (a 2xx or 3xx answer) or down. Then we grade DNS, SSL, response time, security headers and content so you see why."
+            title="Website Uptime Checker"
+            description="Is your website up right now? Paste a URL. We request it from our server, follow the redirects, and tell you if it's up (a 2xx or 3xx answer) or down. Then we grade DNS, SSL, response time, security headers and content so you see why."
           />
+
+          {/* Tool Section: directly under the title, so the form shows without scrolling */}
+          <PageSection>
+            <SectionContent size="md" className="pt-8 pb-12 sm:pt-10 sm:pb-16">
+              <Suspense>
+                <UptimeCheckerTool />
+              </Suspense>
+            </SectionContent>
+          </PageSection>
 
           {/* Tools Navigation */}
           <PageSection>
@@ -285,18 +294,9 @@ export default function UptimeCheckerPage() {
             </SectionContent>
           </PageSection>
 
-          {/* Tool Section */}
-          <PageSection>
-            <SectionContent size="md" className="py-12 sm:py-16">
-              <Suspense>
-                <UptimeCheckerTool />
-              </Suspense>
-            </SectionContent>
-          </PageSection>
-
           {/* What is website uptime */}
           <PageSection>
-            <SectionContent size="md" className="pb-16 sm:pb-20">
+            <SectionContent size="md" className="py-16 sm:py-20">
               <div className="max-w-3xl mx-auto">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-4">
                   What is website uptime?
@@ -583,7 +583,7 @@ export default function UptimeCheckerPage() {
             <SectionContent size="md" className="py-16 sm:py-20">
               <div className="text-center bg-primary/5 border border-primary/10 rounded-2xl p-8 sm:p-12">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-4">
-                  Need Continuous Uptime Monitoring?
+                  Check your website uptime around the clock
                 </h2>
                 <p className="text-muted-foreground max-w-xl mx-auto mb-8">
                   Stop checking by hand. exit1.dev checks your site every 5

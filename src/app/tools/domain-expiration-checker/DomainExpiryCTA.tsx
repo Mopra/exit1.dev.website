@@ -1,5 +1,5 @@
 import { ToolResultCTA } from "@/components/tools/ToolResultCTA";
-import { buildBillingUrl } from "@/lib/cta";
+import { buildSignupUrl } from "@/lib/cta";
 
 // The days before expiry the app emails on by default. Mirrors
 // DEFAULT_ALERT_THRESHOLDS in the app repo (functions/src/domain-intelligence.ts).
@@ -24,24 +24,25 @@ interface DomainExpiryCTAProps {
 }
 
 /**
- * The offer under a finished domain check. Expiry emails need Nano, so the link
- * carries that plan through sign-up to checkout, and the price and trial terms
- * stand right under the button. The checked domain goes along as the first
- * monitor, but only when we could promise an email for it.
+ * The offer under a finished domain check: a free account, no card. Every new
+ * account starts with 7 days of Nano, the plan that sends expiry emails, so the
+ * note says what stops after that week and what it costs to keep. The Nano
+ * checkout link sits in the page footer. The checked domain goes along as the
+ * first monitor, but only when we could promise an email for it.
  */
 export function DomainExpiryCTA({ domain, expiryDate, daysUntilExpiry }: DomainExpiryCTAProps) {
   const canWarn = expiryDate != null && daysUntilExpiry != null && daysUntilExpiry > 1;
   const expired = daysUntilExpiry != null && daysUntilExpiry <= 0;
 
   const terms =
-    "Expiry emails are part of Nano, a paid plan: $9 a month. New customers get 7 days free first. You add a card at checkout, and you pay nothing if you cancel before the 7 days are over.";
+    "No card needed. A new account starts with 7 days of Nano, the plan that sends expiry emails. To keep them after that, Nano is $9 a month.";
 
   const copy = canWarn
     ? {
         headline: `${domain} expires on ${formatDate(expiryDate)}`,
-        subline: `exit1.dev can watch the date and email you ${alertDays(daysUntilExpiry)}.`,
-        label: `Email me before ${domain} expires`,
-        note: `${terms} After sign-up, you switch on the emails for ${domain} under Domain Intelligence.`,
+        subline: `exit1.dev can watch the date and email you ${alertDays(daysUntilExpiry)}. It can also email you when the website goes down.`,
+        label: `Watch ${domain} free`,
+        note: `${terms} If you don't, the free plan keeps watching the website and its SSL certificate. You switch on the expiry emails under Domain Intelligence.`,
       }
     : {
         headline: expired
@@ -52,22 +53,20 @@ export function DomainExpiryCTA({ domain, expiryDate, daysUntilExpiry }: DomainE
         subline: expiryDate
           ? "If it is yours, renew it at your registrar first. For your other domains, exit1.dev can email you 30, 14, 7 and 1 day before they expire."
           : "Without a public date, we cannot warn you about this one. For your other domains, exit1.dev can email you 30, 14, 7 and 1 day before they expire.",
-        label: "Email me before my domains expire",
-        note: terms,
+        label: "Watch my domains free",
+        note: `${terms} The free plan covers uptime and SSL certificates.`,
       };
 
   return (
     <ToolResultCTA
-      campaign="domain_expiry_alert"
+      campaign="domain_expiry_free"
       tone={expiryDate && (daysUntilExpiry ?? 0) <= 30 ? "alert" : "positive"}
       headline={copy.headline}
       subline={copy.subline}
       ctaLabel={copy.label}
       note={copy.note}
-      href={buildBillingUrl({
-        plan: "nano",
-        period: "monthly",
-        campaign: "domain_expiry_alert",
+      href={buildSignupUrl({
+        campaign: "domain_expiry_free",
         medium: "tool_result",
         target: canWarn ? domain : undefined,
       })}

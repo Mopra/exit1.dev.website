@@ -121,6 +121,20 @@ const RELATED: Record<ToolHref, { tools: ToolHref[]; feature: LinkCard }> = {
   },
 };
 
+// Tools whose visitors watch a site or an endpoint, and may already use another
+// monitor for it. They get the three "moving here" pages as text links.
+const SHOWS_SWITCH_LINKS: ToolHref[] = [
+  "/tools/uptime-checker",
+  "/tools/api-status-checker",
+  "/tools/ping-test",
+];
+
+const SWITCH_LINKS = [
+  { href: "/compare/uptimerobot", label: "UptimeRobot" },
+  { href: "/compare/pingdom", label: "Pingdom" },
+  { href: "/compare/cronhub", label: "Cronhub" },
+];
+
 export function RelatedTools({ current }: { current: ToolHref }) {
   const { tools, feature } = RELATED[current];
   const cards: LinkCard[] = [
@@ -151,6 +165,20 @@ export function RelatedTools({ current }: { current: ToolHref }) {
             </Link>
           ))}
         </div>
+        {SHOWS_SWITCH_LINKS.includes(current) && (
+          <p className="mt-10 text-center text-sm text-muted-foreground max-w-xl mx-auto">
+            Do you pay for another monitor already? See prices and how to move from{" "}
+            {SWITCH_LINKS.map((link, i) => (
+              <span key={link.href}>
+                {i > 0 && (i === SWITCH_LINKS.length - 1 ? " or " : ", ")}
+                <Link href={link.href} className="underline underline-offset-2 hover:text-foreground transition-colors">
+                  {link.label}
+                </Link>
+              </span>
+            ))}
+            .
+          </p>
+        )}
       </SectionContent>
     </PageSection>
   );

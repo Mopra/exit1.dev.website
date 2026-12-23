@@ -1,7 +1,11 @@
 import React from 'react';
+import Link from 'next/link';
 import { Metadata } from 'next';
 import ProductPage from '@/components/ProductPage';
 import StructuredData from '@/components/StructuredData';
+import { PageSection, SectionContent } from '@/components/PageLayout';
+import { Button } from '@/components/ui/button';
+import { buildSignupUrl } from '@/lib/cta';
 import { 
   Shield, 
   Clock, 
@@ -16,19 +20,22 @@ import {
   Code
 } from 'lucide-react';
 
+const TITLE = "SSL Certificate Expiry Monitoring: Free Email Alerts";
+const DESCRIPTION =
+  "Get an email 30, 14, 7, 3 and 1 day before an SSL certificate expires, and when it becomes invalid. Free for 50 sites, no credit card, on for every HTTPS check.";
+
 export const metadata: Metadata = {
-  title: "SSL Certificate Monitoring & Security Alerts",
-  description: "Monitor SSL certificate validity, expiration dates, and security issues automatically. Get alerts before certificates expire and ensure your websites stay secure. Free SSL monitoring for developers.",
-  keywords: "SSL monitoring, certificate monitoring, SSL expiration, SSL alerts, certificate validity, SSL security, free SSL monitoring, certificate expiry alerts",
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   openGraph: {
-    title: "SSL Certificate Monitoring & Security Alerts | exit1.dev",
-    description: "Monitor SSL certificate validity, expiration dates, and security issues automatically. Get alerts before certificates expire and ensure your websites stay secure. Free SSL monitoring for developers.",
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
     url: "https://exit1.dev/ssl-monitoring",
   },
   twitter: {
-    title: "SSL Certificate Monitoring & Security Alerts | exit1.dev",
-    description: "Monitor SSL certificate validity, expiration dates, and security issues automatically. Get alerts before certificates expire and ensure your websites stay secure. Free SSL monitoring for developers.",
+    title: TITLE,
+    description: DESCRIPTION,
     card: "summary_large_image",
   },
   alternates: {
@@ -36,134 +43,156 @@ export const metadata: Metadata = {
   },
 };
 
+// Every claim here is checked against docs.exit1.dev/monitoring/ssl-monitoring.
+const features = [
+  {
+    title: "Five reminders, not one",
+    description: "An alert at 30, 14, 7, 3 and 1 day before expiry. They stop when you renew.",
+    icon: <Clock className="w-6 h-6 text-foreground" />
+  },
+  {
+    title: "On for every HTTPS check",
+    description: "Add a site and its certificate is watched too. There is nothing extra to set up or pay for.",
+    icon: <Shield className="w-6 h-6 text-foreground" />
+  },
+  {
+    title: "Invalid certificates",
+    description: "You get an alert when a certificate has expired, has a broken chain or belongs to another domain.",
+    icon: <AlertTriangle className="w-6 h-6 text-foreground" />
+  },
+  {
+    title: "Alerts where you read them",
+    description: "Email on every plan, plus Slack, Discord, Microsoft Teams or your own webhook. SMS and WhatsApp on Pro.",
+    icon: <Bell className="w-6 h-6 text-foreground" />
+  },
+  {
+    title: "The details at hand",
+    description: "Issuer, domain, start date and end date for each certificate, next to the uptime of the site.",
+    icon: <Eye className="w-6 h-6 text-foreground" />
+  },
+  {
+    title: "Self-signed on purpose?",
+    description: "Turn on Ignore SSL errors for that check. It stays up as long as the server answers.",
+    icon: <CheckCircle className="w-6 h-6 text-foreground" />
+  }
+];
+
+const faq = [
+  {
+    question: "How do I monitor SSL certificate expiration for free?",
+    answer: "Create a free exit1.dev account, add the https address of each site and turn on email alerts. The certificate is watched from the first check. The free plan covers 50 monitors and needs no credit card."
+  },
+  {
+    question: "When do I get an SSL expiry alert?",
+    answer: "At 30, 14, 7, 3 and 1 day before the certificate expires. If it then expires or becomes invalid, you get a separate SSL error alert. Renewing the certificate stops the reminders."
+  },
+  {
+    question: "My certificate renews by itself. Why watch it?",
+    answer: "Automatic renewal fails quietly: a moved DNS record, a blocked challenge, or a new certificate that the web server never loaded. A monitor looks at the certificate your visitors really get, so it catches all three."
+  },
+  {
+    question: "Does Let's Encrypt still send expiry emails?",
+    answer: "No. Let's Encrypt ended its expiration emails on 4 June 2025. If you relied on them, nothing warns you now unless you have set up something else."
+  },
+  {
+    question: "Can it watch an internal server?",
+    answer: "Only if the address can be reached from the internet. Our checks come from Frankfurt and Boston. For servers behind a firewall, a small script on the inside is the better choice."
+  },
+  {
+    question: "Can I check one certificate right now?",
+    answer: "Yes, without an account. The free SSL checker at exit1.dev/tools/ssl-checker shows the expiry date, issuer and chain of any public site."
+  }
+];
+
+const validityLimits = [
+  { from: "15 March 2026", days: 200 },
+  { from: "15 March 2027", days: 100 },
+  { from: "15 March 2029", days: 47 },
+];
+
+const setupSteps = [
+  "Create a free account. No credit card.",
+  "Add the https address of each site, or paste a whole list with Bulk Import.",
+  "Open Emails, add your address and press Test Email. SSL warnings and errors are on from the start.",
+];
+
+const signupUrl = (medium: string) =>
+  buildSignupUrl({ campaign: "feature_ssl_monitoring", medium });
+
+/** The two things a visitor needs first: why now, and how to start. */
+function WhyAndHow() {
+  return (
+    <PageSection id="how-to-start" className="py-16 scroll-mt-20">
+      <SectionContent size="lg">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold mb-4 tracking-tight">
+              Certificates now expire more often
+            </h2>
+            <p className="text-foreground/70 leading-relaxed mb-6">
+              The longest a public certificate may live is being cut in steps. A
+              date you checked once a year comes round every few months, and a
+              renewal that fails has less time to be noticed.
+            </p>
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-foreground/15">
+                  <th scope="col" className="py-2 pr-4 font-semibold">Issued from</th>
+                  <th scope="col" className="py-2 font-semibold">Longest lifetime</th>
+                </tr>
+              </thead>
+              <tbody>
+                {validityLimits.map((row) => (
+                  <tr key={row.from} className="border-b border-foreground/10">
+                    <td className="py-2 pr-4">{row.from}</td>
+                    <td className="py-2">{row.days} days</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-sm text-foreground/60 mt-4 leading-relaxed">
+              Let&apos;s Encrypt goes from 90 to 64 days by default on 10 February
+              2027. Sources:{" "}
+              <a className="underline underline-offset-2" href="https://www.digicert.com/blog/tls-certificate-lifetimes-will-officially-reduce-to-47-days">DigiCert</a>{" "}
+              and{" "}
+              <a className="underline underline-offset-2" href="https://letsencrypt.org/2025/12/02/from-90-to-45">Let&apos;s Encrypt</a>.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold mb-4 tracking-tight">
+              Start in three steps
+            </h2>
+            <ol className="list-decimal pl-5 space-y-3 text-foreground/70 leading-relaxed mb-8">
+              {setupSteps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <Button
+              asChild
+              size="lg"
+              className="rounded-full px-8 font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90"
+            >
+              <a href={signupUrl("feature_steps")}>Watch my certificates free</a>
+            </Button>
+            <p className="text-sm text-foreground/60 mt-6 leading-relaxed">
+              Prefer a script, or want to compare the options? Read{" "}
+              <Link className="underline underline-offset-2" href="/blog/free-ssl-certificate-monitoring">
+                four free ways to monitor SSL expiry
+              </Link>
+              . Just one site to look at? Use the{" "}
+              <Link className="underline underline-offset-2" href="/tools/ssl-checker">
+                SSL checker
+              </Link>
+              .
+            </p>
+          </div>
+        </div>
+      </SectionContent>
+    </PageSection>
+  );
+}
+
 const SSLMonitoring = () => {
-  const features = [
-    {
-      title: "Automatic SSL Checks",
-      description: "Monitor SSL certificates automatically with every website check. No extra setup required.",
-      icon: <Shield className="w-6 h-6 text-foreground" />
-    },
-    {
-      title: "Expiration Alerts",
-      description: "Get notified weeks before certificates expire. Never let SSL certificates lapse again.",
-      icon: <Clock className="w-6 h-6 text-foreground" />
-    },
-    {
-      title: "Security Validation",
-      description: "Check certificate validity, issuer, and security protocols. Ensure your SSL is properly configured.",
-      icon: <CheckCircle className="w-6 h-6 text-foreground" />
-    },
-    {
-      title: "Detailed Information",
-      description: "View certificate details, issuer information, and security status in one place.",
-      icon: <Eye className="w-6 h-6 text-foreground" />
-    },
-    {
-      title: "Security Warnings",
-      description: "Get alerts for weak ciphers, outdated protocols, and other security issues.",
-      icon: <AlertTriangle className="w-6 h-6 text-foreground" />
-    },
-    {
-      title: "Export Certificate Data",
-      description: "Download certificate information for compliance and documentation purposes.",
-      icon: <Download className="w-6 h-6 text-foreground" />
-    }
-  ];
-
-  const comparisonTable = [
-    {
-      feature: "Automatic SSL monitoring",
-      exit1: true,
-      competitors: "Separate service"
-    },
-    {
-      feature: "Expiration alerts",
-      exit1: true,
-      competitors: "Limited or paid"
-    },
-    {
-      feature: "Security validation",
-      exit1: true,
-      competitors: "Basic checks only"
-    },
-    {
-      feature: "Detailed certificate info",
-      exit1: true,
-      competitors: "Limited details"
-    },
-    {
-      feature: "Security warnings",
-      exit1: true,
-      competitors: false
-    },
-    {
-      feature: "Free SSL monitoring",
-      exit1: true,
-      competitors: "Paid service"
-    },
-    {
-      feature: "Integration with monitoring",
-      exit1: true,
-      competitors: "Separate tools"
-    },
-    {
-      feature: "API access to SSL data",
-      exit1: true,
-      competitors: "Paid only"
-    },
-    {
-      feature: "Export certificate data",
-      exit1: true,
-      competitors: "Limited exports"
-    },
-    {
-      feature: "No SSL check limits",
-      exit1: true,
-      competitors: "Monthly limits"
-    }
-  ];
-
-  const faq = [
-    {
-      question: "How often do you check SSL certificates?",
-      answer: "We check SSL certificates automatically with every website monitoring check. If you monitor a website every 5 minutes, we'll check its SSL certificate every 5 minutes too. This ensures you catch any SSL issues immediately."
-    },
-    {
-      question: "When do I get SSL expiration alerts?",
-      answer: "You'll receive SSL expiration alerts 30 days, 7 days, and 1 day before certificates expire. This gives you plenty of time to renew certificates before they cause website issues. You can customize these alert thresholds if needed."
-    },
-    {
-      question: "What SSL security issues do you detect?",
-      answer: "We detect weak cipher suites, outdated SSL/TLS protocols, certificate chain issues, and other security vulnerabilities. We also check for proper certificate installation and configuration to ensure your SSL is working correctly."
-    },
-    {
-      question: "Do I need to set up SSL monitoring separately?",
-      answer: "No, SSL monitoring is automatically included with every website you monitor. When you add a website for uptime monitoring, we automatically start monitoring its SSL certificate as well. No additional configuration required."
-    },
-    {
-      question: "What certificate information do you provide?",
-      answer: "We show certificate issuer, validity dates, subject information, key strength, signature algorithm, and supported protocols. You can view all certificate details in our dashboard and export this information for compliance purposes."
-    },
-    {
-      question: "Can I monitor SSL certificates for APIs and services?",
-      answer: "Yes, we monitor SSL certificates for any HTTPS endpoint you add to monitoring. This includes websites, APIs, microservices, and any other HTTPS service. All SSL monitoring features work the same regardless of the service type."
-    },
-    {
-      question: "How do SSL alerts work with my other notifications?",
-      answer: "SSL alerts are integrated with your existing alerting system. You can receive SSL alerts via email, webhooks, or both. SSL alerts follow the same suppression and rate limiting rules as your other monitoring alerts."
-    },
-    {
-      question: "Do you support wildcard certificates and multiple domains?",
-      answer: "Yes, we support all types of SSL certificates including wildcard certificates, multi-domain certificates (SAN), and single-domain certificates. We'll monitor the certificate for each domain you add to monitoring."
-    }
-  ];
-
-  const technicalDetails = {
-    architecture: "SSL monitoring integrated into our core monitoring system. Certificate validation performed using industry-standard OpenSSL libraries. Certificate information cached and updated with each monitoring check. Security validation follows OWASP guidelines.",
-    performance: "SSL certificate checks complete in under 100ms per domain. Certificate validation includes full chain verification and security protocol analysis. System handles thousands of concurrent SSL checks efficiently.",
-    api: "SSL API provides programmatic access to certificate information and validation results. RESTful endpoints with HMAC authentication. Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Includes certificate details and security analysis."
-  };
-
   const relatedFeatures = [
     {
       title: "Live Checks",
@@ -179,13 +208,13 @@ const SSLMonitoring = () => {
     },
     {
       title: "Comprehensive Logs",
-      description: "View detailed monitoring history with advanced search, filtering, and export capabilities for debugging.",
+      description: "The result of every check, with search and filters.",
       href: "/logs",
       icon: <FileText className="w-6 h-6 text-foreground" />
     },
     {
       title: "Smart Alerting",
-      description: "Configure webhooks, email alerts, and custom notification rules to stay informed about issues.",
+      description: "Email, Slack, Discord, Teams and webhook alerts when a site goes down, and when it is back.",
       href: "/alerting",
       icon: <Bell className="w-6 h-6 text-foreground" />
     },
@@ -197,7 +226,7 @@ const SSLMonitoring = () => {
     },
     {
       title: "API Integration",
-      description: "Integrate monitoring and SSL data into your workflows with our comprehensive REST API.",
+      description: "Create checks and read their status and certificate data over the REST API, on every plan.",
       href: "/api-webhooks",
       icon: <Code className="w-6 h-6 text-foreground" />
     }
@@ -241,17 +270,14 @@ const SSLMonitoring = () => {
       />
       
       <ProductPage
-        title="SSL Monitoring That Keeps You Secure"
-        subtitle="Automatic certificate validation, expiration alerts"
-        description="Never let SSL certificates expire again. Automatic monitoring, security validation, and timely alerts keep your websites secure. Included free with every website you monitor."
+        title="SSL Certificate Expiry Monitoring"
+        subtitle="Know weeks before a certificate runs out."
+        description="exit1.dev reads the certificate your visitors get and emails you 30, 14, 7, 3 and 1 day before it expires. Free for 50 sites."
         features={features}
-        ctaText="Monitor SSL Certificates"
-        ctaHref="https://app.exit1.dev/"
-        seoTitle="SSL Certificate Monitoring & Security Alerts | exit1.dev"
-        seoDescription="Monitor SSL certificate validity, expiration dates, and security issues automatically. Get alerts before certificates expire and ensure your websites stay secure. Free SSL monitoring for developers."
-        comparisonTable={comparisonTable}
+        ctaText="Watch my certificates free"
+        ctaHref={signupUrl("feature_hero")}
+        heroExtra={<WhyAndHow />}
         faq={faq}
-        technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}
       />
     </>

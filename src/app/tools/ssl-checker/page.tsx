@@ -250,19 +250,19 @@ export default function SSLCheckerPage() {
             description="Instantly check any website&apos;s SSL certificate. See expiration dates, issuer details, TLS version, and more. Free, no signup required."
           />
 
+          {/* Tool Section: directly under the title, so the form shows without scrolling */}
+          <PageSection>
+            <SectionContent size="md" className="pt-8 pb-12 sm:pt-10 sm:pb-16">
+              <Suspense fallback={null}>
+                <SSLCheckerTool />
+              </Suspense>
+            </SectionContent>
+          </PageSection>
+
           {/* Tools Navigation */}
           <PageSection>
             <SectionContent size="md" className="py-6">
               <ToolsNav current="/tools/ssl-checker" />
-            </SectionContent>
-          </PageSection>
-
-          {/* Tool Section */}
-          <PageSection>
-            <SectionContent size="md" className="py-12 sm:py-16">
-              <Suspense fallback={null}>
-                <SSLCheckerTool />
-              </Suspense>
             </SectionContent>
           </PageSection>
 

@@ -4,7 +4,14 @@
 
 exit1 is made by Pradsgaard Labs (https://pradsgaardlabs.com), which also makes Day3 (https://day3.app) and nvoke (https://nvoke.run).
 
-exit1.dev is a website and API monitoring platform built for developers, SaaS founders, freelancers, and agencies. The free tier includes 50 monitors with 5-minute intervals, SSL certificate monitoring, email alerts, webhooks, a public status page, the real-time Live probe stream, REST API + MCP access, and 60-day data retention. Paid plans: Indie ($4/month) adds 100 monitors at 1-minute intervals plus a fully branded status page and 90-day retention; Nano ($9/month) gives 250 monitors at 30-second intervals, domain intelligence, maintenance mode, region choice, and 1-year retention; Pro ($24/month) gives 1,000 monitors at 15-second intervals, SMS alerts, Slack/Discord/Teams, CSV export, up to 10 team members, custom status page domains, SLA reports, and 3-year data retention.
+exit1.dev is a website and API monitoring platform built for developers, SaaS founders, freelancers, and agencies. The free tier includes 50 monitors with 5-minute intervals, SSL certificate monitoring, email alerts, webhooks, a public status page, the real-time Live probe stream, REST API + MCP access, and 60-day data retention. Paid plans: Indie ($4/month) adds 100 monitors at 1-minute intervals plus a fully branded status page and 90-day retention; Nano ($9/month) gives 250 monitors at 30-second intervals, domain intelligence, maintenance mode, region choice, and 1-year retention; Pro ($24/month) gives 1,000 monitors at 15-second intervals, SMS and WhatsApp alerts, CSV export, up to 10 team members, custom status page domains, SLA reports, and 3-year data retention. Slack, Discord and Microsoft Teams alerts are on every plan, through webhook integrations (1 on Free, 3 on Indie, 10 on Nano, 100 on Pro). Every new account starts with 7 days of Nano, no credit card, and then drops to Free unless the user subscribes.
+
+## Moving from another monitor
+
+- [From UptimeRobot](https://exit1.dev/compare/uptimerobot): Bulk Import on the Checks page reads the monitors with a read-only UptimeRobot API key. The key goes from the browser to UptimeRobot and is not stored. Website, keyword, API, ping, port and UDP monitors come over with name, address and interval. Keyword rules, heartbeat and DNS monitors, history, alert contacts, tags, status pages and maintenance windows do not. [Checklist](https://exit1.dev/blog/exit1-vs-uptimerobot-migration-checklist)
+- [From Pingdom](https://exit1.dev/compare/pingdom): paste a list of addresses and names into Bulk Import. exit1.dev has no real user monitoring and no scripted browser checks
+- [From Cronhub](https://exit1.dev/compare/cronhub): Cronhub closed on 30 June 2026. Heartbeat checks replace its monitoring half on every plan. exit1.dev does not run or schedule jobs
+- Bulk Import is on every plan and takes up to 500 checks a day
 
 ## For AI agents: create an account for your user
 
@@ -55,19 +62,19 @@ History and names:
 
 - [Uptime Monitoring](https://exit1.dev/free-uptime-monitor): HTTP/HTTPS uptime checks with support for all HTTP methods, custom headers, authentication, and JSON path validation
 - [Live Checks](https://exit1.dev/live-checks): Streamed probes over WebSocket with sub-second response charts, instead of waiting for the next polling interval
-- [SSL Monitoring](https://exit1.dev/ssl-monitoring): SSL/TLS certificate expiration tracking with configurable alerts before expiry
+- [SSL Monitoring](https://exit1.dev/ssl-monitoring): SSL/TLS certificate expiry alerts 30, 14, 7, 3 and 1 day before expiry, and when a certificate becomes invalid. On for every HTTPS check on every plan, Free included
 - [US and EU Monitoring](https://exit1.dev/global-monitoring): Each check runs from Frankfurt (EU) by default, or from Boston (US) on Nano and Pro. When a check fails, the other region tests the same address before an alert goes out. There are two regions and no Asian one
 - [ICMP Monitoring](https://exit1.dev/icmp-monitoring): Ping-based host availability, latency, jitter, and packet loss
 - [WebSocket Monitoring](https://exit1.dev/websocket-monitoring): WS/WSS handshake and connection checks for real-time services
-- [Smart Alerting](https://exit1.dev/alerting): Email, SMS, and webhook alerts with flap detection to suppress noise and prevent alert fatigue
-- [Maintenance Mode](https://exit1.dev/maintenance-mode): Suppress alerts during planned downtime without pausing data collection
+- [Smart Alerting](https://exit1.dev/alerting): Email and webhook alerts on every plan, SMS and WhatsApp on Pro, with flap detection to suppress noise and prevent alert fatigue
+- [Maintenance Mode](https://exit1.dev/maintenance-mode): Nano and Pro. Suppress alerts during planned downtime
 - [Status Pages](https://exit1.dev/status-pages): Public or private status pages with real-time updates, 30-day history, and multiple layout options. On Pro, a status page can run on your own subdomain (for example status.yourcompany.com) with automatic HTTPS, up to 10 per account
 - [Status Badges](https://exit1.dev/badges): Embeddable status, uptime, and response-time badges (SVG, Markdown, HTML)
-- [Domain Intelligence](https://exit1.dev/domain-intelligence): Automatic domain expiration monitoring via RDAP with smart alert timing (30, 14, 7, 1 day before expiry)
+- [Domain Intelligence](https://exit1.dev/domain-intelligence): Nano and Pro. Domain expiration monitoring via RDAP with alerts 30, 14, 7 and 1 day before expiry
 - [Analytics & Reports](https://exit1.dev/analytics): Response time tracking, uptime percentage calculations, and historical performance dashboards
 - [SLA Reports](https://docs.exit1.dev/analytics/sla-reports): Pro. Per-client or per-contract availability reports against a target, with error budget, breach status, incident log and a branded monthly email. Confirmed downtime only; maintenance and blocked probes are excluded. Readable over the REST API (`GET /v1/public/sla-reports`) and the MCP tool `get_sla_report`
-- [Comprehensive Logs](https://exit1.dev/logs): Searchable monitoring logs with filtering and data export (CSV, JSON)
-- [API & Webhooks](https://exit1.dev/api-webhooks): RESTful API with HMAC authentication for full CRUD monitor management and webhook integrations with signature verification
+- [Comprehensive Logs](https://exit1.dev/logs): Searchable monitoring logs with filtering. CSV export on Pro
+- [API & Webhooks](https://exit1.dev/api-webhooks): REST API with an API key (`X-Api-Key`) for full CRUD monitor management, and webhooks with optional HMAC-SHA256 signatures
 - [MCP Integration](https://exit1.dev/mcp): Model Context Protocol server (hosted at `https://app.exit1.dev/mcp/v1`, or `exit1-mcp` on npm) so AI assistants can set up monitoring and query monitors, history, and stats directly. With no account yet, the npm package's `create_account` tool signs the user up
 
 ## Free Tools (no signup)
@@ -86,11 +93,11 @@ History and names:
 
 ## Integrations
 
-exit1.dev integrates with Slack, Discord, PagerDuty, Opsgenie, Microsoft Teams, Zapier, Make, n8n, Telegram, Jira, Linear, GitHub, GitLab, Notion, Datadog, and Splunk via native webhooks.
+Built-in alert formats: Slack, Discord, Microsoft Teams, Pumble, PagerDuty, Opsgenie, Pushover and Telegram. Anything else that accepts a webhook, such as Zapier, Make or n8n, can receive the generic JSON webhook.
 
 ## Pricing
 
-- [Pricing](https://exit1.dev/pricing): Four tiers: Free ($0, 50 monitors, 5-min checks, email alerts, 1 status page, 1 API key + MCP), Indie ($4/mo or $3/mo annual, 100 monitors, 1-min checks, branded status page, 3 API keys, 90-day retention), Nano ($9/mo or $7/mo annual, 250 monitors, 30-sec checks, domain intelligence, region choice, 1-year retention), and Pro ($24/mo or $20/mo annual, 1,000 monitors, 15-sec checks, SMS, all alert channels, CSV export, 10 team members, custom status page domains, SLA reports, 3-year retention). The ladder is monotonic: every tier is a strict superset of the one below it, with check interval as the primary axis. API and MCP access are on every tier including Free, as is the real-time Live probe stream.
+- [Pricing](https://exit1.dev/pricing): Four tiers: Free ($0, 50 monitors, 5-min checks, email alerts, 1 status page, 1 API key + MCP), Indie ($4/mo or $3/mo annual, 100 monitors, 1-min checks, branded status page, 3 API keys, 90-day retention), Nano ($9/mo or $7/mo annual, 250 monitors, 30-sec checks, domain intelligence, region choice, 1-year retention), and Pro ($24/mo or $20/mo annual, 1,000 monitors, 15-sec checks, SMS and WhatsApp, CSV export, 10 team members, custom status page domains, SLA reports, 3-year retention). The ladder is monotonic: every tier is a strict superset of the one below it, with check interval as the primary axis. API and MCP access are on every tier including Free, as is the real-time Live probe stream.
 - [Competitor Comparison](https://exit1.dev/compare): Side-by-side comparison against UptimeRobot, Better Stack, Hyperping, and Pingdom. Free plan against free plan, and similarly-priced paid plans against each other. One "alternative to" page per competitor, with sources and the date checked: [UptimeRobot](https://exit1.dev/compare/uptimerobot), [Better Stack](https://exit1.dev/compare/better-stack), [Pingdom](https://exit1.dev/compare/pingdom), [StatusCake](https://exit1.dev/compare/statuscake), [Hyperping](https://exit1.dev/compare/hyperping), [Checkly](https://exit1.dev/compare/checkly), [Freshping](https://exit1.dev/compare/freshping), [Site24x7](https://exit1.dev/compare/site24x7), [Cronitor](https://exit1.dev/compare/cronitor), [Healthchecks.io](https://exit1.dev/compare/healthchecks-io), [Cronhub](https://exit1.dev/compare/cronhub) (closed 30 June 2026), [Instatus](https://exit1.dev/compare/instatus), [HetrixTools](https://exit1.dev/compare/hetrixtools), [Pulsetic](https://exit1.dev/compare/pulsetic), and the self-hosted tools [Uptime Kuma](https://exit1.dev/compare/uptime-kuma) and [Gatus](https://exit1.dev/compare/gatus)
 - [Which plan are you?](https://exit1.dev/why-upgrade): Self-diagnostic guide to the persona each tier is built for and the moment you outgrow the one below
 

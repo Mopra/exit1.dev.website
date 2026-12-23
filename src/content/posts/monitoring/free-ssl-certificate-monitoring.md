@@ -1,153 +1,128 @@
 ---
-title: "Free SSL Certificate Monitoring: Stop Expirations Before They Hurt"
-seoTitle: "Free SSL Monitoring: Track Expiry & Get Alerts"
-author: "Exit1 Team"
+title: "Free SSL Certificate Expiry Monitoring: 4 Ways to Get Alerts"
+seoTitle: "Free SSL Certificate Expiry Monitoring: 4 Ways"
+author: "Morten Pradsgaard"
 date: "2025-02-03"
+updated: "2026-12-23"
 category: "monitoring"
-excerpt: "Monitor SSL certificate expiry for free and get alerts in email, Slack, Discord, or webhooks before browsers throw 'Not Secure' warnings."
-readTime: "7 min read"
-metaDescription: "Free SSL certificate monitoring: track expiry dates and get alerts via email, Slack, Discord, and webhooks before certs expire and browsers warn users."
+excerpt: "Four free ways to monitor SSL certificate expiration, from a one-line script to a hosted monitor, what each one misses, and why it matters more in 2027."
+readTime: "5 min read"
+metaDescription: "Monitor SSL certificate expiration for free: a one-line openssl script, a certificate service or a hosted monitor with email alerts. What each one misses."
 ---
 
-# Free SSL Certificate Monitoring: Don't Let Certs Expire
+# Free SSL Certificate Expiry Monitoring: 4 Ways to Get Alerts
 
-An expired SSL certificate is one of the dumbest, most avoidable outages there is. The cert dies, browsers throw "Not Secure" screens, conversions tank, and trust evaporates overnight. The fix is boring and free: monitor every certificate's expiry date and get alerted with enough runway to renew.
+You can monitor SSL certificate expiry for free in four ways: look it up by hand, run a small script, use a certificate service, or add the site to an uptime monitor that also reads the certificate. This page shows how each one works and what it misses.
 
-This guide covers why [SSL certificate expiry monitoring](/ssl-monitoring) matters, how to set it up with exit1.dev, the alert channels you can use, and the renewal discipline that keeps certificates fresh.
+I make exit1.dev, which is one of the options in number 4. The other three don't need us.
 
-## Why SSL Monitoring Matters
+| Way | Good for | What it misses |
+|-----|----------|----------------|
+| 1. Look it up | One site, right now | Tomorrow |
+| 2. A script | Servers behind a firewall | The machine it runs on, if that stops |
+| 3. A certificate service | Many certificates, no uptime | Whether the site itself is up |
+| 4. An uptime monitor | Public sites you need to keep online | Servers it can't reach from the internet |
 
-When a certificate expires, the damage is immediate:
+## 1. Look it up by hand
 
-- **Browsers block access.** Chrome, Safari, and Firefox throw full-page warnings that scare users off.
-- **SEO takes a hit.** Search engines distrust insecure sites and downrank them.
-- **Trust erodes.** A red padlock tells customers you don't have your act together.
-- **Compliance fails.** PCI, SOC 2, and similar frameworks expect valid TLS.
+Put the address in the [SSL checker](/tools/ssl-checker). You see the expiry date, the issuer and the chain. In a browser, click the icon left of the address and open the certificate.
 
-Certificates also expire faster than ever. Let's Encrypt certs last 90 days, and the industry is trending toward even shorter lifespans. Manual calendar reminders don't survive staff turnover, multiple domains, or wildcard sprawl.
+This is fine for one site today. It is not monitoring, because you have to remember to do it again.
 
-## What Good SSL Monitoring Tracks
+## 2. Run a script
 
-- **Expiry dates** for every domain, subdomain, and wildcard
-- **Certificate validation** so misconfigurations surface, not just expirations
-- **Issuer and chain details** so you know what's deployed
-- **Real-time checks** so problems don't sit unnoticed
-- **Multi-channel alerts** so the right people actually see the warning
+This line prints the expiry date and fails when fewer than 14 days are left (1209600 seconds):
 
-exit1.dev covers all of this automatically. Add a URL and SSL tracking starts on its own, no scripts required.
+```bash
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null \
+  | openssl x509 -noout -enddate -checkend 1209600
+```
 
-## Check Your Certificate First
+Run it once a day from cron and send yourself a mail when it fails:
 
-Before setting up ongoing monitoring, run a one-off scan with the [free SSL checker tool](/tools/ssl-checker) to see your current expiry date, issuer, and security details. If you're not sure how to read what comes back, see [how to check an SSL certificate](/blog/how-to-check-ssl-certificate). And when a scan turns up an error rather than a clean result, [SSL certificate errors explained](/blog/ssl-certificate-errors-explained) walks through what each one means and how to fix it.
+```bash
+0 8 * * * /usr/local/bin/check-cert.sh example.com || echo "example.com: certificate expires soon" | mail -s "SSL expiry" you@example.com
+```
 
-## Set Up Monitoring
+Here `check-cert.sh` holds the first command, with `$1` in place of `example.com`.
 
-1. Sign up at [exit1.dev](https://app.exit1.dev/).
-2. Add the URL for each domain, subdomain, or wildcard.
-3. SSL tracking starts automatically.
-4. Attach your alert channels and thresholds.
+It costs nothing and works for internal servers. The weak spot is silence: if cron stops, or the server can't send mail, you hear nothing and think all is well. A [heartbeat check](https://docs.exit1.dev/monitoring/heartbeats) on the script covers that.
 
-That's it: 24/7 monitoring with no scripts to maintain.
+## 3. Use a certificate service
 
-**Free tier:** up to 50 monitors with 5-minute checks, alerts, and status pages, no card required.
-**Nano ($9/month):** 250 monitors with 30-second checks.
+Let's Encrypt sent expiry emails until 4 June 2025 and then [ended the service](https://letsencrypt.org/2025/06/26/expiration-notification-service-has-ended). They point people to Red Sift Certificates Lite, which they describe as free for up to 250 certificates.
 
-## Alert Thresholds
+Pick this kind of tool if certificates are all you need to watch.
 
-Don't wait for a single "it's expired" alarm. Escalate as the deadline approaches:
+## 4. Add the site to an uptime monitor
 
-- **30 days:** Heads-up, schedule the renewal.
-- **14 days:** Escalate to owners.
-- **7 days:** Hit all channels.
-- **1 day:** Critical, all hands.
-- **Expired:** Emergency.
+An uptime monitor already opens your site every few minutes, so it can read the certificate as well. At exit1.dev it is on for every HTTPS check, on every plan:
 
-Set thresholds per domain so high-traffic certs get more aggressive warnings.
+- You get an alert **30, 14, 7, 3 and 1 day** before the certificate expires.
+- You get another one if it expires, has a broken chain or belongs to a different domain.
+- Renewing the certificate stops the reminders.
+- The same check tells you when the site goes down.
 
-## Alert Channels
+To set it up:
 
-exit1.dev sends SSL alerts to whatever your team actually watches. The certificate data is the same everywhere; pick the channel (or channels) that gets a response.
+1. [Create a free account](https://app.exit1.dev/sign-up?ref=blog&ref_c=blog_ssl_monitoring). No credit card.
+2. Add the https address of each site. Do you have many? Paste the list in **Bulk Import**.
+3. Open **Emails**, add your address and press **Test Email**. SSL warnings and errors are on from the start.
 
-- **Email.** Universal and permanent. Everyone has it, and it doubles as an audit trail auditors can point to. Send alerts to a dedicated list like `ssl-alerts@yourcompany.com` so engineering, ops, and whoever signs the certs all see the warning. Label them "Critical" so they don't drown in the inbox, and fix SPF/DKIM if test alerts land in spam.
+The free plan has 50 monitors. It can also alert you through one webhook, which can go to Slack, Discord or Microsoft Teams. 100 monitors cost $4 a month. See [SSL certificate expiry monitoring](/ssl-monitoring) for the rest.
 
-- **Slack.** Best for instant, visible accountability. Point a webhook at a channel like `#ssl-ops` or `#platform`, and the whole team sees the countdown so nobody can claim they didn't know. Use threads to track renewal steps under the alert and `/remind` or Workflow Builder to schedule the work.
+It can't see servers that are closed to the internet. Use the script for those.
 
-- **Discord.** Ideal for community-facing servers and ops teams that live in Discord. Post expiry countdowns to a locked `#status` channel and ping roles like `@infrastructure` the moment a warning hits. Embeds make the domain, expiry date, and next step obvious at a glance, and threads keep renewal progress out of the main channel.
+## Why automatic renewal is not enough
 
-- **Webhooks.** The automation hook. Wire alerts into your own pipeline to open tickets, trigger an ACME renewal, kick off a Terraform plan, or page on-call. See the [Slack integration guide](/blog/free-uptime-monitor-slack-integration) or the [Discord integration guide](/blog/free-website-monitor-discord-integration) for setup details.
+Most certificates renew by themselves today. When that breaks, it breaks quietly:
 
-You can mix channels: email for the audit trail, Slack or Discord for fast response, and webhooks for automation. Whatever the channel, make the message impossible to misread, domain, expiry date, issuer, and the runbook link, all visible without expanding anything.
+- **The challenge fails.** Someone moved the DNS record, or a firewall rule blocks the check.
+- **The renewal works, but the web server still serves the old file.** It was never reloaded.
+- **One host is forgotten.** The main site is renewed, and `api` or `shop` is not.
 
-## Build a Renewal Process That Actually Happens
+So watch the certificate your visitors get, not the log of the tool that renews it.
 
-Alerts only matter if someone acts on them. Wrap discipline around them:
+## Certificates expire more often from 2027
 
-- **Assign an owner immediately.** First responder claims the renewal so it doesn't sit in limbo.
-- **Schedule the work.** Drop a calendar hold a few days before expiry that someone has to accept.
-- **Automate where you can.** Tie alerts to your ACME client, CI/CD, or Terraform so renewal is one action, not ten.
-- **Close the loop.** Post or reply with the new expiry date once renewed. The thread becomes your audit log.
+The CA/Browser Forum, which sets the rules for public certificates, is [cutting the longest allowed lifetime](https://www.digicert.com/blog/tls-certificate-lifetimes-will-officially-reduce-to-47-days):
 
-## Why Teams Still Get Burned
+| Issued from | Longest lifetime |
+|-------------|------------------|
+| 15 March 2026 | 200 days |
+| 15 March 2027 | 100 days |
+| 15 March 2029 | 47 days |
 
-- **Staff turnover** means the person who knew the renewal date is gone.
-- **Short cycles** (Let's Encrypt's 90 days) leave little margin for error.
-- **Multiple domains and wildcards** are easy to lose track of.
-- **Manual tracking** in a spreadsheet or someone's memory always fails eventually.
+Let's Encrypt [moves faster](https://letsencrypt.org/2025/12/02/from-90-to-45): from 90 to 64 days by default on 10 February 2027, and to 45 days on 16 February 2028.
 
-exit1.dev fixes all four: automatic scans, tracked dates, repeated alerts, and one dashboard for every certificate.
+Do you renew on a fixed schedule, for example every 60 days? With a 64 day certificate that leaves 4 days to fix a failure. Let your ACME client decide when to renew.
 
-## Best Practices
+## Which reminder should make you act?
 
-- Monitor everything: `www`, `api`, app subdomains, and wildcards.
-- Set sane escalation thresholds per domain.
-- Automate renewal with ACME wherever possible.
-- Verify configuration, not just expiry, to catch misconfigurations.
-- Assign clear owners so alerts never go unanswered.
-
-## When Free Is Enough
-
-The free tier plus a bit of discipline keeps certificates fresh for most teams. Consider paying for more only when you need:
-
-- Automated certificate deployment across many load balancers.
-- Hardware-backed key storage or compliance attestations.
-- Dedicated support or 24/7 managed rotations.
-
-Otherwise, the free stack handles renewals just fine.
+- **30 days:** nothing to do yet if renewal is automatic. With a 64 or 45 day certificate this one can come before the normal renewal.
+- **14 days:** look at it. Automatic renewal should have run by now.
+- **7 days or less:** renew by hand today.
 
 ## FAQ
 
-**Is SSL monitoring really free?**
-Yes. The free tier covers up to 50 SSL monitors with 5-minute checks, alerts, and status pages, no card required. Need more? Nano ($9/month) unlocks 250 monitors with 30-second checks.
+### Is SSL monitoring free at exit1.dev?
 
-**Can I get alerts in Slack and email at the same time?**
-Yes. Attach as many channels as you want, email, Slack, Discord, and webhooks, to the same monitors.
+Yes. It is part of the free plan: 50 monitors, checked every 5 minutes, with email alerts and no credit card.
 
-**Does it monitor staging or internal certs?**
-Yes, as long as the HTTPS endpoint is reachable from the internet.
+### Can I get SSL expiry alerts in Slack and by email?
 
-**Does it catch more than expiry?**
-Yes. It validates the certificate and surfaces misconfigurations, not just expiration dates.
+Yes. Email is on every plan. The free plan has one webhook, which can go to Slack, Discord or Microsoft Teams.
 
-**How early should alerts start?**
-Start at 30 days and escalate at 14, 7, and 1 day. Short-lived certs like Let's Encrypt's leave little margin, so earlier is safer.
+### Does it work with Let's Encrypt and wildcard certificates?
 
-## Start Now
+Yes. We read the certificate your site sends, whoever issued it. Add each hostname you want watched, because each server can serve a different certificate.
 
-An expired certificate is an outage you scheduled and forgot about. Monitor every cert, route alerts where your team will see them, and renew on time.
+### What if I use a self-signed certificate on purpose?
 
-[Start free](https://app.exit1.dev/) and add your first SSL monitor in minutes.
+Turn on **Ignore SSL errors** for that check. It then stays up as long as the server answers, and SSL alerts are off for it.
 
-## Sources
+## Read next
 
-- Let's Encrypt: Documentation — https://letsencrypt.org/docs/
-- Mozilla: SSL Configuration Generator — https://ssl-config.mozilla.org/
-- Cloudflare Learning: What is SSL/TLS? — https://www.cloudflare.com/learning/ssl/what-is-ssl/
-
-## Recommended Free Monitoring Resources
-
-- [Free SSL Checker Tool](/tools/ssl-checker) – Instantly check any website's SSL certificate status, expiration date, issuer, and security grade.
-- [How to check an SSL certificate](/blog/how-to-check-ssl-certificate) – Read expiry, issuer, and chain details from any certificate.
-- [SSL certificate errors explained](/blog/ssl-certificate-errors-explained) – Understand and fix common TLS errors.
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-
+- [How to check an SSL certificate](/blog/how-to-check-ssl-certificate)
+- [SSL certificate errors explained](/blog/ssl-certificate-errors-explained)
+- [Domain expiry checker](/tools/domain-expiration-checker), for the other date that takes a site down

@@ -281,19 +281,19 @@ export default function NameserverLookupPage() {
             description="A nameserver lookup shows the NS records for a domain, the IP addresses behind each nameserver, the DNS provider running them, and whether the delegation is healthy. Enter a domain below. Free, no signup required."
           />
 
+          {/* Tool Section: directly under the title, so the form shows without scrolling */}
+          <PageSection>
+            <SectionContent size="md" className="pt-8 pb-12 sm:pt-10 sm:pb-16">
+              <Suspense>
+                <NameserverLookupTool />
+              </Suspense>
+            </SectionContent>
+          </PageSection>
+
           {/* Tools Navigation */}
           <PageSection>
             <SectionContent size="md" className="py-6">
               <ToolsNav current="/tools/nameserver-lookup" />
-            </SectionContent>
-          </PageSection>
-
-          {/* Tool Section */}
-          <PageSection>
-            <SectionContent size="md" className="py-12 sm:py-16">
-              <Suspense>
-                <NameserverLookupTool />
-              </Suspense>
             </SectionContent>
           </PageSection>
 

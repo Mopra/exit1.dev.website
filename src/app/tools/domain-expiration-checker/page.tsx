@@ -70,7 +70,7 @@ const domainStatuses = [
   {
     code: "ok / active",
     title: "Domain is registered and unrestricted",
-    body: "The default healthy state. The domain is registered, in good standing, and has no active locks. Allow it does not mean any action is permitted. Combined with other status codes, more specific restrictions still apply.",
+    body: "The default healthy state. The domain is registered, in good standing, and has no active locks. If other status codes are listed too, their restrictions apply.",
   },
   {
     code: "clientTransferProhibited",
@@ -269,19 +269,19 @@ export default function DomainExpirationCheckerPage() {
             description="Check when any domain expires. Enter a domain to see its expiration date, the days remaining, whether it has already expired, and its registrar and nameservers. Free, no signup required."
           />
 
+          {/* Tool Section: directly under the title, so the form shows without scrolling */}
+          <PageSection>
+            <SectionContent size="md" className="pt-8 pb-12 sm:pt-10 sm:pb-16">
+              <Suspense>
+                <DomainCheckerTool />
+              </Suspense>
+            </SectionContent>
+          </PageSection>
+
           {/* Tools Navigation */}
           <PageSection>
             <SectionContent size="md" className="py-6">
               <ToolsNav current="/tools/domain-expiration-checker" />
-            </SectionContent>
-          </PageSection>
-
-          {/* Tool Section */}
-          <PageSection>
-            <SectionContent size="md" className="py-12 sm:py-16">
-              <Suspense>
-                <DomainCheckerTool />
-              </Suspense>
             </SectionContent>
           </PageSection>
 
@@ -529,13 +529,13 @@ export default function DomainExpirationCheckerPage() {
             <SectionContent size="md" className="py-16 sm:py-20">
               <div className="text-center bg-primary/5 border border-primary/10 rounded-2xl p-8 sm:p-12">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-4">
-                  Need Continuous Domain Monitoring?
+                  Domain expiration monitoring: get an email instead
                 </h2>
                 <p className="text-muted-foreground max-w-xl mx-auto mb-8">
-                  Stop checking manually. Domain expiry alerts come with the
-                  Nano plan ($9/mo, 7-day free trial): exit1.dev watches every
-                  expiry date and alerts you before a domain lapses. The free
-                  plan covers uptime and SSL monitoring.
+                  Checking by hand only works if you remember to do it.
+                  exit1.dev reads the expiry date of each domain for you and
+                  emails you 30, 14, 7 and 1 day before it runs out, on the Nano
+                  plan. You can add a domain that has no website too.
                 </p>
                 <Button
                   asChild

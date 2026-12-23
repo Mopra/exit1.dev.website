@@ -654,7 +654,7 @@ export default function UptimeCheckerTool() {
                   target={result.url}
                   tone="alert"
                   headline={`${host} is down right now`}
-                  subline="Don't hear about it from your customers first. exit1 re-checks it on a schedule and alerts you when it drops, and again when it's back."
+                  subline="Get an email when it is back, and the next time it goes down. exit1.dev checks it every 5 minutes on the free plan. No credit card."
                 />
               );
             }
@@ -665,7 +665,7 @@ export default function UptimeCheckerTool() {
                   target={result.url}
                   tone="alert"
                   headline={`${issues} issue${issues > 1 ? "s" : ""} found on ${host}`}
-                  subline="exit1 watches your uptime, SSL, response time and more 24/7, and alerts you the moment any of it breaks."
+                  subline="The site is up. exit1.dev can email you when it goes down or its SSL certificate is about to expire. Free, every 5 minutes, no credit card."
                 />
               );
             }
@@ -674,8 +674,8 @@ export default function UptimeCheckerTool() {
                 campaign="uptime_checker"
                 target={result.url}
                 tone="positive"
-                headline={`${host} looks healthy`}
-                subline="Keep it that way. exit1 monitors it around the clock and pings you the moment anything changes."
+                headline={`${host} is up right now`}
+                subline="Get an email when it goes down. exit1.dev checks it every 5 minutes on the free plan. No credit card."
               />
             );
           })()}

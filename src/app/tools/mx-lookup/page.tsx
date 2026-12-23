@@ -336,19 +336,19 @@ export default function MxLookupPage() {
             description="An MX record lookup shows which mail servers accept email for a domain and in what order senders try them. Enter a domain to see its MX records with priority, the email provider behind them, and whether SPF and DMARC are set. Free, no signup required."
           />
 
+          {/* Tool Section: directly under the title, so the form shows without scrolling */}
+          <PageSection>
+            <SectionContent size="md" className="pt-8 pb-12 sm:pt-10 sm:pb-16">
+              <Suspense>
+                <MxLookupTool />
+              </Suspense>
+            </SectionContent>
+          </PageSection>
+
           {/* Tools Navigation */}
           <PageSection>
             <SectionContent size="md" className="py-6">
               <ToolsNav current="/tools/mx-lookup" />
-            </SectionContent>
-          </PageSection>
-
-          {/* Tool Section */}
-          <PageSection>
-            <SectionContent size="md" className="py-12 sm:py-16">
-              <Suspense>
-                <MxLookupTool />
-              </Suspense>
             </SectionContent>
           </PageSection>
 

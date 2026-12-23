@@ -15,7 +15,7 @@ Cron jobs are the janitors of your platform. When they fail, customer-facing upt
 
 This covers traditional crontabs, serverless schedules (Lambda, Cloudflare Workers, Cloud Functions), and background queue workers. They all speak HTTP, so they all monitor the same way.
 
-Coming from a dedicated cron monitor? See how exit1.dev compares as a [Cronitor alternative](/compare/cronitor) or a [Healthchecks.io alternative](/compare/healthchecks-io).
+Did you use Cronhub? It closed on 30 June 2026, and the [Cronhub alternative](/compare/cronhub) page shows how to move your jobs. Coming from another cron monitor? See how exit1.dev compares as a [Cronitor alternative](/compare/cronitor) or a [Healthchecks.io alternative](/compare/healthchecks-io).
 
 ## Step 1: Inventory the jobs you actually rely on
 
