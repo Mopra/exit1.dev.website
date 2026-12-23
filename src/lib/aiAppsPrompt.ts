@@ -34,7 +34,7 @@ Only if this tool cannot add MCP servers, and you can send web requests yourself
 If my hosting sleeps when nobody visits, or costs money per visit, suggest every 15 or 30 minutes instead, and say why.
 Never put a password, a key or a token in a check.
 
-5. Ask which email address should get the alerts. Call get_alert_settings first and keep the addresses that are there. Then call set_email_alerts with these events: website_down, website_up, ssl_error, ssl_warning.
+5. Ask which email address should get the alerts. Call get_alert_settings first. These events must be on: website_down, website_up, ssl_error, ssl_warning. If the address and the events are there already, change nothing. If not, call set_email_alerts with the old addresses and events plus the new ones. It replaces the whole list, so leaving one out turns it off.
 
 6. Call send_test_alert for email and ask me if it arrived. If you created the account for me, I must open the claim email first. No alerts are sent before that.
 
