@@ -10,7 +10,9 @@
  * Facts it relies on in the app repo: tool names in functions/src/mcp-tools.ts,
  * agent signup in functions/src (docs: /integrations/agent-signup), and the
  * email event names. set_email_alerts turns on only down and up by default,
- * which is why the certificate events are named here.
+ * which is why the certificate events are named here. The Supabase line relies on
+ * 401 being an accepted code for a website check, and on Supabase's documented
+ * 540 for a paused project.
  */
 export const EXIT1_MCP_URL = 'https://app.exit1.dev/mcp/v1';
 
@@ -27,6 +29,7 @@ Only if this tool cannot add MCP servers, and you can send web requests yourself
 4. Show me a short list of what you want to watch, and wait for my yes:
 - The front page, every 5 minutes. If the page title is in the raw HTML the server sends, also check that this title is there.
 - If my app has a database: offer to add a small public health address to the app. It reads one row from the database. It answers {"ok":true} with status 200 when that works, and status 500 when it does not. It must not show private data, keys or error details. If I agree, build it, ask me to publish, open the published address to see that it works, and add it as a rest_endpoint check where $.ok equals true.
+- If the database is my own Supabase project: also suggest a website check on https://PROJECT.supabase.co/auth/v1/health, with my project id in it and no key. It answers 401 when the project is awake, and exit1 counts 401 as up. A paused project answers 540, and that counts as down.
 - The login or payment page, only if it has its own address. Tell me this check only sees that the page opens.
 If my hosting sleeps when nobody visits, or costs money per visit, suggest every 15 or 30 minutes instead, and say why.
 Never put a password, a key or a token in a check.

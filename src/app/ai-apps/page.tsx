@@ -90,7 +90,7 @@ const notices = [
   'The address is gone, for example because the app was unpublished',
   'Your own domain stops pointing to the app',
   'The security certificate is broken, or runs out soon',
-  'The database is paused or broken. This one needs a small extra address in your app, and the text below offers to make it',
+  'The database is paused or broken. This one often needs a small extra address in your app, and the text above offers to make it',
 ];
 
 const misses = [
