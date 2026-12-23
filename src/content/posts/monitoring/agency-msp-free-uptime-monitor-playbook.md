@@ -48,7 +48,7 @@ You’re providing 24/7 coverage. Bake it into your retainers. The tooling cost 
 
 - Privacy-first monitoring keeps you compliant with GDPR-heavy clients.
 - 60 days of retained history on Free, a full year on Nano, makes client audits and postmortems painless.
-- Global probes let you reassure international clients their sites load everywhere.
+- A failed check is tested again from a second region (Frankfurt or Boston), so a network blip in one place does not page you.
 
 ## FAQs
 

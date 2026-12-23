@@ -85,7 +85,7 @@ export function buildFaqs(m: MonitorPage, note?: StatusBrandNote): Faq[] {
     question: `How does exit1.dev measure ${name}'s status?`,
     answer: m.source === "vendor_status"
       ? `${name}'s firewall refuses automated checks, so exit1.dev reads the status from ${name}'s official status page around the clock and records it here.`
-      : `exit1.dev runs automated uptime checks against ${m.host} around the clock from multiple regions, recording status and response time on every probe. The figures here are exit1.dev's own independent measurements. ${name} does not supply them.`,
+      : `exit1.dev runs automated uptime checks against ${m.host} around the clock, recording status and response time on every probe. When a probe fails, a second region tests the same address. The figures here are exit1.dev's own independent measurements. ${name} does not supply them.`,
   });
 
   return faqs;

@@ -47,7 +47,7 @@ That’s the whole integration. No bots, no extra hosting, no excuses.
       "color": 15158332,
       "fields": [
         { "name": "Error Rate", "value": "72%" },
-        { "name": "Regions", "value": "US-East, EU-West, APAC" }
+        { "name": "Regions", "value": "Frankfurt, Boston" }
       ],
       "footer": { "text": "Detected 2025-01-14 10:07 UTC" }
     }
@@ -72,7 +72,7 @@ Make it your own—change colors, drop runbook links, mention roles like `@moder
 
 ## When You Outgrow “Free”
 
-Exit1.dev’s free website monitor already brings global checks, SSL tracking, and Discord alerts. Upgrade only if you need:
+Exit1.dev’s free website monitor already brings second-region confirmation, SSL tracking, and Discord alerts. Upgrade only if you need:
 
 - Voice/SMS paging for hardcore on-call rotations.
 - Compliance paperwork that Discord can’t satisfy.

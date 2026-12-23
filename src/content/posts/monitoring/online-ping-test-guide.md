@@ -109,7 +109,7 @@ The [free ping test tool](/tools/ping-test) runs pings from Exit1.dev's infrastr
 
 - Results aren't affected by your local WiFi or ISP issues
 - You can test server reachability even when your connection is unstable
-- Results represent what your users actually experience from different locations
+- You see the latency from a data center, which may differ from what your users get
 
 ### Testing methodology
 
@@ -153,7 +153,7 @@ The problem is likely on the route to that specific server, not your connection.
 A single ping test gives you a snapshot. Continuous monitoring gives you trends, baselines, and instant alerts when something changes.
 
 Exit1.dev offers free ICMP ping monitoring:
-- Automated pings from multiple global regions
+- Automated pings from Frankfurt, or from Boston on Nano and Pro
 - Latency and packet loss tracking over time
 - Instant alerts when a host becomes unreachable
 - Combined with HTTP, API, and SSL monitoring in one dashboard

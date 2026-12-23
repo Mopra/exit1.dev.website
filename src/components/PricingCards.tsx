@@ -54,7 +54,7 @@ const tierHighlights: Record<TierKey, Highlight[]> = {
     { label: "5 custom-branded status pages" },
     { label: "Domain intelligence & expiry alerts" },
     { label: "Maintenance mode" },
-    { label: "Region choice (US / EU / Asia)" },
+    { label: "Region choice (US or EU)" },
     { label: "1-year data retention" },
   ],
   pro: [
@@ -69,7 +69,7 @@ const tierHighlights: Record<TierKey, Highlight[]> = {
     { label: "CSV export" },
     { label: "Log comments" },
     { label: "Extra email recipients (per-check & per-folder)" },
-    { label: "Region choice (US / EU / Asia)" },
+    { label: "Region choice (US or EU)" },
     { label: "3-year data retention" },
     { label: "Up to 10 team members, editor or viewer" },
     { label: "Custom status page domain" },

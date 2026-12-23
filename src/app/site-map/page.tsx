@@ -106,7 +106,7 @@ function getPageName(url: string): string {
   if (url === '/') return 'Home';
   if (url === '/live-checks') return 'Live Checks';
   if (url === '/ssl-monitoring') return 'SSL Certificate Monitoring';
-  if (url === '/global-monitoring') return 'Global Monitoring';
+  if (url === '/global-monitoring') return 'US & EU Monitoring';
   if (url === '/alerting') return 'Alerting & Notifications';
   if (url === '/analytics') return 'Analytics & Reports';
   if (url === '/logs') return 'Logs';
@@ -164,7 +164,7 @@ const Sitemap = async () => {
           children: {
             liveChecks: { name: "Live Checks", url: "/live-checks" },
             ssl: { name: "SSL Certificate Monitoring", url: "/ssl-monitoring" },
-            global: { name: "Global Monitoring", url: "/global-monitoring" },
+            global: { name: "US & EU Monitoring", url: "/global-monitoring" },
             alerting: { name: "Alerting & Notifications", url: "/alerting" },
             analytics: { name: "Analytics & Reports", url: "/analytics" },
             logs: { name: "Logs", url: "/logs" },

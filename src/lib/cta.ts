@@ -44,8 +44,9 @@ export function buildSignupUrl(opts: SignupUrlOptions = {}): string {
 }
 
 // The app's billing page reads `tab`, `plan` and `period` to preselect a plan
-// card, scroll to it and set the monthly/annual toggle. Signed-out visitors are
-// sent to login and returned to this full URL (query included) afterwards.
+// card, scroll to it and set the monthly/annual toggle. Signed-out visitors with
+// a `plan` and a `ref` are sent to sign-up (authRedirect in the app) and
+// returned to this full URL, query included, afterwards.
 const BILLING_URL = "https://app.exit1.dev/billing";
 
 export type PaidPlanKey = "indie" | "nano" | "pro";
@@ -60,6 +61,8 @@ interface BillingUrlOptions {
   campaign?: string;
   /** Placement, e.g. "pricing" or "why_upgrade". */
   medium?: string;
+  /** The URL/host the visitor just checked. Same prefill as buildSignupUrl. */
+  target?: string;
 }
 
 export function buildBillingUrl(opts: BillingUrlOptions = {}): string {
@@ -72,6 +75,9 @@ export function buildBillingUrl(opts: BillingUrlOptions = {}): string {
   // Same non-utm placement tags as buildSignupUrl.
   params.set("ref", medium);
   params.set("ref_c", campaign);
+  // App.tsx in the app reads `website` on any route, /billing included.
+  const target = opts.target?.trim();
+  if (target) params.set("website", target);
 
   return `${BILLING_URL}?${params.toString()}`;
 }

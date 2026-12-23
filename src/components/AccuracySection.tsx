@@ -23,7 +23,7 @@ export default function AccuracySection() {
             Fewer false alarms. Faster signal. No noisy dashboards screaming about phantom downtime.
           </p>
           <p className="text-base sm:text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed mt-4">
-            We triangulate every incident across regions, confirm failures before we shout, and give you logs and analytics that make a postmortem take minutes instead of afternoons. The <a href="/analytics" className="underline decoration-dotted underline-offset-4 hover:text-primary transition-colors">Analytics</a> and <a href="/logs" className="underline decoration-dotted underline-offset-4 hover:text-primary transition-colors">Logs</a> pages show exactly what happened.
+            We test every failure again from a second region before we shout, and give you logs and analytics that make a postmortem take minutes instead of afternoons. The <a href="/analytics" className="underline decoration-dotted underline-offset-4 hover:text-primary transition-colors">Analytics</a> and <a href="/logs" className="underline decoration-dotted underline-offset-4 hover:text-primary transition-colors">Logs</a> pages show exactly what happened.
           </p>
         </div>
 

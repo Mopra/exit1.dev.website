@@ -55,7 +55,7 @@ Use Slack permissions. Stop random chatter from burying the messages that matter
 ```
 :rotating_light: *Production API DOWN*
 Service: api.exit1.dev
-Regions: US-East, EU-West, APAC
+Regions: Frankfurt, Boston
 Error rate: 65% (threshold 5%)
 Detected: 2025-01-14 09:43 UTC
 Runbook: https://runbooks.exit1.dev/api-outage
@@ -78,7 +78,7 @@ Tweak the copy so it screams severity. Add owner tags or runbook links. If someo
 
 ## When You Actually Need Paid Tools
 
-Exit1.dev’s free plan handles up to 50 monitors with 5-minute checks, global probes, Slack webhooks, and status pages. The Nano plan ($9/month) unlocks 250 monitors with 30-second checks. Pay more only if you need:
+Exit1.dev’s free plan handles up to 50 monitors with 5-minute checks, second-region confirmation, Slack webhooks, and status pages. The Nano plan ($9/month) unlocks 250 monitors with 30-second checks. Pay more only if you need:
 
 - Complex on-call rotations with SMS/phone escalation.
 - Compliance evidence beyond Slack’s retention limits.

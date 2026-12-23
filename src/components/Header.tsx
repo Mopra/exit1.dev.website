@@ -100,7 +100,7 @@ const featuresMenu = {
       items: [
         { name: "Uptime Monitoring", href: "/free-uptime-monitor", description: "HTTP, HTTPS, and endpoint checks" },
         { name: "Live Checks", href: "/live-checks", description: "Streamed probes with sub-second charts" },
-        { name: "Global Monitoring", href: "/global-monitoring", description: "Worldwide coverage and geo performance" },
+        { name: "US & EU Monitoring", href: "/global-monitoring", description: "Checks from Frankfurt and Boston" },
         { name: "Domain Intelligence", href: "/domain-intelligence", description: "Automatic domain expiration alerts" },
         { name: "Smart Alerting", href: "/alerting", description: "Webhooks and real-time notifications" },
       ]

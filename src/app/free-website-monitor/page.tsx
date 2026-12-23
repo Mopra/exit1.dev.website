@@ -66,8 +66,8 @@ const FreeWebsiteMonitorPage = () => {
       icon: <Bell className="w-6 h-6 text-foreground" />,
     },
     {
-      title: 'Global probes & rollups',
-      description: 'Probe your pages from multiple continents and aggregate the data in analytics and logs for proper postmortems. Pin a check to the US, EU, or Asia from Nano upward.',
+      title: 'Confirmed from a second region',
+      description: 'Checks run from Frankfurt. When one fails, Boston tests the same page before you are alerted, and the log shows what each region saw. Nano and Pro can run a check from Boston instead.',
       icon: <Globe className="w-6 h-6 text-foreground" />,
     },
   ];
@@ -75,7 +75,7 @@ const FreeWebsiteMonitorPage = () => {
   const comparisonTable = [
     {
       feature: 'Ecommerce monitoring coverage',
-      exit1: '5 free, up to 1,000 on Pro',
+      exit1: '50 free, up to 1,000 on Pro',
       competitors: 'Single homepage unless you upgrade',
     },
     {
@@ -94,9 +94,9 @@ const FreeWebsiteMonitorPage = () => {
       competitors: 'Locked behind paid plans',
     },
     {
-      feature: 'Global regions',
-      exit1: 'All free tier',
-      competitors: 'Regional add-ons',
+      feature: 'Failures confirmed from a second region',
+      exit1: 'Every plan',
+      competitors: 'Varies by plan',
     },
     {
       feature: 'Webhook + email alerts',
@@ -161,8 +161,8 @@ const FreeWebsiteMonitorPage = () => {
       icon: <FileText className="w-6 h-6 text-foreground" />,
     },
     {
-      title: 'Global Monitoring',
-      description: 'See how fast your site responds from every region we cover and tune for international buyers.',
+      title: 'US & EU Monitoring',
+      description: 'Where checks run from, and how a second region confirms a failure before you are alerted.',
       href: '/global-monitoring',
       icon: <Layers className="w-6 h-6 text-foreground" />,
     },

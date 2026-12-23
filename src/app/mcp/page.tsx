@@ -166,8 +166,8 @@ const MCPPage = () => {
       icon: <Activity className="w-6 h-6 text-foreground" />,
     },
     {
-      title: "Global Monitoring",
-      description: "Monitor from multiple regions. MCP surfaces data from all regions in a single conversation.",
+      title: "US & EU Monitoring",
+      description: "Checks run from Frankfurt or Boston, and the other region confirms a failure before you are alerted.",
       href: "/global-monitoring",
       icon: <Search className="w-6 h-6 text-foreground" />,
     },

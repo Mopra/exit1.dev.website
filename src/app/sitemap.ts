@@ -46,9 +46,12 @@ type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'y
  *
  * 2026-12-05: free tools. New titles, descriptions, FAQ entries and related
  * links on every tool page, plus the new /tools/mx-lookup.
+ *
+ * 2026-12-23: check regions. Removed the Asia and "all locations" claims:
+ * checks run from Frankfurt or Boston and the other one confirms a failure.
  */
 const CONTENT_REVISIONS: Record<string, string> = {
-  '/': '2026-08-28',
+  '/': '2026-12-23',
   '/agencies': '2026-11-29',
   '/alerting': '2026-08-28',
   '/analytics': '2026-08-28',
@@ -56,11 +59,11 @@ const CONTENT_REVISIONS: Record<string, string> = {
   '/badges': '2026-08-28',
   '/compare': '2026-11-14',
   '/domain-intelligence': '2026-08-28',
-  '/features': '2026-08-28',
-  '/free-uptime-monitor': '2026-08-28',
-  '/free-website-monitor': '2026-08-28',
-  '/getting-started': '2026-08-28',
-  '/global-monitoring': '2026-08-28',
+  '/features': '2026-12-23',
+  '/free-uptime-monitor': '2026-12-23',
+  '/free-website-monitor': '2026-12-23',
+  '/getting-started': '2026-12-23',
+  '/global-monitoring': '2026-12-23',
   '/icmp-monitoring': '2026-08-28',
   '/live-checks': '2026-08-28',
   '/mcp': '2026-11-14',
@@ -73,13 +76,13 @@ const CONTENT_REVISIONS: Record<string, string> = {
   '/tools': '2026-12-05',
   '/tools/api-status-checker': '2026-12-05',
   '/tools/dns-checker': '2026-12-05',
-  '/tools/domain-expiration-checker': '2026-12-05',
+  '/tools/domain-expiration-checker': '2026-12-23',
   '/tools/mx-lookup': '2026-12-05',
   '/tools/nameserver-lookup': '2026-12-05',
   '/tools/ping-test': '2026-12-05',
   '/tools/redirect-checker': '2026-12-05',
   '/tools/ssl-checker': '2026-12-05',
-  '/tools/uptime-checker': '2026-12-05',
+  '/tools/uptime-checker': '2026-12-23',
   '/websocket-monitoring': '2026-08-28',
 };
 

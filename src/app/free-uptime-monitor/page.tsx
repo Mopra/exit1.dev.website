@@ -46,7 +46,7 @@ const FreeUptimeMonitorPage = () => {
     },
     {
       title: 'Fast check intervals',
-      description: '5-minute checks free, 1-minute on Indie, 30-second on Nano, 15-second on Pro. Real polling across regions, not artificial limits.',
+      description: '5-minute checks free, 1-minute on Indie, 30-second on Nano, 15-second on Pro. A second region confirms a failure before you are alerted.',
       icon: <Clock className="w-6 h-6 text-foreground" />,
     },
     {

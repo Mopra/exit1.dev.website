@@ -65,6 +65,8 @@ Latency spikes in Sydney won't show up if you only probe from Virginia. Run each
 - One failover region where your disaster recovery sits.
 - One wildcard region for cold-start detection.
 
+Exit1.dev runs each monitor from one region, Frankfurt by default or Boston on Nano and Pro, and confirms a failure from the other. Use it for the outside view, and your cloud provider's own metrics for the regions in between.
+
 Map dependencies explicitly. If your API depends on external payment processors or SaaS vendors, monitor their status endpoints too — when Stripe fumbles, you want to know within seconds that it isn't your code.
 
 ## Wire logs and traces to your monitors

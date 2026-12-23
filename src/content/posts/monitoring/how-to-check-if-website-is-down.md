@@ -138,7 +138,7 @@ Checking whether a site is down after users complain is reactive. Setting up mon
 
 Exit1.dev monitors your endpoints continuously:
 
-- HTTP, HTTPS, API, and ICMP checks from multiple global regions
+- HTTP, HTTPS, API, and ICMP checks, with failures confirmed from a second region
 - Response time tracking with historical data
 - Security header auditing
 - SSL certificate monitoring

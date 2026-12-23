@@ -161,7 +161,7 @@ const ICMPMonitoring = () => {
 
   const technicalDetails = {
     architecture: "ICMP monitoring runs on the same infrastructure as all exit1.dev checks. Each ping sends a single ICMP Echo Request packet with an adaptive timeout based on historical response times. Results are enriched with IP geolocation, ASN, and ISP data. All check history is stored in BigQuery for long-term analytics.",
-    performance: "Ping checks execute in milliseconds with minimal overhead. Strict hostname validation prevents command injection. Process-level timeouts ensure hung checks are terminated cleanly. The system handles thousands of concurrent ICMP checks across all monitoring regions.",
+    performance: "Ping checks execute in milliseconds with minimal overhead. Strict hostname validation prevents command injection. Process-level timeouts ensure hung checks are terminated cleanly. The system handles thousands of concurrent ICMP checks across both monitoring regions.",
     api: "ICMP checks are fully supported through the exit1.dev REST API. Create, update, delete, and query ping monitors programmatically. Access check history, response times, and TTL data via API endpoints. HMAC authentication, with rate limits of 5 requests/minute and 500/day per key."
   };
 
@@ -173,8 +173,8 @@ const ICMPMonitoring = () => {
       icon: <Clock className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Global Monitoring",
-      description: "Monitor your infrastructure from multiple global locations for comprehensive coverage.",
+      title: "US & EU Monitoring",
+      description: "Checks run from Frankfurt or Boston, and the other region confirms a failure before you are alerted.",
       href: "/global-monitoring",
       icon: <Globe className="w-6 h-6 text-foreground" />
     },

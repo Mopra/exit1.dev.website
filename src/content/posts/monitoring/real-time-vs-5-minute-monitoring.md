@@ -40,14 +40,13 @@ Cascade: Fail unnoticed, load shifts, secondary fails, full outage.
 
 False positives: Not from frequency, from bad config.
 
-Common myth: Long intervals reduce false. Reality: Multi-location, retries do.
+Common myth: Long intervals reduce false. Reality: A second location and retries do.
 
 exit1.dev:
-1. Fail Location A
-2. Retry B
-3. Wait 30s
-4. Confirm C
-5. Alert
+1. A check fails in its home region (Frankfurt or Boston)
+2. The other region tests the same address
+3. If that test succeeds, the failure is ignored
+4. If the failure repeats, you get the alert
 
 Network: 5-min low load, 1-min more data for trends.
 
@@ -91,9 +90,9 @@ Infra: Redundant locations, retries, rate limits, monitor the monitor.
 
 ## exit1.dev
 
-1-min free all. Why? Modern infra cheap. Every site deserves fast detect. 5-min compromise no more.
+5-min free, 1-min on Indie ($4/month), 30s on Nano, 15s on Pro.
 
-False reduction: Multi-location, retries, context, patterns.
+False reduction: Second-region confirmation, retries, context, patterns.
 
 Data: Optimize speed, capacity, patterns, intermittents.
 

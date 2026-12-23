@@ -190,8 +190,8 @@ const Alerting = () => {
       icon: <ShieldIcon className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Global Monitoring",
-      description: "Monitor your infrastructure from multiple global locations for comprehensive coverage.",
+      title: "US & EU Monitoring",
+      description: "Checks run from Frankfurt or Boston, and the other region confirms a failure before you are alerted.",
       href: "/global-monitoring",
       icon: <Globe className="w-6 h-6 text-foreground" />
     },

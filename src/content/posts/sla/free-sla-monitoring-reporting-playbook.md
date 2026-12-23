@@ -100,7 +100,7 @@ Reporting isn't finished when you send the report. Follow up:
 You're already pulling the data — add the details that signal you watch everything:
 
 - Include SSL expiry dates so clients know you're tracking the boring stuff.
-- Show regional breakdowns if they have global traffic.
+- Say which region the checks run from (Frankfurt or Boston), so clients know what was measured.
 - Highlight response-time improvements after each release.
 
 ## Bonus: Turn Reporting Into A Marketing Weapon

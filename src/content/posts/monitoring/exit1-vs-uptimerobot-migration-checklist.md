@@ -73,5 +73,5 @@ Keep the last month of UptimeRobot data, then rely on exit1.dev analytics. Expor
 
 ### Where does Exit1.dev monitor from?
 
-Checks run from Europe. No add-on pricing — monitoring is included on every plan.
+Checks run from Frankfurt, or from Boston on Nano and Pro. There is no add-on pricing: monitoring is included on every plan.
 

@@ -18,8 +18,8 @@ const CAPABILITIES: Capability[] = [
   {
     n: '02',
     title: 'Watched from both sides of the Atlantic.',
-    body: 'Probes can run from both the US and EU, so a regional outage looks like a regional outage, not a false alarm from a single vantage point.',
-    meta: ['US', 'EU', 'Multi-region'],
+    body: 'Checks run from Frankfurt, or from Boston on Nano and Pro. When one fails, the other region tests it too, so a network blip in one place is not a false alarm.',
+    meta: ['Frankfurt', 'Boston'],
   },
   {
     n: '03',

@@ -23,7 +23,7 @@ If your monitors are sloppy, your incident response will be sloppy. Before any o
 - **HTTP checks** on every public endpoint, plus login and checkout flows specifically — not just the homepage.
 - **Cron and background job monitors** for data pipelines (see the [cronjob monitoring playbook](/blog/cronjob-monitoring-playbook-free-scheduled-task-observability)).
 - **SSL monitors**, so you never take yourself down with an expired certificate.
-- **Regional redundancy**, so you can tell a local failure from a global one.
+- **A second region**, so you can tell a network blip from a real outage.
 
 Cross-check coverage against the [free uptime monitor checklist](/blog/free-uptime-monitor-checklist) before you consider this step done.
 
@@ -56,7 +56,7 @@ Add nuance later. Right now you're aiming for a fast response, not legalese.
 The first fifteen minutes decide whether you drown in chaos or regain control. Bake this flow into the runbook:
 
 1. **Minute 0–1** — alert hits Slack and email. Incident commander acknowledges, out loud, in the channel.
-2. **Minute 2–4** — Ops lead validates scope using the regional breakdown. Local or global? One endpoint or all of them?
+2. **Minute 2 to 4:** Ops lead validates scope. Did the second region see it too? One endpoint or all of them?
 3. **Minute 5–7** — Comms lead posts the initial customer update from a pre-written template. Do not wait for root cause to communicate impact.
 4. **Minute 8–15** — execute mitigation, log every step in the incident channel, update the status page.
 
@@ -96,7 +96,7 @@ Async matters too. Not everyone can join a call immediately, so the channel log 
 If you don't capture evidence while it's happening, your postmortem becomes fiction. During the incident, grab:
 
 - **Alert history exports** — timestamped detection and recovery.
-- **Log downloads** — status codes and regional impact.
+- **Log downloads:** status codes, and which region saw the failure.
 - **Latency and uptime charts** — the exec summary writes itself.
 
 Store them in the incident ticket immediately, not tomorrow. Detailed logs roll off retention windows, so export before they do. If you need a longer audit trail, push the data into a warehouse using the [logs-to-warehouse guide](/blog/exit1-logs-to-warehouse-csv-excel).

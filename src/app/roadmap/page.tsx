@@ -23,7 +23,7 @@ export default function RoadmapPage() {
                 <li>• Free website monitoring (50 monitors, up to 1,000 on Pro)</li>
                 <li>• Real-time alerts via email, Slack, and Discord</li>
                 <li>• SSL certificate monitoring</li>
-                <li>• Global monitoring locations</li>
+                <li>• Checks from Frankfurt and Boston</li>
                 <li>• Team members with editor and viewer roles (Pro)</li>
                 <li>• Custom domains for status pages (Pro)</li>
                 <li>• SLA reports with a monthly client email (Pro)</li>

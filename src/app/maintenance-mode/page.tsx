@@ -188,8 +188,8 @@ const MaintenanceModePage = () => {
       icon: <FileText className="w-6 h-6 text-foreground" />,
     },
     {
-      title: "Global Monitoring",
-      description: "Monitor your services from Europe. Maintenance mode applies consistently across all your checks.",
+      title: "US & EU Monitoring",
+      description: "Checks run from Frankfurt or Boston. Maintenance mode applies consistently across all your checks.",
       href: "/global-monitoring",
       icon: <Globe className="w-6 h-6 text-foreground" />,
     },

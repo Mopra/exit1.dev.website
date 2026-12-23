@@ -12,7 +12,7 @@
         { "name": "Website Monitoring", "href": "/free-website-monitor" },
         { "name": "Live Checks", "href": "/live-checks" },
         { "name": "SSL Monitoring", "href": "/ssl-monitoring" },
-        { "name": "Global Monitoring", "href": "/global-monitoring" },
+        { "name": "US & EU Monitoring", "href": "/global-monitoring" },
         { "name": "ICMP Monitoring", "href": "/icmp-monitoring" },
         { "name": "WebSocket Monitoring", "href": "/websocket-monitoring" }
       ]

@@ -669,7 +669,7 @@ export default function DnsCheckerTool() {
                 target={domain}
                 tone="positive"
                 headline={`${domain}'s DNS looks healthy`}
-                subline="Catch the next change before your users do. exit1 monitors uptime, SSL and domain expiry 24/7, free."
+                subline="Catch the next change before your users do. exit1 monitors uptime and SSL 24/7, free."
               />
             );
           })()}

@@ -23,7 +23,7 @@ These are table stakes. You wouldn't ship code without tests. Don't adopt a free
 
 ### 1. Check Frequency And Locations
 - **Sub-minute checks**: Anything slower than 60 seconds misses the ugly blips that enrage customers.
-- **Global probes**: US, EU, APAC. No geodiversity, no deal.
+- **More than one region**: at least two, on different networks. Ask which cities they are in. (Exit1.dev has Frankfurt and Boston.)
 - **Failover logic**: Confirmation from a second region before it wakes you up at 3 a.m.
 
 ### 2. Enough Monitors (Or A Path To Grow)

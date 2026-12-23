@@ -61,7 +61,7 @@ Getting started takes less than a minute:
 4. Set your check frequency (5 minutes on Free, 1 minute on Indie, 30 seconds on Nano)
 5. Configure alert channels (email, webhooks, or SMS)
 
-Exit1.dev will begin monitoring your WebSocket endpoint from multiple global regions, recording connection latency and alerting you when failures occur.
+Exit1.dev will begin monitoring your WebSocket endpoint from Frankfurt (or Boston, on Nano and Pro), recording connection latency and alerting you when failures occur.
 
 ## What Metrics You Get
 

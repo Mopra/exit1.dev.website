@@ -5,11 +5,11 @@ import { PageContainer, PageSection, PageShell, SectionContent } from "@/compone
 
 export const metadata: Metadata = {
   title: "Features - Uptime Monitoring Platform",
-  description: "Explore all exit1.dev features: uptime monitoring, real-time alerts, global coverage, SSL tracking, domain intelligence, status pages, analytics, API & webhooks, and MCP integration.",
+  description: "Explore all exit1.dev features: uptime monitoring, real-time alerts, checks from the US and EU, SSL tracking, domain intelligence, status pages, analytics, API & webhooks, and MCP integration.",
   keywords: "uptime monitoring features, website monitoring features, SSL monitoring, domain monitoring, status pages, monitoring API, monitoring alerts",
   openGraph: {
     title: "Features - Uptime Monitoring Platform | exit1.dev",
-    description: "Explore all exit1.dev features: uptime monitoring, real-time alerts, global coverage, SSL tracking, domain intelligence, status pages, analytics, API & webhooks, and MCP integration.",
+    description: "Explore all exit1.dev features: uptime monitoring, real-time alerts, checks from the US and EU, SSL tracking, domain intelligence, status pages, analytics, API & webhooks, and MCP integration.",
     type: "website",
     url: "https://exit1.dev/features",
   },
@@ -35,9 +35,9 @@ const sections = [
         icon: <Radio className="w-6 h-6 text-foreground" />,
       },
       {
-        name: "Global Monitoring",
+        name: "US & EU Monitoring",
         href: "/global-monitoring",
-        description: "Worldwide coverage from US, EU, and Asia regions with geo-performance insights.",
+        description: "Checks run from Frankfurt, or from Boston on Nano and Pro. The other region confirms a failure before you are alerted.",
         icon: <Globe className="w-6 h-6 text-foreground" />,
       },
       {

@@ -18,9 +18,9 @@ Cold starts are latency spikes, not hard downtime, until they trigger client tim
 
 Track both the public endpoint and a private health check. The public route sees user reality; the private route (with a shared secret) tells you whether the platform is alive without cache noise. Log the response time and status for both so you can spot the drift before customers do.
 
-## Probe every region you serve
+## Know which regions you cannot see
 
-Run the **Free Website Monitor** from every region Exit1.dev provides. If Asia users are throttled while Europe is fine, a single probe won’t save you. Keep intervals at one minute; five-minute intervals let short outages slip through and ruin your “four nines” spreadsheet. Tie the probes to the [real-time vs 5-minute monitoring](/blog/real-time-vs-5-minute-monitoring) guidance if you need to calm noisy teams without blinding yourself.
+Exit1.dev runs each check from one region: Frankfurt by default, or Boston on Nano ($9/month) and Pro. If users in Asia are throttled while Europe is fine, that check will not show it, so pair it with your platform’s own metrics per region. Run critical checks every minute (Indie, $4/month); five-minute intervals let short outages slip through and ruin your “four nines” spreadsheet. Tie the probes to the [real-time vs 5-minute monitoring](/blog/real-time-vs-5-minute-monitoring) guidance if you need to calm noisy teams without blinding yourself.
 
 ## Alert like you mean it
 
@@ -40,4 +40,4 @@ Add a warm-up synthetic that hits the edge function every few minutes and record
 
 Pipe monitor results to your warehouse with the [Exit1.dev CSV export](/blog/exit1-logs-to-warehouse-csv-excel) so you can prove what happened during an incident. Add a public status page so customers see the same truth you do. If you’re making SLA promises, back them with the [free SLA monitoring tools](/blog/free-sla-monitoring-tools) so reports match reality.
 
-Serverless is brilliant, but it’s not self-healing magic. A blunt, free uptime monitor with regional probes, real alerting, and cold-start awareness keeps edge functions honest—and keeps you from apologizing in your next incident review.
+Serverless is brilliant, but it’s not self-healing magic. A blunt, free uptime monitor with real alerting and cold-start awareness keeps edge functions honest, and keeps you from apologizing in your next incident review.

@@ -160,8 +160,8 @@ export default async function CannesEventStatusPage() {
             <div className="mt-16 max-w-3xl">
               <h2 className="mb-3 text-xl font-semibold">How this board works</h2>
               <p className="text-sm leading-relaxed text-foreground/70">
-                Each event above is probed continuously by exit1.dev from multiple
-                regions. The status and uptime you see are independent,
+                Each event above is probed around the clock by exit1.dev, and a
+                failure is tested again from a second region. The status and uptime you see are independent,
                 third-party measurements, not self-reported. Pick any event to see
                 its live status, uptime percentage, average response time and a
                 90-day outage history.

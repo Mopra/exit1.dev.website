@@ -279,7 +279,7 @@ export default function GettingStartedPage() {
             },
             {
               title: "Free to start",
-              body: "Watch up to 50 checks free. Upgrade later for faster intervals, more checks, SMS alerts, and multi-region monitoring.",
+              body: "Watch up to 50 checks free. Upgrade later for faster intervals, more checks, SMS alerts, and a choice of check region.",
             },
           ].map((item, i) => (
             <Reveal key={item.title} delay={i * 0.05}>
@@ -434,9 +434,9 @@ export default function GettingStartedPage() {
               value: "EU · Frankfurt",
               body: (
                 <>
-                  Checks run from <Strong>Europe (Frankfurt)</Strong> by default. Paid
-                  plans add <Strong>America (Boston)</Strong> to monitor closer to your
-                  users or compare regions.
+                  Checks run from <Strong>Europe (Frankfurt)</Strong> by default. On Nano
+                  and Pro you can choose <Strong>America (Boston)</Strong> instead, to
+                  monitor closer to your users.
                 </>
               ),
             },

@@ -93,7 +93,7 @@ export default async function StatusHubPage() {
                     Pick any site or API above to see whether it&apos;s down right now, its
                     uptime percentage, average response time and a 90-day outage history. Every
                     figure is an independent, third-party measurement: exit1.dev probes each
-                    target continuously from multiple regions, so the numbers aren&apos;t
+                    target around the clock and tests a failure again from a second region, so the numbers aren&apos;t
                     self-reported by the services themselves. A status change shows here within
                     minutes. Uptime percentages are updated several times a day.
                   </p>

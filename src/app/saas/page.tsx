@@ -190,7 +190,7 @@ export default function SaasPage() {
         },
         {
           question: "How do you avoid false alarms?",
-          answer: "Checks run from the US and the EU. When a check fails in one region, the other region probes the same hostname, and a failure the second region does not see is ignored. This is on for every check by default.",
+          answer: "Each check runs from the EU or the US. When a check fails in one region, the other region probes the same hostname, and a failure the second region does not see is ignored. This is on for every check by default.",
         },
         {
           question: "Do you monitor the SSL certificate on customer custom domains?",

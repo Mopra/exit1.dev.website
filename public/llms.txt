@@ -56,7 +56,7 @@ History and names:
 - [Uptime Monitoring](https://exit1.dev/free-uptime-monitor): HTTP/HTTPS uptime checks with support for all HTTP methods, custom headers, authentication, and JSON path validation
 - [Live Checks](https://exit1.dev/live-checks): Streamed probes over WebSocket with sub-second response charts, instead of waiting for the next polling interval
 - [SSL Monitoring](https://exit1.dev/ssl-monitoring): SSL/TLS certificate expiration tracking with configurable alerts before expiry
-- [Global Monitoring](https://exit1.dev/global-monitoring): Checks from US, EU, and Asia regions with per-region performance breakdowns
+- [US and EU Monitoring](https://exit1.dev/global-monitoring): Each check runs from Frankfurt (EU) by default, or from Boston (US) on Nano and Pro. When a check fails, the other region tests the same address before an alert goes out. There are two regions and no Asian one
 - [ICMP Monitoring](https://exit1.dev/icmp-monitoring): Ping-based host availability, latency, jitter, and packet loss
 - [WebSocket Monitoring](https://exit1.dev/websocket-monitoring): WS/WSS handshake and connection checks for real-time services
 - [Smart Alerting](https://exit1.dev/alerting): Email, SMS, and webhook alerts with flap detection to suppress noise and prevent alert fatigue
@@ -111,7 +111,7 @@ exit1.dev integrates with Slack, Discord, PagerDuty, Opsgenie, Microsoft Teams, 
 - [About](https://exit1.dev/about): Built by Morten Pradsgaard (Founder & CTO) as a response to bait-and-switch pricing in the monitoring industry
 - [Contact](https://exit1.dev/contact): Contact form for support and inquiries
 - [Privacy Policy](https://exit1.dev/privacy): Privacy-first approach. Data is not sold and users can export everything
-- [Data Privacy](https://exit1.dev/data-privacy): Details on data handling, EU hosting, and GDPR compliance
+- [Data Privacy](https://exit1.dev/data-privacy): Details on data handling, user control and GDPR
 
 ## Optional
 

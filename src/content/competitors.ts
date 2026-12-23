@@ -597,7 +597,7 @@ export const competitors: Competitor[] = [
       "The monitor runs outside your infrastructure, so it still alerts when your server or your whole provider is down.",
       "A documented REST API on every plan.",
       "A hosted MCP server on every plan: your agent creates the checks and alerts, then fires a test alert.",
-      "15-second checks and a choice of check region on Pro.",
+      "15-second checks on Pro, and a choice of US or EU check region from Nano.",
     ],
     competitorWins: [
       "Free with no monitor limit. You only pay for the server.",
@@ -1135,7 +1135,7 @@ export const competitors: Competitor[] = [
       rows: [
         { feature: "Uptime monitors", exit1: "50", competitor: "15" },
         { feature: "Check interval", exit1: "5 min", competitor: "1 min" },
-        { feature: "Check locations", exit1: "Region choice from Nano", competitor: "4 of 12" },
+        { feature: "Check locations", exit1: "1, plus a second to confirm failures", competitor: "4 of 12" },
         { feature: "SSL certificate monitoring", exit1: true, competitor: true },
         { feature: "Server monitoring agent", exit1: false, competitor: "15 servers" },
         { feature: "Blacklist monitoring", exit1: false, competitor: "32 monitors" },
@@ -1151,7 +1151,7 @@ export const competitors: Competitor[] = [
       rows: [
         { feature: "Uptime monitors", exit1: "250", competitor: "30" },
         { feature: "Minimum check interval", exit1: "30 sec", competitor: "1 min" },
-        { feature: "Check locations", exit1: "Choose US, EU or Asia", competitor: "6 of 12" },
+        { feature: "Check locations", exit1: "US or EU, the other confirms failures", competitor: "6 of 12" },
         { feature: "SMS alerts", exit1: "Pro only (50 / month)", competitor: "25 credits / month" },
         { feature: "Server monitoring agent", exit1: false, competitor: "30 servers" },
         { feature: "Largest plan", exit1: "Pro: 1,000 monitors, $24/mo", competitor: "Enterprise: 200 monitors, $49.95/mo" },
@@ -1216,7 +1216,7 @@ export const competitors: Competitor[] = [
       rows: [
         { feature: "Monitors", exit1: "50", competitor: "10" },
         { feature: "Check interval", exit1: "5 min", competitor: "5 min" },
-        { feature: "Check regions", exit1: "Region choice from Nano", competitor: "3" },
+        { feature: "Check regions", exit1: "1, plus a second to confirm failures", competitor: "3" },
         { feature: "SSL, port and ICMP checks", exit1: true, competitor: true },
         { feature: "Status pages", exit1: "1", competitor: "3" },
         { feature: "Custom status page domain", exit1: "Pro only", competitor: true },

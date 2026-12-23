@@ -153,7 +153,7 @@ For servers you control:
 A single [ping test](/tools/ping-test) tells you current conditions. Continuous monitoring reveals patterns.
 
 With exit1.dev's free ICMP monitoring:
-- Track latency and jitter from multiple global locations
+- Track latency over time from Frankfurt, or from Boston on Nano and Pro
 - Identify time-of-day patterns (business hours vs. off-peak)
 - Receive alerts when jitter exceeds thresholds
 - Compare jitter across different servers and routes

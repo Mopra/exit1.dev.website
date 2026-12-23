@@ -10,7 +10,7 @@ import {
   SectionContent,
 } from "@/components/PageLayout";
 import { ToolPageHero } from "@/components/ToolPageHero";
-import { buildSignupUrl } from "@/lib/cta";
+import { buildBillingUrl, buildSignupUrl } from "@/lib/cta";
 import {
   Accordion,
   AccordionContent,
@@ -48,8 +48,8 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-12-05";
-const LAST_UPDATED_DISPLAY = "December 5, 2026";
+const LAST_UPDATED_ISO = "2026-12-23";
+const LAST_UPDATED_DISPLAY = "December 23, 2026";
 
 const howToSteps = [
   {
@@ -543,11 +543,28 @@ export default function DomainExpirationCheckerPage() {
                   className="rounded-full px-8 text-base font-semibold"
                 >
                   <a
+                    href={buildBillingUrl({
+                      plan: "nano",
+                      period: "monthly",
+                      campaign: "domain_expiry_alert",
+                      medium: "tool_footer",
+                    })}
+                  >
+                    Try Nano free for 7 days
+                  </a>
+                </Button>
+                <p className="text-sm text-muted-foreground max-w-xl mx-auto mt-4">
+                  Nano is a paid plan: $9 a month after the 7 free days. You add
+                  a card at checkout, and you pay nothing if you cancel before
+                  they are over. Only need uptime and SSL?{" "}
+                  <a
                     href={buildSignupUrl({ campaign: "tool_domain_expiry", medium: "tool_footer" })}
+                    className="underline underline-offset-2 hover:text-foreground transition-colors"
                   >
                     Create a free account
                   </a>
-                </Button>
+                  .
+                </p>
               </div>
             </SectionContent>
           </PageSection>

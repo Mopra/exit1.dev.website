@@ -2,10 +2,10 @@ import React from 'react';
 import { Metadata } from 'next';
 import ProductPage from '@/components/ProductPage';
 import StructuredData from '@/components/StructuredData';
+import { buildSignupUrl } from '@/lib/cta';
 import { 
   Globe, 
   MapPin, 
-  Network, 
   Activity, 
   Shield, 
   Zap,
@@ -16,19 +16,22 @@ import {
   Code
 } from 'lucide-react';
 
+const TITLE = "Uptime Monitoring from Europe and the US";
+const DESCRIPTION = "Checks run from Frankfurt, or from Boston on Nano and Pro. When one fails, the other region tests the same address before you are alerted. On every plan.";
+
 export const metadata: Metadata = {
-  title: "Global Website Monitoring - Multi-Location Uptime Monitoring",
-  description: "Monitor your websites from multiple global locations for comprehensive coverage. Detect regional issues, network problems, and ensure your services work worldwide. Free global monitoring for developers.",
-  keywords: "global monitoring, multi-location monitoring, worldwide monitoring, regional monitoring, network monitoring, global uptime, free global monitoring, worldwide website monitoring",
+  title: TITLE,
+  description: DESCRIPTION,
+  keywords: "multi-location monitoring, uptime monitoring europe, uptime monitoring us, second region confirmation, false positive alerts, website monitoring frankfurt, website monitoring boston",
   openGraph: {
-    title: "Global Website Monitoring - Multi-Location Uptime Monitoring | exit1.dev",
-    description: "Monitor your websites from multiple global locations for comprehensive coverage. Detect regional issues, network problems, and ensure your services work worldwide. Free global monitoring for developers.",
+    title: `${TITLE} | exit1.dev`,
+    description: DESCRIPTION,
     type: "website",
     url: "https://exit1.dev/global-monitoring",
   },
   twitter: {
-    title: "Global Website Monitoring - Multi-Location Uptime Monitoring | exit1.dev",
-    description: "Monitor your websites from multiple global locations for comprehensive coverage. Detect regional issues, network problems, and ensure your services work worldwide. Free global monitoring for developers.",
+    title: `${TITLE} | exit1.dev`,
+    description: DESCRIPTION,
     card: "summary_large_image",
   },
   alternates: {
@@ -36,132 +39,78 @@ export const metadata: Metadata = {
   },
 };
 
+// Facts on this page mirror the app repo: check-region.ts (the two regions and
+// which confirms which), checks.ts (the confirmation gate) and TIER_LIMITS in
+// config.ts (regionChoice: Nano and Pro). Each check has one home region.
 const GlobalMonitoring = () => {
   const features = [
     {
-      title: "Global Coverage",
-      description: "Monitor from multiple locations worldwide to ensure your services work everywhere.",
+      title: "Two Check Regions",
+      description: "Frankfurt in Germany and Boston in the US. Each check has one home region.",
       icon: <Globe className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Regional Detection",
-      description: "Identify issues specific to certain regions or network providers.",
+      title: "Second-Region Confirmation",
+      description: "When a check fails, the other region tests the same address. If it gets through, the failure is ignored.",
+      icon: <Shield className="w-6 h-6 text-foreground" />
+    },
+    {
+      title: "Choose the Region",
+      description: "Checks run from Frankfurt by default. On Nano and Pro you can choose Boston for any check.",
       icon: <MapPin className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Network Monitoring",
-      description: "Detect network-level issues, routing problems, and connectivity issues.",
-      icon: <Network className="w-6 h-6 text-foreground" />
-    },
-    {
-      title: "Performance Insights",
-      description: "Compare response times across different locations and identify bottlenecks.",
-      icon: <Activity className="w-6 h-6 text-foreground" />
-    },
-    {
-      title: "Comprehensive Alerts",
-      description: "Get notified when issues occur in specific regions or globally.",
+      title: "Fewer False Alarms",
+      description: "A network problem near one of our servers does not wake you up when your site is fine.",
       icon: <Zap className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Global Analytics",
-      description: "View performance trends and uptime statistics from all monitoring locations.",
-      icon: <Shield className="w-6 h-6 text-foreground" />
-    }
-  ];
-
-  const comparisonTable = [
-    {
-      feature: "Multiple global locations",
-      exit1: true,
-      competitors: "Limited locations"
+      title: "Both Results in the Log",
+      description: "The log shows which region ran the check and, after a failure, what the other region saw.",
+      icon: <FileText className="w-6 h-6 text-foreground" />
     },
     {
-      feature: "Regional issue detection",
-      exit1: true,
-      competitors: "Global only"
-    },
-    {
-      feature: "Network-level monitoring",
-      exit1: true,
-      competitors: "Basic HTTP checks"
-    },
-    {
-      feature: "Location-specific alerts",
-      exit1: true,
-      competitors: "Global alerts only"
-    },
-    {
-      feature: "Performance comparison",
-      exit1: true,
-      competitors: "Limited metrics"
-    },
-    {
-      feature: "Free global monitoring",
-      exit1: true,
-      competitors: "Paid feature"
-    },
-    {
-      feature: "Real-time global data",
-      exit1: true,
-      competitors: "Delayed updates"
-    },
-    {
-      feature: "API access to global data",
-      exit1: true,
-      competitors: "Paid only"
-    },
-    {
-      feature: "Global probes on every plan",
-      exit1: true,
-      competitors: "Location limits"
-    },
-    {
-      feature: "Global analytics dashboard",
-      exit1: true,
-      competitors: "Basic reporting"
+      title: "Response Time From a Fixed Place",
+      description: "A check always runs from the same region, so a change in response time means something changed.",
+      icon: <Activity className="w-6 h-6 text-foreground" />
     }
   ];
 
   const faq = [
     {
-      question: "How many global locations do you monitor from?",
-      answer: "We monitor from multiple strategic locations worldwide to provide comprehensive coverage. Our global monitoring network includes locations in North America, Europe, Asia, and other key regions to ensure your services work everywhere your users are located."
+      question: "Where do you monitor from?",
+      answer: "From two places: Frankfurt in Germany and Boston in the US. Each check runs from one of them. We have no check location in Asia, South America, Africa or Australia."
     },
     {
-      question: "How do you detect regional issues?",
-      answer: "By monitoring from multiple locations simultaneously, we can identify when issues occur in specific regions while other locations remain unaffected. This helps distinguish between global outages and regional network problems, routing issues, or local infrastructure failures."
+      question: "Is my site checked from both regions all the time?",
+      answer: "No. A check runs from its home region. The other region is only asked when a check fails, to confirm that the problem is real."
     },
     {
-      question: "What types of network issues do you detect?",
-      answer: "We detect routing problems, DNS issues, network congestion, ISP-specific problems, and connectivity issues between different regions. Our monitoring can identify whether issues are with your infrastructure or with the network path to specific locations."
+      question: "What happens when a check fails?",
+      answer: "The other region tests the same address. If that test gets through, the failure is ignored. If it fails too, the failure counts towards an alert. If the other region cannot be reached, we do not let that hide a real outage, and the failure can still count."
     },
     {
-      question: "How do global monitoring alerts work?",
-      answer: "You can configure alerts to trigger when issues occur in specific regions or globally. For example, you might want immediate alerts for global outages but different handling for regional issues. Alerts include location information to help you understand the scope of problems."
+      question: "Can I choose the region?",
+      answer: "Yes, on Nano ($9/mo) and Pro ($24/mo). You set it per check, to Frankfurt or Boston. On Free and Indie, checks run from Frankfurt."
     },
     {
-      question: "Can I compare performance across locations?",
-      answer: "Yes, our global analytics show response times, uptime percentages, and performance trends for each monitoring location. This helps you identify which regions have the best and worst performance, and optimize your infrastructure accordingly."
+      question: "Is second-region confirmation a paid feature?",
+      answer: "No. It is on by default for checks on every plan, including Free. Heartbeat checks are the exception, because there your server calls us and there is nothing to test from outside."
     },
     {
-      question: "Do I need to set up global monitoring separately?",
-      answer: "No, global monitoring is automatically included with every website you monitor. When you add a website, we automatically start monitoring it from all our global locations. No additional configuration required."
+      question: "My service is only open to some countries. What should I do?",
+      answer: "If you allow visitors by IP address, allow both regions. The addresses are in our docs. If your service answers differently in Europe and the US on purpose, you can switch off the confirmation for that check."
     },
     {
-      question: "How accurate is global monitoring compared to single-location monitoring?",
-      answer: "Global monitoring is more accurate because it accounts for real-world network conditions that your users experience. Single-location monitoring might miss regional issues, while global monitoring provides a complete picture of your service availability worldwide."
-    },
-    {
-      question: "Can I export global monitoring data?",
-      answer: "Yes, you can export global monitoring data including location-specific metrics, regional performance comparisons, and network analysis. This data is valuable for compliance, optimization, and understanding your global service delivery."
+      question: "Can I compare response times across regions?",
+      answer: "Not side by side. A check has one home region, so its response times are measured from there. If you need the same address measured from many countries at once, a tool with more locations is a better fit."
     }
   ];
 
   const technicalDetails = {
-    architecture: "Global monitoring network distributed across multiple cloud providers and data centers worldwide. Each location runs independent monitoring checks with redundant connectivity. Data aggregated in real-time for comprehensive global analysis.",
-    performance: "Global checks complete within 2 seconds across all locations. Real-time aggregation provides instant global status updates. System handles thousands of concurrent global checks with intelligent load distribution.",
-    api: "Global monitoring API provides access to location-specific data and aggregated global metrics. RESTful endpoints with HMAC authentication. Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Includes regional performance data."
+    architecture: "Dedicated servers in Frankfurt and Boston run the checks. Each check belongs to one of them, and each server can ask the other to test an address again after a failure.",
+    performance: "The second test only runs after a failure, so it adds nothing to a healthy check. Checks run as often as every 15 seconds on Pro.",
+    api: "The REST API returns the home region of a check, whether the other region was asked, and what it saw. You sign in with an API key. Limits are 5 requests a minute and 500 a day per key."
   };
 
   const relatedFeatures = [
@@ -197,7 +146,7 @@ const GlobalMonitoring = () => {
     },
     {
       title: "API Integration",
-      description: "Integrate global monitoring data into your workflows with our comprehensive REST API.",
+      description: "Bring your monitoring data into your own tools with our comprehensive REST API.",
       href: "/api-webhooks",
       icon: <Code className="w-6 h-6 text-foreground" />
     }
@@ -208,8 +157,8 @@ const GlobalMonitoring = () => {
       <StructuredData
         type="Product"
         data={{
-          name: "Global Website Monitoring",
-          description: "Monitor your websites from multiple global locations for comprehensive coverage. Detect regional issues, network problems, and ensure your services work worldwide. Free global monitoring for developers.",
+          name: TITLE,
+          description: DESCRIPTION,
           url: "https://exit1.dev/global-monitoring",
           brand: {
             "@type": "Brand",
@@ -221,7 +170,7 @@ const GlobalMonitoring = () => {
             priceCurrency: "USD",
             availability: "https://schema.org/InStock"
           },
-          category: "Global Monitoring",
+          category: "Uptime Monitoring",
           features: features.map(f => f.title),
         }}
       />
@@ -241,15 +190,12 @@ const GlobalMonitoring = () => {
       />
       
       <ProductPage
-        title="Global Monitoring That Works Worldwide"
-        subtitle="Multi-location monitoring, regional detection"
-        description="Monitor your websites from multiple global locations to ensure they work everywhere. Detect regional issues, network problems, and optimize for worldwide performance. Free global coverage."
+        title="Monitoring From Europe and the US"
+        subtitle="Two check regions, and each confirms the other"
+        description="Your checks run from Frankfurt, or from Boston on Nano and Pro. When one fails, the other region tests the same address before you are alerted."
         features={features}
-        ctaText="Start Global Monitoring"
-        ctaHref="https://app.exit1.dev/"
-        seoTitle="Global Website Monitoring - Multi-Location Uptime Monitoring | exit1.dev"
-        seoDescription="Monitor your websites from multiple global locations for comprehensive coverage. Detect regional issues, network problems, and ensure your services work worldwide. Free global monitoring for developers."
-        comparisonTable={comparisonTable}
+        ctaText="Start Monitoring"
+        ctaHref={buildSignupUrl({ campaign: "feature_global_monitoring", medium: "feature_hero" })}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}

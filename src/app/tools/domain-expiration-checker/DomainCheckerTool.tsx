@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ToolResultCTA } from "@/components/tools/ToolResultCTA";
+import { DomainExpiryCTA } from "./DomainExpiryCTA";
 
 interface DnsRecords {
   a?: string[];
@@ -538,44 +538,8 @@ export default function DomainCheckerTool() {
           {/* Status Banner */}
           <StatusBadge result={result} />
 
-          {/* Conversion CTA: result-aware */}
-          {(() => {
-            const domain = result.domain;
-            if (result.status === "expired") {
-              return (
-                <ToolResultCTA
-                  campaign="domain_checker"
-                  target={domain}
-                  tone="alert"
-                  headline={`${domain} has expired`}
-                  subline="Expired domains can be lost for good. exit1 Nano ($9/mo, 7-day free trial) sends domain expiry alerts well ahead of the deadline so it never happens again."
-                  ctaLabel="Start your free trial"
-                />
-              );
-            }
-            if (result.status === "expiring_soon") {
-              return (
-                <ToolResultCTA
-                  campaign="domain_checker"
-                  target={domain}
-                  tone="alert"
-                  headline={`${domain} expires in ${result.daysUntilExpiry} days`}
-                  subline="Don't lose your domain to a missed renewal. exit1 Nano ($9/mo, 7-day free trial) tracks expiry and alerts you in advance, plus full uptime monitoring."
-                  ctaLabel="Start your free trial"
-                />
-              );
-            }
-            return (
-              <ToolResultCTA
-                campaign="domain_checker"
-                target={domain}
-                tone="positive"
-                headline={`${domain} is registered and active`}
-                subline="Never lose it to a forgotten renewal. exit1 Nano ($9/mo, 7-day free trial) watches the expiry date and alerts you weeks ahead."
-                ctaLabel="Start your free trial"
-              />
-            );
-          })()}
+          {/* Next step: an email before this domain expires (Nano) */}
+          <DomainExpiryCTA {...result} />
 
           {/* Registration Details */}
           <SectionCard

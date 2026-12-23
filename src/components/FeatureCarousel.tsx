@@ -28,7 +28,7 @@ const FEATURES: Feature[] = [
     icon: Radio,
     title: 'Watch every probe land in real time.',
     description:
-      'A streaming view of checks firing across regions. See status, latency, and failures the instant they happen.',
+      'A streaming view of your checks as they run. See status, latency, and failures the instant they happen.',
     media: {
       kind: 'video',
       src: '/exit1-live-page-mockup-1.web.mp4',

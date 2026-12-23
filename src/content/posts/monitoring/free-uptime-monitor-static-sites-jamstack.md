@@ -15,7 +15,7 @@ Static hosting is sold as “set it and forget it.” Reality: CDNs cache the wr
 
 ## Map every surface your visitors touch
 
-Start with a coverage map. If a user can hit it, you monitor it. Track the apex, `www`, and any vanity or campaign domains with the **Free Website Monitor** so a lazy DNS change doesn’t silently break the funnel. Point probes at the primary HTML route plus a critical asset (CSS or hero image) to detect half-baked deploys that return `200` but ship broken bundles. Deploying globally? Run probes from every region Exit1.dev offers so you see the truth from São Paulo to Singapore, not just from one cozy data center.
+Start with a coverage map. If a user can hit it, you monitor it. Track the apex, `www`, and any vanity or campaign domains with the **Free Website Monitor** so a lazy DNS change doesn’t silently break the funnel. Point probes at the primary HTML route plus a critical asset (CSS or hero image) to detect half-baked deploys that return `200` but ship broken bundles. Deploying globally? Exit1.dev checks from Frankfurt, or from Boston on Nano and Pro, so it shows the edge near those cities. For São Paulo or Singapore, use your CDN’s own analytics.
 
 Pair the uptime checks with an SSL monitor and the [free SSL checklist](/blog/free-ssl-certificate-monitoring). Static sites die just as easily from an expired cert as from a bad build. Treat cert expiry as downtime—you’ll earn back more weekends than you think.
 
@@ -54,7 +54,7 @@ A status page is your public memory. Reuse the [free uptime monitor checklist](/
 1. **HTTP checks** on the main route and one critical asset per domain.
 2. **SSL monitor** so renewal day is uneventful.
 3. **DNS coverage** on apex and CNAMEs.
-4. **Global probes** at 1-minute intervals—five minutes is for tourists.
+4. **1-minute checks** (Indie, $4/month) on the pages that matter. Five minutes is for tourists.
 5. **Slack and email alerts** wired to a real rotation, not an abandoned inbox.
 
 Static sites are supposed to be the simple part of your architecture. Make the monitoring just as disciplined: free, fast, and brutally clear. That’s how you keep the Jamstack promise without pretending CDN magic makes you invincible.

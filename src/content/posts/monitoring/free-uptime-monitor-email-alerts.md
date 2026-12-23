@@ -44,7 +44,7 @@ If your inbox is a wasteland, fix that. The tool isn’t the problem; your proce
 Subject: [PROD][DOWN] api.exit1.dev failing health checks
 
 Service: api.exit1.dev
-Regions: US-East, EU-West, APAC
+Regions: Frankfurt, Boston
 Error rate: 71% (threshold 5%)
 Detected: 2025-01-14 09:43 UTC
 Runbook: https://runbooks.exit1.dev/api-outage

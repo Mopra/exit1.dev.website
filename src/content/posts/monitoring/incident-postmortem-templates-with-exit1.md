@@ -10,7 +10,7 @@ metaDescription: "Build better incident postmortems with exit1.dev. Use free mon
 
 # Incident Postmortem Templates Fueled by exit1.dev Logs
 
-Postmortems shouldn’t be detective work. exit1.dev captures the evidence—timestamps, regions, status codes, recovery times—so you can write honest reports without rummaging through half a dozen tools.
+Postmortems shouldn’t be detective work. exit1.dev captures the evidence (timestamps, regions, status codes, recovery times) so you can write honest reports without rummaging through half a dozen tools.
 
 ## The bare minimum postmortem template
 
@@ -26,7 +26,7 @@ exit1.dev gives you the data to fill every section.
 
 ### Logs
 
-Export the monitor logs for the incident window. You get exact timestamps for failure and recovery, response codes, latency, and which regions saw the issue first.
+Export the monitor logs for the incident window. You get exact timestamps for failure and recovery, response codes, latency, which region ran the check and what the second region saw.
 
 ### Alert history
 
@@ -46,7 +46,7 @@ Drop the evidence into your template (Notion, Confluence, Google Docs). The resu
 
 ## Continuous improvement
 
-Use exit1.dev tags to group monitors by service. After each postmortem, review the tag analytics to see if response times drifted or if downtime clusters around specific regions. Feed that back into engineering priorities.
+Use exit1.dev tags to group monitors by service. After each postmortem, review the tag analytics to see if response times drifted or if downtime clusters around specific hours. Feed that back into engineering priorities.
 
 ## FAQs
 

@@ -198,7 +198,7 @@ const faq = [
   {
     question: "Can I monitor my website's uptime continuously?",
     answer:
-      "Yes. exit1.dev monitors websites and APIs from multiple regions, every 5 minutes on the free plan, every minute on Indie, every 30 seconds on Nano and every 15 seconds on Pro. You get alerts via email or webhooks when your site goes down, responds slowly, or has SSL/domain issues, with native Slack, Discord, and Microsoft Teams channels on every plan. Start free at app.exit1.dev.",
+      "Yes. exit1.dev monitors websites and APIs every 5 minutes on the free plan, every minute on Indie, every 30 seconds on Nano and every 15 seconds on Pro. A second region confirms a failure before you are alerted. You get alerts via email or webhooks when your site goes down, responds slowly, or has SSL/domain issues, with native Slack, Discord, and Microsoft Teams channels on every plan. Start free at app.exit1.dev.",
   },
 ];
 
@@ -553,7 +553,7 @@ export default function UptimeCheckerPage() {
                 </Link>
                 <Link href="/blog/api-endpoint-monitoring-playbook-2025" className="group block p-6 rounded-xl border border-foreground/10 hover:border-primary/30 transition-colors">
                   <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors">API Endpoint Monitoring Playbook</h3>
-                  <p className="text-sm text-muted-foreground">Build a comprehensive API monitoring strategy with validation, alerts, and global coverage.</p>
+                  <p className="text-sm text-muted-foreground">Build a comprehensive API monitoring strategy with validation and alerts.</p>
                 </Link>
                 <Link href="/blog/api-endpoint-monitoring-playbook-2025" className="group block p-6 rounded-xl border border-foreground/10 hover:border-primary/30 transition-colors">
                   <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors">API Observability Automation Toolkit</h3>
@@ -588,7 +588,7 @@ export default function UptimeCheckerPage() {
                 <p className="text-muted-foreground max-w-xl mx-auto mb-8">
                   Stop checking by hand. exit1.dev checks your site every 5
                   minutes on the free plan, and down to every 15 seconds on paid
-                  plans, from multiple regions. You get an email, webhook, Slack
+                  plans. A second region confirms a failure first. Then you get an email, webhook, Slack
                   or Discord alert when it breaks.
                 </p>
                 <Button

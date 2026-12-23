@@ -54,7 +54,7 @@ Fast enough to pull thousands of records per request. Throttle with sensible int
 
 ### Can I filter by tag or status?
 
-Yes. Both the UI export and the API let you filter by tags, status codes, regions, and time windows.
+Yes. Both the UI export and the API let you filter by status and time window. The region is in each record, so you can filter on it after the export.
 
 ### Is there a retention limit?
 

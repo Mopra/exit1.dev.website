@@ -102,7 +102,7 @@ export default function AboutPage() {
                   <div className="mb-12">
                     <h2 className="text-xl sm:text-2xl font-semibold mb-4">How it works (short version)</h2>
                     <p className="text-base sm:text-lg text-foreground/70 mb-4">
-                      Global checks every minute. Smart flap-suppression (confirm N consecutive failures). Retry/backoff on lookups. Email throttling so you&apos;re not spammed. Zero-config setup. It just works.
+                      Checks every 5 minutes on Free, down to every 15 seconds on Pro. A second region confirms a failure. Smart flap-suppression (confirm N consecutive failures). Retry/backoff on lookups. Email throttling so you&apos;re not spammed. Zero-config setup. It just works.
                     </p>
                   </div>
 

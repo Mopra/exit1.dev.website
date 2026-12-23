@@ -94,9 +94,9 @@ Secondary DC (US-West)
 
 ### Monitoring
 
-exit1.dev: 1-min, global, intelligent alerts.
+exit1.dev: 5-min checks free, 1-min on Indie, failures confirmed from a second region.
 
-Uptime: 1-min multi-location, HTTP/HTTPS, SSL, DNS.
+Uptime: 1-min, HTTP/HTTPS, SSL, DNS.
 
 Perf: Response, load, DB queries, CDN/static.
 
@@ -122,9 +122,9 @@ Recovery tests: Monthly failover, backup restore, net failover, comm practice.
 
 ## exit1.dev
 
-Detects 1-min, global, alerting. Data for patterns.
+Detects outages within minutes and alerts you. Data for patterns.
 
-Alerting: Multi-location, retries, contextual, integrations.
+Alerting: Second-region confirmation, retries, contextual, integrations.
 
 Coverage: Website, API, SSL, DNS.
 
@@ -154,7 +154,7 @@ Improve: Monthly reviews, quarterly assessments, annual plans, evaluations.
 
 Prevent > react.
 
-exit1.dev foundation. 1-min, global, intelligent. With planning, response, learning, high availability.
+exit1.dev foundation. With planning, response, learning, high availability.
 
 Goal: Minimize frequency, duration, learn.
 

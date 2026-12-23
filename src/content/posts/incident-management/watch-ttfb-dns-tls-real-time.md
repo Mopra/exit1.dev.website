@@ -79,7 +79,7 @@ After ten minutes of doing this you'll know:
 
 - **Whether the slowness is steady or spiky.** A line at 1200ms is different from a baseline at 200ms with 1200ms spikes every 5 minutes. Steady means your baseline regressed. Spiky means something is briefly broken.
 - **Which phase to blame.** This rules out 90% of the wrong investigation paths.
-- **Whether your two regions agree.** If the Frankfurt worker sees the spike but Boston doesn't (or vice versa), you've localized the failure to one network path or one regional dependency.
+- **Whether a second region agrees.** When a check fails, the other region (Frankfurt or Boston) tests the same address, and the log shows both results. If only one of them failed, look at the network path before you look at the server.
 
 This is what a "live" chart is *for*. Not for staring at the line slowly creeping up; for catching the individual probe that exposes the problem.
 
@@ -88,7 +88,7 @@ This is what a "live" chart is *for*. Not for staring at the line slowly creepin
 A few configurations that make this workflow actually work:
 
 - **Drop the check interval.** 15s checks (Pro) give you 4× the resolution of a 1-min check during an incident.
-- **Enable the Boston region for the affected check.** Per-check region toggling on Nano and Pro. Two parallel probes mean you can disambiguate network path from server.
+- **Move the affected check to Boston for a while.** A check runs from one region at a time, and Nano and Pro let you choose which. If the spike follows the check, it is the server. If it goes away, suspect the network path.
 - **Set a response-time threshold alert.** So the spike that happens at 3am wakes you up and you can come investigate the live page.
 - **Open the Live page on a second monitor during deploys.** Watch the phases shift in real time as the new build comes up.
 

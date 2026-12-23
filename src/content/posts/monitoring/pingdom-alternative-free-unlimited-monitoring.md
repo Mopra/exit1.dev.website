@@ -2,7 +2,7 @@
 title: "Switching From Pingdom to a Free Monitor: What You Get"
 author: "Morten Pradsgaard"
 date: "2025-01-18"
-updated: "2026-08-28"
+updated: "2026-12-23"
 category: "monitoring"
 excerpt: "Moving off Pingdom? Exit1.dev has a free plan with 50 monitors and 5-minute checks, no credit card, or 250 monitors on Nano for $9/month. Here is what changes when you switch."
 readTime: "4 min read"
@@ -53,7 +53,7 @@ Pingdom's 1-site limit makes this impossible without paying.
 ### Better Free Features
 - **SSL certificate monitoring** included
 - **Webhook integrations** for alerts
-- **Global monitoring** from 10+ locations
+- **Second-region confirmation**: a failed check is tested again from another region before you are alerted
 - **API access** for automation
 - **Status pages** for public updates
 
@@ -68,7 +68,7 @@ Pingdom's 1-site limit makes this impossible without paying.
 | **Webhooks** | ✅ Free | ❌ No | ✅ Included |
 | **API Access** | ✅ Free | ❌ No | ✅ Included |
 | **Status Pages** | ✅ Free | ❌ No | ✅ Included |
-| **Global Locations** | 10+ | 1 | 15+ |
+| **Check Locations** | 2 (Frankfurt, Boston) | 1 | 15+ |
 | **Price** | Free / $4/mo (Indie) | Free trial | $15+/month |
 
 ## Migration from Pingdom to Exit1.dev
@@ -96,8 +96,8 @@ Pingdom's 1-site limit makes this impossible without paying.
 - **Exit1.dev**: Email, webhooks (Slack, Discord, Teams), custom integrations
 - **Pingdom**: Email only on free tier, SMS/phone requires payment
 
-### Global Coverage
-- **Exit1.dev**: 10+ monitoring locations worldwide
+### Check Locations
+- **Exit1.dev**: Frankfurt by default, or Boston on Nano and Pro. The other one confirms failures
 - **Pingdom**: 1 location on free tier, 15+ on paid
 
 ### Performance Tracking

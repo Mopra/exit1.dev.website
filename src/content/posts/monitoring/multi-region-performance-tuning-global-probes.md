@@ -1,68 +1,67 @@
 ---
-title: "Multi-Region Performance Tuning with Global Probes"
+title: "Multi-Region Performance: What One Check Region Can and Cannot Tell You"
 author: "Morten Pradsgaard"
 category: "monitoring"
-excerpt: "Use exit1.dev's global probes to tune performance for every region. Free monitoring, honest latency insights."
+excerpt: "Exit1.dev checks from Frankfurt or Boston. Here is what that tells you about speed in other regions, what it does not, and how to fill the gap."
 date: "2025-02-21"
-metaDescription: "Optimize multi-region performance with exit1.dev. Monitor latency from global probes, tune routing, and fix slow regions without enterprise cost."
+updated: "2026-12-23"
+metaDescription: "What uptime checks from Frankfurt or Boston can tell you about multi-region performance, what they cannot, and how to cover the regions you serve."
 ---
 
-# Multi-Region Performance Tuning with Global Probes
+# Multi-Region Performance: What One Check Region Can and Cannot Tell You
 
-Latency kills conversions. If you only monitor from one region, you’re blind to half your audience. exit1.dev’s global probes show you how fast—or slow—your site or API is from every corner, without charging for the privilege.
+Latency kills conversions. If you only look from one place, you miss what happens elsewhere. So know where your monitor stands before you trust its numbers.
 
-## Why global monitoring matters
+Exit1.dev has two check regions: Frankfurt in Germany and Boston in the US. Each check runs from one of them. When a check fails, the other region tests the same address before you are alerted.
+
+## Why the region matters
 
 - CDNs misbehave in specific regions.
 - Cloud regions drift in performance.
-- DNS routing can bounce users to the wrong edge.
-- Compliance requires proof you’re watching international uptime.
+- DNS routing can send users to the wrong edge.
+- A server in Singapore will always look slower from Frankfurt than from Tokyo.
 
-## Setting up global probes
+## Setting the region
 
-1. Add your monitors in exit1.dev (websites, APIs, workers).
-2. Enable global monitoring in the settings.
-3. Pick the regions that mirror your traffic (US, EU, APAC, LATAM, etc.).
-4. Let the probes run every minute.
+1. Add your monitor in exit1.dev.
+2. Open its settings. Checks run from Frankfurt by default.
+3. On Nano ($9/month) and Pro, choose Boston if most of your users are in North America.
+4. Set the interval: 5 minutes on Free, 1 minute on Indie, 30 seconds on Nano, 15 seconds on Pro.
 
-## Reading the data
+## Reading the numbers
 
-Head to Analytics and break down results by region. You’ll see:
+A check always runs from the same place, so the trend is what counts. If response time doubles and nothing moved, something changed on your side or on the path to you.
 
-- Response time percentiles per region.
-- Downtime frequency by geography.
-- SSL and domain issues localized to certain zones.
+When a check fails, the log shows which region ran it and what the other region saw. If only one of them failed, look at the network. If both failed, look at your server.
 
-## Acting on the insights
+## What this will not show you
 
-- Tune your CDN caching or edge rules for the slow regions.
-- Re-evaluate DNS or traffic steering policies.
-- Add more origin capacity where latency spikes.
-- Prove to stakeholders that new regions improved the experience.
+- Response times side by side from many countries.
+- An outage that only hits users in Asia, Africa, Australia or South America.
+- Speed as your visitors feel it, on their own phones and networks.
 
-## Combine with alerting
+Your CDN's analytics and real user monitoring cover those. If you need the same address tested from many countries at once, pick a tool with more locations.
 
-Configure alerts that only fire when a specific region fails. Maybe APAC goes down but the rest is fine—you’ll know immediately and wake the right team.
+## Acting on it
 
-## Report upstream
-
-Export the regional data and share it with product, marketing, or leadership. Nothing shuts down guesswork faster than “APAC checkout latency dropped from 900ms to 210ms after we tweaked caching.”
+- Tune CDN caching or edge rules where your CDN reports slow regions.
+- Check DNS and traffic steering when Frankfurt and Boston disagree.
+- Add origin capacity where latency spikes.
 
 ## FAQs
 
-### Do global probes cost extra?
+### Does confirmation from the second region cost extra?
 
-No. Global monitoring is included. Pick as many regions as you need.
+No. It is on by default on every plan, including Free.
 
-### Can I customize regions per monitor?
+### Can I choose the region per monitor?
 
-Yes. Choose different region sets per monitor. Critical APIs can run everywhere; smaller landing pages can focus on key markets.
+Yes, on Nano and Pro. You choose Frankfurt or Boston for each check. Free and Indie run from Frankfurt.
 
-### How granular are the analytics?
+### Can one monitor run from both regions all the time?
 
-We keep full logs per region. Drill down to each request if you want. Export everything to CSV or the API.
+No. A check has one home region. The other one is only asked when a check fails.
 
 ### Does this work with APIs too?
 
-Absolutely. Monitor REST, GraphQL, or webhook endpoints globally. You’ll spot latency spikes faster than your customers can tweet.
-
+Yes. REST and GraphQL endpoints work the same way as websites.

@@ -604,7 +604,7 @@ export default function MxLookupTool() {
                 target={result.domain}
                 tone="positive"
                 headline={`${result.domain}'s mail setup looks healthy`}
-                subline="Keep the rest of the domain that way. exit1 monitors uptime, SSL and domain expiry around the clock, free."
+                subline="Keep the rest of the domain that way. exit1 monitors uptime and SSL around the clock, free."
               />
             );
           })()}

@@ -114,11 +114,11 @@ const TIERS: Tier[] = [
       'One status page is not enough: different clients or services need their own.',
       'You once renewed a domain late, or nearly did, and the registrar’s reminder got lost with everything else in your inbox.',
       'You ship planned work and want to stop the alerts firing during a deploy window.',
-      'Your users are concentrated in one region and you want checks to run from there, not wherever they land.',
+      'Your users are in North America and you want checks to run from Boston, not from the default in Frankfurt.',
     ],
     headline: 'When monitoring becomes infrastructure, not a habit.',
     story:
-      'At some point the questions change. Not “is it up?” but “which client is affected, when does that domain expire, and can you show me last quarter?” Nano answers all three: 250 monitors at thirty-second checks, five branded status pages so each client gets their own, domain expiry tracked next to uptime, maintenance windows that keep deploys from paging anyone, and a full year of retained history. It also lets you pin checks to the US, EU, or Asia rather than accepting the default shard.',
+      'At some point the questions change. Not “is it up?” but “which client is affected, when does that domain expire, and can you show me last quarter?” Nano answers all three: 250 monitors at thirty-second checks, five branded status pages so each client gets their own, domain expiry tracked next to uptime, maintenance windows that keep deploys from paging anyone, and a full year of retained history. It also lets you choose where each check runs from: Frankfurt or Boston.',
     solvesLabel: 'How Nano fixes it',
     solves: [
       {
@@ -144,7 +144,7 @@ const TIERS: Tier[] = [
       {
         pain: 'Checks running from the wrong side of the world',
         solvedBy:
-          'Region choice: pin checks to the US, EU, or Asia. Plus 10 API keys, 10 webhooks, and a full year of retention.',
+          'Region choice: run each check from Frankfurt or Boston. Plus 10 API keys, 10 webhooks, and a full year of retention.',
       },
     ],
     signatureValue:

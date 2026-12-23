@@ -48,7 +48,7 @@ Getting started takes less than a minute:
 4. Set your check frequency (5 minutes on Free, 1 minute on Indie, 30 seconds on Nano)
 5. Configure your alert channels (email, webhooks, or SMS)
 
-That's it. Exit1.dev handles the rest — sending pings from multiple global regions, recording latency metrics, enriching results with geolocation data, and alerting you when something goes down.
+That's it. Exit1.dev handles the rest: sending pings from Frankfurt (or Boston, on Nano and Pro), recording latency metrics, enriching results with geolocation data, and alerting you when something goes down.
 
 ## Understanding Ping Latency
 

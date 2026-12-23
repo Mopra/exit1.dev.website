@@ -18,7 +18,7 @@ Status 200 means nothing if the payload is broken. exit1.dev lets you:
 - Add custom headers (auth tokens, API keys, versioning).
 - Validate JSON responses with JSONPath.
 - Assert body keywords for HTML or plaintext endpoints.
-- Check response times by region.
+- Track the response time of every check.
 
 All of that lives in the free tier. Try our [free API status checker](/tools/api-status-checker) to test any endpoint right now.
 

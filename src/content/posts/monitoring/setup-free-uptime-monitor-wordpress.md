@@ -35,8 +35,8 @@ WordPress isn't fragile, people just treat it that way. Install a free uptime mo
 
 1. Click **Add Monitor → HTTP(S)**.
 2. Paste your primary WordPress URL, like `https://example.com`.
-3. Set the interval to **30 seconds**. Anything slower is lazy.
-4. Select at least three regions: North America, Europe, Asia-Pacific.
+3. Set the fastest interval your plan allows: 5 minutes on Free, 1 minute on Indie, **30 seconds** on Nano.
+4. Leave the region on Frankfurt, or choose Boston on Nano and Pro. If a check fails, the other region tests it too before you are alerted.
 5. Enable content verification with a keyword only your homepage shows.
 
 ## Step 4: Cover Critical WordPress Paths

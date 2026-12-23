@@ -15,7 +15,7 @@ const tools = [
   {
     name: "DNS Checker",
     href: "/tools/dns-checker",
-    description: "Look up DNS records globally",
+    description: "Look up DNS records",
   },
   {
     name: "Nameservers",

@@ -389,7 +389,7 @@ The question is: what are you going to build with these tools?
 
 ## Why Exit1.dev
 
-30s checks free, dev-friendly, global, intelligent, transparent.
+50 monitors free with 5-minute checks, dev-friendly, transparent. Failures are confirmed from a second region.
 
 [Sign up free](https://app.exit1.dev/). See the architecture in action.
 

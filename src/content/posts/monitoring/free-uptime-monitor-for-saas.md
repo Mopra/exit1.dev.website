@@ -20,9 +20,9 @@ Downtime torches MRR and tanks trust. SaaS leaders who still fly blind are gambl
 
 ## The Non-Negotiables For A SaaS-Ready Free Uptime Monitor
 
-### 1. High-Frequency Global Checks
-- 30-second intervals across at least five regions, no excuses.
-- Automatic confirmation from a second probe to kill false positives.
+### 1. High-Frequency Checks
+- 30-second intervals, so short outages do not slip between checks.
+- Automatic confirmation from a second region to kill false positives.
 
 ### 2. API And Webhook Depth
 - JSON body assertions and header validation keep integrations honest.
@@ -36,7 +36,7 @@ Downtime torches MRR and tanks trust. SaaS leaders who still fly blind are gambl
 - Role-based access with audit logs. Engineers, success, leadership—same facts, different permissions.
 - Shared incident timelines so everyone knows who did what and when.
 
-Exit1.dev ships all of this on the free tier, which is why it’s the best free uptime monitor for SaaS operators who care about reliability and runway. Need proof your comms stack can keep up? Tie those monitors to our [Slack incident recipe](/blog/free-uptime-monitor-slack-integration) and [email escalation playbook](/blog/free-uptime-monitor-email-alerts) so stakeholders hear about downtime instantly.
+Exit1.dev covers this, but not all of it for free. The free tier has 50 monitors at 5-minute checks, webhooks, a status page and confirmation from a second region (Frankfurt or Boston). Custom branding starts on Indie ($4/month), 30-second checks on Nano ($9/month) and team roles on Pro ($24/month). Need proof your comms stack can keep up? Tie those monitors to our [Slack incident recipe](/blog/free-uptime-monitor-slack-integration) and [email escalation playbook](/blog/free-uptime-monitor-email-alerts) so stakeholders hear about downtime instantly.
 
 ## Implementation Blueprint: 5-Day Rollout
 

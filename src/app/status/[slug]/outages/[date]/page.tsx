@@ -243,7 +243,7 @@ export default async function OutageDayPage({ params }: { params: Params }) {
                 <div className="mt-12">
                   <h2 className="mb-1 text-lg font-semibold">How exit1.dev measured this</h2>
                   <p className="max-w-3xl text-sm leading-relaxed text-foreground/80">
-                    exit1.dev checks {monitor.host} every few minutes from its own monitoring regions. It
+                    exit1.dev checks {monitor.host} every few minutes and tests a failure again from a second region. It
                     marks the service down once a failure is confirmed and back up once a check succeeds
                     again, so the times above are those confirmed transitions. Brief blips and firewall
                     blocks are left out. These are exit1.dev&apos;s measurements. {name} has not published

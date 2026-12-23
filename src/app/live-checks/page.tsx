@@ -234,9 +234,9 @@ const LiveChecks = () => {
       icon: <Shield className="w-6 h-6 text-foreground" />,
     },
     {
-      title: "Global Monitoring",
+      title: "US & EU Monitoring",
       description:
-        "Stream from Frankfurt by default, or opt into the Boston region per check on Pro.",
+        "Stream from Frankfurt by default, or choose Boston per check on Nano and Pro.",
       href: "/global-monitoring",
       icon: <Globe className="w-6 h-6 text-foreground" />,
     },

@@ -2,7 +2,7 @@
 title: "GDPR Compliant Website Monitor for Free"
 author: "Morten Pradsgaard"
 date: "2025-01-10"
-updated: "2026-08-21"
+updated: "2026-12-23"
 category: "monitoring"
 excerpt: "Get a free website monitor that respects GDPR by default: no cookie popups, no data hoarding, just fast uptime alerts."
 readTime: "6 min read"
@@ -11,7 +11,7 @@ metaDescription: "How to monitor websites for free without breaking GDPR. Learn 
 
 # Free Website Monitoring Without Violating GDPR
 
-Most "free" monitors treat privacy like an afterthought. They scoop user data, ship it overseas, then spam you into paid plans. Exit1.dev doesn't play that game. It's built in Europe, engineered for compliance, and still costs nothing.
+Most "free" monitors treat privacy like an afterthought. They scoop user data, then spam you into paid plans. Exit1.dev doesn't play that game. It's built in Europe, engineered for compliance, and still costs nothing.
 
 **Bottom line:** You can run serious uptime monitoring, stay on the right side of GDPR, and skip the enterprise price tag. Here's the blueprint.
 
@@ -30,8 +30,8 @@ Any monitor that shrugs at these basics is a ticking liability. Don't bolt compl
 
 Exit1.dev was built with European compliance first, not bolted on after growth. That means:
 
-### Data Residency in the EU
-Checks run from EU data centers, alerts stay on EU-owned infrastructure, and storage sits in GDPR-friendly regions. No transatlantic mystery pipes.
+### Where Your Data Sits
+Checks run from Frankfurt, Germany by default. When one fails, our server in Boston tests the same address before you are alerted. You can switch that second test off per check. Your monitor settings are stored in Europe. Check history is stored in the United States. If your policy says everything must stay in the EU, know that before you choose.
 
 ### No Personal Data Harvesting
 The service monitors endpoints, not users. No cookies, no session tracking, no "optional" analytics packages. You get clean uptime logs without personal identifiers.
@@ -47,7 +47,7 @@ Because Exit1.dev doesn't drop cookies or track visitors, you don't owe anyone a
 You don't need a compliance department to pull this off. Stick to this workflow and you're golden.
 
 1. **Create an Exit1.dev account** — no credit card, no data fishing.
-2. **Add your website endpoint** — choose simple HTTPS or advanced probes, all stored in the EU.
+2. **Add your website endpoint:** choose simple HTTPS or advanced probes. Settings are stored in Europe, check history in the US.
 3. **Configure the fastest interval your plan allows** (15-second on Pro) — faster detection without hoarding payloads.
 4. **Pipe alerts to compliant channels** — email, SMS, Slack, or webhook endpoints you control.
 5. **Enable status pages** — show uptime without leaking customer info.
@@ -59,7 +59,7 @@ That's it. No marketing drip campaigns, no "just one more field" forms. You get 
 
 | Tool | GDPR Stance | Data Residency | Personal Data Collected | Free Tier Limits |
 |------|-------------|----------------|-------------------------|------------------|
-| **Exit1.dev** | EU-first, transparent | EU regions only | None beyond uptime metadata | 50 monitors, 5-min checks (1-min on Indie $4/mo) |
+| **Exit1.dev** | Built in the EU, transparent | Settings in the EU, check history in the US | None beyond uptime metadata | 50 monitors, 5-min checks (1-min on Indie $4/mo) |
 | [UptimeRobot](/compare/uptimerobot) | Claims compliance, vague docs | Mixed EU/US | Emails, team data, IP logs | 50 monitors, 5-min checks |
 | [Pingdom](/compare/pingdom) | Compliance add-on | Primarily US | Extensive user analytics | No free plan, trial only |
 | [StatusCake](/compare/statuscake) | Optional EU zones | EU & US mix | Team + visitor data | 10 monitors, 5-min checks |
@@ -92,7 +92,7 @@ If another vendor wants to charge you for basic transparency, they're not a part
 
 ## Final Take
 
-GDPR compliance shouldn't be a bolt-on tax. Pick tools that respect privacy out of the box, keep your data in-region, and let you delete whatever you want without filing a support ticket. Exit1.dev does that today, for free. Stop subsidizing platforms that treat compliance like a premium feature.
+GDPR compliance shouldn't be a bolt-on tax. Pick tools that respect privacy out of the box, tell you where your data sits, and let you delete whatever you want without filing a support ticket. Exit1.dev does that today, for free. Stop subsidizing platforms that treat compliance like a premium feature.
 
 ---
 

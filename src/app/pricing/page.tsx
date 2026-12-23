@@ -20,7 +20,7 @@ const featureGroups: FeatureGroup[] = [
       { label: "Monitors", values: { free: "50", indie: "100", nano: "250", pro: "1,000" } },
       { label: "Minimum check interval", values: { free: "5 min", indie: "1 min", nano: "30 sec", pro: "15 sec" } },
       { label: "Live probe stream", values: { free: true, indie: true, nano: true, pro: true } },
-      { label: "Region choice (US / EU / Asia)", values: { free: false, indie: false, nano: true, pro: true } },
+      { label: "Region choice (US or EU)", values: { free: false, indie: false, nano: true, pro: true } },
       { label: "HTTP/HTTPS, TCP, UDP, WebSocket, ICMP", values: { free: true, indie: true, nano: true, pro: true } },
       { label: "SSL certificate monitoring", values: { free: true, indie: true, nano: true, pro: true } },
       { label: "DNS record monitoring", values: { free: false, indie: true, nano: true, pro: true } },

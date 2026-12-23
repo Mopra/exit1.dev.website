@@ -86,7 +86,7 @@ You don’t need to pay a fortune for SSL alerts and JSON checks. exit1.dev’s 
 
 ### Does exit1.dev work with Shopify Plus?
 
-Yes. Monitor storefront and checkout pages, theme previews, and custom functions across regions.
+Yes. Monitor storefront and checkout pages, theme previews, and custom functions.
 
 ### How do I alert different teams for different stores?
 

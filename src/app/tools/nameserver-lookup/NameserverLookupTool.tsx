@@ -584,7 +584,7 @@ export default function NameserverLookupTool() {
                 target={result.domain}
                 tone="positive"
                 headline={`${result.domain}'s nameservers look healthy`}
-                subline="Nameservers change during migrations and hijacks. exit1 monitors uptime, SSL and domain expiry 24/7, free."
+                subline="Nameservers change during migrations and hijacks. exit1 monitors uptime and SSL 24/7, free."
               />
             );
           })()}
