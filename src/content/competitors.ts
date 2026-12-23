@@ -1214,7 +1214,7 @@ export const competitors: Competitor[] = [
       {
         question: "Which intervals can I use for a cron job?",
         answer:
-          "In the app: up to 1 hour, or 24 hours. The shortest is 5 minutes on Free, 1 minute on Indie, 30 seconds on Nano and 15 seconds on Pro. The API takes any number of minutes above that, which you need for weekly jobs, or for a daily job that does not finish at the same time each day. There are no cron expressions. We look once per interval, so the alert comes between one and two intervals after the last call.",
+          "In the app: steps up to 24 hours, with 1, 2, 3, 6, 8 and 12 hours on the way. The shortest is 5 minutes on Free, 1 minute on Indie, 30 seconds on Nano and 15 seconds on Pro. The API takes any number of minutes above that, which you need for weekly jobs, or for a daily job that does not finish at the same time each day. There are no cron expressions. We look once per interval, give or take 20%, so the alert comes between 1 and 2.2 intervals after the last call. For a job that runs every 12 hours, that is 12 to 27 hours.",
       },
       {
         question: "When does another tool fit better?",
@@ -1237,7 +1237,7 @@ export const competitors: Competitor[] = [
       heading: "How to move from Cronhub",
       steps: [
         "Search your scripts and crontabs for cronhub.io. Each hit is a job that nobody watches now.",
-        "In exit1.dev, open Checks, then Add Check, and choose Beat. Make one check per job and pick its interval. The app has fixed steps up to 24 hours. Set anything in between, or longer, through the API.",
+        "In exit1.dev, open Checks, then Add Check, and choose Beat. Make one check per job and pick its interval. The app has steps up to 24 hours, such as 2, 6 and 12 hours. Set anything in between, or longer, through the API.",
         "Copy the address from the check and put it where the old Cronhub address was, at the end of the script. Call it only when the job went well.",
         "Open Emails, add your address and send a test email.",
         "Run each job once. The check starts watching at the first call.",
