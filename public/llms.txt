@@ -81,6 +81,7 @@ History and names:
 ## Free Tools (no signup)
 
 - [All Tools](https://exit1.dev/tools): Index of every free tool
+- [Client Site Checker](https://exit1.dev/tools/client-site-checker): For web agencies and freelancers. Paste a portfolio page or up to 30 client sites and see which ones do not open, give a certificate warning, have lost their domain or only work with or without www
 - [Website Uptime Checker](https://exit1.dev/tools/uptime-checker): Is a site online and healthy? Graded checks across DNS, SSL, security headers, TTFB, and content
 - [API Status Checker](https://exit1.dev/tools/api-status-checker): Any endpoint's status code, response time, security headers, and CORS configuration
 - [Domain Expiry Checker](https://exit1.dev/tools/domain-expiration-checker): RDAP + WHOIS lookup for expiry date, days remaining, registrar, nameservers, and EPP status codes

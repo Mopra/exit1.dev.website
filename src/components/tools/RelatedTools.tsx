@@ -7,6 +7,7 @@ import { PageSection, SectionContent } from "@/components/PageLayout";
 // pages got a contextual link from the pages that earn the search traffic.
 
 type ToolHref =
+  | "/tools/client-site-checker"
   | "/tools/uptime-checker"
   | "/tools/api-status-checker"
   | "/tools/ssl-checker"
@@ -24,6 +25,10 @@ interface LinkCard {
 }
 
 const TOOLS: Record<ToolHref, { title: string; body: string }> = {
+  "/tools/client-site-checker": {
+    title: "Client Site Checker",
+    body: "For agencies: paste a portfolio page and see which client sites fail. Up to 30 at a time.",
+  },
   "/tools/uptime-checker": {
     title: "Website Uptime Checker",
     body: "Is the site up right now? One request, graded on DNS, SSL, redirects, response time and security headers.",
@@ -75,8 +80,16 @@ const DOMAIN_FEATURE: LinkCard = {
 };
 
 const RELATED: Record<ToolHref, { tools: ToolHref[]; feature: LinkCard }> = {
+  "/tools/client-site-checker": {
+    tools: ["/tools/uptime-checker", "/tools/ssl-checker", "/tools/domain-expiration-checker"],
+    feature: {
+      href: "/agencies",
+      title: "Monitoring for web agencies",
+      body: "Watch every client site, with a status page and a monthly report per client on Pro.",
+    },
+  },
   "/tools/uptime-checker": {
-    tools: ["/tools/api-status-checker", "/tools/ssl-checker", "/tools/redirect-checker"],
+    tools: ["/tools/client-site-checker", "/tools/ssl-checker", "/tools/redirect-checker"],
     feature: UPTIME_FEATURE,
   },
   "/tools/api-status-checker": {
@@ -124,6 +137,7 @@ const RELATED: Record<ToolHref, { tools: ToolHref[]; feature: LinkCard }> = {
 // Tools whose visitors watch a site or an endpoint, and may already use another
 // monitor for it. They get the three "moving here" pages as text links.
 const SHOWS_SWITCH_LINKS: ToolHref[] = [
+  "/tools/client-site-checker",
   "/tools/uptime-checker",
   "/tools/api-status-checker",
   "/tools/ping-test",

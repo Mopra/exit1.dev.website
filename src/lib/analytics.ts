@@ -136,3 +136,15 @@ export function trackFollowEmailSubmit({
     service_down: serviceDown,
   });
 }
+
+/**
+ * The client site checker (/tools/client-site-checker): a check started, a
+ * check finished, and the list copied. The numbers are counts only: never send
+ * an address the visitor typed. The click to sign up is SIGNUP_CLICK_EVENT.
+ */
+export type ClientSiteCheckEvent = "client_site_check_start" | "client_site_check_done" | "client_site_list_copy";
+
+export function trackClientSiteCheck(name: ClientSiteCheckEvent, params: Record<string, string | number>): void {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  window.gtag("event", name, { ...params, cta_campaign: "client_site_checker", cta_medium: "tool", transport_type: "beacon" });
+}

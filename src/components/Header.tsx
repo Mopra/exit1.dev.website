@@ -70,6 +70,7 @@ const navigation = [
 const toolsMenu = {
   name: "Tools",
   items: [
+    { name: "Client Site Checker", href: "/tools/client-site-checker", description: "For agencies: check your whole portfolio" },
     { name: "SSL Checker", href: "/tools/ssl-checker", description: "Check any site's SSL certificate" },
     { name: "Domain Checker", href: "/tools/domain-expiration-checker", description: "Check any domain's expiry date" },
     { name: "DNS Checker", href: "/tools/dns-checker", description: "Look up all DNS records for any domain" },

@@ -1,0 +1,129 @@
+import { lowerAscii } from "./addresses.ts";
+
+// Client site checker: does this page belong to the client, or to the hosting
+// company, a domain dealer or a bot filter? Pure: judges the text it is given.
+
+export type PageSign =
+  | "expired" // the site builder or registrar says the plan or domain ran out
+  | "suspended" // the host closed the account
+  | "not-connected" // the domain points at a host that has no site for it
+  | "for-sale" // a domain dealer owns the page
+  | "default" // the server's own first page, or a bare file list
+  | "blocked"; // a bot filter answered in place of the site
+
+export interface PageFacts {
+  /** Address of the page that answered. */
+  url: string;
+  status: number;
+  html: string;
+  /** Lowercase header names. */
+  header: (name: string) => string | null;
+}
+
+/** Text of a page without tags, scripts and styles. One pass, no backtracking. */
+export function visibleText(html: string): string {
+  const lower = lowerAscii(html);
+  let out = "";
+  let at = 0;
+  while (at < html.length) {
+    const open = html.indexOf("<", at);
+    if (open === -1) return tidy(out + html.slice(at));
+    out += html.slice(at, open) + " ";
+    const skip = ["script", "style", "noscript", "svg"].find((t) => lower.startsWith(t, open + 1));
+    if (skip) {
+      const close = lower.indexOf(`</${skip}`, open);
+      if (close === -1) return tidy(out);
+      at = close + skip.length + 2;
+    } else if (lower.startsWith("!--", open + 1)) {
+      const close = html.indexOf("-->", open);
+      if (close === -1) return tidy(out);
+      at = close + 3;
+      continue;
+    }
+    const end = html.indexOf(">", Math.max(at, open));
+    if (end === -1) return tidy(out);
+    at = end + 1;
+  }
+  return tidy(out);
+}
+
+function tidy(text: string): string {
+  return text
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&(#39|#x27|apos|rsquo|#8217);|\u2019/gi, "'")
+    .replace(/&amp;/gi, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function pageTitle(html: string): string {
+  const lower = lowerAscii(html);
+  const open = lower.indexOf("<title");
+  if (open === -1) return "";
+  const start = html.indexOf(">", open);
+  const end = lower.indexOf("</title", open);
+  if (start === -1 || end === -1 || end < start) return "";
+  return tidy(html.slice(start + 1, Math.min(end, start + 500)));
+}
+
+const SALE_HOSTS =
+  /(^|\.)(hugedomains\.com|dan\.com|sedo\.com|sedoparking\.com|afternic\.com|bodis\.com|parkingcrew\.net|undeveloped\.com|atom\.com|buydomains\.com|domainmarket\.com|above\.com|forsale\.godaddy\.com|parklogic\.com)$/;
+
+/** Known by the address alone, so the page need not be asked for. */
+export function signOfAddress(url: string): PageSign | null {
+  const { hostname, pathname } = new URL(url);
+  if (SALE_HOSTS.test(hostname)) return "for-sale";
+  if (/\/cgi-sys\/suspendedpage\.cgi/i.test(pathname)) return "suspended";
+  if (/\/cgi-sys\/defaultwebpage\.cgi/i.test(pathname)) return "default";
+  if (/\/\.well-known\/sgcaptcha|\/cdn-cgi\/challenge-platform/i.test(pathname)) return "blocked";
+  return null;
+}
+
+// Judged against the title only, and the title must start with it.
+const TITLES: Array<[PageSign, RegExp]> = [
+  ["blocked", /^(just a moment|attention required|access denied|request rejected|robot challenge|security check|ddos-guard|vercel security checkpoint|are you (a )?(human|robot)|one moment, please|bot verification|human verification)/i],
+  ["expired", /^(website expired|this (site|website|domain) (has|is) expired|domain expired|expired domain)/i],
+  ["suspended", /^(account suspended|this account has been suspended|website suspended|site suspended|hosting suspended|suspended (domain|site|website))/i],
+  ["not-connected", /^(connectyourdomain error|site not found|domain not (connected|configured|found)|there isn't a github pages site here|no such app|deployment not found|404: deployment_not_found)/i],
+  ["for-sale", /^((this )?domain (name )?([a-z0-9-]+\.)*[a-z0-9-]* ?(is|may be) for sale|[a-z0-9-]+\.[a-z.]+ is for sale|buy this domain)/i],
+  ["default", /^(welcome to nginx|apache2 .{0,20}default page|test page for the (apache|nginx|http)|http server test page|iis windows( server)?$|iis\d|internet information services|domain default page|default web ?site page|default (parallels )?plesk page|web server's default page|welcome to caddy|index of \/|it works!?$|litespeed web server|future home of|this is the default)/i],
+];
+
+// Judged against the page's own words, and only on a page with few of them:
+// an article may well say "this domain is for sale".
+const SHORT_PAGE = 1500;
+const WORDS: Array<[PageSign, RegExp]> = [
+  ["blocked", /(checking your browser before|verify(ing)? (that )?you are (a )?human|enable javascript and cookies to continue|incapsula incident id|sucuri website firewall|the requested url was rejected|complete the security check|your access to this (site|service) has been (temporarily )?(limited|blocked)|generated by wordfence)/i],
+  ["expired", /(website expired|this (domain|website|site) (name )?(has )?expired|this domain (registration )?has expired|domain has been expired|renew (your|this) domain (now|to))/i],
+  ["suspended", /(this account has been suspended|account has been suspended|this (web ?site|site) (has been|is( temporarily| currently)?) suspended|this (shop|store) is (currently |temporarily )?unavailable|website is no longer active)/i],
+  ["not-connected", /(this domain isn't connected to a website|looks like this domain isn't connected|there isn't a github pages site here|domain (is )?not (yet )?connected to|no such app|the deployment could not be found on vercel|this domain (is|has been) (successfully )?(pointed|pointing) to|site not found|isn't connected to a website yet|this page is not available.{0,40}domain)/i],
+  ["for-sale", /(this domain (name )?(is|may be) for sale|domain (name )?is (available )?for sale|buy this domain|this domain is parked|parked free)/i],
+  ["default", /(if you see this page, the nginx web server is successfully installed|apache2 (ubuntu|debian) default page|this is the default (welcome |web )?page|if you are the (website |site )?owner.{0,80}(default|contact your hosting)|future home of something quite cool|^it works!?$|you are seeing this page because there is no (web ?site|content)|no web ?site (is )?configured at this address)/i],
+];
+
+export function signOfPage({ url, status, html, header }: PageFacts): PageSign | null {
+  const byAddress = signOfAddress(url);
+  if (byAddress) return byAddress;
+  if (header("cf-mitigated") === "challenge" || header("x-vercel-mitigated") === "challenge") return "blocked";
+  if (header("sg-captcha") === "challenge") return "blocked";
+  if (header("x-vercel-error") === "DEPLOYMENT_NOT_FOUND") return "not-connected";
+
+  const title = pageTitle(html);
+  for (const [sign, pattern] of TITLES) if (pattern.test(title)) return sign;
+
+  const text = visibleText(html);
+  if (text.length <= SHORT_PAGE) {
+    for (const [sign, pattern] of WORDS) if (pattern.test(text)) return sign;
+  }
+  // GoDaddy's parking page is one script that opens /lander.
+  if (html.length < 2000 && /location(\.href)?\s*=\s*["']\/lander/i.test(html)) return "for-sale";
+  // A filter that only hands out a cookie and a reload.
+  if ((status === 200 || status === 202) && text.length < 40 && /_incapsula_resource|sgcaptcha|aws-?waf-?token/i.test(html)) return "blocked";
+  return null;
+}
+
+/** True for a page that opens and shows nothing at all. */
+export function isEmptyPage(html: string): boolean {
+  if (/<(script|iframe|frame|img|video|object|embed|svg|canvas|meta[^>]{0,200}http-equiv=["']?refresh)/i.test(html)) return false;
+  return visibleText(html).length < 3;
+}

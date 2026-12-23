@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { Shield, Globe, Activity, Wifi, ArrowRight, Network, HeartPulse, Server, Mail } from "lucide-react";
+import { Shield, Globe, Activity, Wifi, ArrowRight, Network, HeartPulse, Server, Mail, Briefcase } from "lucide-react";
 import StructuredData from "@/components/StructuredData";
 import {
   PageShell,
@@ -37,6 +37,19 @@ export const metadata: Metadata = {
 };
 
 const tools = [
+  {
+    name: "Client Site Checker",
+    description:
+      "For web agencies and freelancers. Paste your portfolio page or a list of client sites and see which ones fail, worst first, in plain words.",
+    href: "/tools/client-site-checker",
+    icon: Briefcase,
+    features: [
+      "Reads the client sites from your portfolio",
+      "Sites that do not open or show an error",
+      "Certificate warnings and lapsed domains",
+      "Addresses that only work with or without www",
+    ],
+  },
   {
     name: "SSL Certificate Checker",
     description:
@@ -177,6 +190,13 @@ const symptoms: Array<{
   href: string;
 }> = [
   {
+    symptom: "You built many sites and do not know which ones still work",
+    cause:
+      "Nobody tells you. A client lets a domain lapse or a certificate stops renewing, and the link in your portfolio goes dead.",
+    tool: "Client Site Checker",
+    href: "/tools/client-site-checker",
+  },
+  {
     symptom: "Browser warns visitors the connection is not private",
     cause:
       "The certificate expired, or the chain is missing an intermediate so only some clients trust it.",
@@ -253,7 +273,7 @@ const faq: Array<{ question: string; answer: string }> = [
   {
     question: "Can I share or automate a result?",
     answer:
-      "Each tool encodes its input in the URL, so a result page can be pasted into an issue or a chat and it will re-run for whoever opens it. For anything scripted, use the REST API instead of the browser tools.",
+      "Most tools encode their input in the URL, so a result page can be pasted into an issue or a chat and it will re-run for whoever opens it. The Client Site Checker does not, because the list is yours: copy its result as text. For anything scripted, use the REST API instead of the browser tools.",
   },
 ];
 
@@ -262,7 +282,7 @@ export default function ToolsPage() {
     <>
       {/*
         CollectionPage + ItemList rather than WebPage: this route is a hub over
-        nine child tools, and `WebPage` described it as a standalone document
+        its child tools, and `WebPage` described it as a standalone document
         with no stated relationship to them. The ItemList names the children in
         order so the hub and its members are one entity group.
       */}

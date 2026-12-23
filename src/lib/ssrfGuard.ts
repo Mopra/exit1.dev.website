@@ -357,6 +357,8 @@ export interface GuardedResponse {
   httpVersion: string;
   /** The address the socket was connected to. */
   remoteAddress?: string;
+  /** https only: when the server's certificate starts and ends (ISO dates). */
+  certificate?: { validFrom: string; validTo: string };
   /** Milliseconds from sending the request to the response headers. */
   ttfbMs: number;
   /** Milliseconds from sending the request to the end of the body read. */
@@ -436,6 +438,16 @@ function decodeBody(raw: Buffer, encoding: string | null, maxBytes: number): Pro
   });
 }
 
+/** The dates of the certificate this socket was served, if it is a TLS socket. */
+function certificateDates(socket: net.Socket | null | undefined): GuardedResponse["certificate"] {
+  if (!(socket instanceof tls.TLSSocket)) return undefined;
+  const cert = socket.getPeerCertificate();
+  const from = new Date(cert?.valid_from ?? "");
+  const to = new Date(cert?.valid_to ?? "");
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return undefined;
+  return { validFrom: from.toISOString(), validTo: to.toISOString() };
+}
+
 function requestOnce(
   target: URL,
   options: GuardedFetchOptions,
@@ -459,7 +471,7 @@ function requestOnce(
       reject(describeRequestError(err));
     };
 
-    const requestOptions: https.RequestOptions = {
+    const requestOptions: https.RequestOptions & Pick<net.TcpNetConnectOpts, "autoSelectFamilyAttemptTimeout"> = {
       protocol: target.protocol,
       hostname: normalizeIpLiteral(target.hostname),
       port: target.port || (isHttps ? 443 : 80),
@@ -468,6 +480,9 @@ function requestOnce(
       headers: { "Accept-Encoding": "gzip, deflate, br", ...options.headers },
       // The guard: the socket connects to what this lookup returns.
       lookup: guardedLookup,
+      // Node's default gives an address 250 ms before it moves to the next one.
+      // That is less than a round trip from the US to Australia.
+      autoSelectFamilyAttemptTimeout: 1500,
       // One socket per request, so a pooled connection to an address checked
       // under other circumstances is never reused.
       agent: false,
@@ -480,6 +495,8 @@ function requestOnce(
       const peer = res.socket?.remoteAddress;
       const blocked = blockedPeerError(target.hostname, peer);
       if (blocked) return fail(blocked);
+
+      const certificate = certificateDates(res.socket);
 
       const headers = new Headers();
       for (let i = 0; i + 1 < res.rawHeaders.length; i += 2) {
@@ -510,6 +527,7 @@ function requestOnce(
           headers,
           httpVersion: res.httpVersion,
           remoteAddress: peer,
+          certificate,
           ttfbMs,
           totalMs: Math.round(performance.now() - started),
           bodyTruncated: truncated,

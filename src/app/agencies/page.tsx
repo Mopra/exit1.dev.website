@@ -1,7 +1,9 @@
 import React from 'react';
 import { Metadata } from 'next';
 import { SegmentPage } from '@/components/SegmentPage';
+import Link from 'next/link';
 import { PageSection, SectionContent } from '@/components/PageLayout';
+import { Button } from '@/components/ui/button';
 import {
   FileText,
   Globe,
@@ -115,6 +117,23 @@ export default function AgenciesPage() {
         },
       ]}
       extra={
+        <>
+        <PageSection className="py-16">
+          <SectionContent size="lg">
+            <div className="rounded-2xl border border-primary/25 bg-primary/[0.07] p-6 sm:p-8 flex flex-col md:flex-row md:items-center gap-6">
+              <div className="flex-1">
+                <h2 className="text-xl sm:text-2xl font-bold mb-2">Which of your client sites fail today?</h2>
+                <p className="text-foreground/70 leading-relaxed">
+                  Paste your portfolio page and see. We tested 100 agencies in December 2026, and 27 had a site with a
+                  real problem. Free, no signup.
+                </p>
+              </div>
+              <Button asChild size="lg" className="rounded-full px-6 font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90">
+                <Link href="/tools/client-site-checker">Check my client sites</Link>
+              </Button>
+            </div>
+          </SectionContent>
+        </PageSection>
         <PageSection id="sla-report" className="py-16 scroll-mt-20">
           <SectionContent size="lg">
             <div className="text-center mb-12">
@@ -137,6 +156,7 @@ export default function AgenciesPage() {
             </dl>
           </SectionContent>
         </PageSection>
+        </>
       }
       plan={{
         key: "pro",

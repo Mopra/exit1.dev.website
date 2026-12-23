@@ -3,6 +3,11 @@ import { cn } from "@/lib/utils";
 
 const tools = [
   {
+    name: "Client Sites",
+    href: "/tools/client-site-checker",
+    description: "Check a whole portfolio at once",
+  },
+  {
     name: "SSL Checker",
     href: "/tools/ssl-checker",
     description: "Verify certificates & expiry dates",

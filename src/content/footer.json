@@ -35,6 +35,7 @@
       "title": "Free Tools",
       "links": [
         { "name": "All Tools", "href": "/tools" },
+        { "name": "Client Site Checker", "href": "/tools/client-site-checker" },
         { "name": "Uptime Checker", "href": "/tools/uptime-checker" },
         { "name": "Redirect Checker", "href": "/tools/redirect-checker" },
         { "name": "Domain Expiry Checker", "href": "/tools/domain-expiration-checker" },
