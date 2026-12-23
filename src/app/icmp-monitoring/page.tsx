@@ -155,14 +155,14 @@ const ICMPMonitoring = () => {
     },
     {
       question: "What alert channels are supported for ICMP checks?",
-      answer: "ICMP checks support the same alert channels as all other check types: email (all plans), SMS (Pro), and webhooks (all plans). Slack, Discord, and Microsoft Teams channels are included on every plan. Webhooks integrate with PagerDuty, Opsgenie, and any other webhook-enabled platform."
+      answer: "ICMP checks support the same alert channels as all other check types: email (all plans), SMS (Pro), and webhooks (all plans). Slack, Discord, and Microsoft Teams work on every plan, and each uses one webhook: Free has 1 in total. Webhooks integrate with PagerDuty, Opsgenie, and any other webhook-enabled platform."
     }
   ];
 
   const technicalDetails = {
     architecture: "ICMP monitoring runs on the same infrastructure as all exit1.dev checks. Each ping sends a single ICMP Echo Request packet with an adaptive timeout based on historical response times. Results are enriched with IP geolocation, ASN, and ISP data. All check history is stored in BigQuery for long-term analytics.",
     performance: "Ping checks execute in milliseconds with minimal overhead. Strict hostname validation prevents command injection. Process-level timeouts ensure hung checks are terminated cleanly. The system handles thousands of concurrent ICMP checks across both monitoring regions.",
-    api: "ICMP checks are fully supported through the exit1.dev REST API. Create, update, delete, and query ping monitors programmatically. Access check history, response times, and TTL data via API endpoints. HMAC authentication, with rate limits of 5 requests/minute and 500/day per key."
+    api: "ICMP checks are fully supported through the exit1.dev REST API. Create, update, delete, and query ping monitors programmatically. Access check history, response times, and TTL data via API endpoints. Requests authenticate with an API key in the X-Api-Key header, with rate limits of 5 requests/minute and 500/day per key."
   };
 
   const relatedFeatures = [

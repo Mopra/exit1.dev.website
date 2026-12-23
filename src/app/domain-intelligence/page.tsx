@@ -161,7 +161,7 @@ const DomainIntelligence = () => {
   const technicalDetails = {
     architecture: "Domain Intelligence uses the modern RDAP protocol (not legacy WHOIS) for accurate, structured data. IANA bootstrap automatically routes queries to the correct authoritative RDAP server for any TLD. Subdomains are automatically resolved to root domains for accurate tracking.",
     performance: "Intelligent caching with 24-hour bootstrap data retention. Check frequency automatically scales based on expiry urgency - from monthly for far-off dates to twice daily in the final 24 hours. Real-time updates appear instantly across all devices.",
-    api: "Full API access to domain expiration data and alert configurations. RESTful endpoints with HMAC authentication. Integrate domain monitoring into your existing workflows and automation pipelines."
+    api: "Full API access to domain expiration data and alert configurations. RESTful endpoints with API key authentication (X-Api-Key header). Integrate domain monitoring into your existing workflows and automation pipelines."
   };
 
   const relatedFeatures = [

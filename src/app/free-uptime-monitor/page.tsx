@@ -148,7 +148,7 @@ const FreeUptimeMonitorPage = () => {
     performance:
       'Sub-200ms HTTP checks, instant webhook dispatch, and aggressive retry logic to confirm outages without spamming you.',
     api:
-      'REST API with HMAC auth for creating monitors, fetching historical data, and exporting logs in bulk. Free mints one API key; rate limits are 5 requests/minute and 500/day per key.',
+      'REST API with API key auth for creating monitors, fetching historical data, and exporting logs in bulk. Free mints one API key; rate limits are 5 requests/minute and 500/day per key.',
   };
 
   const relatedFeatures = [

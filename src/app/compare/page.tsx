@@ -44,7 +44,7 @@ const freeRows: Row[] = [
   { feature: 'Check interval', values: ['5 min', '5 min', '3 min', '5 min'] },
   { feature: 'HTTP / TCP / UDP / ICMP / WebSocket', values: [true, 'HTTP, port, ping', 'See their site', 'HTTP, port, ping'] },
   { feature: 'Public status page', values: ['1', '1', '1', '1'] },
-  { feature: 'Slack / Discord / Teams', values: [true, 'Discord only', 'Slack only', 'See their site'] },
+  { feature: 'Slack / Discord / Teams', values: ['One of them', 'Discord only', 'Slack only', 'See their site'] },
   { feature: 'MCP server', values: [true, 'Yes, plans not stated', 'Yes, plans not stated', 'Paid plans only'] },
 ];
 

@@ -161,7 +161,7 @@ const Logs = () => {
   const technicalDetails = {
     architecture: "Logs are stored in BigQuery for durable, fast querying across your full retention window. Real-time updates flow instantly for immediate UI updates. Search and filtering use optimized BigQuery queries for sub-second response times.",
     performance: "Log queries return results in under 1 second even for years of data. Real-time streaming updates have sub-100ms latency. Export operations handle millions of log entries efficiently with progress indicators.",
-    api: "Logs API provides programmatic access to all historical data with powerful filtering. RESTful endpoints with HMAC authentication. Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Supports pagination for large datasets."
+    api: "Logs API provides programmatic access to all historical data with powerful filtering. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Supports pagination for large datasets."
   };
 
   const relatedFeatures = [

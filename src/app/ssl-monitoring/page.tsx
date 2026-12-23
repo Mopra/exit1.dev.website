@@ -62,7 +62,7 @@ const features = [
   },
   {
     title: "Alerts where you read them",
-    description: "Email on every plan, plus Slack, Discord, Microsoft Teams or your own webhook. SMS and WhatsApp on Pro.",
+    description: "Email on every plan, plus webhooks for Slack, Discord, Microsoft Teams or your own endpoint. Free has one webhook. SMS and WhatsApp on Pro.",
     icon: <Bell className="w-6 h-6 text-foreground" />
   },
   {

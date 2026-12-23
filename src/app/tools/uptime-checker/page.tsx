@@ -198,7 +198,7 @@ const faq = [
   {
     question: "Can I monitor my website's uptime continuously?",
     answer:
-      "Yes. exit1.dev monitors websites and APIs every 5 minutes on the free plan, every minute on Indie, every 30 seconds on Nano and every 15 seconds on Pro. A second region confirms a failure before you are alerted. You get alerts via email or webhooks when your site goes down, responds slowly, or has SSL/domain issues, with native Slack, Discord, and Microsoft Teams channels on every plan. Start free at app.exit1.dev.",
+      "Yes. exit1.dev monitors websites and APIs every 5 minutes on the free plan, every minute on Indie, every 30 seconds on Nano and every 15 seconds on Pro. A second region confirms a failure before you are alerted. You get alerts via email or webhooks when your site goes down, responds slowly, or has SSL/domain issues, and a webhook can go to Slack, Discord or Microsoft Teams on every plan. Free has one webhook. Start free at app.exit1.dev.",
   },
 ];
 

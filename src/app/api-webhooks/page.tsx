@@ -50,7 +50,7 @@ const APIWebhooks = () => {
     },
     {
       title: "Secure Authentication",
-      description: "HMAC-based API authentication and webhook signature verification for secure integrations.",
+      description: "API keys with scopes for the REST API, and optional HMAC signatures to verify webhooks.",
       icon: <Shield className="w-6 h-6 text-foreground" />
     },
     {
@@ -80,11 +80,6 @@ const APIWebhooks = () => {
       feature: "Webhook support",
       exit1: true,
       competitors: "Basic only"
-    },
-    {
-      feature: "HMAC authentication",
-      exit1: true,
-      competitors: false
     },
     {
       feature: "Real-time data access",
@@ -130,15 +125,15 @@ const APIWebhooks = () => {
     },
     {
       question: "How do I authenticate API requests?",
-      answer: "We use HMAC-based authentication for security. Include your API key in the X-Api-Key header and sign requests with your secret key. This ensures your API calls are secure and can't be intercepted or tampered with."
+      answer: "Send your API key in the X-Api-Key header with every request, over HTTPS. There is nothing to sign. You create keys in the app, and each key has scopes for what it may read, write or delete. You can also give a key an expiry and limit it to chosen checks or folders."
     },
     {
       question: "What's the difference between API and webhooks?",
-      answer: "The API allows you to retrieve data and manage your monitoring setup programmatically. Webhooks send real-time notifications to your systems when monitoring events occur (like downtime or recovery). Both use the same authentication system for security."
+      answer: "The API allows you to retrieve data and manage your monitoring setup programmatically. Webhooks send real-time notifications to your systems when monitoring events occur (like downtime or recovery). API requests use an API key. Webhooks can carry an HMAC signature, so you can check that they came from us."
     },
     {
       question: "How do webhook signatures work?",
-      answer: "Webhook payloads include an HMAC signature in the X-Exit1-Signature header. You can verify this signature using your webhook secret to ensure the notification is genuinely from exit1.dev and hasn't been tampered with during transmission."
+      answer: "When you set a signing secret on a webhook, each request carries an HMAC signature in the X-Exit1-Signature header. You can verify this signature using your webhook secret to ensure the notification is genuinely from exit1.dev and hasn't been tampered with during transmission."
     },
     {
       question: "What data is included in webhook payloads?",
@@ -159,9 +154,9 @@ const APIWebhooks = () => {
   ];
 
   const technicalDetails = {
-    architecture: "RESTful API built on Firebase Functions with automatic scaling. Webhook delivery system with retry logic and timeout handling. HMAC authentication ensures secure API access and webhook verification. All endpoints follow REST conventions.",
+    architecture: "RESTful API built on Firebase Functions with automatic scaling. Webhook delivery system with retry logic and timeout handling. API requests authenticate with an API key, and webhooks can be signed with HMAC-SHA256. All endpoints follow REST conventions.",
     performance: "API responses typically complete in under 200ms. Webhook delivery happens within 2 seconds with automatic retries for failed deliveries. System handles thousands of concurrent API requests and webhook deliveries efficiently.",
-    api: "RESTful API with HMAC authentication, comprehensive endpoints for all monitoring features. Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Full OpenAPI documentation available at docs.exit1.dev/api-reference. Webhook delivery includes detailed payloads with signature verification."
+    api: "RESTful API with API key authentication (X-Api-Key header), comprehensive endpoints for all monitoring features. Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Full OpenAPI documentation available at docs.exit1.dev/api-reference. Webhook delivery includes detailed payloads with signature verification."
   };
 
   const relatedFeatures = [

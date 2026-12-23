@@ -8,8 +8,8 @@
 // link here instead of competing for the same query.
 //
 // exit1.dev tier facts are the source of truth from /pricing:
-//   Free:  50 monitors, 5-min checks, all protocols, SSL, Slack/Discord/Teams,
-//          1 webhook, 1 status page, 1 API key + MCP, 60-day retention.
+//   Free:  50 monitors, 5-min checks, all protocols, SSL, 1 webhook in total
+//          (Slack, Discord or Teams uses it up), 1 status page, 1 API key + MCP, 60-day retention.
 //          $0, no card.
 //   Indie: 100 monitors, 1-min checks, 3 API keys + MCP, 3 webhooks,
 //          status page builder, DNS checks, 90-day retention. $4/mo ($3 annual).
@@ -384,7 +384,7 @@ export const competitors: Competitor[] = [
       rows: [
         { feature: "Monitors", exit1: "50", competitor: "10 monitors and heartbeats" },
         { feature: "Check interval", exit1: "5 min", competitor: "3 min" },
-        { feature: "Alerts", exit1: "Email, Slack, Discord, Teams, 1 webhook", competitor: "Email and Slack" },
+        { feature: "Alerts", exit1: "Email, plus 1 webhook for Slack, Discord, Teams or your own", competitor: "Email and Slack" },
         { feature: "Public status page", exit1: "1", competitor: "1" },
       ],
     },
@@ -426,7 +426,7 @@ export const competitors: Competitor[] = [
       {
         question: "How do the free plans compare?",
         answer:
-          "Better Stack Free covers 10 monitors and heartbeats at 3-minute checks with email and Slack alerts and one status page. exit1.dev Free covers 50 monitors at 5-minute checks with email, Slack, Discord, Teams and one webhook, plus SSL monitoring, a status page and API access.",
+          "Better Stack Free covers 10 monitors and heartbeats at 3-minute checks with email and Slack alerts and one status page. exit1.dev Free covers 50 monitors at 5-minute checks with email alerts and one webhook that can go to Slack, Discord or Teams, plus SSL monitoring, a status page and API access.",
       },
       {
         question: "Does exit1.dev have on-call scheduling like Better Stack?",
@@ -450,7 +450,7 @@ export const competitors: Competitor[] = [
     heroSubtitle:
       "Freshping shut down in March 2026. Here is a free monitor with the same 50-monitor plan.",
     intro:
-      "Looking for a Freshping alternative? Freshworks retired Freshping on 6 March 2026, so its free 50-monitor plan is gone. exit1.dev has the same 50 monitors on a free plan that is still running, with SSL monitoring, a status page, and alerts by email, Slack, Discord, Teams or webhook. The one thing you lose is Freshping's free 1-minute interval: exit1.dev Free checks every 5 minutes, and 1-minute checks cost $4/mo.",
+      "Looking for a Freshping alternative? Freshworks retired Freshping on 6 March 2026, so its free 50-monitor plan is gone. exit1.dev has the same 50 monitors on a free plan that is still running, with SSL monitoring, a status page, email alerts, and one webhook for Slack, Discord, Teams or your own endpoint. The one thing you lose is Freshping's free 1-minute interval: exit1.dev Free checks every 5 minutes, and 1-minute checks cost $4/mo.",
     bestKnownFor: "Freshping was best known for a free plan with 50 monitors and 1-minute checks.",
     verdict:
       "Freshping no longer runs, so the question is where to move. exit1.dev Free covers the same 50 monitors and adds TCP, UDP, ICMP and WebSocket checks, SSL monitoring and an API. Free checks run every 5 minutes. To get Freshping's 1-minute interval back, Indie is $4/mo for 100 monitors.",
@@ -486,7 +486,7 @@ export const competitors: Competitor[] = [
       {
         question: "What is the best free Freshping alternative?",
         answer:
-          "exit1.dev is the closest free match on monitor count: 50 monitors, SSL monitoring, a status page and alerts by email, Slack, Discord, Teams or webhook, with no credit card. Free checks run every 5 minutes. For Freshping's 1-minute interval, Indie is $4/mo for 100 monitors.",
+          "exit1.dev is the closest free match on monitor count: 50 monitors, SSL monitoring, a status page, email alerts and one webhook for Slack, Discord, Teams or your own endpoint, with no credit card. Free checks run every 5 minutes. For Freshping's 1-minute interval, Indie is $4/mo for 100 monitors.",
       },
       {
         question: "Did Freshping shut down?",
@@ -698,7 +698,7 @@ export const competitors: Competitor[] = [
         { feature: "Check types", exit1: EXIT1_FREE_PROTOCOLS, competitor: "HTTP, TCP, ping, DNS, WebSocket, Docker, push" },
         { feature: "Monitors private services", exit1: false, competitor: true },
         { feature: "Runs outside your infrastructure", exit1: true, competitor: "Only if you host it elsewhere" },
-        { feature: "Notification channels", exit1: "Email, Slack, Discord, Teams, webhook", competitor: "90+ services" },
+        { feature: "Notification channels", exit1: "Email, plus 1 webhook for Slack, Discord, Teams or your own", competitor: "90+ services" },
         { feature: "Status pages", exit1: "1", competitor: "Multiple, with custom domains" },
         { feature: "MCP server", exit1: "Hosted, official", competitor: "Community projects" },
         { feature: "Updates and backups", exit1: "Handled for you", competitor: "Yours to do" },
@@ -906,13 +906,13 @@ export const competitors: Competitor[] = [
     name: "Site24x7",
     seoTitle: "Site24x7 Alternative: Simple Flat Pricing | exit1.dev",
     seoDescription:
-      "A Site24x7 alternative for teams that only need uptime: 50 free monitors with Slack alerts and every protocol, then 250 for $9/mo. No add-on packs.",
+      "A Site24x7 alternative for teams that only need uptime: 50 free monitors with email or Slack alerts and every protocol, then 250 for $9/mo. No add-on packs.",
     keywords:
       "site24x7 alternative, site24x7 alternatives, free site24x7 alternative, site24x7 pricing, site24x7 vs exit1",
     heroSubtitle:
       "Uptime monitoring without the plan matrix: four plans, one price each, no add-on packs.",
     intro:
-      "Looking for a Site24x7 alternative? Site24x7 (from ManageEngine) is a full observability suite: websites, servers, networks, applications and real user monitoring, sold as plans plus add-on packs. If all you need is uptime, SSL and API monitoring, exit1.dev is much simpler. Both have 50 free monitors at 5-minute checks. exit1.dev Free adds Slack, Discord, Teams and webhook alerts, where the Site24x7 free plan alerts by email only.",
+      "Looking for a Site24x7 alternative? Site24x7 (from ManageEngine) is a full observability suite: websites, servers, networks, applications and real user monitoring, sold as plans plus add-on packs. If all you need is uptime, SSL and API monitoring, exit1.dev is much simpler. Both have 50 free monitors at 5-minute checks. exit1.dev Free adds one webhook for Slack, Discord, Teams or your own endpoint, where the Site24x7 free plan alerts by email only.",
     bestKnownFor: "Site24x7 is best known for all-in-one monitoring: websites, servers, networks and applications.",
     verdict:
       "Choose Site24x7 if you want one vendor for servers, networks, applications and websites, and you are fine with a plan matrix. Choose exit1.dev if you want uptime monitoring that takes a minute to price: 50 monitors free, 250 at 30-second checks for $9/mo, 1,000 at 15 seconds for $24/mo. Site24x7 Web Uptime is $10/mo for 25 websites at 1-minute checks.",
@@ -926,7 +926,7 @@ export const competitors: Competitor[] = [
         { feature: "Check interval", exit1: "5 min", competitor: "5 min" },
         { feature: "Check types", exit1: EXIT1_FREE_PROTOCOLS, competitor: "HTTP, HTTPS, ping" },
         { feature: "SSL certificate check", exit1: true, competitor: true },
-        { feature: "Alerts", exit1: "Email, Slack, Discord, Teams, 1 webhook", competitor: "Email only" },
+        { feature: "Alerts", exit1: "Email, plus 1 webhook for Slack, Discord, Teams or your own", competitor: "Email only" },
         { feature: "Public status page", exit1: "1", competitor: "1" },
       ],
     },
@@ -947,7 +947,7 @@ export const competitors: Competitor[] = [
       ],
     },
     exit1Wins: [
-      "Slack, Discord, Teams and webhook alerts on the free plan. Site24x7 Free alerts by email only.",
+      "One webhook on the free plan, for Slack, Discord, Teams or your own endpoint. Site24x7 Free alerts by email only.",
       "TCP, UDP and WebSocket checks on the free plan.",
       "250 monitors at 30-second checks for $9/mo. Web Uptime is $10/mo for 25 websites at 1 minute.",
       "Four plans with one price each. No add-on packs to work out.",
@@ -968,7 +968,7 @@ export const competitors: Competitor[] = [
       {
         question: "How do the free plans compare?",
         answer:
-          "Both cover 50 monitors at 5-minute checks with one public status page. Site24x7 Free checks HTTP, HTTPS and ping and alerts by email. exit1.dev Free also checks TCP, UDP and WebSocket endpoints and alerts by email, Slack, Discord, Teams or webhook, with API and MCP access.",
+          "Both cover 50 monitors at 5-minute checks with one public status page. Site24x7 Free checks HTTP, HTTPS and ping and alerts by email. exit1.dev Free also checks TCP, UDP and WebSocket endpoints and alerts by email and one webhook, which can go to Slack, Discord or Teams, with API and MCP access.",
       },
       {
         question: "When is Site24x7 the better choice?",
@@ -1006,7 +1006,7 @@ export const competitors: Competitor[] = [
         { feature: "Fastest check interval", exit1: "5 min", competitor: "5 min" },
         { feature: "Uptime and API checks", exit1: true, competitor: true },
         { feature: "Heartbeat (cron) checks", exit1: true, competitor: true },
-        { feature: "Alerts", exit1: "Email, Slack, Discord, Teams, 1 webhook", competitor: "Email, Slack, Discord, Teams, webhooks" },
+        { feature: "Alerts", exit1: "Email, plus 1 webhook for Slack, Discord, Teams or your own", competitor: "Email, Slack, Discord, Teams, webhooks" },
         { feature: "Public status page", exit1: "1", competitor: "1, with 50 subscribers" },
         { feature: "Users", exit1: "1", competitor: "1" },
       ],
@@ -1053,7 +1053,7 @@ export const competitors: Competitor[] = [
       {
         question: "How do the free plans compare?",
         answer:
-          "Cronitor Hacker gives 5 monitors for one user, with 5-minute checks at the fastest, email and chat alerts and one status page. exit1.dev Free gives 50 monitors at 5-minute checks, with email, Slack, Discord, Teams and webhook alerts, SSL monitoring, a status page, a REST API and MCP access.",
+          "Cronitor Hacker gives 5 monitors for one user, with 5-minute checks at the fastest, email and chat alerts and one status page. exit1.dev Free gives 50 monitors at 5-minute checks, with email alerts, one webhook for Slack, Discord or Teams, SSL monitoring, a status page, a REST API and MCP access.",
       },
     ],
     relatedPost: {
@@ -1270,7 +1270,7 @@ export const competitors: Competitor[] = [
       rows: [
         { feature: "Monitors", exit1: "50", competitor: "15" },
         { feature: "Check interval", exit1: "5 min", competitor: "2 min" },
-        { feature: "Alerts", exit1: "Email, Slack, Discord, Teams, 1 webhook", competitor: "Email" },
+        { feature: "Alerts", exit1: "Email, plus 1 webhook for Slack, Discord, Teams or your own", competitor: "Email" },
         { feature: "Public status page", exit1: "1", competitor: true },
         { feature: "Team members", exit1: "1", competitor: "5" },
         { feature: "On-call members", exit1: false, competitor: "2" },
@@ -1295,7 +1295,7 @@ export const competitors: Competitor[] = [
       "50 free monitors against 15.",
       "1,000 monitors on Pro for $24/mo. Instatus Pro covers 50, and 1,000 monitors needs Business at $300/mo.",
       "15-second checks on Pro against 30 seconds.",
-      "Slack, Discord, Teams and webhook alerts on the free plan. Instatus Starter alerts by email.",
+      "One webhook on the free plan, for Slack, Discord, Teams or your own endpoint. Instatus Starter alerts by email.",
       "Small paid steps: $4/mo for 100 monitors and $9/mo for 250.",
     ],
     competitorWins: [
@@ -1395,7 +1395,7 @@ export const competitors: Competitor[] = [
       {
         question: "How do the free plans compare?",
         answer:
-          "HetrixTools Free gives 15 uptime monitors at 1-minute checks from 4 locations, plus 15 server monitors and 32 blacklist monitors. You need to log in at least once every 90 days. exit1.dev Free gives 50 monitors at 5-minute checks with Slack, Discord, Teams and webhook alerts, a status page, a REST API and MCP access.",
+          "HetrixTools Free gives 15 uptime monitors at 1-minute checks from 4 locations, plus 15 server monitors and 32 blacklist monitors. You need to log in at least once every 90 days. exit1.dev Free gives 50 monitors at 5-minute checks with email alerts, one webhook for Slack, Discord or Teams, a status page, a REST API and MCP access.",
       },
       {
         question: "When is HetrixTools the better choice?",
@@ -1471,7 +1471,7 @@ export const competitors: Competitor[] = [
       {
         question: "What is a good free Pulsetic alternative?",
         answer:
-          "exit1.dev Free covers 50 monitors at 5-minute checks, with SSL monitoring, Slack, Discord, Teams and webhook alerts, one status page, a REST API and MCP access. Pulsetic Free covers 10 monitors at 5 minutes from 3 regions, with 3 status pages and 3 months of history.",
+          "exit1.dev Free covers 50 monitors at 5-minute checks, with SSL monitoring, email alerts, one webhook for Slack, Discord or Teams, one status page, a REST API and MCP access. Pulsetic Free covers 10 monitors at 5 minutes from 3 regions, with 3 status pages and 3 months of history.",
       },
       {
         question: "Is exit1.dev cheaper than Pulsetic?",

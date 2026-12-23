@@ -536,7 +536,7 @@ export default function ApiStatusCheckerPage() {
                 <p className="text-muted-foreground max-w-xl mx-auto mb-8">
                   Stop checking manually. exit1.dev monitors your APIs and
                   websites 24/7 and alerts you instantly when something goes
-                  wrong. Get alerts by email or webhook on every plan, plus Slack, Discord and Microsoft Teams on every plan.
+                  wrong. Get alerts by email on every plan, and by webhook to Slack, Discord, Microsoft Teams or your own endpoint. Free has one webhook.
                 </p>
                 <Button
                   asChild

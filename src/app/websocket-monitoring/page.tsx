@@ -150,14 +150,14 @@ const WebSocketMonitoring = () => {
     },
     {
       question: "What alert channels are supported for WebSocket checks?",
-      answer: "WebSocket checks support all the same alert channels as other check types: email (all plans), SMS (Pro), and webhooks (all plans). Slack, Discord, and Microsoft Teams channels are included on every plan. Webhooks integrate with PagerDuty, Opsgenie, and any other webhook-enabled platform."
+      answer: "WebSocket checks support all the same alert channels as other check types: email (all plans), SMS (Pro), and webhooks (all plans). Slack, Discord, and Microsoft Teams work on every plan, and each uses one webhook: Free has 1 in total. Webhooks integrate with PagerDuty, Opsgenie, and any other webhook-enabled platform."
     }
   ];
 
   const technicalDetails = {
     architecture: "WebSocket monitoring runs on the same infrastructure as all exit1.dev checks. Each check performs a complete WebSocket handshake including the HTTP upgrade request and 101 Switching Protocols response. For WSS endpoints, the TLS negotiation is timed separately. Results include full connection phase breakdown and SSL certificate analysis.",
     performance: "WebSocket handshake checks execute quickly with minimal overhead. The connection is closed immediately after successful handshake verification. Strict URL validation ensures only valid WebSocket URLs are accepted. Process-level timeouts prevent hung connections from affecting other checks.",
-    api: "WebSocket checks are fully supported through the exit1.dev REST API. Create, update, delete, and query WebSocket monitors programmatically. Access check history, connection times, and SSL data via API endpoints. HMAC authentication, with rate limits of 5 requests/minute and 500/day per key."
+    api: "WebSocket checks are fully supported through the exit1.dev REST API. Create, update, delete, and query WebSocket monitors programmatically. Access check history, connection times, and SSL data via API endpoints. Requests authenticate with an API key in the X-Api-Key header, with rate limits of 5 requests/minute and 500/day per key."
   };
 
   const relatedFeatures = [

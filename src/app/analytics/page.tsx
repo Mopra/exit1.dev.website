@@ -161,7 +161,7 @@ const Analytics = () => {
   const technicalDetails = {
     architecture: "Real-time analytics powered by BigQuery for durable storage and fast queries. Live updates flow instantly while BigQuery processes historical analysis and complex aggregations.",
     performance: "Analytics queries return results in under 500ms even for years of data. Real-time dashboards update instantly with new monitoring data. Aggregated metrics are pre-calculated for optimal performance.",
-    api: "Analytics API provides programmatic access to all metrics, trends, and reports. RESTful endpoints with HMAC authentication. Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Full OpenAPI documentation available."
+    api: "Analytics API provides programmatic access to all metrics, trends, and reports. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Full OpenAPI documentation available."
   };
 
   const relatedFeatures = [

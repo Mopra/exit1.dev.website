@@ -90,7 +90,7 @@ Yes. Monitor storefront and checkout pages, theme previews, and custom functions
 
 ### How do I alert different teams for different stores?
 
-Use monitor-specific webhooks. Send EU store incidents to one Slack channel, US outages to PagerDuty. It’s all included.
+Use monitor-specific webhooks. Send EU store incidents to one Slack channel, US outages to PagerDuty. Each destination uses one webhook: Free has 1 in total, Indie 3, Nano 10 and Pro 100.
 
 ### Can I export uptime for clients?
 

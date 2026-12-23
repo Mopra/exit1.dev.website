@@ -31,7 +31,7 @@ Use this as the checklist before you trust a platform with an SLA promise.
 | **Free monitors** | 50 | 50 | 10 | 10 |
 | **Free check interval** | 5 min | 5 min | 3 min | 5 min |
 | **Public status page** | 1 | 1 | 1 | 1 |
-| **Free chat alerts** | Slack, Discord, Teams | Discord, Google Chat | Slack | See their pricing page |
+| **Free chat alerts** | One of Slack, Discord or Teams | Discord, Google Chat | Slack | See their pricing page |
 | **Free history retention** | 60 days | 3 months | See their pricing page | See their pricing page |
 
 Competitor figures come from our comparison pages, checked against each pricing page on 2026-12-05: [UptimeRobot alternative](/compare/uptimerobot), [Better Stack alternative](/compare/better-stack) and [StatusCake alternative](/compare/statuscake). Plans change, so confirm on their sites before you commit.
@@ -40,7 +40,7 @@ On exit1.dev the free plan includes SSL certificate monitoring, JSON validation,
 
 - **Indie ($4/month):** 100 monitors, 1-minute checks, a fully branded status page, 90-day retention.
 - **Nano ($9/month):** 250 monitors, 30-second checks, region choice, 1-year retention.
-- **Pro ($24/month):** 1,000 monitors, 15-second checks, SMS, Slack, Discord and Teams alerts, CSV export, SLA reports with a branded monthly email, 3-year retention.
+- **Pro ($24/month):** 1,000 monitors, 15-second checks, SMS alerts, 100 webhooks, CSV export, SLA reports with a branded monthly email, 3-year retention.
 
 Details are on the [pricing page](/pricing).
 
@@ -85,7 +85,7 @@ Export downtime logs, annotate incidents, and link your status page history. The
 Use JSON assertions and header checks. [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) has setup ideas.
 
 **Do free tiers cap alert channels?**
-On exit1.dev, email and webhooks are free. Slack, Discord, Teams and SMS come with Pro. Other tools gate channels differently, so check before you rely on one.
+On exit1.dev, email alerts are on every plan. Free also has one webhook in total, and it can go to Slack, Discord, Teams or your own endpoint. Indie has 3, Nano 10 and Pro 100. SMS comes with Pro. Other tools gate channels differently, so check before you rely on one.
 
 ## Treat SLA Monitoring As A Product
 

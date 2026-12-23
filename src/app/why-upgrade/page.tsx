@@ -164,21 +164,21 @@ const TIERS: Tier[] = [
     who: 'For product teams, startups, SaaS companies, agencies, and MSPs: anywhere the site going down means paying users notice first, and where uptime is part of what you deliver. Monitoring is no longer one person’s browser tab: a few people share responsibility, someone is on call, and a failure at 3am has to reach a human.',
     outgrownLabel: 'You have outgrown Nano when',
     outgrownSignals: [
-      'An email alert isn’t enough anymore. You need a text or a Slack ping to reach whoever is on call.',
+      'An email alert isn’t enough anymore. You need a text to reach whoever is on call.',
       'Thirty seconds is still slower than your error budget tolerates.',
-      'You’re hand-rolling webhook glue to get alerts into Slack, Discord, or Teams, when those channels could just be native.',
+      'Ten webhooks no longer cover every Slack, Discord, or Teams channel you send alerts to.',
       'A client or auditor has asked you to prove uptime from more than a year ago.',
       'Your fleet has outgrown 250 monitors, or five status pages.',
     ],
     headline: 'When an outage has to wake someone, not just fill an inbox.',
     story:
-      'On the smaller plans, a failed check at 3am is an email read at 9am, and your incident channel hears nothing. On Pro, the same failure is a text on the on-call phone and a ping in your Slack channel as soon as the next fifteen-second check confirms it, so someone is on it before the support queue moves. Afterward you pull the full timeline from three years of retained logs to write the postmortem, and your REST keys and MCP connection mean the next question, “what broke last night?”, gets answered straight from your editor.',
+      'On the smaller plans, a failed check at 3am is an email or a chat message that gets read at 9am. On Pro, the same failure is also a text on the on-call phone as soon as the next fifteen-second check confirms it, so someone is on it before the support queue moves. Afterward you pull the full timeline from three years of retained logs to write the postmortem, and your REST keys and MCP connection mean the next question, “what broke last night?”, gets answered straight from your editor.',
     solvesLabel: 'How Pro fixes it',
     solves: [
       {
         pain: 'A 3am alert no one sees until morning',
         solvedBy:
-          'SMS alerts (25/hr, 50/mo) put it on the on-call phone, plus native Slack, Discord, and Microsoft Teams.',
+          'SMS alerts (25/hr, 50/mo) put it on the on-call phone, next to the Slack, Discord, or Microsoft Teams alerts every plan has.',
       },
       {
         pain: 'Thirty seconds is still too slow',
