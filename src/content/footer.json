@@ -74,6 +74,7 @@
         { "name": "For web agencies", "href": "/agencies" },
         { "name": "For SaaS platforms", "href": "/saas" },
         { "name": "For MSPs", "href": "/msp" },
+        { "name": "For apps built with AI", "href": "/ai-apps" },
         { "name": "Getting Started", "href": "/getting-started" },
         { "name": "Roadmap", "href": "/roadmap" },
         { "name": "Documentation", "href": "https://docs.exit1.dev" },

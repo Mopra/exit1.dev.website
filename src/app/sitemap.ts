@@ -57,6 +57,7 @@ const CONTENT_REVISIONS: Record<string, string> = {
   '/alerting': '2026-08-28',
   '/analytics': '2026-08-28',
   '/api-webhooks': '2026-08-28',
+  '/ai-apps': '2026-12-23',
   '/badges': '2026-08-28',
   '/compare': '2026-12-23',
   '/domain-intelligence': '2026-08-28',
