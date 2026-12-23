@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import { Check, Minus } from 'lucide-react';
 import { MonitorForm } from '@/components/MonitorForm';
 import { PageHero } from '@/components/PageHero';
@@ -9,7 +10,7 @@ import { CopySetupText } from './CopySetupText';
 
 const title = 'Know When Your AI-Built App Is Down';
 const description =
-  'Built an app with Lovable, Bolt, Replit, v0, Base44 or Cursor? Paste one text into your AI tool, and it sets up an email for when the app stops working. Free, no card.';
+  'Built an app with Lovable, Bolt, v0 or Cursor? Paste one text into your AI tool, and it sets up an email for when the app stops working. Free, no card.';
 
 export const metadata: Metadata = {
   title,
@@ -99,23 +100,49 @@ const v0Steps = [
   },
 ];
 
-// Read in each tool's own help pages on 23 December 2026.
-const connect = [
+// Done from start to end on Bolt's Free plan on 24 December 2026, with an exit1
+// account that existed already. Turning the connector on from Bolt's start page
+// did not carry over to the project, so step 4 has to be done inside it.
+const boltSteps = [
   {
-    name: 'Bolt',
-    steps:
-      'The plus sign in the chat box, Connectors, Manage connectors, Custom MCP server. Choose HTTP and MCP OAuth, then Connect. Turn it on for your project too.',
-    href: 'https://support.bolt.new/building/using-bolt/connect-mcp',
+    title: 'Open the form',
+    text: 'In Bolt, choose Connectors in the left menu, and press Custom.',
   },
   {
+    title: 'Fill it in, and choose MCP OAuth',
+    text: 'Name is exit1. URL is the address above. Transport Type stays on HTTP. Authentication starts on None. Change it to MCP OAuth, and press Add MCP server.',
+  },
+  {
+    title: 'Say yes on our side',
+    text: 'exit1.dev opens. If it does not, click exit1 in the list and press Connect. Sign in, or choose Create a free account if you are new, and press Approve. Back in Bolt, exit1 now says Connected.',
+  },
+  {
+    title: 'Turn it on inside your project',
+    text: 'Open the project of your app. Press the plus sign in the chat box, choose Connectors, and turn on exit1. Without this, Bolt cannot add anything.',
+  },
+  {
+    title: 'Paste the text in the chat',
+    text: 'Paste the text from step 2 below and send it. Bolt shows a long text as a small box that says Pasted. That is fine, it still reads it.',
+  },
+  {
+    title: 'Answer its questions',
+    text: 'Bolt asks for the address of your app, shows what it wants to watch, and waits for your yes. A ready answer such as "Yes create the check" only fills the chat box, so press send after it. At the end it sends you a test email.',
+  },
+];
+
+// Replit and Base44: seen in a Free account on 24 December 2026. Replit connects,
+// but its chat asked for a paid plan. Base44 has no custom MCP button on Free.
+const connect = [
+  {
     name: 'Replit',
-    steps: 'Settings, Integrations, Your integrations, Add custom, Add personal MCP server.',
+    steps:
+      'Integrations in the left menu, Your integrations, Add custom, Add personal MCP server. Type the name and the address, press Test & save, then Authorize exit1, then Approve on our page. This part I tested on 24 December 2026, and it works. The rest I could not test: my free account has to choose a paid plan before it can chat, from $20 a month.',
     href: 'https://docs.replit.com/build/connect-via-mcp',
   },
   {
     name: 'Base44',
     steps:
-      'Connectors, Add custom MCP, sign in with OAuth. Then set its tools to Read & write. Needs their Builder plan or higher.',
+      'Only on their Builder plan or higher. On the Free plan there is no button for it, so I have not tested it. Their help page says: Connectors, Add custom MCP, OAuth, Sign in and add. Then set its tools to Read & write. On a smaller plan, add your app by hand at the bottom of this page.',
     href: 'https://docs.base44.com/documentation/integrations/mcp-connections',
   },
   {
@@ -143,6 +170,43 @@ const misses = [
 const inlineLink =
   'text-foreground underline decoration-dotted underline-offset-4 hover:text-primary transition-colors';
 const card = 'rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-6';
+
+function TestedTool({
+  name,
+  tested,
+  steps,
+  help,
+  children,
+}: {
+  name: string;
+  tested: string;
+  steps: { title: string; text: string }[];
+  help: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`${card} mb-4`}>
+      <h3 className="text-xl font-semibold mb-2">{name}, step by step</h3>
+      <p className="text-foreground/70 leading-relaxed mb-5 max-w-3xl">{tested}</p>
+      <ol className="space-y-4">
+        {steps.map((step, i) => (
+          <li key={step.title} className="flex items-start gap-3">
+            <span className="text-foreground/40 font-semibold">{i + 1}.</span>
+            <p className="text-foreground/70 leading-relaxed max-w-3xl">
+              <strong className="text-foreground">{step.title}.</strong> {step.text}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-5 text-foreground/70 leading-relaxed max-w-3xl">
+        {children}{' '}
+        <a href={help} target="_blank" rel="noopener noreferrer" className={inlineLink}>
+          {name} help
+        </a>
+      </p>
+    </div>
+  );
+}
 
 export default function AiAppsPage() {
   return (
@@ -218,66 +282,34 @@ export default function AiAppsPage() {
                 variant="outline"
               />
             </div>
-            <div className={`${card} mb-4`}>
-              <h3 className="text-xl font-semibold mb-2">Lovable, step by step</h3>
-              <p className="text-foreground/70 leading-relaxed mb-5 max-w-3xl">
-                Tested with Lovable on 23 December 2026, on its Free plan, with a simple page without a
-                database. Lovable says custom connections work on all its plans.
-              </p>
-              <ol className="space-y-4">
-                {lovableSteps.map((step, i) => (
-                  <li key={step.title} className="flex items-start gap-3">
-                    <span className="text-foreground/40 font-semibold">{i + 1}.</span>
-                    <p className="text-foreground/70 leading-relaxed max-w-3xl">
-                      <strong className="text-foreground">{step.title}.</strong> {step.text}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-5 text-foreground/70 leading-relaxed max-w-3xl">
-                Chat is covered by Lovable&apos;s free daily allowance first. Only the extra address
-                for a database has to be built. Switch back to Build for that part. It uses build
-                credits, and Free has 5 a day. Is MCP server grey? Then the owner of your workspace
-                has turned it off.{' '}
-                <a
-                  href="https://docs.lovable.dev/integrations/custom-mcp"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={inlineLink}
-                >
-                  Lovable help
-                </a>
-              </p>
-            </div>
-            <div className={`${card} mb-4`}>
-              <h3 className="text-xl font-semibold mb-2">v0, step by step</h3>
-              <p className="text-foreground/70 leading-relaxed mb-5 max-w-3xl">
-                Tested with v0 on 23 December 2026, on its Free plan, with a simple page without a
-                database.
-              </p>
-              <ol className="space-y-4">
-                {v0Steps.map((step, i) => (
-                  <li key={step.title} className="flex items-start gap-3">
-                    <span className="text-foreground/40 font-semibold">{i + 1}.</span>
-                    <p className="text-foreground/70 leading-relaxed max-w-3xl">
-                      <strong className="text-foreground">{step.title}.</strong> {step.text}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-5 text-foreground/70 leading-relaxed max-w-3xl">
-                The whole chat took about 4 minutes and used less than 10 cents of the free credit. To
-                find your app, v0 may look through the list of your Vercel projects.{' '}
-                <a
-                  href="https://v0.app/docs/MCP"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={inlineLink}
-                >
-                  v0 help
-                </a>
-              </p>
-            </div>
+            <TestedTool
+              name="Lovable"
+              tested="Tested with Lovable on 23 December 2026, on its Free plan, with a simple page without a database. Lovable says custom connections work on all its plans."
+              steps={lovableSteps}
+              help="https://docs.lovable.dev/integrations/custom-mcp"
+            >
+              Chat is covered by Lovable&apos;s free daily allowance first. Only the extra address for a
+              database has to be built. Switch back to Build for that part. It uses build credits, and
+              Free has 5 a day. Is MCP server grey? Then the owner of your workspace has turned it off.
+            </TestedTool>
+            <TestedTool
+              name="v0"
+              tested="Tested with v0 on 23 December 2026, on its Free plan, with a simple page without a database."
+              steps={v0Steps}
+              help="https://v0.app/docs/MCP"
+            >
+              The whole chat took about 4 minutes and used less than 10 cents of the free credit. To
+              find your app, v0 may look through the list of your Vercel projects.
+            </TestedTool>
+            <TestedTool
+              name="Bolt"
+              tested="Tested with Bolt on 24 December 2026, on its Free plan, with a simple page without a database."
+              steps={boltSteps}
+              help="https://support.bolt.new/building/using-bolt/connect-mcp"
+            >
+              The chat took about 5 minutes. It uses your Bolt tokens, and the free plan has a daily
+              limit. Start with a fresh day if you have built a lot today.
+            </TestedTool>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {connect.map((tool) => (
                 <li key={tool.name} className={card}>
@@ -301,9 +333,8 @@ export default function AiAppsPage() {
               ))}
             </ul>
             <p className="mt-6 text-foreground/70 leading-relaxed max-w-3xl">
-              Lovable and v0 are tested from start to end. The short steps for Bolt, Replit and Base44 come
-              from their own help pages, read on 23 December 2026, and I have not tried them yet. If one is
-              different for you, write to{' '}
+              Lovable, v0 and Bolt are tested from start to end. If a step looks different for you, write
+              to{' '}
               <a href="mailto:connect@exit1.dev" className={inlineLink}>
                 connect@exit1.dev
               </a>{' '}
