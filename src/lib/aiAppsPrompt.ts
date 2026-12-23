@@ -16,7 +16,7 @@
  */
 export const EXIT1_MCP_URL = 'https://app.exit1.dev/mcp/v1';
 
-export const AI_APPS_PROMPT = `Set up monitoring for my published app with exit1.dev, so I get an email when it stops working. I am not a developer. Use plain words, and ask me before you add or change anything. Do not build a monitoring feature inside my app.
+export const AI_APPS_PROMPT = `Set up monitoring for my published app with exit1.dev, so I get an email when it stops working. I am not a developer. Use plain words, and ask me before you add or change anything. Do not build a monitoring feature inside my app. Do the steps in order. When a step asks me something, stop there and wait for my answer.
 
 1. Look for the exit1 tools: get_account, list_checks, create_check, get_alert_settings, set_email_alerts, send_test_alert.
 If you don't have them, stop and tell me, click by click, how to add a custom MCP server in this tool. Name: exit1. Address: ${EXIT1_MCP_URL}. Sign-in: OAuth. No key is needed. A new user clicks "Sign up" on the page that opens.
@@ -36,6 +36,6 @@ Never put a password, a key or a token in a check.
 
 5. Ask which email address should get the alerts. Call get_alert_settings first. These events must be on: website_down, website_up, ssl_error, ssl_warning. If the address and the events are there already, change nothing. If not, call set_email_alerts with the old addresses and events plus the new ones. It replaces the whole list, so leaving one out turns it off.
 
-6. Call send_test_alert for email and ask me if it arrived. If you created the account for me, I must open the claim email first. No alerts are sent before that.
+6. When the checks are made, and not before, call send_test_alert for email and ask me if it arrived. If you created the account for me, I must open the claim email first. No alerts are sent before that.
 
 7. End with a few plain sentences: what is watched, how often, who gets the email, and what is not watched.`;

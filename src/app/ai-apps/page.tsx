@@ -49,13 +49,33 @@ const night = [
   },
 ];
 
+// Done from start to end on Lovable's Free plan on 23 December 2026, with an
+// exit1 account that existed already.
+const lovableSteps = [
+  {
+    title: 'Open the form',
+    text: 'In Lovable, choose Connectors in the left menu, then Add custom at the bottom, then MCP server.',
+  },
+  {
+    title: 'Fill in two fields',
+    text: 'Server name is exit1. Server URL is the address above. Leave the rest as it is, and press Add & authorize.',
+  },
+  {
+    title: 'Say yes on our side',
+    text: 'exit1.dev opens. Sign in, or choose Sign up if you are new, and press Approve. Back in Lovable, exit1 now says Connected.',
+  },
+  {
+    title: 'Paste the text in Chat',
+    text: 'Open your project. Under the chat box, switch from Build to Chat, paste the text from step 2 below and send it. Lovable turns a long text into a small file in the chat. That is fine, it still reads it.',
+  },
+  {
+    title: 'Answer, and allow each step',
+    text: 'Lovable shows what it wants to watch and asks for the address of your app. Before it adds something, a small card asks for your OK. The big button says Always allow. For a yes to this one time only, press the arrow next to it and choose Allow once.',
+  },
+];
+
 // Read in each tool's own help pages on 23 December 2026.
 const connect = [
-  {
-    name: 'Lovable',
-    steps: 'Connectors, Add custom, MCP server. Leave sign-in on OAuth, then Add & authorize.',
-    href: 'https://docs.lovable.dev/integrations/custom-mcp',
-  },
   {
     name: 'Bolt',
     steps:
@@ -178,6 +198,37 @@ export default function AiAppsPage() {
                 variant="outline"
               />
             </div>
+            <div className={`${card} mb-4`}>
+              <h3 className="text-xl font-semibold mb-2">Lovable, step by step</h3>
+              <p className="text-foreground/70 leading-relaxed mb-5 max-w-3xl">
+                Tested with Lovable on 23 December 2026, on its Free plan, with a simple page without a
+                database. Lovable says custom connections work on all its plans.
+              </p>
+              <ol className="space-y-4">
+                {lovableSteps.map((step, i) => (
+                  <li key={step.title} className="flex items-start gap-3">
+                    <span className="text-foreground/40 font-semibold">{i + 1}.</span>
+                    <p className="text-foreground/70 leading-relaxed max-w-3xl">
+                      <strong className="text-foreground">{step.title}.</strong> {step.text}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-5 text-foreground/70 leading-relaxed max-w-3xl">
+                Chat is covered by Lovable&apos;s free daily allowance first. Only the extra address
+                for a database has to be built. Switch back to Build for that part. It uses build
+                credits, and Free has 5 a day. Is MCP server grey? Then the owner of your workspace
+                has turned it off.{' '}
+                <a
+                  href="https://docs.lovable.dev/integrations/custom-mcp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={inlineLink}
+                >
+                  Lovable help
+                </a>
+              </p>
+            </div>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {connect.map((tool) => (
                 <li key={tool.name} className={card}>
@@ -201,8 +252,9 @@ export default function AiAppsPage() {
               ))}
             </ul>
             <p className="mt-6 text-foreground/70 leading-relaxed max-w-3xl">
-              These steps come from each tool&apos;s own help pages, read on 23 December 2026. I have
-              not tried them inside every tool. If one is different for you, write to{' '}
+              Lovable is tested from start to end. The short steps for Bolt, Replit, v0 and Base44 come from
+              their own help pages, read on 23 December 2026, and I have not tried them yet. If one is
+              different for you, write to{' '}
               <a href="mailto:connect@exit1.dev" className={inlineLink}>
                 connect@exit1.dev
               </a>{' '}
