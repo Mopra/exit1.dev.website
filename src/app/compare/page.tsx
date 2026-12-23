@@ -276,7 +276,7 @@ export default function ComparePage() {
             <div className="mt-6 rounded-xl border border-foreground/10 bg-foreground/[0.03] p-5 text-sm text-foreground/70">
               <strong className="text-foreground">A fair comparison note:</strong> Better Stack&apos;s
               responder license includes just 10 monitors at its base price. Each extra 50 adds
-              $21 to $25 a month. UptimeRobot Team includes 30 SMS and voice credits a month, and its
+              $21 to $25 a month. UptimeRobot Team includes 30 SMS and voice credits, once, and its
               prices are the euro amounts its pricing page shows to EU visitors. Hyperping Essentials
               includes 20 SMS. exit1.dev Pro bundles 50 SMS and 1,000 monitors at $24/mo. All four have
               an MCP server. UptimeRobot and Better Stack do not say which plans include theirs.

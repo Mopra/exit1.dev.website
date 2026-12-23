@@ -188,7 +188,7 @@ export const competitors: Competitor[] = [
     ],
     competitorWins: [
       "Free logs are kept for 3 months. Ours are kept for 60 days.",
-      "Voice call alerts. Team includes 30 SMS or voice credits a month. exit1.dev has SMS on Pro and no voice calls.",
+      "Voice call alerts. Team includes 30 SMS or voice credits, once. exit1.dev has SMS on Pro and no voice calls.",
       "100 status pages on Team against 50 on exit1.dev Pro.",
       "Checks from four parts of the world on paid plans: North America, Europe, Asia and Australia. We check from Frankfurt and Boston only.",
       "A mobile app for iOS and Android, on every plan.",
