@@ -2,117 +2,93 @@
 title: 'Freshping Shutdown: 60-Minute Migration Checklist'
 author: 'Exit1 Team'
 date: '2026-01-15'
+updated: '2026-12-23'
 category: 'monitoring'
-excerpt: 'Freshping is shutting down. Use this checklist to inventory monitors, rebuild alerts, and validate the new setup in under an hour.'
-readTime: '9 min read'
-metaDescription: 'Freshping shutdown migration checklist: inventory monitors, recreate checks, configure alerts, and validate in under an hour.'
+excerpt: 'Freshping closed on 6 March 2026. Use this checklist to list your monitors, rebuild your alerts and test the new setup in about an hour.'
+readTime: '4 min read'
+metaDescription: 'Freshping closed on 6 March 2026. Move your monitors with this checklist: list them, import them, set up alerts and test, in about an hour.'
 ---
 
 # Freshping Shutdown: 60-Minute Migration Checklist
 
-Freshping is shutting down. You need a replacement now, not next quarter. Use this checklist to move fast without breaking alerting.
+Freshping closed on 6 March 2026. If you still count on its alerts, nothing is checking those sites now. This checklist gets you to a working monitor in about an hour.
 
 > **Not sure where to move?** The [Freshping alternative comparison](/compare/freshping) shows what exit1.dev's free plan covers next to the old Freshping one.
 
-## Before you start (5 minutes)
+## 1. List your monitors (15 minutes)
 
-Gather:
+You can't get the list from Freshping any more. Look in old alert emails, your status page, your DNS records and your list of clients.
 
-- List of monitors (URLs, type, interval)
-- Alert channels (email, webhook, on-call)
-- Owners for each service
-- A replacement tool (Exit1.dev is free)
-
-## 1) Audit your monitors (10 minutes)
-
-Focus on critical paths, not vanity URLs.
+Start with what hurts most when it is down:
 
 - Main website
-- Public API health endpoints
-- Checkout or signup flows
-- Status page
-- SSL certificates
+- Checkout and signup
+- Public APIs
+- Client sites
 
-Put it in a table:
+Write one line per site: the address, a comma, then the name.
 
-| URL | Type | Owner | Alerts | Notes |
-|-----|------|-------|--------|-------|
-
-## 2) Create the replacement account (2 minutes)
-
-Create your Exit1.dev account. No credit card.
-
-## 3) Recreate monitors (20 minutes)
-
-Add the critical URLs first. Keep the interval at 1 minute.
-
-```javascript
-await fetch('https://api.exit1.dev/websites', {
-  method: 'POST',
-  headers: {
-    'Authorization': 'Bearer YOUR_KEY',
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({
-    url: 'https://example.com',
-    name: 'example.com',
-    checkInterval: 60
-  })
-});
+```
+https://example.com, Example website
+https://shop.example.com, Example shop
 ```
 
-## 4) Rebuild alert routing (10 minutes)
+## 2. Create the account (2 minutes)
 
-- Email for broad visibility
-- Webhooks to Slack, Discord, Teams, or PagerDuty
-- One primary owner per monitor
+Sign up at exit1.dev. The free plan has 50 monitors and needs no credit card.
 
-Do not blast every team with every alert.
+## 3. Import the monitors (10 minutes)
 
-## 5) Validate delivery (10 minutes)
+Open **Checks**, then **Bulk Import**, and paste one address per line.
 
-Trigger a controlled failure and verify:
+Free checks run every 5 minutes, Indie every minute for $4 a month. Freshping's free plan checked every minute, so Indie is the closest match. On Indie, select the new checks, choose **Edit Settings** and set the interval to 1 minute.
 
-- Alert arrives quickly
-- Correct channel and owner
-- Recovery alert fires when you fix it
+SSL expiry is watched on every HTTPS check, with nothing to set up.
 
-If the tool is still live, run both in parallel for a day.
+## 4. Rebuild the alerts (10 minutes)
 
-## 6) Update docs and onboarding (5 minutes)
+- Open **Emails**, add the addresses that should know, and keep the filter on **All checks**.
+- Open **Webhooks** for Slack, Teams, Discord, PagerDuty or your own address. Free has one webhook, Indie three.
+- Give each site one person who acts on it.
 
-- Incident runbook
-- New service checklist
-- Status page language
-- Team onboarding
+## 5. Test them (10 minutes)
 
-This keeps the migration from drifting.
+1. Press **Test Email**, and **Test webhook** in the menu of each webhook.
+2. Add a check for an address that does not exist and wait for the alert.
+3. Delete that check again.
 
-## Common pitfalls
+## 6. Tell your team (5 minutes)
 
-- Moving every non-critical URL first.
-- Forgetting SSL checks.
-- Sending alerts to a dozen channels with no owner.
-- Skipping a real alert test.
+- Put the new tool in your notes on what to do when a site is down.
+- Replace old Freshping links and status pages.
+- Add "create a check" to the steps for a new site.
+
+## Common mistakes
+
+- Starting with every small page and not the ones that earn money.
+- Sending every alert to everyone.
+- Never testing an alert.
+
+## Start here
+
+Indie gives you 100 monitors, checked every minute. It is free for 7 days, then $4 a month.
+
+[Try Indie free for 7 days](https://app.exit1.dev/billing?tab=plans&plan=indie&ref=blog&ref_c=blog_freshping_checklist)
 
 ## FAQ
 
-### How long does a Freshping migration take?
+### When did Freshping close?
 
-If you focus on critical services, under an hour.
+On 6 March 2026. We could not open Freshworks' own notice. The date is from the notice as [customers](https://www.lowendspirit.com/discussion/10419/freshping-discontinued-from-6-march-2026-or-when-payment-runs-out) and [other monitoring companies](https://meblog.manageengine.com/itom/site24x7/freshping-is-retiring.html) passed it on.
 
-### What is the fastest replacement?
+### How long does the move take?
 
-Exit1.dev lets you add up to 50 monitors free with 5-minute checks and free alerting. Indie ($4/month) unlocks 1-minute checks; Nano ($9/month) unlocks 250 monitors.
+About an hour if you start with the sites that matter most.
 
-### Do I need to keep Freshping running?
+### Is there a free plan like Freshping's?
 
-If it is still live, run both in parallel while you validate alerts. If not, move immediately.
+exit1.dev Free has the same 50 monitors, but checks every 5 minutes and not every minute.
 
-## Conclusion
+## Read next
 
-Freshping is closing. Move fast and keep uptime boring.
-
-Start here: [Get started](/getting-started)
-
-Related: [Exit1 vs UptimeRobot Migration Checklist](/blog/exit1-vs-uptimerobot-migration-checklist), [Free vs Paid Website Monitoring](/blog/free-uptime-monitor-vs-paid), [Incident Postmortem Templates](/blog/incident-postmortem-templates-with-exit1)
+[exit1.dev vs UptimeRobot: Migration Checklist](/blog/exit1-vs-uptimerobot-migration-checklist), [Free vs Paid Website Monitoring](/blog/free-uptime-monitor-vs-paid), [Incident Postmortem Templates](/blog/incident-postmortem-templates-with-exit1)

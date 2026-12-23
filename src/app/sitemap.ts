@@ -57,7 +57,7 @@ const CONTENT_REVISIONS: Record<string, string> = {
   '/analytics': '2026-08-28',
   '/api-webhooks': '2026-08-28',
   '/badges': '2026-08-28',
-  '/compare': '2026-11-14',
+  '/compare': '2026-12-23',
   '/domain-intelligence': '2026-08-28',
   '/features': '2026-12-23',
   '/free-uptime-monitor': '2026-12-23',
@@ -89,6 +89,12 @@ const CONTENT_REVISIONS: Record<string, string> = {
 /** Every head-to-head page is generated from competitors.ts, so they share one
  *  revision date. */
 const COMPARE_PAGES_REVISED = '2026-11-14';
+/** Compare pages changed on their own after that. */
+const COMPARE_PAGE_REVISIONS: Record<string, string> = {
+  cronhub: '2026-12-23',
+  pingdom: '2026-12-23',
+  uptimerobot: '2026-12-23',
+};
 
 /**
  * Routes that have a `page.tsx` but must never be advertised to crawlers.
@@ -233,7 +239,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${baseUrl}/compare/${c.slug}`,
     changeFrequency: 'monthly' as const,
     priority: 0.7,
-    lastModified: COMPARE_PAGES_REVISED,
+    lastModified: COMPARE_PAGE_REVISIONS[c.slug] ?? COMPARE_PAGES_REVISED,
   }));
 
   // Public status pages (curated uptime landing pages). Dynamic segments are

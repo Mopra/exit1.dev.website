@@ -55,6 +55,7 @@
         { "name": "vs Pingdom", "href": "/compare/pingdom" },
         { "name": "vs Better Stack", "href": "/compare/better-stack" },
         { "name": "vs Freshping", "href": "/compare/freshping" },
+        { "name": "vs Cronhub", "href": "/compare/cronhub" },
         { "name": "vs StatusCake", "href": "/compare/statuscake" },
         { "name": "vs Hyperping", "href": "/compare/hyperping" },
         { "name": "vs Uptime Kuma", "href": "/compare/uptime-kuma" },

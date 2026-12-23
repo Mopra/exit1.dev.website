@@ -23,9 +23,11 @@
 // (docs.exit1.dev/monitoring/heartbeats).
 //
 // Competitor facts were checked against each competitor's own pricing page or
-// README on 2026-12-05. Every entry's pricingNote names the source. A claim
+// README on 2026-12-05 (UptimeRobot, Pingdom and Cronhub on 2026-12-23). Every entry's pricingNote names the source. A claim
 // that could not be confirmed that day was removed, not guessed. Re-check
 // before major edits, and keep the date in the note current.
+
+import type { PaidPlanKey } from "@/lib/cta";
 
 export type Cell = string | boolean;
 
@@ -49,6 +51,26 @@ export interface CompareTier {
 export interface CompetitorFAQ {
   question: string;
   answer: string;
+}
+
+/** The competitor's own list price at two dates. */
+export interface PriceHistory {
+  heading: string;
+  subheading?: string;
+  /** Column headings, for example "12 Feb 2026". */
+  dates: [string, string];
+  rows: { plan: string; before: string; after: string }[];
+  /** What the figures do and do not show. */
+  note: string;
+}
+
+/** The "How to move" section. */
+export interface MoveGuide {
+  heading: string;
+  intro?: string;
+  steps: string[];
+  /** What does not come along. */
+  note?: string;
 }
 
 export interface Competitor {
@@ -80,7 +102,24 @@ export interface Competitor {
   relatedPost?: { slug: string; title: string };
   /** Sources and the date the competitor facts were checked. */
   pricingNote?: string;
+  /** Links to the pages the facts were read on. */
+  sources?: { label: string; href: string }[];
+  priceHistory?: PriceHistory;
+  move?: MoveGuide;
+  /**
+   * Send the page's sign-up buttons to a paid plan. Set it where the reader
+   * most likely runs many sites. Without it they go to the plain sign-up.
+   */
+  planCta?: { plan: PaidPlanKey; label: string; heading: string; note: string };
 }
+
+// 100 monitors at 1 minute is the plan that fits people who move many sites.
+const INDIE_CTA: Competitor["planCta"] = {
+  plan: "indie",
+  label: "Try Indie free for 7 days",
+  heading: "100 monitors, checked every minute, $4 a month",
+  note: "Indie is free for 7 days, then $4 a month. Cancel before that and you pay nothing. The Free plan has 50 monitors and needs no card.",
+};
 
 const EXIT1_FREE_PROTOCOLS = "HTTP, TCP, UDP, ICMP, WebSocket";
 
@@ -90,16 +129,16 @@ export const competitors: Competitor[] = [
     name: "UptimeRobot",
     seoTitle: "UptimeRobot Alternative With Free SSL Checks | exit1.dev",
     seoDescription:
-      "An UptimeRobot alternative with the same 50 free monitors, plus free SSL monitoring, webhooks and every protocol. Pro: 1,000 monitors for $24/mo.",
+      "An UptimeRobot alternative with the same 50 free monitors, plus free SSL monitoring. 100 monitors checked every minute cost $4/mo. Prices with sources.",
     keywords:
       "uptimerobot alternative, uptimerobot alternatives, free uptimerobot alternative, uptimerobot vs exit1, uptimerobot free plan",
     heroSubtitle:
-      "The same 50 free monitors, plus SSL monitoring, webhooks and every protocol at $0.",
+      "The same 50 free monitors, and 100 monitors checked every minute for $4 a month.",
     intro:
-      "Looking for an UptimeRobot alternative? exit1.dev matches its 50 free monitors at 5-minute checks, then adds what UptimeRobot keeps for paid plans: SSL monitoring, Slack and Teams alerts, a webhook, and UDP and WebSocket checks. On paid plans you get 1,000 monitors for $24/mo where UptimeRobot Team gives 100 for €35. Below is the side by side comparison, including where UptimeRobot is the better pick.",
+      "Looking for an UptimeRobot alternative? The two free plans are the same size: 50 monitors, checked every 5 minutes. The difference is in the paid plans. In the US, UptimeRobot's Solo plan with 50 monitors was listed at $19 a month in February 2026 and $28 in December. exit1.dev Indie is $4 a month for 100 monitors. Both check every minute. Below is the side by side comparison, including where UptimeRobot is the better pick.",
     bestKnownFor: "UptimeRobot is best known for 50 free HTTP monitors and a huge install base.",
     verdict:
-      "Both free plans give you 50 monitors at 5-minute checks, so the choice comes down to what each monitor can do. exit1.dev Free includes SSL monitoring, Slack and Teams alerts, a webhook, and UDP and WebSocket checks. UptimeRobot starts those on Solo or Team. On paid plans, exit1.dev Pro is $24/mo for 1,000 monitors at 15-second checks, and UptimeRobot Team is €35/mo on annual billing for 100 monitors at 30 seconds. UptimeRobot keeps free logs longer and includes voice calls.",
+      "Both free plans give you 50 monitors at 5-minute checks, so the choice comes down to what each monitor can do. exit1.dev Free includes SSL monitoring, UDP and WebSocket checks, and one Slack, Teams or webhook destination. UptimeRobot has SSL, UDP, Slack and Teams from Solo and webhooks from Team. On paid plans, exit1.dev Pro is $24/mo for 1,000 monitors at 15-second checks, and UptimeRobot Team is €35/mo on annual billing for 100 monitors at 30 seconds. UptimeRobot keeps free logs longer and includes voice calls.",
     free: {
       exit1Plan: "exit1.dev Free",
       competitorPlan: "UptimeRobot Free",
@@ -112,9 +151,10 @@ export const competitors: Competitor[] = [
         { feature: "SSL certificate monitoring", exit1: true, competitor: "Solo and up" },
         { feature: "Domain expiry alerts", exit1: "Nano and up", competitor: "Solo and up" },
         { feature: "Response validation (JSON, headers, body)", exit1: true, competitor: "Keyword only" },
-        { feature: "Webhooks", exit1: "1", competitor: "Team and up" },
-        { feature: "Slack / Teams", exit1: true, competitor: "Solo and up" },
-        { feature: "Discord", exit1: true, competitor: true },
+        { feature: "Webhooks", exit1: "1, for Slack, Teams, Discord or your own", competitor: "Team and up" },
+        { feature: "Slack / Teams", exit1: "Uses the 1 webhook", competitor: "Solo and up" },
+        { feature: "Discord", exit1: "Uses the 1 webhook", competitor: true },
+        { feature: "Heartbeat (cron) checks", exit1: true, competitor: "Solo and up" },
         { feature: "API access", exit1: true, competitor: true },
         { feature: "Public status page", exit1: "1", competitor: "1" },
         { feature: "Log retention", exit1: "60 days", competitor: "3 months" },
@@ -141,37 +181,39 @@ export const competitors: Competitor[] = [
     },
     exit1Wins: [
       "SSL monitoring on the free plan. UptimeRobot includes it from Solo.",
-      "Slack, Teams and a webhook on the free plan. UptimeRobot adds Slack and Teams on Solo and webhooks on Team.",
+      "One Slack, Teams or webhook destination on the free plan. UptimeRobot adds Slack and Teams on Solo and webhooks on Team.",
       "UDP and WebSocket checks at $0, next to HTTP, TCP and ICMP.",
       "1,000 monitors on Pro ($24/mo) against 100 on UptimeRobot Team (€35/mo), with 15-second checks against 30.",
-      "1-minute checks for $4/mo on Indie with 100 monitors. UptimeRobot Solo is €9/mo on annual billing for 10 monitors.",
+      "100 monitors checked every minute for $4/mo on Indie. UptimeRobot Solo with 50 monitors is listed at $28/mo in the US and €22/mo in the EU, also every minute.",
     ],
     competitorWins: [
       "Free logs are kept for 3 months. Ours are kept for 60 days.",
       "Voice call alerts. Team includes 30 SMS or voice credits a month. exit1.dev has SMS on Pro and no voice calls.",
       "100 status pages on Team against 50 on exit1.dev Pro.",
+      "Checks from four parts of the world on paid plans: North America, Europe, Asia and Australia. We check from Frankfurt and Boston only.",
+      "A mobile app for iOS and Android, on every plan.",
       "A much larger user base, so more tutorials and third-party integrations exist for it.",
     ],
     faq: [
       {
         question: "What is the best free UptimeRobot alternative?",
         answer:
-          "exit1.dev is a close match if you want to keep the 50 free monitors. Both free plans check every 5 minutes. exit1.dev Free adds SSL monitoring, Slack and Teams alerts, one webhook, UDP and WebSocket checks, and an API key with MCP access. UptimeRobot Free keeps logs longer: 3 months against 60 days.",
+          "exit1.dev is a close match if you want to keep the 50 free monitors. Both free plans check every 5 minutes. exit1.dev Free adds SSL monitoring, UDP, WebSocket and heartbeat checks, and one webhook that can go to Slack or Teams. UptimeRobot Free keeps logs longer: 3 months against 60 days.",
       },
       {
         question: "Is exit1.dev cheaper than UptimeRobot?",
         answer:
-          "On paid plans, yes. exit1.dev Indie is $4/mo for 100 monitors at 1-minute checks, and Pro is $24/mo ($20 annual) for 1,000 monitors at 15-second checks. UptimeRobot Solo starts at €9/mo on annual billing for 10 monitors at 60 seconds, and Team is €35/mo annual (€41 monthly) for 100 monitors at 30 seconds.",
+          "On paid plans, yes. exit1.dev Indie is $4/mo for 100 monitors at 1-minute checks, and Pro is $24/mo ($20 annual) for 1,000 monitors at 15-second checks. In the US, UptimeRobot Solo was listed on 7 December 2026 at $13/mo for 10 monitors and $28/mo for 50, both at 60 seconds, and Team at $46/mo for 100 monitors at 30 seconds. In the EU the same plans are €10, €22 and €41 a month. On the free plans the price and the size are the same.",
       },
       {
         question: "What does UptimeRobot do better than exit1.dev?",
         answer:
-          "It keeps free logs for 3 months, includes voice call alerts on paid plans, and gives 100 status pages on Team. It also has a far larger user base. If voice calls matter to you, UptimeRobot is the better pick.",
+          "It keeps free logs for 3 months, has voice call alerts, a mobile app and checks from four parts of the world, and gives 100 status pages on Team. If you need voice calls, an app or checks from Asia or Australia, UptimeRobot is the better pick.",
       },
       {
         question: "Can I migrate from UptimeRobot to exit1.dev?",
         answer:
-          "Yes. Bulk import your URLs, reconnect your alert channels (email, Slack, Discord, Teams, webhooks), and run both side by side for a day. The migration checklist walks through it step by step.",
+          "Yes. Open Bulk Import, choose From UptimeRobot and paste your read-only API key. Your browser reads the list, we never store the key, and you choose which monitors to bring. Keyword rules, heartbeat and DNS monitors, history and status pages do not come along. If you get stuck, write to connect@exit1.dev and we move the monitors for you.",
       },
     ],
     relatedPost: {
@@ -179,7 +221,38 @@ export const competitors: Competitor[] = [
       title: "UptimeRobot to exit1.dev: the migration checklist",
     },
     pricingNote:
-      "UptimeRobot figures from uptimerobot.com/pricing, checked 2026-12-05. Prices are the euro amounts shown to EU visitors and may differ by region. UptimeRobot has an MCP server but does not say which plans include it.",
+      "UptimeRobot figures from uptimerobot.com/pricing, checked 2026-12-23. Euro prices are the ones shown to EU visitors that day. US prices are from archived copies of the same page, 12 February and 7 December 2026. UptimeRobot has an MCP server but does not say which plans include it.",
+    sources: [
+      { label: "UptimeRobot pricing", href: "https://uptimerobot.com/pricing/" },
+      { label: "12 Feb 2026 copy", href: "https://web.archive.org/web/20260212121332/https://uptimerobot.com/pricing/" },
+      { label: "7 Dec 2026 copy", href: "https://web.archive.org/web/20261207203426/https://uptimerobot.com/pricing/" },
+    ],
+    priceHistory: {
+      heading: "UptimeRobot's US prices in 2026",
+      subheading: "List price per month on monthly billing.",
+      dates: ["12 Feb 2026", "7 Dec 2026"],
+      rows: [
+        { plan: "Solo, 10 monitors", before: "$8", after: "$13" },
+        { plan: "Solo, 50 monitors", before: "$19", after: "$28" },
+        { plan: "Team, 100 monitors", before: "$34", after: "$46" },
+      ],
+      note: "These are the prices shown to new customers. They say nothing about what existing customers pay. Team also got faster in the same period, from a check every 60 seconds to every 30. The Free plan had 50 monitors at 5 minutes on both dates.",
+    },
+    move: {
+      heading: "How to move from UptimeRobot",
+      // Checked against src/lib/uptimerobot-import.ts in the app repo.
+      intro:
+        "You don't have to type your monitors in again. Paste your read-only API key, see your monitors in a list, choose the ones you want and import them. Website, keyword, API, ping, port and UDP monitors come over with their name, address and check interval, or the fastest interval your plan allows. Your key goes from your browser straight to UptimeRobot, and we never store it.",
+      steps: [
+        "In UptimeRobot, open Integrations and create the read-only API key.",
+        "In exit1.dev, open Checks, then Bulk Import, then From UptimeRobot, and paste the key.",
+        "Choose which monitors to bring. The Free plan has room for 50 checks and Indie for 100.",
+        "Open Emails, add your address and send a test email. Add Slack, Teams or Discord under Webhooks.",
+        "Run both tools for a few days. Then pause UptimeRobot.",
+      ],
+      note: "Before you import, you see what does not come along: keyword rules, heartbeat and DNS monitors, history, alert contacts, tags, status pages and maintenance windows. You can add 500 checks a day. Stuck? Write to connect@exit1.dev and we move the monitors for you.",
+    },
+    planCta: INDIE_CTA,
   },
 
   {
@@ -187,16 +260,16 @@ export const competitors: Competitor[] = [
     name: "Pingdom",
     seoTitle: "Pingdom Alternative With a Free Plan | exit1.dev",
     seoDescription:
-      "A Pingdom alternative with a real free plan: 50 monitors, SSL checks and an API at $0. Flat pricing up to 1,000 monitors for $24/mo, not per check.",
+      "A Pingdom alternative with a free plan. 50 uptime checks cost $78/mo at Pingdom. exit1.dev is free for 50 monitors, and $4/mo for 100 checked every minute.",
     keywords:
       "pingdom alternative, pingdom alternatives, free pingdom alternative, cheaper than pingdom, pingdom vs exit1",
     heroSubtitle:
-      "A free plan and flat pricing, where Pingdom bills by the number of checks.",
+      "50 uptime checks cost $78 a month at Pingdom. Here 100 monitors cost $4.",
     intro:
-      "Looking for a Pingdom alternative? Pingdom (part of SolarWinds) has no free plan, only a free trial, and it prices synthetic monitoring by how many checks you run. exit1.dev starts free with 50 monitors and then charges a flat price per plan: 1,000 monitors for $24/mo. Pingdom still does things exit1.dev does not, like real user monitoring and transaction checks, and this page says where.",
+      "Looking for a Pingdom alternative? Pingdom (part of SolarWinds) has no free plan, only a free trial, and it prices synthetic monitoring by how many checks you run. 50 uptime checks cost $78 a month, up from $65 in February 2026. exit1.dev is free for 50 monitors at 5-minute checks, and 100 monitors checked every minute cost $4 a month. Pingdom still does things exit1.dev does not, like real user monitoring and transaction checks, and this page says where.",
     bestKnownFor: "Pingdom is best known for synthetic and real user monitoring inside SolarWinds.",
     verdict:
-      "Pick Pingdom if you need real user monitoring, page speed analysis or scripted transaction checks, and you already buy from SolarWinds. For plain uptime, SSL and API monitoring, exit1.dev costs less to start and less to grow: 50 monitors free, and one $24/mo plan that covers 1,000 monitors at 15-second checks.",
+      "Pick Pingdom if you need real user monitoring, page speed analysis, scripted transaction checks or checks from many countries. For plain uptime, SSL and API monitoring, exit1.dev costs less to start and less to grow: 50 monitors free, and one $24/mo plan that covers 1,000 monitors at 15-second checks.",
     free: null,
     paid: {
       exit1Plan: "exit1.dev Pro, $24/mo",
@@ -206,9 +279,13 @@ export const competitors: Competitor[] = [
       rows: [
         { feature: "Free plan", exit1: "50 monitors", competitor: "Free trial only" },
         { feature: "Pricing model", exit1: "Flat price per plan", competitor: "By number of checks" },
-        { feature: "Monitors", exit1: "1,000 on Pro", competitor: "Smallest tier: 10 uptime checks" },
-        { feature: "SMS alerts", exit1: "50 / month", competitor: "50 on the smallest tier" },
-        { feature: "Transaction (advanced) checks", exit1: false, competitor: "1 on the smallest tier" },
+        { feature: "Price for 50 uptime checks", exit1: "Free at 5 minutes, $4/mo at 1 minute", competitor: "$78/mo, or $71.50 paid yearly" },
+        { feature: "Price for 100 uptime checks", exit1: "$4/mo at 1 minute", competitor: "$149/mo" },
+        { feature: "Price for 1,000 uptime checks", exit1: "$24/mo at 15 seconds", competitor: "$1,295/mo" },
+        { feature: "SMS alerts", exit1: "50 / month, Pro only", competitor: "200 with 50 checks" },
+        { feature: "Transaction (advanced) checks", exit1: false, competitor: "10 with 50 checks" },
+        { feature: "Check locations", exit1: "Frankfurt and Boston", competitor: "100+ servers worldwide" },
+        { feature: "Users", exit1: "10 on Pro", competitor: "Unlimited" },
         { feature: "Real user monitoring (RUM)", exit1: false, competitor: "Sold separately, by pageviews" },
       ],
     },
@@ -220,7 +297,9 @@ export const competitors: Competitor[] = [
     ],
     competitorWins: [
       "Real user monitoring. exit1.dev does uptime, SSL and API checks and has no RUM.",
-      "Transaction checks that script a multi-step flow such as login or checkout.",
+      "Transaction checks that script a multi-step flow such as login or checkout. Every size includes some.",
+      "Checks from more than 100 servers around the world. We check from Frankfurt and Boston.",
+      "Unlimited users. exit1.dev has team seats on Pro only, up to 10.",
       "Part of the wider SolarWinds suite, which matters if your company already buys from them.",
     ],
     faq: [
@@ -232,7 +311,12 @@ export const competitors: Competitor[] = [
       {
         question: "Is exit1.dev cheaper than Pingdom?",
         answer:
-          "For uptime monitoring, usually. Pingdom prices Synthetic Monitoring by the number of checks, and its smallest tier covers 10 uptime checks and 1 advanced check. exit1.dev is free for 50 monitors, $9/mo for 250 and $24/mo for 1,000. Check pingdom.com/pricing for its current price at your volume.",
+          "For uptime checks, yes. On 23 December 2026 Pingdom listed 10 uptime checks at $18/mo, 50 at $78/mo and 1,000 at $1,295/mo. exit1.dev is free for 50 monitors, $4/mo for 100, $9/mo for 250 and $24/mo for 1,000. Pingdom's price also includes transaction checks, which we do not have.",
+      },
+      {
+        question: "How do I move from Pingdom?",
+        answer:
+          "Make a list of your checks, one line per site: the address, a comma, then the name. In exit1.dev, open Checks, then Bulk Import, and paste it. Turn on alerts and send a test email. Run both tools for a few days, then cancel Pingdom. History does not come along, so save the reports you need first.",
       },
       {
         question: "What does Pingdom do that exit1.dev does not?",
@@ -242,10 +326,39 @@ export const competitors: Competitor[] = [
     ],
     relatedPost: {
       slug: "pingdom-alternative-free-unlimited-monitoring",
-      title: "Switching from Pingdom to a free monitor",
+      title: "Moving from Pingdom to exit1.dev",
     },
     pricingNote:
-      "Pingdom facts from pingdom.com/pricing, checked 2026-12-05. The page sets its price with a slider, so no dollar figure is quoted here. Tier contents (10 uptime checks, 1 advanced check, 50 SMS) are the smallest Synthetic Monitoring tier listed.",
+      "Pingdom prices are for Synthetic Monitoring, read from the size menu on pingdom.com/pricing on 2026-12-23. The 50 check size includes 10 advanced checks and 200 SMS. The server count is from pingdom.com/product/uptime-monitoring, same day.",
+    sources: [
+      { label: "Pingdom pricing", href: "https://www.pingdom.com/pricing/" },
+      { label: "28 Feb 2026 copy", href: "https://web.archive.org/web/20260228215732/https://www.pingdom.com/pricing/" },
+      { label: "12 Jul 2026 copy", href: "https://web.archive.org/web/20260712030402/https://www.pingdom.com/pricing/" },
+    ],
+    priceHistory: {
+      heading: "Pingdom's prices in 2026",
+      subheading: "Synthetic Monitoring, list price per month on monthly billing.",
+      dates: ["28 Feb 2026", "23 Dec 2026"],
+      rows: [
+        { plan: "10 uptime checks", before: "$15", after: "$18" },
+        { plan: "50 uptime checks", before: "$65", after: "$78" },
+        { plan: "100 uptime checks", before: "$124", after: "$149" },
+        { plan: "1,000 uptime checks", before: "$1,079", after: "$1,295" },
+      ],
+      note: "Paid yearly, 50 checks went from $50 to $71.50 a month. The new prices were already on the page on 12 July 2026. These are list prices. They say nothing about what existing customers pay.",
+    },
+    move: {
+      heading: "How to move from Pingdom",
+      steps: [
+        "Make a list of your checks in Pingdom: one line per site, the address, a comma, then the name.",
+        "In exit1.dev, open Checks, then Bulk Import, and paste the list.",
+        "New checks run every 5 minutes. On Indie, select them all, choose Edit Settings and set the interval to 1 minute.",
+        "Open Emails, add your address and send a test email.",
+        "Run both tools for a few days. Then cancel Pingdom.",
+      ],
+      note: "History does not come along. Save the reports you need first. Transaction checks and real user monitoring have no replacement here.",
+    },
+    planCta: INDIE_CTA,
   },
 
   {
@@ -1030,6 +1143,108 @@ export const competitors: Competitor[] = [
     },
     pricingNote:
       "Healthchecks.io figures from healthchecks.io/pricing and github.com/healthchecks/healthchecks, checked 2026-12-05. exit1.dev heartbeat checks are documented at docs.exit1.dev/monitoring/heartbeats.",
+  },
+
+  {
+    slug: "cronhub",
+    name: "Cronhub",
+    seoTitle: "Cronhub Alternative for Cron Job Alerts | exit1.dev",
+    seoDescription:
+      "Cronhub closed on 30 June 2026. exit1.dev can take over the monitoring half: your job calls an address, and you get an alert if the call does not come.",
+    keywords:
+      "cronhub alternative, cronhub alternatives, cronhub replacement, cronhub shutdown, cronhub shutting down, cron job monitoring",
+    heroSubtitle:
+      "Cronhub closed on 30 June 2026. We can take over the monitoring half.",
+    intro:
+      "Looking for a Cronhub alternative? Cronhub did two things: it started jobs on a schedule, and it told you when a job did not run. exit1.dev does the second. Your job calls a web address when it is done, and you get an alert if the call does not come. This is called a heartbeat check. It is on every plan, Free included, with up to 50 monitors. We do not run jobs for you.",
+    bestKnownFor: "Cronhub was known for scheduling and monitoring cron jobs in one place.",
+    discontinuedNote:
+      "Cronhub closed on 30 June 2026 and said all data would be deleted after that date. If a script still calls a cronhub.io address, nobody is listening. If Cronhub started the job, the job no longer runs.",
+    verdict:
+      "Move to exit1.dev if you want to know when a job goes silent, and want your websites watched in the same place. If Cronhub also started your jobs, you need a scheduler too, for example cron on your own server. If you need cron expressions, a grace period or an alert when a job runs too long, a tool built only for cron jobs fits better. Look at Cronitor or Healthchecks.io.",
+    free: null,
+    paid: {
+      exit1Plan: "exit1.dev Indie, $4/mo",
+      competitorPlan: "Cronhub Developer (closed)",
+      heading: "Plans compared",
+      subheading: "exit1.dev Indie next to Cronhub's smallest paid plan, as it was listed in August 2025.",
+      rows: [
+        { feature: "Status", exit1: "Running", competitor: "Closed 30 June 2026" },
+        { feature: "Price", exit1: "$4/mo", competitor: "$19/mo" },
+        { feature: "Job monitors", exit1: "100", competitor: "10" },
+        { feature: "Alert when a job does not call in", exit1: true, competitor: true },
+        { feature: "Starts your jobs on a schedule", exit1: false, competitor: "5 schedulers" },
+        { feature: "Alert when a job runs too long", exit1: false, competitor: true },
+        { feature: "How a missed run is found", exit1: "A fixed interval", competitor: "The schedule of the job" },
+        { feature: "Email and Slack alerts", exit1: true, competitor: true },
+        { feature: "Webhooks", exit1: "3, Slack included", competitor: true },
+        { feature: "SMS alerts", exit1: "Pro only (50 / month)", competitor: true },
+        { feature: "Website, port and SSL checks", exit1: true, competitor: "Not on its page" },
+      ],
+    },
+    exit1Wins: [
+      "It is running. Cronhub stopped on 30 June 2026.",
+      "Heartbeat checks on the Free plan, up to 50 monitors with no card.",
+      "100 monitors for $4/mo, where Cronhub listed 10 for $19.",
+      "Your websites, APIs, ports and SSL certificates are checked in the same place.",
+      "Your job can send a status, a run time and a message with each call. You see them in the history.",
+    ],
+    competitorWins: [
+      "It started jobs on a schedule. We do not.",
+      "It knew the schedule of each job. We only know how long it is since the last call.",
+      "It told you when a job ran longer than expected. We store the run time if you send it, but do not alert on it.",
+      "SMS alerts on every paid plan. We have SMS on Pro only.",
+    ],
+    faq: [
+      {
+        question: "Is Cronhub closed?",
+        answer:
+          "Yes. The notice on cronhub.io said it would shut down on 30 June 2026, that paid subscriptions would be cancelled on 31 May 2026, and that all data would be deleted after 30 June. On 23 December 2026 the site no longer answered.",
+      },
+      {
+        question: "What does a heartbeat check do?",
+        answer:
+          "You get a secret web address for each job. The job calls it when it has finished. If no call has come within the interval you chose, the check goes down and you get an alert. Before the first call the check stays quiet.",
+      },
+      {
+        question: "Can exit1.dev run my jobs on a schedule?",
+        answer:
+          "No. We only listen for the call. If Cronhub started your jobs, you need something else to start them, such as cron on your own server or the scheduler your hosting has.",
+      },
+      {
+        question: "Which intervals can I use for a cron job?",
+        answer:
+          "In the app: up to 1 hour, or 24 hours. The shortest is 5 minutes on Free, 1 minute on Indie, 30 seconds on Nano and 15 seconds on Pro. The API takes any number of minutes above that, which you need for weekly jobs, or for a daily job that does not finish at the same time each day. There are no cron expressions. We look once per interval, so the alert comes between one and two intervals after the last call.",
+      },
+      {
+        question: "When does another tool fit better?",
+        answer:
+          "When you need cron expressions, a grace period or alerts on slow runs. Cronitor and Healthchecks.io are built for cron jobs. We have a page on each, with prices.",
+      },
+    ],
+    relatedPost: {
+      slug: "cronjob-monitoring-playbook-free-scheduled-task-observability",
+      title: "The cron job monitoring playbook",
+    },
+    pricingNote:
+      "The closing date is from the notice on cronhub.io, archived 3 June 2026. Cronhub's prices and features are from its front page, archived 29 August 2025. exit1.dev heartbeat checks are documented at docs.exit1.dev/monitoring/heartbeats. Checked 2026-12-23.",
+    sources: [
+      { label: "Cronhub's notice", href: "https://web.archive.org/web/20260603170001/https://cronhub.io/" },
+      { label: "Cronhub's prices", href: "https://web.archive.org/web/20250829213950/https://cronhub.io/" },
+      { label: "Heartbeat docs", href: "https://docs.exit1.dev/monitoring/heartbeats" },
+    ],
+    move: {
+      heading: "How to move from Cronhub",
+      steps: [
+        "Search your scripts and crontabs for cronhub.io. Each hit is a job that nobody watches now.",
+        "In exit1.dev, open Checks, then Add Check, and choose Beat. Make one check per job and pick its interval. The app has fixed steps up to 24 hours. Set anything in between, or longer, through the API.",
+        "Copy the address from the check and put it where the old Cronhub address was, at the end of the script. Call it only when the job went well.",
+        "Open Emails, add your address and send a test email.",
+        "Run each job once. The check starts watching at the first call.",
+      ],
+      note: "Did Cronhub start the job? Then set up a scheduler first.",
+    },
+    planCta: INDIE_CTA,
   },
 
   {

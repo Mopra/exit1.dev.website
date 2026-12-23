@@ -3,7 +3,7 @@ title: 'Freshping Replacement: Free Uptime Monitoring That Stays Simple'
 seoTitle: 'Freshping Shut Down: How to Replace It (50 Free Monitors)'
 author: 'Exit1 Team'
 date: '2026-01-15'
-updated: '2026-10-20'
+updated: '2026-12-23'
 category: 'monitoring'
 excerpt: 'Freshping shut down in March 2026. Replace it with a free Freshping alternative: 50 monitors and 5-minute checks, SSL alerts, and webhooks, or go Nano ($9/mo) for 250 monitors and 30-second checks. Comparison, team setup, and migration steps inside.'
 readTime: '9 min read'
@@ -12,9 +12,9 @@ metaDescription: 'Freshping is gone. Switch to a free alternative with 50 monito
 
 # Freshping Replacement: Free Uptime Monitoring That Stays Simple
 
-Freshping shut down in March 2026. Uptime still matters. The replacement should be fast, free, and boring. Exit1.dev delivers the same core monitoring (uptime checks, SSL alerts, and webhooks) without the paywall games.
+Freshping closed on 6 March 2026. exit1.dev covers the same core: uptime checks, SSL alerts, and alerts by email, chat or webhook.
 
-The free tier gives you 50 monitors with 5-minute checks, SSL expiration alerts, email + webhook alerting, and no credit card. Need 30-second checks and 250 monitors? The Nano plan is $9/month.
+The free tier gives you 50 monitors with 5-minute checks, SSL expiration alerts, alerts by email and one webhook, and no credit card. Freshping's free plan checked every minute. Here that is Indie, $4 a month for 100 monitors.
 
 > **Want the short version?** The [Freshping alternative comparison](/compare/freshping) puts the old Freshping free plan next to exit1.dev, feature by feature.
 
@@ -35,29 +35,29 @@ A real replacement has to keep those strengths, not bury them under an observabi
 You are replacing a simple uptime monitor, not buying an APM suite. If a tool misses any of these, it is not a replacement:
 
 - Fast checks (1-minute on paid tiers, 5-minute on Free)
-- Generous monitor limits that scale on paid tiers
+- Enough monitors, and room to grow
 - SSL expiration alerts
 - Email + webhook routing
 - Clear alert ownership per service
 - A simple API for bulk setup
 - No credit card to get started
 
-Exit1.dev covers all of it—free tier for the basics, Nano ($9/month) for the full feature set.
+exit1.dev covers all of it. The free plan has the basics, and 1-minute checks start at $4 a month.
 
 ## Freshping vs Exit1.dev (free tier comparison)
 
 | Feature | Freshping (free tier) | Exit1.dev |
 |---------|------------------------|-----------|
 | Monitors | 50 | 50 (free) / 250 (Nano $9/mo) |
-| Check interval | 1 minute | 5 min (free) / 30 sec (Nano $9/mo) |
+| Check interval | 1 minute | 5 min (free) / 1 min (Indie $4/mo) / 30 sec (Nano $9/mo) |
 | SSL monitoring | Yes | Yes |
 | Email alerts | Yes | Yes |
-| Webhooks | Yes | Yes |
-| Bulk setup API | Limited | Full API |
+| Webhooks | Yes | 1 (free) / 3 (Indie) |
+| Bulk import | Service ended | Yes |
 | Credit card required | No | No |
-| Status | Shutting down | Active |
+| Status | Closed 6 March 2026 | Running |
 
-Freshping is going away. Exit1.dev matches its 50-monitor free tier and goes deeper on protocols and validation, and Nano raises the ceiling to 250 for the price of a coffee.
+exit1.dev has the same 50 free monitors, but checks them less often than Freshping did. It also checks TCP, UDP, ping and WebSocket addresses.
 
 ## The minimal replacement stack
 
@@ -73,80 +73,39 @@ Get those right before you reach for anything heavier.
 
 You can move in under an hour if you start with the critical URLs. For a minute-by-minute version, see the [60-minute migration checklist](/blog/freshping-shutdown-migration-checklist).
 
-1. **Inventory your monitors** (URLs, type, interval, owner, alert channels).
-2. **Create your Exit1.dev account**—no credit card.
-3. **Add the critical URLs first** (prod app, API health, checkout/signup).
-4. **Rebuild alert routing** (email + webhooks per service).
-5. **Trigger a test outage** and confirm alerts land in the right place.
-6. **Update docs and onboarding** so new monitors use the new tool.
+1. **List your monitors**: one line per site, the address, a comma, then the name.
+2. **Create your exit1.dev account.** No credit card.
+3. **Import the list.** Open **Checks**, then **Bulk Import**, and paste one address per line.
+4. **Set the interval.** New checks run every 5 minutes. On Indie, select them all, choose **Edit Settings** and set 1 minute.
+5. **Turn on alerts.** Open **Emails** and add your address. Slack, Teams and Discord are under **Webhooks**.
+6. **Test.** Press **Test Email**, and **Test webhook** in the menu of each webhook.
 
-If Freshping is still live, run both in parallel for a day to validate alert delivery before you cut over.
+You can't get the list from Freshping any more. Look in old alert emails, your status page and your list of clients.
 
-### Inventory template
+### A list to plan with
 
 | URL | Type | Interval | Owner | Alerts | Notes |
 |-----|------|----------|-------|--------|-------|
 | https://example.com | Website | 1 min | Product | Email + Slack | Main site |
 | https://api.example.com/health | API | 1 min | Platform | Webhook | Public API |
 
-### Bulk add with the API (optional)
-
-Scripting onboarding beats clicking through 30 forms.
-
-```javascript
-const urls = [
-  'https://app.yoursite.com',
-  'https://api.yoursite.com',
-  'https://status.yoursite.com'
-];
-
-urls.forEach(async (url) => {
-  await fetch('https://api.exit1.dev/websites', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer YOUR_KEY'
-    },
-    body: JSON.stringify({
-      url,
-      name: url.replace('https://', ''),
-      checkInterval: 60
-    })
-  });
-});
-```
-
-### Register an alert webhook
-
-```javascript
-await fetch('https://api.exit1.dev/webhooks', {
-  method: 'POST',
-  headers: {
-    'Authorization': 'Bearer YOUR_KEY',
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({
-    name: 'Slack',
-    url: 'https://hooks.slack.com/services/...'
-  })
-});
-```
+Want to do it from code? See [Create Check](https://docs.exit1.dev/api-reference/create-check) and [Webhook Alerts](https://docs.exit1.dev/api-reference/webhook-alerts) in the API docs.
 
 ## For teams: shared alerting and visible ownership
 
-Freshping was the simple team monitor. Teams still need shared alerts and fast checks—without another dashboard nobody opens.
+Freshping was the simple team monitor. Teams still need shared alerts and fast checks, without another dashboard nobody opens.
 
 What teams actually need:
 
 - Shared alert channels (email + webhooks)
 - A named owner per monitor
-- 1-minute checks on the paths that matter
+- 1-minute checks on the paths that matter (from Indie, $4 a month)
 - Simple onboarding for new services
 - Noise control so alerts stay actionable
 
 ### Team setup playbook
 
-1. Create a shared account or team mailbox for ownership.
+1. Use a team mailbox for the alerts. Team seats are on Pro, up to 10.
 2. Inventory the critical services and endpoints.
 3. Add monitors for each service (prod first).
 4. Map each alert to the right channel.
@@ -177,6 +136,8 @@ General rules:
 - Platform alerts to Slack or Teams via webhook
 - Critical API alerts to PagerDuty or Opsgenie via webhook
 
+A free account has one webhook, Indie has three and Nano ten.
+
 Noise kills response time. Keep each monitor pointed at one primary channel.
 
 ### Integrate with on-call (optional)
@@ -189,17 +150,13 @@ If you run a real on-call rotation, route critical alerts through webhooks to Pa
 - Forgetting SSL checks and discovering expired certs the hard way.
 - Putting every team on every alert channel.
 - Skipping a real test outage and assuming alerts work.
-- Cutting over before validating delivery in parallel.
 
 ## What to tell customers and stakeholders
 
-Use the migration as proof of reliability—but only claim what the system actually does:
+Say only what your setup does:
 
-- "We monitor every critical endpoint every minute."
-- "Outage alerts hit the right team in seconds."
-- "SSL expirations are caught before they break production."
-
-Reliability marketing only works when the monitoring behind it exists.
+- "We check every critical page every minute." True on Indie and up. On Free it is every five minutes.
+- "We get an alert when a certificate is about to expire."
 
 ## When to add paid tools
 
@@ -209,11 +166,11 @@ Uptime and SSL are the baseline. If you later need synthetic transactions, real 
 
 ### What is the best Freshping replacement?
 
-Exit1.dev is a free replacement with 50 monitors and 5-minute checks, plus SSL alerts and webhooks. The Nano plan ($9/month) gives you 250 monitors with 30-second checks.
+Exit1.dev is a free replacement with 50 monitors and 5-minute checks, plus SSL alerts and one webhook. For Freshping's 1-minute checks, Indie is $4 a month for 100 monitors.
 
 ### Is there a truly free Freshping alternative?
 
-Yes. Exit1.dev's free tier includes 50 monitors with 5-minute checks, SSL alerts, and webhooks, with no credit card required.
+Yes. Exit1.dev's free tier includes 50 monitors with 5-minute checks, SSL alerts, and one webhook, with no credit card required.
 
 ### Do I need a credit card to start?
 
@@ -221,7 +178,7 @@ No. You can sign up and configure monitors without entering any payment details.
 
 ### Can I migrate without downtime?
 
-Yes. Run the new monitors in parallel, test alerts, then cut over once delivery is confirmed.
+Your sites are not touched, so there is no downtime. But nothing has checked your old Freshping monitors since it closed, so start with the sites that matter most.
 
 ### How long does migration take?
 
@@ -233,16 +190,16 @@ Yes. Recreate email alerts and webhooks for Slack, Discord, Teams, PagerDuty, or
 
 ### Does Exit1.dev support team alerting?
 
-Yes. You can split alerts by team or service—use a different email or webhook per monitor so each team owns their own alerts. Shared alerting is included in the free tier.
+Yes. You can add extra email addresses to each check, so each team gets its own alerts. Free has one webhook. Team seats are on Pro, up to 10.
 
 ### Does Exit1.dev support bulk setup?
 
-Yes. Use the API to create monitors and webhooks quickly so you can script onboarding instead of clicking through forms.
+Yes. Bulk Import takes a pasted list or a CSV file, on every plan. The REST API creates checks and webhooks from code.
 
 ## Conclusion
 
-Freshping is gone. Your monitoring should not be. Replace it with a tool that keeps the basics fast, free, and boring—and built for shared ownership.
+Freshping is gone, and nothing is checking its old monitors. Indie gives you 100 monitors, checked every minute. It is free for 7 days, then $4 a month.
 
-Start here: [Get started](/getting-started)
+[Try Indie free for 7 days](https://app.exit1.dev/billing?tab=plans&plan=indie&ref=blog&ref_c=blog_freshping_replacement)
 
 Related: [Real-Time vs 5-Minute Monitoring](/blog/real-time-vs-5-minute-monitoring), [Free Website Monitoring Tools 2025](/blog/best-free-uptime-monitoring-tools), [Website Monitoring 101](/blog/intro-to-website-monitoring)

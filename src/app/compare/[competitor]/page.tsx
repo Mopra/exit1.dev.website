@@ -6,13 +6,14 @@ import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/PageHero';
 import { PageContainer, PageSection, PageShell, SectionContent } from '@/components/PageLayout';
 import StructuredData from '@/components/StructuredData';
-import { buildSignupUrl } from '@/lib/cta';
+import { buildBillingUrl, buildSignupUrl } from '@/lib/cta';
 import {
   competitors,
   getCompetitor,
   type Cell,
   type CompareTier,
   type Competitor,
+  type PriceHistory,
 } from '@/content/competitors';
 
 export function generateStaticParams() {
@@ -138,6 +139,63 @@ function ComparisonTable({ tier, competitorName }: { tier: CompareTier; competit
   );
 }
 
+/** Where the competitor facts come from, with links when we have them. */
+function SourceNote({ competitor, className = '' }: { competitor: Competitor; className?: string }) {
+  if (!competitor.pricingNote) return null;
+  return (
+    <p className={`text-xs text-foreground/40 leading-relaxed ${className}`}>
+      {competitor.pricingNote}
+      {competitor.sources?.map((source) => (
+        <span key={source.href}>
+          {' '}
+          <a
+            href={source.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-dotted underline-offset-4 hover:text-foreground"
+          >
+            {source.label}
+          </a>
+          .
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function PriceHistoryTable({ history }: { history: PriceHistory }) {
+  return (
+    <>
+      <div className="mb-6">
+        <h2 className="text-2xl sm:text-3xl font-bold">{history.heading}</h2>
+        {history.subheading && <p className="text-foreground/60 text-sm mt-1">{history.subheading}</p>}
+      </div>
+      <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.02]">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-foreground/10 text-foreground/70">
+              <th className="text-left font-semibold py-4 px-4 sm:px-5">Plan</th>
+              {history.dates.map((date) => (
+                <th key={date} className="text-right font-semibold py-4 px-3 sm:px-5">{date}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {history.rows.map((row) => (
+              <tr key={row.plan} className="border-b border-foreground/5 last:border-0">
+                <td className="py-3.5 px-4 sm:px-5 text-foreground/75">{row.plan}</td>
+                <td className="py-3.5 px-3 sm:px-5 text-right text-foreground/70">{row.before}</td>
+                <td className="py-3.5 px-3 sm:px-5 text-right font-semibold text-foreground">{row.after}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4 text-sm text-foreground/60 leading-relaxed">{history.note}</p>
+    </>
+  );
+}
+
 function WinsList({ title, items, tone }: { title: string; items: string[]; tone: 'exit1' | 'competitor' }) {
   const accent = tone === 'exit1' ? 'text-success' : 'text-foreground/60';
   return (
@@ -160,10 +218,12 @@ export default async function CompareCompetitorPage({ params }: Props) {
   const c: Competitor | undefined = getCompetitor(slug);
   if (!c) notFound();
 
-  const heroCtaHref = buildSignupUrl({
-    campaign: `compare_${c.slug}`,
-    medium: 'compare_hero',
-  });
+  const ctaHref = (medium: string) => {
+    const campaign = `compare_${c.slug}`;
+    return c.planCta
+      ? buildBillingUrl({ plan: c.planCta.plan, campaign, medium })
+      : buildSignupUrl({ campaign, medium });
+  };
 
   return (
     <PageShell>
@@ -226,8 +286,8 @@ export default async function CompareCompetitorPage({ params }: Props) {
               size="lg"
               className="rounded-full px-8 py-6 text-lg font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 cursor-pointer"
             >
-              <a href={heroCtaHref}>
-                Start monitoring free
+              <a href={ctaHref('compare_hero')}>
+                {c.planCta?.label ?? 'Start monitoring free'}
                 <ArrowRight className="ml-2 w-5 h-5" />
               </a>
             </Button>
@@ -240,10 +300,13 @@ export default async function CompareCompetitorPage({ params }: Props) {
               <Link href="/pricing">See all plans</Link>
             </Button>
           </div>
+          {c.planCta && (
+            <p className="mt-4 text-sm text-foreground/70 max-w-2xl">{c.planCta.note}</p>
+          )}
           <p className="mt-4 text-sm text-foreground/50">{c.bestKnownFor}</p>
         </PageHero>
 
-        {/* Shutdown warning (Freshping) */}
+        {/* Shutdown warning (Freshping, Cronhub) */}
         {c.discontinuedNote && (
           <PageSection className="pt-4 pb-8">
             <SectionContent size="lg">
@@ -305,9 +368,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
                 )}
               </div>
               <ComparisonTable tier={c.paid} competitorName={c.name} />
-              {c.pricingNote && (
-                <p className="mt-4 text-xs text-foreground/40 leading-relaxed">{c.pricingNote}</p>
-              )}
+              <SourceNote competitor={c} className="mt-4" />
             </SectionContent>
           </PageSection>
         )}
@@ -315,7 +376,15 @@ export default async function CompareCompetitorPage({ params }: Props) {
         {!c.paid && c.pricingNote && (
           <PageSection className="pt-0 pb-8">
             <SectionContent size="lg">
-              <p className="text-xs text-foreground/40 leading-relaxed">{c.pricingNote}</p>
+              <SourceNote competitor={c} />
+            </SectionContent>
+          </PageSection>
+        )}
+
+        {c.priceHistory && (
+          <PageSection className="pt-4 pb-12">
+            <SectionContent size="lg">
+              <PriceHistoryTable history={c.priceHistory} />
             </SectionContent>
           </PageSection>
         )}
@@ -329,6 +398,26 @@ export default async function CompareCompetitorPage({ params }: Props) {
             </div>
           </SectionContent>
         </PageSection>
+
+        {/* How to move */}
+        {c.move && (
+          <PageSection className="pt-4 pb-12">
+            <SectionContent size="md">
+              <h2 className="text-2xl sm:text-3xl font-bold mb-6">{c.move.heading}</h2>
+              {c.move.intro && (
+                <p className="mb-6 text-base sm:text-lg text-foreground/70 leading-relaxed">{c.move.intro}</p>
+              )}
+              <ol className="list-decimal space-y-3 pl-6 text-sm sm:text-base text-foreground/75 leading-relaxed marker:text-foreground/50">
+                {c.move.steps.map((step) => (
+                  <li key={step} className="pl-2">{step}</li>
+                ))}
+              </ol>
+              {c.move.note && (
+                <p className="mt-6 text-sm sm:text-base text-foreground/60 leading-relaxed">{c.move.note}</p>
+              )}
+            </SectionContent>
+          </PageSection>
+        )}
 
         {/* FAQ */}
         <PageSection className="pt-4 pb-12">
@@ -362,11 +451,11 @@ export default async function CompareCompetitorPage({ params }: Props) {
               <div className="flex flex-col sm:flex-row items-start gap-5">
                 <div className="flex-1">
                   <h3 className="text-xl sm:text-2xl font-bold mb-2">
-                    Try exit1.dev free, no credit card
+                    {c.planCta?.heading ?? 'Try exit1.dev free, no credit card'}
                   </h3>
                   <p className="text-foreground/70 text-sm sm:text-base">
-                    50 monitors, every protocol, SSL monitoring, and instant alerts on the free plan.
-                    Scale to 1,000 monitors and 15-second checks on Pro whenever you&apos;re ready.
+                    {c.planCta?.note ??
+                      "50 monitors, every protocol, SSL monitoring, and instant alerts on the free plan. Scale to 1,000 monitors and 15-second checks on Pro whenever you're ready."}
                   </p>
                   {c.relatedPost && (
                     <p className="mt-3 text-sm">
@@ -384,8 +473,8 @@ export default async function CompareCompetitorPage({ params }: Props) {
                   size="lg"
                   className="rounded-full px-8 py-6 text-lg font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 cursor-pointer"
                 >
-                  <a href={buildSignupUrl({ campaign: `compare_${c.slug}`, medium: 'compare_footer' })}>
-                    Get started free
+                  <a href={ctaHref('compare_footer')}>
+                    {c.planCta?.label ?? 'Get started free'}
                     <ArrowRight className="ml-2 w-5 h-5" />
                   </a>
                 </Button>

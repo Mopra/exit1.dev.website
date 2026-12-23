@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   // `absolute`: the brand is already in the title, so the template would repeat it.
   title: { absolute: 'Uptime Monitor Alternatives Compared | exit1.dev' },
   description:
-    'exit1.dev as an alternative to UptimeRobot, Better Stack, Pingdom, StatusCake and 11 more. Free plans against free plans, paid against paid, with sources.',
+    'exit1.dev as an alternative to UptimeRobot, Better Stack, Pingdom, StatusCake and 12 more. Free plans against free plans, paid against paid, with sources.',
   alternates: { canonical: 'https://exit1.dev/compare' },
   openGraph: {
     title: 'Uptime Monitor Alternatives Compared | exit1.dev',
