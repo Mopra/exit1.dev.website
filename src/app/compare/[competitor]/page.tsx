@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { ArrowLeft, ArrowRight, Check, Minus, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/PageHero';
+import { MoveOffer } from '@/components/MoveOffer';
 import { PageContainer, PageSection, PageShell, SectionContent } from '@/components/PageLayout';
 import StructuredData from '@/components/StructuredData';
 import { buildBillingUrl, buildSignupUrl } from '@/lib/cta';
@@ -52,6 +53,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
   };
 }
+
+/** Tools that only watch cron jobs: a move means a new address in every script. */
+const CRON_ONLY = new Set(['cronhub', 'healthchecks-io']);
 
 function CellValue({ value }: { value: Cell }) {
   if (value === true) return <Check className="w-4 h-4 text-success mx-auto" />;
@@ -396,6 +400,18 @@ export default async function CompareCompetitorPage({ params }: Props) {
               <WinsList title={`Where exit1.dev wins`} items={c.exit1Wins} tone="exit1" />
               <WinsList title={`Where ${c.name} wins`} items={c.competitorWins} tone="competitor" />
             </div>
+          </SectionContent>
+        </PageSection>
+
+        {/* We move you */}
+        <PageSection className="pt-4 pb-12">
+          <SectionContent size="lg">
+            <MoveOffer
+              medium="compare"
+              campaign={`compare_${c.slug}`}
+              tool={c.name}
+              cronJobs={CRON_ONLY.has(c.slug)}
+            />
           </SectionContent>
         </PageSection>
 

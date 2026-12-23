@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, Minus, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/PageHero';
+import { MoveOffer } from '@/components/MoveOffer';
 import { PageContainer, PageSection, PageShell, SectionContent } from '@/components/PageLayout';
 import { Metadata } from 'next';
 import { competitors } from '@/content/competitors';
@@ -310,6 +311,13 @@ export default function ComparePage() {
                 </Button>
               </div>
             </div>
+          </SectionContent>
+        </PageSection>
+
+        {/* We move you */}
+        <PageSection className="pt-8 pb-12">
+          <SectionContent size="lg">
+            <MoveOffer medium="compare" campaign="compare_index" />
           </SectionContent>
         </PageSection>
 

@@ -6,6 +6,7 @@ import { ArrowLeft, Check, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/PageHero';
 import { PageContainer, PageSection, PageShell, SectionContent } from '@/components/PageLayout';
+import { MoveOffer } from '@/components/MoveOffer';
 import { PricingCards, type TierKey } from '@/components/PricingCards';
 import { PARENT_ORG_ID, PRODUCT_REPO } from '@/lib/siteSchema';
 
@@ -34,8 +35,8 @@ const featureGroups: FeatureGroup[] = [
     rows: [
       { label: "Email alerts", values: { free: "50/hr, 300/mo", indie: "100/hr, 800/mo", nano: "250/hr, 2,500/mo", pro: "1,000/hr, 10,000/mo" } },
       { label: "SMS alerts", values: { free: false, indie: false, nano: false, pro: "25/hr, 50/mo" } },
-      { label: "Webhook integrations", values: { free: "1", indie: "3", nano: "10", pro: "100" } },
-      { label: "Slack / Discord / Microsoft Teams", values: { free: true, indie: true, nano: true, pro: true } },
+      { label: "Webhooks in total", values: { free: "1", indie: "3", nano: "10", pro: "100" } },
+      { label: "Slack / Discord / Microsoft Teams / Pushover", values: { free: "Yes, uses the 1 webhook", indie: "Yes, each uses a webhook", nano: "Yes, each uses a webhook", pro: "Yes, each uses a webhook" } },
       { label: "Flap detection + smart verification", values: { free: true, indie: true, nano: true, pro: true } },
     ],
   },
@@ -192,6 +193,8 @@ const PricingPage = () => {
         <PageSection className="py-16">
           <SectionContent size="lg">
             <PricingCards />
+
+            <MoveOffer medium="pricing" campaign="pricing" className="mt-12" />
 
             {/* Feature comparison table */}
             <div className="mt-20">

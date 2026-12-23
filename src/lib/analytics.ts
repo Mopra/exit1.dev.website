@@ -20,6 +20,13 @@ export const SIGNUP_CLICK_EVENT = "sign_up_click";
  */
 export const COPY_PROMPT_EVENT = "copy_setup_prompt";
 
+/**
+ * Clicked a "Mail me your list" link (SwitchMailLink on /switch, /pricing and
+ * the compare pages). It says the mail app was asked to open, not that a mail
+ * was sent.
+ */
+export const SWITCH_MAIL_CLICK_EVENT = "switch_mail_click";
+
 const APP_HOST = "app.exit1.dev";
 
 /**

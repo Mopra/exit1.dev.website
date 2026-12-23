@@ -2,7 +2,13 @@
 
 import { useEffect } from 'react';
 import Clarity from '@microsoft/clarity';
-import { isAppSignupUrl, parseCtaParams, trackSignupClick } from '@/lib/analytics';
+import {
+  isAppSignupUrl,
+  parseCtaParams,
+  SWITCH_MAIL_CLICK_EVENT,
+  trackEvent,
+  trackSignupClick,
+} from '@/lib/analytics';
 import { isAutomatedClient } from '@/lib/isAutomatedClient';
 
 const GA_ID = 'G-TW8WXE2TZP';
@@ -77,10 +83,19 @@ const TRIGGER_EVENTS: (keyof WindowEventMap)[] = [
 export default function DeferredAnalytics() {
   useEffect(() => {
     // Conversion tracking: fire a GA4 sign_up_click whenever a visitor clicks a
-    // CTA into the app. Kept for the component's lifetime so the click is caught
+    // CTA into the app, and switch_mail_click for the moving-help mail link. Kept for the component's lifetime so the click is caught
     // whenever it happens, not torn down with the one-shot load triggers below.
-    const onSignupClick = (e: MouseEvent) => {
+    const onCtaClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement | null)?.closest?.('a');
+      const mailPlacement = anchor?.dataset.switchMail;
+      if (anchor && mailPlacement) {
+        loadThirdParties();
+        trackEvent(SWITCH_MAIL_CLICK_EVENT, {
+          campaign: anchor.dataset.switchCampaign ?? '(unknown)',
+          medium: mailPlacement,
+        });
+        return;
+      }
       const href = anchor?.getAttribute('href');
       if (!href || !isAppSignupUrl(href)) return;
       // A click is itself an interaction, so the triggers below also fire; load
@@ -88,7 +103,7 @@ export default function DeferredAnalytics() {
       loadThirdParties();
       trackSignupClick(parseCtaParams(href));
     };
-    document.addEventListener('click', onSignupClick, true);
+    document.addEventListener('click', onCtaClick, true);
 
     // Load third-party tags on the first interaction, or after the fallback.
     let triggerCleanup = () => {};
@@ -113,7 +128,7 @@ export default function DeferredAnalytics() {
 
     return () => {
       triggerCleanup();
-      document.removeEventListener('click', onSignupClick, true);
+      document.removeEventListener('click', onCtaClick, true);
     };
   }, []);
 

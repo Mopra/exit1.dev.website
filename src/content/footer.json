@@ -69,6 +69,7 @@
         { "name": "Blog", "href": "/blog" },
         { "name": "All Features", "href": "/features" },
         { "name": "Pricing", "href": "/pricing" },
+        { "name": "We move you", "href": "/switch" },
         { "name": "Which plan are you?", "href": "/why-upgrade" },
         { "name": "For web agencies", "href": "/agencies" },
         { "name": "For SaaS platforms", "href": "/saas" },

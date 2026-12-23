@@ -8,6 +8,7 @@ exit1.dev is a website and API monitoring platform built for developers, SaaS fo
 
 ## Moving from another monitor
 
+- [We move you](https://exit1.dev/switch): Send a list of sites, or the name of the tool you leave, to connect@exit1.dev, and the maker of exit1.dev sets them up on your account. Free, on any plan. Usually within a day, slower over Christmas and New Year. Never mail passwords or API keys. History, status pages and alert contacts of the old tool do not come along
 - [From UptimeRobot](https://exit1.dev/compare/uptimerobot): Bulk Import on the Checks page reads the monitors with a read-only UptimeRobot API key. The key goes from the browser to UptimeRobot and is not stored. Website, keyword, API, ping, port and UDP monitors come over with name, address and interval. Keyword rules, heartbeat and DNS monitors, history, alert contacts, tags, status pages and maintenance windows do not. [Checklist](https://exit1.dev/blog/exit1-vs-uptimerobot-migration-checklist)
 - [From Pingdom](https://exit1.dev/compare/pingdom): paste a list of addresses and names into Bulk Import. exit1.dev has no real user monitoring and no scripted browser checks
 - [From Cronhub](https://exit1.dev/compare/cronhub): Cronhub closed on 30 June 2026. Heartbeat checks replace its monitoring half on every plan. exit1.dev does not run or schedule jobs
