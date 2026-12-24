@@ -25,8 +25,8 @@ export const metadata: Metadata = {
   alternates: { canonical: URL_HERE },
 };
 
-const LAST_UPDATED_ISO = "2026-12-23";
-const LAST_UPDATED_DISPLAY = "December 23, 2026";
+const LAST_UPDATED_ISO = "2026-12-24";
+const LAST_UPDATED_DISPLAY = "December 24, 2026";
 
 const steps = [
   {
@@ -153,10 +153,19 @@ export default function ClientSiteCheckerPage() {
                 <h2 className="text-2xl sm:text-3xl font-bold mb-4">About one agency in four has one</h2>
                 <p className="text-muted-foreground leading-relaxed">
                   In December 2026 we tested 100 web agencies: their own site and up to 5 client sites each.{" "}
-                  <strong className="text-foreground">27 of them had a site with a real problem.</strong> A certificate
+                  <strong className="text-foreground">28 of them had a site with a real problem.</strong> A certificate
                   that ended months ago, a domain nobody renewed, an address that only works with www. These are sites
                   the agencies show off as their best work. A site you handed over two years ago does not tell you when
                   it breaks.
+                </p>
+                <p className="text-muted-foreground leading-relaxed mt-4">
+                  <Link
+                    href="/blog/web-agency-client-sites-study-2026"
+                    className="underline underline-offset-2 hover:text-foreground transition-colors"
+                  >
+                    Read what was wrong and how we tested
+                  </Link>
+                  .
                 </p>
               </div>
             </SectionContent>

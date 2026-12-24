@@ -124,7 +124,7 @@ export default function AgenciesPage() {
               <div className="flex-1">
                 <h2 className="text-xl sm:text-2xl font-bold mb-2">Which of your client sites fail today?</h2>
                 <p className="text-foreground/70 leading-relaxed">
-                  Paste your portfolio page and see. We tested 100 agencies in December 2026, and 27 had a site with a
+                  Paste your portfolio page and see. We tested 100 agencies in December 2026, and 28 had a site with a
                   real problem. Free, no signup.
                 </p>
               </div>
