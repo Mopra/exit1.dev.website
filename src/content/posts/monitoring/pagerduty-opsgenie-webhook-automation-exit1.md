@@ -54,6 +54,8 @@ When the monitor recovers, we send a `recovery` event. Map it to PagerDuty’s `
 
 ## Opsgenie integration
 
+Opsgenie shuts down on 15 December 2027. If you use it for heartbeats, see [how to move your Opsgenie heartbeats](/blog/opsgenie-heartbeat-alternative).
+
 Opsgenie’s Alerts API works the same way.
 
 - Create an API key scoped to the team handling uptime.
