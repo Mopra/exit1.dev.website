@@ -1,23 +1,34 @@
 ---
-title: 'Freshping Shutdown: 60-Minute Migration Checklist'
+title: 'Freshping Migration: A 60-Minute Checklist'
 author: 'Exit1 Team'
 date: '2026-01-15'
-updated: '2026-12-23'
+updated: '2026-12-29'
 category: 'monitoring'
-excerpt: 'Freshping closed on 6 March 2026. Use this checklist to list your monitors, rebuild your alerts and test the new setup in about an hour.'
+excerpt: 'A Freshping migration in about an hour: export what you still can, list your monitors, rebuild your alerts and test the new setup.'
 readTime: '4 min read'
-metaDescription: 'Freshping closed on 6 March 2026. Move your monitors with this checklist: list them, import them, set up alerts and test, in about an hour.'
+metaDescription: 'Freshping migration step by step: who can still export and until when, how to list and import your monitors, set up alerts and test them.'
 ---
 
-# Freshping Shutdown: 60-Minute Migration Checklist
+# Freshping Migration: A 60-Minute Checklist
 
-Freshping closed on 6 March 2026. If you still count on its alerts, nothing is checking those sites now. This checklist gets you to a working monitor in about an hour.
+Freshping closed its free accounts on 6 March 2026, and nothing checks those sites now. Paid plans run until their term ends and cannot be renewed. This checklist gets you to a working monitor in about an hour.
 
-> **Not sure where to move?** The [Freshping alternative comparison](/compare/freshping) shows what exit1.dev's free plan covers next to the old Freshping one.
+> **Not sure where to move?** The [Freshping alternative comparison](/compare/freshping) shows what you gain and lose with us, and which other tools may fit you better.
+
+## Can you still export?
+
+| Your account | Last day to export |
+|--------------|--------------------|
+| Free | 4 June 2026. It has passed. |
+| Paid | 90 days after your plan ends. Then the data is deleted. |
+
+The dates are from the [Freshping FAQ](https://support.freshping.io/support/solutions/articles/50000011808).
 
 ## 1. List your monitors (15 minutes)
 
-You can't get the list from Freshping any more. Look in old alert emails, your status page, your DNS records and your list of clients.
+**You had a paid plan:** start the export today. An owner or admin does it from the banner in Freshping or from **Account Settings**. The link comes within 48 hours and works for 60 days. Your checks are in an XML file, and incidents and uptime are in CSV files. Our import does not read the XML file, so copy the addresses out of it.
+
+**You had a free account:** the export is closed. Look in old alert emails, your DNS records and your list of clients.
 
 Start with what hurts most when it is down:
 
@@ -41,7 +52,7 @@ Sign up at exit1.dev. The free plan has 50 monitors and needs no credit card.
 
 Open **Checks**, then **Bulk Import**, and paste one address per line.
 
-Free checks run every 5 minutes, Indie every minute for $4 a month. Freshping's free plan checked every minute, so Indie is the closest match. On Indie, select the new checks, choose **Edit Settings** and set the interval to 1 minute.
+Free checks run every 5 minutes, Indie every minute for $4 a month. If your Freshping checks ran every minute, Indie is the closest match. On Indie, select the new checks, choose **Edit Settings** and set the interval to 1 minute.
 
 SSL expiry is watched on every HTTPS check, with nothing to set up.
 
@@ -60,7 +71,7 @@ SSL expiry is watched on every HTTPS check, with nothing to set up.
 ## 6. Tell your team (5 minutes)
 
 - Put the new tool in your notes on what to do when a site is down.
-- Replace old Freshping links and status pages.
+- Replace old Freshping links and status pages. The free plan has one status page.
 - Add "create a check" to the steps for a new site.
 
 ## Common mistakes
@@ -79,7 +90,11 @@ Indie gives you 100 monitors, checked every minute. It is free for 7 days, then 
 
 ### When did Freshping close?
 
-On 6 March 2026. We could not open Freshworks' own notice. The date is from the notice as [customers](https://www.lowendspirit.com/discussion/10419/freshping-discontinued-from-6-march-2026-or-when-payment-runs-out) and [other monitoring companies](https://meblog.manageengine.com/itom/site24x7/freshping-is-retiring.html) passed it on.
+Free accounts were disabled on 6 March 2026. A paid plan renewed before that date runs until its term ends. Both are in Freshworks' own [FAQ](https://support.freshping.io/support/solutions/articles/50000011808).
+
+### Does Freshworks name a replacement?
+
+No. Its FAQ only tells you to look at other monitoring services.
 
 ### How long does the move take?
 
@@ -87,7 +102,7 @@ About an hour if you start with the sites that matter most.
 
 ### Is there a free plan like Freshping's?
 
-exit1.dev Free has the same 50 monitors, but checks every 5 minutes and not every minute.
+exit1.dev Free has 50 monitors, checked every 5 minutes, and one status page. Freshping's free plan gave up to five status pages.
 
 ## Read next
 

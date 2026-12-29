@@ -14,6 +14,8 @@ import {
   type Cell,
   type CompareTier,
   type Competitor,
+  type FactList,
+  type OpenAnswer,
   type PriceHistory,
 } from '@/content/competitors';
 
@@ -200,6 +202,55 @@ function PriceHistoryTable({ history }: { history: PriceHistory }) {
   );
 }
 
+function OpenAnswers({ answers }: { answers: OpenAnswer[] }) {
+  return (
+    <div className="space-y-10">
+      {answers.map((item) => (
+        <div key={item.question}>
+          <h2 className="text-2xl sm:text-3xl font-bold mb-4">{item.question}</h2>
+          <div className="space-y-4 text-base sm:text-lg text-foreground/70 leading-relaxed">
+            {item.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FactRows({ list }: { list: FactList }) {
+  return (
+    <>
+      <h2 className="text-2xl sm:text-3xl font-bold">{list.heading}</h2>
+      {list.intro && <p className="text-foreground/60 text-sm mt-1">{list.intro}</p>}
+      <dl className="mt-6 rounded-2xl border border-foreground/10 bg-foreground/[0.02] divide-y divide-foreground/5">
+        {list.rows.map((row) => (
+          <div key={row.label} className="px-5 py-4 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] md:gap-6">
+            <dt className="text-sm sm:text-base font-semibold text-foreground/90">{row.label}</dt>
+            <dd className="mt-1 md:mt-0 text-sm sm:text-base text-foreground/70 leading-relaxed">
+              {row.tool && (
+                <>
+                  {row.slug ? (
+                    <Link href={`/compare/${row.slug}`} className="font-semibold text-primary hover:underline interactive cursor-pointer">
+                      {row.tool}
+                    </Link>
+                  ) : (
+                    <strong className="text-foreground">{row.tool}</strong>
+                  )}
+                  {'. '}
+                </>
+              )}
+              {row.text}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {list.note && <p className="mt-4 text-sm text-foreground/60 leading-relaxed">{list.note}</p>}
+    </>
+  );
+}
+
 function WinsList({ title, items, tone }: { title: string; items: string[]; tone: 'exit1' | 'competitor' }) {
   const accent = tone === 'exit1' ? 'text-success' : 'text-foreground/60';
   return (
@@ -222,6 +273,12 @@ export default async function CompareCompetitorPage({ params }: Props) {
   const c: Competitor | undefined = getCompetitor(slug);
   if (!c) notFound();
 
+  // The open answers are visible on the page too, so they belong in the FAQ markup.
+  const questions = [
+    ...(c.answers ?? []).map((item) => ({ question: item.question, answer: item.paragraphs.join(' ') })),
+    ...c.faq,
+  ];
+
   const ctaHref = (medium: string) => {
     const campaign = `compare_${c.slug}`;
     return c.planCta
@@ -234,7 +291,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
       <StructuredData
         type="FAQPage"
         data={{
-          mainEntity: c.faq.map((item) => ({
+          mainEntity: questions.map((item) => ({
             '@type': 'Question',
             name: item.question,
             acceptedAnswer: { '@type': 'Answer', text: item.answer },
@@ -322,6 +379,22 @@ export default async function CompareCompetitorPage({ params }: Props) {
           </PageSection>
         )}
 
+        {c.timeline && (
+          <PageSection className="pt-2 pb-8">
+            <SectionContent size="lg">
+              <FactRows list={c.timeline} />
+            </SectionContent>
+          </PageSection>
+        )}
+
+        {c.answers && (
+          <PageSection className="pt-2 pb-8">
+            <SectionContent size="md">
+              <OpenAnswers answers={c.answers} />
+            </SectionContent>
+          </PageSection>
+        )}
+
         {/* Verdict */}
         <PageSection className="pt-6 pb-10">
           <SectionContent size="md">
@@ -398,10 +471,18 @@ export default async function CompareCompetitorPage({ params }: Props) {
           <SectionContent size="lg">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <WinsList title={`Where exit1.dev wins`} items={c.exit1Wins} tone="exit1" />
-              <WinsList title={`Where ${c.name} wins`} items={c.competitorWins} tone="competitor" />
+              <WinsList title={c.lossesTitle ?? `Where ${c.name} wins`} items={c.competitorWins} tone="competitor" />
             </div>
           </SectionContent>
         </PageSection>
+
+        {c.fits && (
+          <PageSection className="pt-4 pb-12">
+            <SectionContent size="lg">
+              <FactRows list={c.fits} />
+            </SectionContent>
+          </PageSection>
+        )}
 
         {/* We move you */}
         <PageSection className="pt-4 pb-12">
@@ -425,11 +506,11 @@ export default async function CompareCompetitorPage({ params }: Props) {
               )}
               <ol className="list-decimal space-y-3 pl-6 text-sm sm:text-base text-foreground/75 leading-relaxed marker:text-foreground/50">
                 {c.move.steps.map((step) => (
-                  <li key={step} className="pl-2">{step}</li>
+                  <li key={step} className="pl-2 break-words">{step}</li>
                 ))}
               </ol>
               {c.move.note && (
-                <p className="mt-6 text-sm sm:text-base text-foreground/60 leading-relaxed">{c.move.note}</p>
+                <p className="mt-6 text-sm sm:text-base text-foreground/60 leading-relaxed break-words">{c.move.note}</p>
               )}
             </SectionContent>
           </PageSection>

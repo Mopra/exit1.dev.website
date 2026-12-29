@@ -3,30 +3,29 @@ title: 'Freshping Replacement: Free Uptime Monitoring That Stays Simple'
 seoTitle: 'Freshping Shut Down: How to Replace It (50 Free Monitors)'
 author: 'Exit1 Team'
 date: '2026-01-15'
-updated: '2026-12-23'
+updated: '2026-12-29'
 category: 'monitoring'
-excerpt: 'Freshping shut down in March 2026. Replace it with a free Freshping alternative: 50 monitors and 5-minute checks, SSL alerts, and webhooks, or go Nano ($9/mo) for 250 monitors and 30-second checks. Comparison, team setup, and migration steps inside.'
+excerpt: 'Freshping closed its free accounts in March 2026. Replace it with a free Freshping alternative: 50 monitors and 5-minute checks, SSL alerts, and webhooks, or go Nano ($9/mo) for 250 monitors and 30-second checks. Comparison, team setup, and migration steps inside.'
 readTime: '9 min read'
-metaDescription: 'Freshping is gone. Switch to a free alternative with 50 monitors, 5-minute checks, SSL alerts and webhooks, no credit card. 250 monitors on Nano ($9/mo).'
+metaDescription: 'Freshping is closing. Switch to a free plan with 50 monitors, 5-minute checks, SSL alerts and webhooks, no credit card. 250 monitors on Nano ($9/mo).'
 ---
 
 # Freshping Replacement: Free Uptime Monitoring That Stays Simple
 
-Freshping closed on 6 March 2026. exit1.dev covers the same core: uptime checks, SSL alerts, and alerts by email, chat or webhook.
+Freshping closed its free accounts on 6 March 2026, and paid plans end with their term. exit1.dev covers the same core: uptime checks, SSL alerts, and alerts by email, chat or webhook.
 
-The free tier gives you 50 monitors with 5-minute checks, SSL expiration alerts, alerts by email and one webhook, and no credit card. Freshping's free plan checked every minute. Here that is Indie, $4 a month for 100 monitors.
+The free tier gives you 50 monitors with 5-minute checks, SSL expiration alerts, alerts by email and one webhook, and no credit card. If you need a check every minute, that is Indie, $4 a month for 100 monitors.
 
-> **Want the short version?** The [Freshping alternative comparison](/compare/freshping) puts the old Freshping free plan next to exit1.dev, feature by feature.
+> **Want the short version?** The [Freshping alternative comparison](/compare/freshping) has the closing dates, what you lose with us, and other tools that may fit you better.
 
 ## Why Freshping worked
 
 Before you replace it, know what you actually liked:
 
 - Fast setup
-- 1-minute checks
 - Clean, minimal UI
 - Email and webhook alerts
-- A free plan that covered the basics
+- A free plan that covered the basics, with up to five status pages
 
 A real replacement has to keep those strengths, not bury them under an observability platform you did not ask for.
 
@@ -48,16 +47,14 @@ exit1.dev covers all of it. The free plan has the basics, and 1-minute checks st
 
 | Feature | Freshping (free tier) | Exit1.dev |
 |---------|------------------------|-----------|
-| Monitors | 50 | 50 (free) / 250 (Nano $9/mo) |
-| Check interval | 1 minute | 5 min (free) / 1 min (Indie $4/mo) / 30 sec (Nano $9/mo) |
-| SSL monitoring | Yes | Yes |
-| Email alerts | Yes | Yes |
-| Webhooks | Yes | 1 (free) / 3 (Indie) |
-| Bulk import | Service ended | Yes |
-| Credit card required | No | No |
+| Monitors | Often given as 50 | 50 (free) / 250 (Nano $9/mo) |
+| Check interval | Often given as 1 minute | 5 min (free) / 1 min (Indie $4/mo) / 30 sec (Nano $9/mo) |
+| Check types | HTTP, TCP, UDP, ping, WebSocket, DNS | HTTP, TCP, UDP, ping, WebSocket / DNS from Indie |
+| Status pages | Up to 5 | 1 (free) / 5 (Nano) |
+| API | Yes | Yes |
 | Status | Closed 6 March 2026 | Running |
 
-exit1.dev has the same 50 free monitors, but checks them less often than Freshping did. It also checks TCP, UDP, ping and WebSocket addresses.
+The closing date is from the [Freshping FAQ](https://support.freshping.io/support/solutions/articles/50000011808), and the status page count from a [help page of 2021](https://support.freshping.io/support/solutions/articles/237632). We found no page from Freshworks that confirms the number of monitors or the interval.
 
 ## The minimal replacement stack
 
@@ -80,7 +77,7 @@ You can move in under an hour if you start with the critical URLs. For a minute-
 5. **Turn on alerts.** Open **Emails** and add your address. Slack, Teams and Discord are under **Webhooks**.
 6. **Test.** Press **Test Email**, and **Test webhook** in the menu of each webhook.
 
-You can't get the list from Freshping any more. Look in old alert emails, your status page and your list of clients.
+Had a paid plan? You can export until 90 days after it ends. A free account can't export any more, so look in old alert emails and your list of clients.
 
 ### A list to plan with
 
@@ -166,7 +163,7 @@ Uptime and SSL are the baseline. If you later need synthetic transactions, real 
 
 ### What is the best Freshping replacement?
 
-Exit1.dev is a free replacement with 50 monitors and 5-minute checks, plus SSL alerts and one webhook. For Freshping's 1-minute checks, Indie is $4 a month for 100 monitors.
+Exit1.dev is a free replacement with 50 monitors and 5-minute checks, plus SSL alerts and one webhook. For 1-minute checks, Indie is $4 a month for 100 monitors.
 
 ### Is there a truly free Freshping alternative?
 
@@ -178,7 +175,7 @@ No. You can sign up and configure monitors without entering any payment details.
 
 ### Can I migrate without downtime?
 
-Your sites are not touched, so there is no downtime. But nothing has checked your old Freshping monitors since it closed, so start with the sites that matter most.
+Your sites are not touched, so there is no downtime. But nothing has checked a free Freshping account since 6 March 2026, so start with the sites that matter most.
 
 ### How long does migration take?
 
@@ -198,7 +195,7 @@ Yes. Bulk Import takes a pasted list or a CSV file, on every plan. The REST API 
 
 ## Conclusion
 
-Freshping is gone, and nothing is checking its old monitors. Indie gives you 100 monitors, checked every minute. It is free for 7 days, then $4 a month.
+Freshping's free accounts are gone, and paid plans end with their term. Indie gives you 100 monitors, checked every minute. It is free for 7 days, then $4 a month.
 
 [Try Indie free for 7 days](https://app.exit1.dev/billing?tab=plans&plan=indie&ref=blog&ref_c=blog_freshping_replacement)
 

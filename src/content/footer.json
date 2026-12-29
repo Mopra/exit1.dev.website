@@ -59,6 +59,7 @@
         { "name": "vs Cronhub", "href": "/compare/cronhub" },
         { "name": "vs StatusCake", "href": "/compare/statuscake" },
         { "name": "vs Hyperping", "href": "/compare/hyperping" },
+        { "name": "vs HetrixTools", "href": "/compare/hetrixtools" },
         { "name": "vs Uptime Kuma", "href": "/compare/uptime-kuma" },
         { "name": "vs Gatus", "href": "/compare/gatus" },
         { "name": "vs Checkly", "href": "/compare/checkly" }

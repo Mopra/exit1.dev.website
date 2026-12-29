@@ -59,7 +59,7 @@ const CONTENT_REVISIONS: Record<string, string> = {
   '/api-webhooks': '2026-08-28',
   '/ai-apps': '2026-12-23',
   '/badges': '2026-08-28',
-  '/compare': '2026-12-23',
+  '/compare': '2026-12-29',
   '/domain-intelligence': '2026-08-28',
   '/features': '2026-12-23',
   '/free-uptime-monitor': '2026-12-23',
@@ -68,7 +68,7 @@ const CONTENT_REVISIONS: Record<string, string> = {
   '/global-monitoring': '2026-12-23',
   '/icmp-monitoring': '2026-08-28',
   '/live-checks': '2026-08-28',
-  '/mcp': '2026-11-14',
+  '/mcp': '2026-12-29',
   '/msp': '2026-11-29',
   '/logs': '2026-08-28',
   '/maintenance-mode': '2026-08-28',
@@ -98,7 +98,13 @@ const COMPARE_PAGES_REVISED = '2026-11-14';
 const COMPARE_PAGE_REVISIONS: Record<string, string> = {
   cronhub: '2026-12-23',
   pingdom: '2026-12-23',
-  uptimerobot: '2026-12-23',
+  hetrixtools: '2026-12-29',
+  hyperping: '2026-12-29',
+  freshping: '2026-12-29',
+  statuscake: '2026-12-29',
+  'better-stack': '2026-12-29',
+  uptimerobot: '2026-12-29',
+  checkly: '2026-12-29',
 };
 
 /**

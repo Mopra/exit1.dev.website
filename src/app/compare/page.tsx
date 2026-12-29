@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   // `absolute`: the brand is already in the title, so the template would repeat it.
   title: { absolute: 'Uptime Monitor Alternatives Compared | exit1.dev' },
   description:
-    'exit1.dev as an alternative to UptimeRobot, Better Stack, Pingdom, StatusCake and 12 more. Free plans against free plans, paid against paid, with sources.',
+    'exit1.dev next to UptimeRobot, Better Stack, Pingdom, StatusCake and 12 more, plus Hyperping vs UptimeRobot. Free against free, paid against paid.',
   alternates: { canonical: 'https://exit1.dev/compare' },
   openGraph: {
     title: 'Uptime Monitor Alternatives Compared | exit1.dev',
@@ -45,7 +45,7 @@ const freeRows: Row[] = [
   { feature: 'Check interval', values: ['5 min', '5 min', '3 min', '5 min'] },
   { feature: 'HTTP / TCP / UDP / ICMP / WebSocket', values: [true, 'HTTP, port, ping', 'See their site', 'HTTP, port, ping'] },
   { feature: 'Public status page', values: ['1', '1', '1', '1'] },
-  { feature: 'Slack / Discord / Teams', values: ['One of them', 'Discord only', 'Slack only', 'See their site'] },
+  { feature: 'Slack / Discord / Teams', values: ['One of them', 'Discord only', 'Slack only', 'All three'] },
   { feature: 'MCP server', values: [true, 'Yes, plans not stated', 'Yes, plans not stated', 'Paid plans only'] },
 ];
 
@@ -58,17 +58,48 @@ const paidColumns: Column[] = [
     note: '$20/mo annual',
     highlight: 'hero',
   },
-  { key: 'ur', product: 'UptimeRobot', plan: 'Team', price: '€35/mo', note: 'annual, €41 monthly' },
+  { key: 'ur', product: 'UptimeRobot', plan: 'Team', price: '€41/mo', note: '€35 annual' },
   { key: 'bs', product: 'Better Stack', plan: 'Responder', price: '$34/mo', note: '$29 annual' },
-  { key: 'hp', product: 'Hyperping', plan: 'Essentials', price: '$24/mo', note: '$290 a year' },
+  { key: 'hp', product: 'Hyperping', plan: 'Essentials', price: '$29/mo', note: '$24 annual' },
 ];
 
 const paidRows: Row[] = [
   { feature: 'Monitors included', values: ['1,000', '100', '10 (add-ons extra)', '50'] },
   { feature: 'Minimum check interval', values: ['15 sec', '30 sec', '30 sec', '30 sec'] },
   { feature: 'SMS alerts', values: ['50 / month', '30 SMS or voice credits', 'Unlimited', '20 credits'] },
+  { feature: 'Phone call alerts', values: [false, 'From the same credits', 'Unlimited', true] },
   { feature: 'MCP server', values: [true, true, true, true] },
   { feature: 'Status pages', values: ['50', '100', '1, then $15/mo each', '1'] },
+];
+
+const duelColumns: Column[] = [
+  { key: 'hp', product: 'Hyperping', plan: 'Free', price: 'then from $29/mo' },
+  { key: 'ur', product: 'UptimeRobot', plan: 'Free', price: 'then from $13/mo' },
+  { key: 'exit1', product: 'exit1.dev', plan: 'Free', price: 'then from $4/mo', highlight: 'exit1' },
+];
+
+const duelRows: Row[] = [
+  { feature: 'Free monitors', values: ['20', '50', '50'] },
+  { feature: 'Free check interval', values: ['5 min', '5 min', '5 min'] },
+  { feature: 'SSL monitoring on Free', values: [true, false, true] },
+  { feature: 'Slack and Teams on Free', values: [true, false, 'One of them'] },
+  { feature: 'API on Free', values: [false, true, true] },
+  { feature: 'Paid plan with 50 monitors', values: ['$29/mo', '$28/mo', '$4/mo, with 100'] },
+  { feature: 'Check interval on that plan', values: ['30 sec', '1 min', '1 min'] },
+  { feature: 'Phone call alerts', values: ['From $29/mo', 'Team, $46/mo', false] },
+];
+
+const duelPicks = [
+  {
+    name: 'Hyperping',
+    slug: 'hyperping',
+    text: 'Pick it for a small team that needs phone calls and on-call. Essentials has both, plus browser checks and 30-second checks. Its free plan fits up to 20 sites.',
+  },
+  {
+    name: 'UptimeRobot',
+    slug: 'uptimerobot',
+    text: 'Pick it for more free monitors, an app for iOS and Android, and an API on the free plan. You pay for SSL checks, Slack and Teams.',
+  },
 ];
 
 function CellValue({ value }: { value: Cell }) {
@@ -251,8 +282,8 @@ export default function ComparePage() {
 
             <p className="mt-4 text-xs text-foreground/40">
               UptimeRobot matches the 50-monitor count, but its free plan has no SSL expiry
-              tracking, and keyword matching in place of real response validation. Competitor
-              figures were checked against each pricing page on 2026-12-05.
+              tracking, and keyword matching in place of real response validation. UptimeRobot was
+              checked on 2026-12-23, Better Stack and Hyperping on 2026-12-29, each on its own site.
             </p>
           </SectionContent>
         </PageSection>
@@ -279,8 +310,50 @@ export default function ComparePage() {
               responder license includes just 10 monitors at its base price. Each extra 50 adds
               $21 to $25 a month. UptimeRobot Team includes 30 SMS and voice credits, once, and its
               prices are the euro amounts its pricing page shows to EU visitors. Hyperping Essentials
-              includes 20 SMS. exit1.dev Pro bundles 50 SMS and 1,000 monitors at $24/mo. All four have
+              includes 20 SMS, phone call alerts and an on-call schedule. exit1.dev has no calls and
+              no on-call. exit1.dev Pro bundles 50 SMS and 1,000 monitors at $24/mo. All four have
               an MCP server. UptimeRobot and Better Stack do not say which plans include theirs.
+            </div>
+          </SectionContent>
+        </PageSection>
+
+        {/* Two rivals against each other: people search for this pair */}
+        <PageSection className="pt-8 pb-12">
+          <SectionContent size="lg">
+            <div className="mb-6">
+              <h2 id="hyperping-vs-uptimerobot" className="text-2xl sm:text-3xl font-bold">
+                Hyperping vs UptimeRobot
+              </h2>
+              <p className="text-foreground/60 text-sm mt-1">
+                UptimeRobot has the larger free plan. Hyperping gives more on its first paid plan
+                with 50 monitors, for about the same price.
+              </p>
+            </div>
+
+            <ComparisonTable columns={duelColumns} rows={duelRows} />
+
+            <p className="mt-4 text-xs text-foreground/40">
+              US prices on monthly billing. UptimeRobot&apos;s are from 7 December 2026, and its $13
+              plan has 10 monitors. Hyperping was checked on 2026-12-29.
+            </p>
+
+            <div className="mt-6 space-y-3 text-sm sm:text-base text-foreground/70 leading-relaxed">
+              {duelPicks.map((pick) => (
+                <p key={pick.slug}>
+                  <Link
+                    href={`/compare/${pick.slug}`}
+                    className="font-semibold text-primary hover:underline interactive cursor-pointer"
+                  >
+                    {pick.name}
+                  </Link>
+                  . {pick.text}
+                </p>
+              ))}
+              <p>
+                <strong className="text-foreground">exit1.dev</strong>. This is us. We fit if you want
+                50 free monitors with SSL checks, or 100 checked every minute for $4 a month. We have no
+                phone calls, no on-call and no mobile app, so pick one of the other two for those.
+              </p>
             </div>
           </SectionContent>
         </PageSection>
@@ -295,8 +368,8 @@ export default function ComparePage() {
                   <p className="text-foreground/70 text-sm">
                     exit1.dev Pro is $24/month (or $20 billed annually) for 1,000 monitors,
                     15-second checks, and 3-year retention, and it starts with a 7-day
-                    free trial. For comparison: Hyperping Pro is $74/mo for 250 monitors,
-                    Checkly Team is $64/mo for 75 monitors.
+                    free trial. For comparison: Hyperping Pro is $89/month ($74 billed annually) for
+                    250 monitors, and Checkly Team is $64/month billed annually for 75.
                   </p>
                 </div>
                 <Button
@@ -362,7 +435,7 @@ export default function ComparePage() {
                   <span>
                     <strong className="text-foreground">exit1.dev Free</strong> includes UDP and WebSocket
                     checks on top of HTTP, TCP and ICMP, plus SSL monitoring. UptimeRobot and
-                    Hyperping keep their free plans to HTTP, port, ping and keyword checks.
+                    Hyperping check HTTP, port, ping and keywords for free, and Hyperping also SSL.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
@@ -377,7 +450,7 @@ export default function ComparePage() {
                   <Check className="w-5 h-5 text-warning mt-0.5 flex-shrink-0" />
                   <span>
                     <strong className="text-foreground">1,000 monitors</strong> on Pro vs. 10 to 100 on the
-                    same-priced tier from competitors.
+                    similarly priced tier from competitors.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
@@ -392,8 +465,8 @@ export default function ComparePage() {
                   <Check className="w-5 h-5 text-foreground/70 mt-0.5 flex-shrink-0" />
                   <span>
                     <strong className="text-foreground">Where others win:</strong> Better Stack ships
-                    unlimited SMS at its paid tier and real on-call scheduling. We&apos;re being
-                    honest about that.
+                    unlimited SMS at its paid tier and real on-call scheduling. Hyperping has phone
+                    calls, on-call and browser checks. We have none of those.
                   </span>
                 </li>
               </ul>

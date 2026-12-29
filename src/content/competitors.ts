@@ -23,7 +23,9 @@
 // (docs.exit1.dev/monitoring/heartbeats).
 //
 // Competitor facts were checked against each competitor's own pricing page or
-// README on 2026-12-05 (UptimeRobot, Pingdom and Cronhub on 2026-12-23). Every entry's pricingNote names the source. A claim
+// README on 2026-12-05 (UptimeRobot, Pingdom and Cronhub on 2026-12-23; Better
+// Stack, Freshping, StatusCake, Hyperping and HetrixTools on 2026-12-29). Every
+// entry's pricingNote names the source. A claim
 // that could not be confirmed that day was removed, not guessed. Re-check
 // before major edits, and keep the date in the note current.
 
@@ -64,6 +66,26 @@ export interface PriceHistory {
   note: string;
 }
 
+/** A question answered in the open, high on the page. Also goes into the FAQ markup, so do not repeat it in `faq`. */
+export interface OpenAnswer {
+  question: string;
+  paragraphs: string[];
+}
+
+/** A short list of rows with a label: dates, or which tool fits which need. */
+export interface FactList {
+  heading: string;
+  intro?: string;
+  rows: {
+    label: string;
+    /** Tool this row recommends. Links to its comparison page when `slug` is set. */
+    tool?: string;
+    slug?: string;
+    text: string;
+  }[];
+  note?: string;
+}
+
 /** The "How to move" section. */
 export interface MoveGuide {
   heading: string;
@@ -97,6 +119,13 @@ export interface Competitor {
   /** Honest breakdown. */
   exit1Wins: string[];
   competitorWins: string[];
+  /** Title above competitorWins, for a tool that is closed. */
+  lossesTitle?: string;
+  /** Key dates, for a tool that is closing. */
+  timeline?: FactList;
+  answers?: OpenAnswer[];
+  /** Which alternative fits which need. Only tools whose facts are in this file. */
+  fits?: FactList;
   faq: CompetitorFAQ[];
   /** A blog post with a different angle on the same competitor. */
   relatedPost?: { slug: string; title: string };
@@ -121,6 +150,14 @@ const INDIE_CTA: Competitor["planCta"] = {
   note: "Indie is free for 7 days, then $4 a month. Cancel before that and you pay nothing. The Free plan has 50 monitors and needs no card.",
 };
 
+// Steps every move guide shares. Checked against src/lib/bulk-import.ts in the app repo.
+const MOVE_PASTE =
+  "Write one line per monitor: the address, a comma, then the name. Start a ping monitor with ping:// and a port monitor with tcp://, like tcp://db.example.com:5432. In exit1.dev, open Checks, then Bulk Import, and paste the list.";
+const MOVE_INTERVAL =
+  "New checks run every 5 minutes. On a paid plan, select them all, choose Edit Settings and set a shorter interval.";
+const MOVE_ALERTS =
+  "Open Emails, add your address and send a test email. Add Slack, Teams or Discord under Webhooks.";
+
 const EXIT1_FREE_PROTOCOLS = "HTTP, TCP, UDP, ICMP, WebSocket";
 
 export const competitors: Competitor[] = [
@@ -138,7 +175,7 @@ export const competitors: Competitor[] = [
       "Looking for an UptimeRobot alternative? The two free plans are the same size: 50 monitors, checked every 5 minutes. The difference is in the paid plans. In the US, UptimeRobot's Solo plan with 50 monitors was listed at $19 a month in February 2026 and $28 in December. exit1.dev Indie is $4 a month for 100 monitors. Both check every minute. Below is the side by side comparison, including where UptimeRobot is the better pick.",
     bestKnownFor: "UptimeRobot is best known for 50 free HTTP monitors and a huge install base.",
     verdict:
-      "Both free plans give you 50 monitors at 5-minute checks, so the choice comes down to what each monitor can do. exit1.dev Free includes SSL monitoring, UDP and WebSocket checks, and one Slack, Teams or webhook destination. UptimeRobot has SSL, UDP, Slack and Teams from Solo and webhooks from Team. On paid plans, exit1.dev Pro is $24/mo for 1,000 monitors at 15-second checks, and UptimeRobot Team is €35/mo on annual billing for 100 monitors at 30 seconds. UptimeRobot keeps free logs longer and includes voice calls.",
+      "Both free plans give you 50 monitors at 5-minute checks, so the choice comes down to what each monitor can do. exit1.dev Free includes SSL monitoring, UDP and WebSocket checks, and one Slack, Teams or webhook destination. UptimeRobot has SSL, UDP, Slack and Teams from Solo and webhooks from Team. On paid plans, exit1.dev Pro is $24/mo for 1,000 monitors at 15-second checks, and UptimeRobot Team is €41/mo for 100 monitors at 30 seconds. UptimeRobot keeps free logs longer and includes voice calls.",
     free: {
       exit1Plan: "exit1.dev Free",
       competitorPlan: "UptimeRobot Free",
@@ -162,9 +199,9 @@ export const competitors: Competitor[] = [
     },
     paid: {
       exit1Plan: "exit1.dev Pro, $24/mo",
-      competitorPlan: "UptimeRobot Team, €35/mo",
+      competitorPlan: "UptimeRobot Team, €41/mo",
       heading: "Paid plans compared",
-      subheading: "exit1.dev Pro ($24/mo, $20 annual) vs UptimeRobot Team (€35/mo annual, €41 monthly).",
+      subheading: "Monthly billing: exit1.dev Pro $24, UptimeRobot Team €41. Yearly billing: $20 against €35 a month.",
       rows: [
         { feature: "Monitors included", exit1: "1,000", competitor: "100" },
         { feature: "Minimum check interval", exit1: "15 sec", competitor: "30 sec" },
@@ -183,7 +220,7 @@ export const competitors: Competitor[] = [
       "SSL monitoring on the free plan. UptimeRobot includes it from Solo.",
       "One Slack, Teams or webhook destination on the free plan. UptimeRobot adds Slack and Teams on Solo and webhooks on Team.",
       "UDP and WebSocket checks at $0, next to HTTP, TCP and ICMP.",
-      "1,000 monitors on Pro ($24/mo) against 100 on UptimeRobot Team (€35/mo), with 15-second checks against 30.",
+      "1,000 monitors on Pro ($24/mo) against 100 on UptimeRobot Team (€41/mo), with 15-second checks against 30.",
       "100 monitors checked every minute for $4/mo on Indie. UptimeRobot Solo with 50 monitors is listed at $28/mo in the US and €22/mo in the EU, also every minute.",
     ],
     competitorWins: [
@@ -396,12 +433,15 @@ export const competitors: Competitor[] = [
       rows: [
         { feature: "Monitors included", exit1: "1,000", competitor: "10" },
         { feature: "Extra monitors", exit1: "Not needed up to 1,000", competitor: "$25/mo per 50 ($21 annual)" },
+        { feature: "Extra heartbeats", exit1: "Count as monitors", competitor: "$20/mo per 10 ($17 annual)" },
         { feature: "Minimum check interval", exit1: "15 sec", competitor: "30 sec" },
         { feature: "SMS alerts", exit1: "50 / month", competitor: "Unlimited" },
         { feature: "Phone call alerts", exit1: false, competitor: "Unlimited" },
         { feature: "On-call scheduling", exit1: false, competitor: true },
         { feature: "Incident management", exit1: false, competitor: true },
+        { feature: "Playwright checks in a real browser", exit1: false, competitor: true },
         { feature: "Status pages", exit1: "50", competitor: "1, then $15/mo each" },
+        { feature: "White-label status page", exit1: "Own domain included", competitor: "$250/mo ($208 annual)" },
         { feature: "Hosted MCP server", exit1: true, competitor: true },
       ],
     },
@@ -414,9 +454,22 @@ export const competitors: Competitor[] = [
     competitorWins: [
       "Unlimited SMS and phone call alerts with a responder license. exit1.dev Pro includes 50 SMS a month and no calls.",
       "On-call scheduling and incident management are built in. exit1.dev has neither.",
+      "Playwright checks in a real Chrome browser. exit1.dev does not run a browser.",
       "A faster free interval: 3 minutes against our 5.",
       "Logs, traces and error tracking in the same product, if you want one vendor for all of it.",
     ],
+    fits: {
+      heading: "Which Better Stack alternative fits you?",
+      intro: "It depends on which part of Better Stack you use.",
+      rows: [
+        { label: "Many monitors, a flat price", tool: "exit1.dev", text: "1,000 monitors at 15-second checks for $24/mo. No on-call and no phone calls." },
+        { label: "On-call and phone calls, a smaller setup", tool: "Hyperping", slug: "hyperping", text: "Essentials is $29/mo with 50 monitors, phone call alerts and one on-call schedule. Better Stack includes 10 monitors for $34, but its calls and SMS are unlimited." },
+        { label: "The status page comes first", tool: "Instatus", slug: "instatus", text: "Pro is $20/mo with 50 monitors, a page on your own domain and 20 on-call members." },
+        { label: "Browser checks written as code", tool: "Checkly", slug: "checkly", text: "Built around Playwright. Its free plan has 1,000 browser runs a month." },
+        { label: "Your own server", tool: "Uptime Kuma", slug: "uptime-kuma", text: "Free and open source, with no monitor limit. You keep the server running." },
+      ],
+      note: "Do you use Better Stack for logs, traces or error tracking? Then you need a different kind of tool. exit1.dev has none of those.",
+    },
     faq: [
       {
         question: "What is a cheaper Better Stack alternative?",
@@ -436,7 +489,23 @@ export const competitors: Competitor[] = [
     ],
     relatedPost: undefined,
     pricingNote:
-      "Better Stack figures from betterstack.com/pricing and betterstack.com/uptime, checked 2026-12-05. Its MCP server is documented at betterstack.com/docs; Better Stack does not say which plans include it.",
+      "Better Stack figures from betterstack.com/pricing and betterstack.com/uptime, checked 2026-12-29. Its MCP server is documented at betterstack.com/docs. Better Stack does not say which plans include it.",
+    sources: [
+      { label: "Better Stack pricing", href: "https://betterstack.com/pricing" },
+      { label: "Better Stack uptime", href: "https://betterstack.com/uptime" },
+    ],
+    move: {
+      heading: "How to move from Better Stack",
+      intro: "Only a few monitors? Copy the addresses by hand and start at step 2.",
+      steps: [
+        "Get your monitors from the Better Stack API with your API token as a bearer token: GET https://incidents.betterstack.com/api/v6/monitors?per_page=250. More than one page? Follow the address in pagination.next.",
+        MOVE_PASTE,
+        MOVE_INTERVAL,
+        MOVE_ALERTS,
+        "Run both tools for a few days. Then cancel Better Stack.",
+      ],
+      note: "On-call schedules, incidents, Playwright checks, status pages and history do not come along. A heartbeat is made by hand and gets a new address, which you put in your script.",
+    },
   },
 
   {
@@ -444,67 +513,104 @@ export const competitors: Competitor[] = [
     name: "Freshping",
     seoTitle: "Freshping Alternative: Free and Still Running | exit1.dev",
     seoDescription:
-      "Freshping shut down in March 2026. exit1.dev is a free Freshping alternative: 50 monitors, SSL checks, a status page and alerts. 1-minute checks for $4/mo.",
+      "Freshping closed its free accounts on 6 March 2026. What you can still export, which tools can replace it, and a free plan with 50 monitors.",
     keywords:
       "freshping alternative, freshping alternatives, freshping replacement, freshping shutdown, free freshping alternative",
     heroSubtitle:
-      "Freshping shut down in March 2026. Here is a free monitor with the same 50-monitor plan.",
+      "Freshping's free accounts closed on 6 March 2026. Here is a free plan with 50 monitors that still runs.",
     intro:
-      "Looking for a Freshping alternative? Freshworks retired Freshping on 6 March 2026, so its free 50-monitor plan is gone. exit1.dev has the same 50 monitors on a free plan that is still running, with SSL monitoring, a status page, email alerts, and one webhook for Slack, Discord, Teams or your own endpoint. The one thing you lose is Freshping's free 1-minute interval: exit1.dev Free checks every 5 minutes, and 1-minute checks cost $4/mo.",
-    bestKnownFor: "Freshping was best known for a free plan with 50 monitors and 1-minute checks.",
+      "Looking for a Freshping alternative? Freshworks has retired Freshping and names no replacement. exit1.dev has a free plan with 50 monitors, SSL monitoring, a status page, email alerts, and one webhook for Slack, Discord, Teams or your own endpoint. Free checks run every 5 minutes, and 1-minute checks cost $4/mo. Below are the dates, what you can still export, and what you lose if you pick us.",
+    bestKnownFor: "Freshping was best known for its free plan.",
     verdict:
-      "Freshping no longer runs, so the question is where to move. exit1.dev Free covers the same 50 monitors and adds TCP, UDP, ICMP and WebSocket checks, SSL monitoring and an API. Free checks run every 5 minutes. To get Freshping's 1-minute interval back, Indie is $4/mo for 100 monitors.",
+      "Free Freshping accounts are gone, and paid ones end with their term, so the question is where to move. exit1.dev Free covers 50 monitors at 5-minute checks. Indie is $4/mo for 100 monitors checked every minute. If you need free 1-minute checks or several free status pages, another tool fits better, and we name them below.",
     discontinuedNote:
-      "Freshworks shut Freshping down on 6 March 2026. If your team still relies on old Freshping alerts, nothing is checking those URLs now.",
+      "Did you have a free Freshping account? Nothing is checking those sites now.",
+    timeline: {
+      heading: "When Freshping closes for you",
+      intro: "It depends on whether you paid.",
+      rows: [
+        { label: "6 March 2026", text: "Free accounts were disabled. No paid plan renews on or after this date." },
+        { label: "4 June 2026", text: "The last day a free account could export its data." },
+        { label: "The end of your paid term", text: "A paid plan renewed before 6 March 2026 keeps running until its term ends. Then the account is disabled." },
+        { label: "90 days after that", text: "The last day to export from a paid account. Then the data is deleted." },
+      ],
+    },
+    answers: [
+      {
+        question: "Can I still export my Freshping data?",
+        paragraphs: [
+          "Yes, if you had a paid plan and it ended less than 90 days ago, or is still running. No, if you had a free account: that export closed on 4 June 2026.",
+          "An owner or admin starts the export from the banner in Freshping or from Account Settings. The download link comes within 48 hours and works for 60 days. Checks, status pages and integrations come as XML files. Incidents, uptime and users come as CSV files.",
+        ],
+      },
+    ],
     free: {
       exit1Plan: "exit1.dev Free",
-      competitorPlan: "Freshping Free (retired)",
+      competitorPlan: "Freshping Free (closed)",
       heading: "Free plans compared",
-      subheading: "exit1.dev Free next to the Freshping free plan as it was before the shutdown.",
+      subheading: "exit1.dev Free next to the Freshping free plan as it was.",
       rows: [
-        { feature: "Status", exit1: "Running", competitor: "Shut down 6 March 2026" },
-        { feature: "Monitors", exit1: "50", competitor: "50" },
-        { feature: "Check interval", exit1: "5 min (1 min on Indie, $4/mo)", competitor: "1 min" },
-        { feature: "Check types", exit1: EXIT1_FREE_PROTOCOLS, competitor: "Service ended" },
-        { feature: "SSL certificate monitoring", exit1: true, competitor: "Service ended" },
-        { feature: "Public status page", exit1: "1", competitor: "Service ended" },
-        { feature: "REST API and MCP", exit1: true, competitor: "Service ended" },
+        { feature: "Status", exit1: "Running", competitor: "Closed 6 March 2026" },
+        { feature: "Monitors", exit1: "50", competitor: "50, not confirmed" },
+        { feature: "Check interval", exit1: "5 min (1 min on Indie, $4/mo)", competitor: "1 min, not confirmed" },
+        { feature: "Check types", exit1: `${EXIT1_FREE_PROTOCOLS} (DNS from Indie)`, competitor: "HTTP, TCP, UDP, ICMP, WebSocket, DNS" },
+        { feature: "Public status pages", exit1: "1", competitor: "Up to 5" },
+        { feature: "Status page on your own domain", exit1: "Pro only", competitor: true },
+        { feature: "REST API", exit1: true, competitor: true },
       ],
     },
     paid: null,
     exit1Wins: [
-      "It is running. Freshping stopped on 6 March 2026.",
-      "The same 50 free monitors, with no credit card.",
-      "TCP, UDP, ICMP and WebSocket checks next to HTTP.",
-      "SSL monitoring, a status page, a REST API and MCP access on the free plan.",
+      "It is running, and it takes new accounts.",
+      "50 free monitors, with no credit card.",
+      "SSL monitoring, a REST API and an MCP server for AI assistants on the free plan.",
+      "1-minute checks for $4/mo, with 100 monitors.",
     ],
+    lossesTitle: "What you lose with exit1.dev",
     competitorWins: [
-      "Freshping's free plan checked every minute. exit1.dev Free checks every 5 minutes, and 1-minute checks start at $4/mo.",
-      "It lived inside the Freshworks suite, which was handy for teams already on Freshdesk or Freshservice.",
+      "Free status pages. Freshping gave up to five, also on your own domain. exit1.dev Free has one, and your own domain needs Pro.",
+      "Speed on the free plan, if yours checked every minute. exit1.dev Free checks every 5 minutes.",
+      "DNS checks on the free plan. Ours start on Indie.",
+      "The integrations with other Freshworks products.",
+      "Your history. It does not come along to exit1.dev.",
     ],
+    fits: {
+      heading: "Other Freshping alternatives",
+      intro: "exit1.dev is not the best fit for everyone. These do something better.",
+      rows: [
+        { label: "Free 1-minute checks", tool: "HetrixTools", slug: "hetrixtools", text: "15 free monitors, checked every minute from 4 locations. You must log in every 90 days." },
+        { label: "50 free monitors and a mobile app", tool: "UptimeRobot", slug: "uptimerobot", text: "Checks every 5 minutes and keeps free logs for 3 months. SSL checks need a paid plan." },
+        { label: "Several free status pages", tool: "Pulsetic", slug: "pulsetic", text: "3 status pages on your own domain, but only 10 monitors." },
+        { label: "Your own server", tool: "Uptime Kuma", slug: "uptime-kuma", text: "Free and open source, with no monitor limit and checks as often as every 20 seconds. You keep the server running." },
+      ],
+    },
     faq: [
       {
         question: "What is the best free Freshping alternative?",
         answer:
-          "exit1.dev is the closest free match on monitor count: 50 monitors, SSL monitoring, a status page, email alerts and one webhook for Slack, Discord, Teams or your own endpoint, with no credit card. Free checks run every 5 minutes. For Freshping's 1-minute interval, Indie is $4/mo for 100 monitors.",
+          "It depends on what you miss. For 50 free monitors with SSL monitoring, exit1.dev fits, and it checks every 5 minutes. For free 1-minute checks, HetrixTools has 15 monitors. For several free status pages, Pulsetic has 3.",
       },
       {
         question: "Did Freshping shut down?",
         answer:
-          "Yes. Freshworks announced the retirement in January 2026 and shut the service down on 6 March 2026. Paid subscribers kept access until their subscription ended, with no renewals after that date.",
+          "For free accounts, yes, on 6 March 2026. A paid plan renewed before that date runs until its term ends and cannot be renewed.",
       },
       {
         question: "How do I move my Freshping monitors to exit1.dev?",
         answer:
-          "List the URLs you were monitoring, bulk import them into exit1.dev, reconnect your alert channels, and send a test alert. Most teams finish in under an hour. The migration checklist covers each step.",
+          "Make a list of the addresses and paste it into Bulk Import. Our import does not read Freshping's XML files, so copy the addresses out of them. Then add your alerts and send a test. The migration checklist has each step.",
       },
     ],
     relatedPost: {
       slug: "freshping-shutdown-migration-checklist",
-      title: "Freshping shutdown: the 60-minute migration checklist",
+      title: "Freshping migration: the 60-minute checklist",
     },
     pricingNote:
-      "Freshping no longer has a pricing page to check. The shutdown date comes from the Freshworks retirement email as reposted by customers and from the ManageEngine Site24x7 blog, checked 2026-12-05. The 50-monitor, 1-minute free plan is how Freshping was sold before it closed.",
+      "Dates and export rules from Freshworks' own Freshping FAQ, checked 2026-12-29. The status page count is from a Freshping help page of 2021. The old free plan is often described as 50 monitors at 1 minute, but we found no page from Freshworks that confirms it.",
+    sources: [
+      { label: "Freshping FAQ", href: "https://support.freshping.io/support/solutions/articles/50000011808" },
+      { label: "Freshping status page help", href: "https://support.freshping.io/support/solutions/articles/237632" },
+    ],
   },
 
   {
@@ -531,8 +637,9 @@ export const competitors: Competitor[] = [
         { feature: "Uptime monitors", exit1: "50", competitor: "10" },
         { feature: "Check interval", exit1: "5 min", competitor: "5 min" },
         { feature: "SSL certificate monitoring", exit1: "On every HTTPS monitor", competitor: "1 SSL monitor" },
-        { feature: "Domain monitoring", exit1: "Nano and up", competitor: "1 domain monitor" },
+        { feature: "Domain monitoring", exit1: "Nano and up", competitor: "1 domain, checked every 7 days" },
         { feature: "Page speed monitoring", exit1: false, competitor: "1 page speed monitor" },
+        { feature: "Status page", exit1: "1", competitor: "Sold as a separate product" },
       ],
     },
     paid: {
@@ -544,9 +651,10 @@ export const competitors: Competitor[] = [
         { feature: "Uptime monitors", exit1: "1,000", competitor: "100" },
         { feature: "Minimum check interval", exit1: "15 sec", competitor: "1 min" },
         { feature: "SSL certificate monitoring", exit1: "On every HTTPS monitor", competitor: "50 SSL monitors" },
-        { feature: "Domain monitoring", exit1: true, competitor: "50 domain monitors" },
+        { feature: "Domain monitoring", exit1: true, competitor: "50 domains, checked every 7 days" },
         { feature: "Page speed monitoring", exit1: false, competitor: "15 page speed monitors" },
         { feature: "SMS alerts", exit1: "50 / month", competitor: "75 credits" },
+        { feature: "Status pages", exit1: "50", competitor: "Sold as a separate product" },
         { feature: "MCP server", exit1: "Hosted, read and write", competitor: "Self-run, read-only" },
       ],
     },
@@ -555,14 +663,27 @@ export const competitors: Competitor[] = [
       "1,000 monitors on Pro against 100 on Superior, at about the same price.",
       "15-second checks on Pro. Superior checks every minute, and StatusCake Business reaches 30 seconds.",
       "SSL monitoring on every HTTPS monitor, not a separate count of SSL monitors.",
+      "A status page on every plan. StatusCake sells status pages as a separate paid product.",
       "A hosted MCP server that can create and change checks. StatusCake's official MCP server is read-only and you run it yourself.",
     ],
     competitorWins: [
       "Page speed monitoring. exit1.dev has none.",
       "Server monitoring on paid plans.",
+      "Domain monitoring on the free plan, for 1 domain. Ours starts on Nano.",
       "75 SMS credits on Superior against our 50 on Pro.",
       "A long track record: StatusCake has been around far longer than exit1.dev.",
     ],
+    fits: {
+      heading: "Which StatusCake alternative fits you?",
+      intro: "Start with what you use StatusCake for.",
+      rows: [
+        { label: "Uptime and SSL for many sites", tool: "exit1.dev", text: "50 monitors free, 100 checked every minute for $4/mo, 1,000 for $24/mo. No page speed and no server monitoring." },
+        { label: "Server monitoring next to uptime", tool: "HetrixTools", slug: "hetrixtools", text: "15 uptime and 15 server monitors free, with uptime checked every minute." },
+        { label: "Page speed and real visitors", tool: "Pingdom", slug: "pingdom", text: "Page speed analysis, scripted checks and real user monitoring. No free plan, and 10 uptime checks cost $18/mo." },
+        { label: "A mobile app and phone calls", tool: "UptimeRobot", slug: "uptimerobot", text: "50 monitors free and an app on every plan. Its Team plan includes 30 SMS or voice credits." },
+        { label: "On-call and incidents", tool: "Better Stack", slug: "better-stack", text: "Schedules, unlimited SMS and phone calls for $34/mo per responder, with 10 monitors included." },
+      ],
+    },
     faq: [
       {
         question: "What is a good free StatusCake alternative?",
@@ -585,24 +706,50 @@ export const competitors: Competitor[] = [
       title: "StatusCake vs free monitoring: is it worth paying?",
     },
     pricingNote:
-      "StatusCake figures from statuscake.com/pricing, checked 2026-12-05. The page shows local currency in some regions; the US dollar prices quoted are its listed USD prices. MCP details from github.com/StatusCakeDev/statuscake-mcp.",
+      "StatusCake plan limits from statuscake.com/pricing, checked 2026-12-29. The page showed Danish kroner that day, so the US dollar prices are the ones it listed on 2026-12-05. MCP details from github.com/StatusCakeDev/statuscake-mcp.",
+    sources: [
+      { label: "StatusCake pricing", href: "https://www.statuscake.com/pricing/" },
+      { label: "StatusCake status pages", href: "https://www.statuscake.com/status-page/" },
+      { label: "How to export tests", href: "https://www.statuscake.com/kb/knowledge-base/exporting-uptime-test-settings/" },
+    ],
+    move: {
+      heading: "How to move from StatusCake",
+      steps: [
+        "In StatusCake, open the overview of your uptime tests and press Export Settings. You get a CSV file.",
+        "Open it in a spreadsheet with the semicolon as the only separator. Make two columns: the address first, then the name.",
+        "In exit1.dev, open Checks, then Bulk Import, and paste the two columns. Start a ping test with ping:// and a port test with tcp://, like tcp://db.example.com:5432.",
+        MOVE_INTERVAL,
+        MOVE_ALERTS,
+        "Run both tools for a few days. Then cancel StatusCake.",
+      ],
+      note: "Prefer the API? GET https://api.statuscake.com/v1/uptime?limit=100&page=1 lists your tests, 100 at a time. History, contact groups, page speed and server monitoring do not come along.",
+    },
   },
 
   {
     slug: "hyperping",
     name: "Hyperping",
-    seoTitle: "Hyperping Alternative: 1,000 Monitors for $24 | exit1.dev",
+    seoTitle: "Hyperping Alternative and Free Plan Compared | exit1.dev",
     seoDescription:
-      "A Hyperping alternative at the same $24/mo: 1,000 monitors against 50, and 15-second checks. The free plan gives 50 monitors against 20, with MCP access.",
+      "Hyperping has a free plan with 20 monitors. exit1.dev Free has 50. Paid: 1,000 monitors for $24 a month against 50 for $29. Honest side by side.",
     keywords:
-      "hyperping alternative, hyperping alternatives, free hyperping alternative, hyperping vs exit1, hyperping pricing",
+      "hyperping alternative, hyperping alternatives, free hyperping alternative, hyperping free plan, hyperping vs exit1, hyperping pricing",
     heroSubtitle:
-      "The same $24/mo buys 1,000 monitors here and 50 on Hyperping Essentials.",
+      "1,000 monitors for $24 a month here. 50 for $29 on Hyperping Essentials.",
     intro:
-      "Looking for a Hyperping alternative? Hyperping is a clean, well-designed monitor with a strong status page, and its Essentials plan is $24/mo for 50 monitors. exit1.dev Pro costs the same and includes 1,000 monitors, 15-second checks and 50 SMS a month. The free plans differ too: 50 monitors here, 20 there. Hyperping has browser checks, which exit1.dev does not.",
+      "Looking for a Hyperping alternative? Hyperping puts uptime, status pages, browser checks and on-call in one product. Essentials has 50 monitors at 30-second checks and costs $29 a month, or $24 a month if you pay for a year. exit1.dev Pro has 1,000 monitors at 15-second checks and costs $24 a month, or $20 paid yearly. Hyperping has phone calls, on-call and browser checks, which exit1.dev does not.",
     bestKnownFor: "Hyperping is best known for clean status pages and a simple, focused product.",
     verdict:
-      "Hyperping is a solid pick if you want browser checks or prefer its status page. For uptime monitoring by volume, exit1.dev gives you more at every step: 50 free monitors against 20, and at $24/mo 1,000 monitors against 50, with 15-second checks, 50 SMS and 10 team seats.",
+      "Hyperping is the better pick if you need phone call alerts, an on-call schedule, browser checks or checks from many regions. exit1.dev is the better pick for many monitors: 50 free against 20, and 1,000 on Pro against 50 on Essentials, for less money on both monthly and yearly billing.",
+    answers: [
+      {
+        question: "Does Hyperping have a free plan?",
+        paragraphs: [
+          "Yes, Hyperping has a free plan with 20 monitors, checked every 5 minutes. It covers HTTP, port, ping and keyword checks, SSL monitoring, one basic status page, one server agent and one seat. Alerts go to email, Slack, Teams, Discord and Telegram.",
+          "It has no API, no MCP server and no SMS. It is enough if you have up to 20 sites, a check every 5 minutes is fine and you work alone. It is also the better free plan if you want alerts in more than one chat tool: exit1.dev Free has 50 monitors, an API and MCP, but only one webhook.",
+        ],
+      },
+    ],
     free: {
       exit1Plan: "exit1.dev Free",
       competitorPlan: "Hyperping Free",
@@ -612,59 +759,81 @@ export const competitors: Competitor[] = [
         { feature: "Monitors", exit1: "50", competitor: "20" },
         { feature: "Check interval", exit1: "5 min", competitor: "5 min" },
         { feature: "Check types", exit1: EXIT1_FREE_PROTOCOLS, competitor: "HTTP, port, ping, keyword" },
+        { feature: "SSL certificate monitoring", exit1: true, competitor: true },
+        { feature: "Chat alerts", exit1: "1 webhook, for Slack, Discord or Teams", competitor: "Slack, Teams, Discord, Telegram" },
         { feature: "Public status page", exit1: "1", competitor: "1 (basic)" },
+        { feature: "Server agent", exit1: false, competitor: "1" },
+        { feature: "API", exit1: true, competitor: "Paid plans only" },
         { feature: "MCP server", exit1: true, competitor: "Paid plans only" },
         { feature: "Seats", exit1: "1", competitor: "1" },
       ],
     },
     paid: {
       exit1Plan: "exit1.dev Pro, $24/mo",
-      competitorPlan: "Hyperping Essentials, $24/mo",
+      competitorPlan: "Hyperping Essentials, $29/mo",
       heading: "Paid plans compared",
-      subheading: "exit1.dev Pro ($24/mo, $20 annual) vs Hyperping Essentials ($24/mo, billed $290 a year).",
+      subheading: "Monthly billing: exit1.dev Pro $24, Hyperping Essentials $29. Yearly billing: $20 against $24 a month.",
       rows: [
         { feature: "Monitors included", exit1: "1,000", competitor: "50" },
         { feature: "Minimum check interval", exit1: "15 sec", competitor: "30 sec" },
+        { feature: "Check regions", exit1: "Frankfurt and Boston", competitor: "18" },
         { feature: "SMS alerts", exit1: "50 / month", competitor: "20 credits" },
+        { feature: "Phone call alerts", exit1: false, competitor: true },
+        { feature: "On-call", exit1: false, competitor: "1 schedule" },
+        { feature: "Browser checks", exit1: false, competitor: "3" },
         { feature: "Status pages", exit1: "50", competitor: "1" },
-        { feature: "Custom status page domain", exit1: true, competitor: "1" },
+        { feature: "Custom status page domain", exit1: true, competitor: true },
         { feature: "Seats", exit1: "10", competitor: "3, then $7/mo each" },
-        { feature: "Browser checks", exit1: false, competitor: true },
         { feature: "MCP server", exit1: true, competitor: true },
       ],
     },
     exit1Wins: [
-      "1,000 monitors on Pro against 50 on Essentials, at the same $24/mo.",
+      "1,000 monitors on Pro against 50 on Essentials, for $5 less a month.",
       "50 free monitors against 20.",
       "15-second checks on Pro against 30 seconds on Essentials.",
-      "MCP access on the free plan. Hyperping includes MCP on paid plans.",
-      "10 team seats on Pro against 3 on Essentials.",
+      "API and MCP access on the free plan. Hyperping has both on paid plans only.",
+      "10 team seats and 50 status pages on Pro, against 3 seats and 1 page on Essentials.",
     ],
     competitorWins: [
+      "Phone call alerts on every paid plan. exit1.dev has SMS on Pro and no calls.",
+      "On-call, with 1 schedule on Essentials. exit1.dev has none.",
       "Browser checks on paid plans. exit1.dev does not run a browser.",
-      "Status pages are the center of Hyperping's product, and it shows in the polish.",
-      "Server monitoring agents and log management in the same product.",
+      "Checks from 18 regions. We check from Frankfurt and Boston.",
+      "Server agents, also one on the free plan, and logs in the same product.",
     ],
     faq: [
       {
         question: "What is a cheaper Hyperping alternative?",
         answer:
-          "exit1.dev costs the same $24/mo as Hyperping Essentials and includes 1,000 monitors against 50, so it is cheaper per monitor by a wide margin. Hyperping's next plan, Pro, is $74/mo on annual billing for 250 monitors. exit1.dev covers 250 monitors for $9/mo on Nano.",
-      },
-      {
-        question: "How do the free plans compare?",
-        answer:
-          "Hyperping Free gives 20 monitors at 5-minute checks with one basic status page. exit1.dev Free gives 50 monitors at 5-minute checks with SSL monitoring, a status page, a webhook, a REST API and MCP access.",
+          "exit1.dev. On monthly billing, Pro is $24 for 1,000 monitors and Hyperping Essentials is $29 for 50. For 250 monitors, Hyperping Pro is $89 a month and exit1.dev Nano is $9. On yearly billing the same two cost $74 and $7 a month. Hyperping's price also includes phone calls, on-call and browser checks, which we do not have.",
       },
       {
         question: "When is Hyperping the better choice?",
         answer:
-          "When you need browser checks, or when the status page is the main thing you are buying and you prefer Hyperping's design. exit1.dev has no browser checks.",
+          "When someone must be woken by a phone call, when you share an on-call schedule, when you need browser checks, or when you want checks from many regions. exit1.dev has none of those.",
       },
     ],
     relatedPost: undefined,
     pricingNote:
-      "Hyperping figures from hyperping.com/pricing, checked 2026-12-05. Essentials is listed at $290 a year, shown as $24/mo.",
+      "Hyperping figures from hyperping.com/pricing, checked 2026-12-29. Essentials is $290 a year, shown as $24 a month. The prices for monthly billing are from Hyperping's own blog, same day.",
+    sources: [
+      { label: "Hyperping pricing", href: "https://hyperping.com/pricing" },
+      { label: "Hyperping on monthly prices", href: "https://hyperping.com/blog/betterstack-pricing" },
+      { label: "Hyperping API", href: "https://hyperping.com/docs/api/monitors" },
+    ],
+    move: {
+      heading: "How to move from Hyperping",
+      intro: "On the free plan there is no API, so copy your addresses by hand and start at step 3.",
+      steps: [
+        "In Hyperping, open Project settings, then the Developers tab, and create a read-only API key.",
+        "Get your monitors with the key as a bearer token: GET https://api.hyperping.io/v1/monitors.",
+        MOVE_PASTE,
+        MOVE_INTERVAL,
+        MOVE_ALERTS,
+        "Run both tools for a few days. Then cancel Hyperping.",
+      ],
+      note: "Browser checks, on-call, server agents, status pages and history do not come along.",
+    },
   },
 
   // Self-hosted and code-first tools. AI assistants reach for these whenever
@@ -829,7 +998,7 @@ export const competitors: Competitor[] = [
     name: "Checkly",
     seoTitle: "Checkly Alternative for Uptime Monitoring | exit1.dev",
     seoDescription:
-      "A Checkly alternative for teams that only need uptime: 50 monitors free against 10, and 1,000 for $24/mo against 50. Checkly keeps the Playwright checks.",
+      "A Checkly alternative for teams that only need uptime: 50 monitors free against 10, and 1,000 on Pro against 50 on Starter. Checkly keeps the Playwright checks.",
     keywords:
       "checkly alternative, checkly alternatives, cheaper checkly alternative, checkly pricing, checkly vs exit1",
     heroSubtitle:
@@ -838,7 +1007,7 @@ export const competitors: Competitor[] = [
       "Looking for a Checkly alternative? Checkly is a synthetic monitoring platform built around Playwright: you write browser and API checks as code and pay by the number of check runs. exit1.dev does one job, uptime, SSL and API monitoring, at a flat price per plan. If you only need to know that your site and API are up, you get five times the free monitors here. If you need browser checks, stay with Checkly.",
     bestKnownFor: "Checkly is best known for Playwright-based synthetic monitoring as code.",
     verdict:
-      "Checkly is the right tool when you need to script real user flows, like logging in and checking out, in a headless browser. For uptime and API checks, exit1.dev gives you more for the same money: 50 monitors free against Checkly's 10, and 1,000 monitors at 15-second checks on Pro for $24/mo against 50 uptime monitors at 1-minute checks on Checkly Starter.",
+      "Checkly is the right tool when you need to script real user flows, like logging in and checking out, in a headless browser. For uptime and API checks, exit1.dev gives you more monitors for less money: 50 monitors free against Checkly's 10, and 1,000 monitors at 15-second checks on Pro for $20 a month against 50 uptime monitors at 1-minute checks on Checkly Starter for $24, both paid yearly.",
     free: {
       exit1Plan: "exit1.dev Free",
       competitorPlan: "Checkly Hobby",
@@ -855,10 +1024,10 @@ export const competitors: Competitor[] = [
       ],
     },
     paid: {
-      exit1Plan: "exit1.dev Pro, $24/mo",
+      exit1Plan: "exit1.dev Pro, $20/mo",
       competitorPlan: "Checkly Starter, $24/mo",
       heading: "Paid plans compared",
-      subheading: "exit1.dev Pro ($24/mo, $20 annual) vs Checkly Starter ($24/mo, billed annually).",
+      subheading: "Both paid yearly: exit1.dev Pro $20 a month ($24 paid monthly), Checkly Starter $24 a month.",
       rows: [
         { feature: "Uptime monitors", exit1: "1,000", competitor: "50" },
         { feature: "Minimum uptime check interval", exit1: "15 sec", competitor: "1 min" },
@@ -870,7 +1039,7 @@ export const competitors: Competitor[] = [
     },
     exit1Wins: [
       "50 uptime monitors on the free plan against Checkly's 10.",
-      "1,000 monitors at 15-second checks on Pro for $24/mo. Checkly Starter gives 50 at 1 minute for the same price.",
+      "1,000 monitors at 15-second checks on Pro for $20/mo paid yearly. Checkly Starter gives 50 at 1 minute for $24.",
       "Flat pricing. A check that runs every 15 seconds costs the same as one that runs every 5 minutes.",
       "10 team seats on Pro against 3 users on Starter.",
     ],
@@ -883,7 +1052,7 @@ export const competitors: Competitor[] = [
       {
         question: "What is a cheaper Checkly alternative for uptime monitoring?",
         answer:
-          "exit1.dev. Pro is $24/mo for 1,000 monitors at 15-second checks. Checkly Starter is $24/mo billed annually for 50 uptime monitors at 1-minute checks, plus metered API and browser check runs. If you need Playwright browser checks, Checkly is the one that has them.",
+          "exit1.dev. Paid yearly, Pro is $20 a month for 1,000 monitors at 15-second checks. Checkly Starter is $24 a month for 50 uptime monitors at 1-minute checks, plus metered API and browser check runs. If you need Playwright browser checks, Checkly is the one that has them.",
       },
       {
         question: "Does exit1.dev do browser or Playwright checks?",
@@ -1330,18 +1499,40 @@ export const competitors: Competitor[] = [
   {
     slug: "hetrixtools",
     name: "HetrixTools",
-    seoTitle: "HetrixTools Alternative: 50 Free Monitors | exit1.dev",
+    seoTitle: "HetrixTools Alternative and Free Plan Compared | exit1.dev",
     seoDescription:
-      "A HetrixTools alternative with 50 free monitors against 15, and 250 monitors for $9/mo. HetrixTools wins on free 1-minute checks and blacklist monitoring.",
+      "HetrixTools is free for 15 monitors at 1-minute checks. exit1.dev is free for 50 at 5 minutes, and $9/mo for 250. What each costs and which one fits you.",
     keywords:
-      "hetrixtools alternative, hetrixtools alternatives, free hetrixtools alternative, hetrixtools pricing, hetrixtools vs exit1",
+      "hetrixtools alternative, hetrixtools free, hetrixtools alternatives, free hetrixtools alternative, hetrixtools pricing, hetrixtools vs exit1",
     heroSubtitle:
       "More monitors per dollar, where HetrixTools wins on free 1-minute checks and blacklists.",
     intro:
-      "Looking for a HetrixTools alternative? HetrixTools gives you 15 free uptime monitors with 1-minute checks from 4 locations, plus server agents and IP blacklist monitoring. exit1.dev gives you 50 free monitors at 5-minute checks, and paid plans with far more monitors per dollar: 250 for $9/mo where HetrixTools Professional gives 30 for $9.95. If free 1-minute checks or blacklist monitoring matter most, HetrixTools is the better pick.",
+      "Looking for a HetrixTools alternative? HetrixTools pairs uptime checks with server agents and blacklist monitoring. exit1.dev does uptime, SSL and API checks, and gives you far more monitors per dollar: 50 free, and 250 for $9/mo where HetrixTools Professional gives 30 for $9.95. If free 1-minute checks or blacklist monitoring matter most, HetrixTools is the better pick.",
     bestKnownFor: "HetrixTools is best known for uptime monitoring paired with IP blacklist monitoring.",
     verdict:
-      "HetrixTools is hard to beat if you have up to 15 sites and want 1-minute checks from several locations for free, or if you run mail servers and need blacklist monitoring. exit1.dev is the better fit once you outgrow 15 monitors: 50 free, 250 at 30-second checks for $9/mo, and 1,000 at 15 seconds for $24/mo. HetrixTools tops out at 200 monitors for $49.95/mo.",
+      "Stay with HetrixTools if you have up to 15 sites or need blacklists. exit1.dev is the better fit once you outgrow 15 monitors and can do without them: 50 free, 250 at 30-second checks for $9/mo, and 1,000 at 15 seconds for $24/mo.",
+    answers: [
+      {
+        question: "Is HetrixTools free?",
+        paragraphs: [
+          "Yes, HetrixTools has a free plan with 15 uptime monitors, checked every minute from 4 of its 12 locations. It also has 15 server monitors, 32 blacklist monitors, SSL checks, public status pages, and API and MCP access.",
+          "There are two limits to know. You must log in at least once every 90 days, and the free plan has no SMS or phone credits. They cost $0.10 each.",
+        ],
+      },
+      {
+        question: "What does HetrixTools cost?",
+        paragraphs: [
+          "Professional is $9.95 a month or $99.95 a year, for 30 uptime monitors, 6 locations and 25 SMS credits a month. Enterprise is $49.95 a month, for 200 monitors and all 12 locations. It is the largest listed plan, but you can add monitors to any paid plan at the same rate.",
+          "Blacklist monitoring is priced separately. Above the 32 free monitors, it starts at $9.95 a month for 256.",
+        ],
+      },
+      {
+        question: "When should you keep HetrixTools?",
+        paragraphs: [
+          "Keep it if you run mail servers and need blacklist monitoring, if you want a server agent in the same tool, or if you have up to 15 sites and want free 1-minute checks. exit1.dev does none of those three.",
+        ],
+      },
+    ],
     free: {
       exit1Plan: "exit1.dev Free",
       competitorPlan: "HetrixTools Free",
@@ -1352,9 +1543,12 @@ export const competitors: Competitor[] = [
         { feature: "Check interval", exit1: "5 min", competitor: "1 min" },
         { feature: "Check locations", exit1: "1, plus a second to confirm failures", competitor: "4 of 12" },
         { feature: "SSL certificate monitoring", exit1: true, competitor: true },
+        { feature: "Domain expiry alerts", exit1: "Nano and up", competitor: true },
         { feature: "Server monitoring agent", exit1: false, competitor: "15 servers" },
         { feature: "Blacklist monitoring", exit1: false, competitor: "32 monitors" },
-        { feature: "SMS alerts", exit1: false, competitor: false },
+        { feature: "Public status pages", exit1: "1", competitor: true },
+        { feature: "API and MCP server", exit1: true, competitor: true },
+        { feature: "SMS alerts", exit1: false, competitor: "$0.10 per credit" },
         { feature: "Account condition", exit1: "None", competitor: "Log in every 90 days" },
       ],
     },
@@ -1369,43 +1563,55 @@ export const competitors: Competitor[] = [
         { feature: "Check locations", exit1: "US or EU, the other confirms failures", competitor: "6 of 12" },
         { feature: "SMS alerts", exit1: "Pro only (50 / month)", competitor: "25 credits / month" },
         { feature: "Server monitoring agent", exit1: false, competitor: "30 servers" },
-        { feature: "Largest plan", exit1: "Pro: 1,000 monitors, $24/mo", competitor: "Enterprise: 200 monitors, $49.95/mo" },
+        { feature: "Largest listed plan", exit1: "Pro: 1,000 monitors, $24/mo", competitor: "Enterprise: 200 monitors, $49.95/mo, more can be added" },
       ],
     },
     exit1Wins: [
       "50 free monitors against 15.",
       "250 monitors for $9/mo on Nano. HetrixTools Professional is $9.95/mo for 30.",
       "30-second checks on Nano and 15-second on Pro. HetrixTools checks every minute on every plan.",
-      "1,000 monitors for $24/mo. HetrixTools' largest plan is 200 monitors for $49.95/mo.",
-      "A hosted MCP server and REST API on every plan, with UDP and WebSocket checks.",
+      "1,000 monitors for $24/mo on Pro. HetrixTools Enterprise is $49.95/mo for 200.",
     ],
     competitorWins: [
       "1-minute checks on the free plan. exit1.dev Free checks every 5 minutes.",
       "Checks from 4 locations on the free plan, and up to 12 on Enterprise.",
       "IP and domain blacklist monitoring, with 32 monitors free. exit1.dev has none.",
       "A server monitoring agent for every uptime monitor.",
-      "SMS credits from the $9.95 plan. exit1.dev has SMS on Pro only.",
+      "SMS and phone call alerts on every plan, with credits included from $9.95. exit1.dev has SMS on Pro only and no calls.",
     ],
     faq: [
       {
         question: "What is a good HetrixTools alternative with more monitors?",
         answer:
-          "exit1.dev. The free plan covers 50 monitors against 15, Nano is $9/mo for 250 monitors at 30-second checks, and Pro is $24/mo for 1,000 at 15 seconds. HetrixTools Professional is $9.95/mo for 30 monitors, and its largest plan covers 200 for $49.95/mo.",
+          "exit1.dev. The free plan covers 50 monitors against 15, Nano is $9/mo for 250 monitors at 30-second checks, and Pro is $24/mo for 1,000 at 15 seconds. HetrixTools Professional is $9.95/mo for 30 monitors.",
       },
       {
-        question: "How do the free plans compare?",
+        question: "Do both have an API and an MCP server?",
         answer:
-          "HetrixTools Free gives 15 uptime monitors at 1-minute checks from 4 locations, plus 15 server monitors and 32 blacklist monitors. You need to log in at least once every 90 days. exit1.dev Free gives 50 monitors at 5-minute checks with email alerts, one webhook for Slack, Discord or Teams, a status page, a REST API and MCP access.",
-      },
-      {
-        question: "When is HetrixTools the better choice?",
-        answer:
-          "When you have 15 sites or fewer and want free 1-minute checks from several locations, when you need blacklist monitoring for mail servers, or when you want a server agent in the same tool. exit1.dev does none of those three.",
+          "Yes. HetrixTools includes its v3 API and an official hosted MCP server on every plan, also Free. exit1.dev also has both on every plan, with 1 API key on Free.",
       },
     ],
     relatedPost: undefined,
     pricingNote:
-      "HetrixTools figures from hetrixtools.com/pricing/uptime-monitor and hetrixtools.com/pricing/blacklist-monitor, checked 2026-12-05.",
+      "HetrixTools figures from its two pricing pages, checked 2026-12-29.",
+    sources: [
+      { label: "Uptime pricing", href: "https://hetrixtools.com/pricing/uptime-monitor/" },
+      { label: "Blacklist pricing", href: "https://hetrixtools.com/pricing/blacklist-monitor/" },
+      { label: "HetrixTools API", href: "https://docs.hetrixtools.com/api/v3/" },
+    ],
+    move: {
+      heading: "How to move from HetrixTools",
+      intro: "We found no export button for monitors in HetrixTools. With 15 or 30 monitors, copying them by hand is quick. With more, use the API.",
+      steps: [
+        "In HetrixTools, open API & MCP, then API Keys, and create a key.",
+        "Get your monitors with the key as a bearer token: GET https://api.hetrixtools.com/v3/uptime-monitors?per_page=200&page=1. You need the name and the target of each one.",
+        MOVE_PASTE,
+        MOVE_INTERVAL,
+        MOVE_ALERTS,
+        "Run both tools for a few days before you stop HetrixTools. You can also keep it for blacklists only.",
+      ],
+      note: "Blacklist monitors, server agents, keywords, contact lists, status pages and history do not come along.",
+    },
   },
 
   {

@@ -81,7 +81,7 @@ const MCPPage = () => {
   const faq = [
     {
       question: "Which uptime monitors have an MCP server?",
-      answer: "As of November 2026, exit1.dev, UptimeRobot, Better Stack, Hyperping and Checkly run hosted MCP servers. StatusCake ships a local, read-only one. Pingdom, Uptime Kuma and Gatus do not publish an official server. exit1.dev includes MCP on every plan, Free included. It also lets your agent create the account, and its setup playbook ends by firing a real test alert.",
+      answer: "As of November 2026, exit1.dev, UptimeRobot, Better Stack, Hyperping and Checkly run hosted MCP servers. HetrixTools has one too, checked in December 2026. StatusCake ships a local, read-only one. Pingdom, Uptime Kuma and Gatus do not publish an official server. exit1.dev includes MCP on every plan, Free included. It also lets your agent create the account, and its setup playbook ends by firing a real test alert.",
     },
     {
       question: "What does uptime monitoring with MCP cost on exit1.dev?",

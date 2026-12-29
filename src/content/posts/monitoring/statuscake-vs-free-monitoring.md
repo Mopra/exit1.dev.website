@@ -2,7 +2,7 @@
 title: "StatusCake vs Free: Worth the Money?"
 author: "Exit1 Team"
 date: "2025-01-28"
-updated: "2026-12-23"
+updated: "2026-12-29"
 category: "monitoring"
 excerpt: "What StatusCake's free and paid plans include, what free monitoring covers, and when paying is worth it."
 readTime: "4 min read"
@@ -23,7 +23,7 @@ StatusCake is a solid tool. If you only need to know when a site goes down, a fr
 | Superior | $24.49 | 100 | 1 minute |
 | Business | $79.99 | 300 | 30 seconds |
 
-Paid yearly, Superior is $20.41 a month and Business is $66.66. The paid plans also have page speed, domain and server monitoring, and SMS credits.
+Paid yearly, Superior is $20.41 a month and Business is $66.66. The paid plans also have page speed, domain and server monitoring, and SMS credits. Status pages are not part of them. StatusCake sells those as a separate product.
 
 ## What you get for free
 
@@ -33,6 +33,7 @@ Paid yearly, Superior is $20.41 a month and Business is $66.66. The paid plans a
 | Checked every | 5 minutes | 5 minutes | 5 minutes |
 | SSL expiry | 1 monitor | Every HTTPS monitor | Paid plans only |
 | Page speed | 1 monitor | No | No |
+| Status page | Sold separately | 1 | 1 |
 | Slack or webhook | See its pricing page | 1 webhook, also for Slack | Paid plans only |
 | Credit card | No | No | No |
 
@@ -56,8 +57,8 @@ Both exit1.dev and UptimeRobot have a larger free plan than StatusCake. UptimeRo
 
 ## How to move from StatusCake
 
-1. Make a list of your uptime tests: one line per site, the address, a comma, then the name.
-2. In exit1.dev, open **Checks**, then **Bulk Import**, and paste one address per line.
+1. In StatusCake, open the overview of your uptime tests and press **Export Settings**. You get a [CSV file with semicolons](https://www.statuscake.com/kb/knowledge-base/exporting-uptime-test-settings/).
+2. Open it in a spreadsheet and make two columns: the address first, then the name. In exit1.dev, open **Checks**, then **Bulk Import**, and paste them.
 3. New checks run every 5 minutes. On Indie, select them all, choose **Edit Settings** and set the interval to 1 minute.
 4. Open **Emails**, add your address and press **Test Email**.
 5. Run both tools for a few days before you cancel.
@@ -72,7 +73,7 @@ Indie gives you 100 monitors, checked every minute. It is free for 7 days, then 
 
 ## Sources
 
-StatusCake's plans are from [statuscake.com/pricing](https://www.statuscake.com/pricing/), read on 23 December 2026. The page shows local currency, so the dollar prices are from an archived copy of [15 December 2026](https://web.archive.org/web/20261215/https://www.statuscake.com/pricing/). UptimeRobot's are from [uptimerobot.com/pricing](https://uptimerobot.com/pricing/), read the same day. Our own are on the [pricing page](/pricing).
+StatusCake's plans are from [statuscake.com/pricing](https://www.statuscake.com/pricing/), read on 29 December 2026. The page shows local currency, so the dollar prices are from an archived copy of [15 December 2026](https://web.archive.org/web/20261215/https://www.statuscake.com/pricing/). UptimeRobot's are from [uptimerobot.com/pricing](https://uptimerobot.com/pricing/), read on 23 December 2026. Our own are on the [pricing page](/pricing).
 
 ## Read next
 
