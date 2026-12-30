@@ -38,7 +38,7 @@ Do you take Premium anyway? Then stay there. Atlassian moves your heartbeats ove
 | On-call schedules and escalations | [PagerDuty](https://www.pagerduty.com/platform/incident-management/on-call-management/) or [incident.io](https://incident.io/on-call). |
 | On-call and heartbeats in one tool | [ilert](https://docs.ilert.com/alerting/heartbeat-monitoring) or [Better Stack](/compare/better-stack). |
 | Heartbeats sent by email | [ilert](https://docs.ilert.com/alerting/heartbeat-monitoring). We only take web requests. |
-| Cron expressions and a grace time | [Healthchecks.io](/compare/healthchecks-io). |
+| Cron expressions and a grace time you set | [Healthchecks.io](/compare/healthchecks-io). |
 | Heartbeats and site checks, with simple alerts | exit1.dev. |
 
 You can also split it. Keep on-call in PagerDuty, and let exit1.dev watch the jobs and sites. We can [send alerts to PagerDuty](https://docs.exit1.dev/integrations/webhooks) on every plan.
@@ -60,16 +60,16 @@ Slack, Discord, Microsoft Teams, Pushover and PagerDuty each use one of your web
 
 ### Our alert can come later
 
-Opsgenie makes an alert [soon after a heartbeat expires](https://support.atlassian.com/opsgenie/docs/add-heartbeats-to-monitor-external-systems/). We look about once per interval, so our alert can take [up to 2.2 intervals](https://docs.exit1.dev/monitoring/heartbeats#how-late-the-alert-can-come):
+Opsgenie makes an alert [soon after a heartbeat expires](https://support.atlassian.com/opsgenie/docs/add-heartbeats-to-monitor-external-systems/). We let a call be 20% late, so our alert comes [about 1.2 intervals](https://docs.exit1.dev/monitoring/heartbeats#how-late-the-alert-can-come) after the last one:
 
 | Interval | Alert after the last call |
 |---|---|
-| 5 minutes | about 6 to 13 minutes |
-| 1 hour | about 1 hour to 2 hours 14 minutes |
-| 12 hours | about 12 to 26.5 hours |
-| 24 hours | about 24 to 53 hours |
+| 5 minutes | 7 to 8 minutes |
+| 1 hour | about 1 hour 14 minutes |
+| 12 hours | about 14.5 hours |
+| 24 hours | about 29 hours |
 
-A single skipped run can also go unseen, if the next run calls in before we look. A job that stops for good is always caught. If you need to know within minutes that a daily job failed, pick Healthchecks.io.
+With the interval set to the job's own schedule, a single skipped run gives an alert too. If you need to know within minutes that a daily job failed, pick Healthchecks.io.
 
 ## How to move
 

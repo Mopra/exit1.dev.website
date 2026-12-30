@@ -1217,7 +1217,7 @@ export const competitors: Competitor[] = [
       {
         question: "Does exit1.dev monitor cron jobs?",
         answer:
-          "Yes, with heartbeat checks. exit1.dev gives each job a ping URL, and if the ping does not arrive within the interval the check goes down and you get an alert. Heartbeat checks are on every plan. Cronitor goes deeper on cron jobs specifically.",
+          "Yes, with heartbeat checks. exit1.dev gives each job a ping URL, and if the ping is more than 20% late the check goes down and you get an alert. Heartbeat checks are on every plan. Cronitor goes deeper on cron jobs specifically.",
       },
       {
         question: "How do the free plans compare?",
@@ -1298,7 +1298,7 @@ export const competitors: Competitor[] = [
       {
         question: "How do heartbeat checks work on exit1.dev?",
         answer:
-          "You create a heartbeat check and get a unique ping URL. Your job calls that URL when it finishes. If no ping arrives within the interval you set, the check goes down and you get an alert. The shortest interval is 5 minutes on Free, 1 minute on Indie, 30 seconds on Nano and 15 seconds on Pro.",
+          "You create a heartbeat check and get a unique ping URL. Your job calls that URL when it finishes. If no ping arrives within the interval you set plus 20%, the check goes down and you get an alert. The shortest interval is 5 minutes on Free, 1 minute on Indie, 30 seconds on Nano and 15 seconds on Pro.",
       },
       {
         question: "When is Healthchecks.io the better choice?",
@@ -1330,7 +1330,7 @@ export const competitors: Competitor[] = [
     discontinuedNote:
       "Cronhub closed on 30 June 2026 and said all data would be deleted after that date. If a script still calls a cronhub.io address, nobody is listening. If Cronhub started the job, the job no longer runs.",
     verdict:
-      "Move to exit1.dev if you want to know when a job goes silent, and want your websites watched in the same place. If Cronhub also started your jobs, you need a scheduler too, for example cron on your own server. If you need cron expressions, a grace period or an alert when a job runs too long, a tool built only for cron jobs fits better. Look at Cronitor or Healthchecks.io.",
+      "Move to exit1.dev if you want to know when a job goes silent, and want your websites watched in the same place. If Cronhub also started your jobs, you need a scheduler too, for example cron on your own server. If you need cron expressions, a grace period of your own choice or an alert when a job runs too long, a tool built only for cron jobs fits better. Look at Cronitor or Healthchecks.io.",
     free: null,
     paid: {
       exit1Plan: "exit1.dev Indie, $4/mo",
@@ -1383,12 +1383,12 @@ export const competitors: Competitor[] = [
       {
         question: "Which intervals can I use for a cron job?",
         answer:
-          "In the app: steps up to 24 hours, with 1, 2, 3, 6, 8 and 12 hours on the way. The shortest is 5 minutes on Free, 1 minute on Indie, 30 seconds on Nano and 15 seconds on Pro. The API takes any number of minutes above that, which you need for weekly jobs, or for a daily job that does not finish at the same time each day. There are no cron expressions. We look once per interval, give or take 20%, so the alert comes between 1 and 2.2 intervals after the last call. For a job that runs every 12 hours, that is 12 to 27 hours.",
+          "In the app: steps up to 24 hours, with 1, 2, 3, 6, 8 and 12 hours on the way. The shortest is 5 minutes on Free, 1 minute on Indie, 30 seconds on Nano and 15 seconds on Pro. The API takes any number of minutes above that, which you need for weekly jobs, or for a daily job that does not finish at the same time each day. There are no cron expressions. A call may come 20% late, so the alert comes about 1.2 intervals after the last call. For a job that runs every 12 hours, that is about 14.5 hours.",
       },
       {
         question: "When does another tool fit better?",
         answer:
-          "When you need cron expressions, a grace period or alerts on slow runs. Cronitor and Healthchecks.io are built for cron jobs. We have a page on each, with prices.",
+          "When you need cron expressions, a grace period of your own choice or alerts on slow runs. Cronitor and Healthchecks.io are built for cron jobs. We have a page on each, with prices.",
       },
     ],
     relatedPost: {
