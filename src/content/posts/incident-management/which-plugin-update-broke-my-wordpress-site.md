@@ -133,9 +133,9 @@ So it can miss an error that only shows in the checkout, or a page that opens bu
 
 *We make exit1.dev, so this part is about our own product. Everything above works without it.*
 
-exit1 checks your site from outside and mails you when it is down. We are making a WordPress plugin for it. It keeps a list of plugin, theme and WordPress updates on your site, and shows next to each failed check what changed just before. It does not say what the cause was. It does the step of putting the times next to each other for you.
+exit1 checks your site from outside and mails you when it is down. We are making a WordPress plugin for it, and it is not out yet. It keeps a list of plugin, theme and WordPress updates on your site. For each time the site failed in the last 7 days, it shows what changed just before. It does not say what the cause was. It does the step of putting the times next to each other for you. The list stays on your site and is never sent anywhere. The plugin sends no downtime alerts itself. Those come from exit1.
 
-It can't look back to before you installed it, and you have to be able to log in to read it. [Read what it does, and whether you can get it yet](/wordpress).
+It can't look back to before you turned it on, and you have to be able to log in to read it. [Read what it does, and see whether it is out](/wordpress).
 
 The checks don't need a plugin. The Free plan has 50 monitors with a check every 5 minutes, and needs no card. [Make a free account](https://app.exit1.dev/sign-up?ref=blog&ref_c=blog_wordpress_update).
 
