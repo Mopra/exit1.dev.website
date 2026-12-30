@@ -145,7 +145,7 @@ const APIWebhooks = () => {
     },
     {
       question: "What are the API rate limits?",
-      answer: "Reads are capped at 5 requests per minute and 500 per day per API key, with 2,000 per day across the account. Writes are tighter: 2 per minute and 100 per day per key. Agent sessions over MCP get a higher burst allowance because they are interactive. The limits exist to stop runaway scripts, not normal polling."
+      answer: "Read limits depend on your plan. Per API key it is 5 requests per minute and 500 per day on Free, 20 and 2,000 on Indie, 30 and 3,000 on Nano, and 60 and 5,000 on Pro. Writes are tighter on every plan: 2 per minute and 100 per day per key. Agent sessions over MCP get a higher burst allowance because they are interactive. The limits exist to stop runaway scripts, not normal polling."
     },
     {
       question: "Do you provide API documentation?",
@@ -156,7 +156,7 @@ const APIWebhooks = () => {
   const technicalDetails = {
     architecture: "RESTful API built on Firebase Functions with automatic scaling. Webhook delivery system with retry logic and timeout handling. API requests authenticate with an API key, and webhooks can be signed with HMAC-SHA256. All endpoints follow REST conventions.",
     performance: "API responses typically complete in under 200ms. Webhook delivery happens within 2 seconds with automatic retries for failed deliveries. System handles thousands of concurrent API requests and webhook deliveries efficiently.",
-    api: "RESTful API with API key authentication (X-Api-Key header), comprehensive endpoints for all monitoring features. Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Full OpenAPI documentation available at docs.exit1.dev/api-reference. Webhook delivery includes detailed payloads with signature verification."
+    api: "RESTful API with API key authentication (X-Api-Key header), comprehensive endpoints for all monitoring features. Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Full OpenAPI documentation available at docs.exit1.dev/api-reference. Webhook delivery includes detailed payloads with signature verification."
   };
 
   const relatedFeatures = [

@@ -2,10 +2,10 @@
 title: "Turning exit1.dev Logs into Warehouse-Ready Data"
 author: "Morten Pradsgaard"
 category: "monitoring"
-excerpt: "Stream exit1.dev monitoring logs into CSV, Excel, or your data warehouse. Zero cost, full control."
+excerpt: "Get exit1.dev monitoring logs into your data warehouse. API on every plan, bulk CSV export on Pro."
 date: "2025-02-19"
 updated: "2026-08-28"
-metaDescription: "Export exit1.dev monitoring logs to CSV/Excel and load them into your data warehouse. Build dashboards and analytics without paying for premium add-ons."
+metaDescription: "Get exit1.dev monitoring logs into your data warehouse. Use the API on every plan, or the bulk CSV export on Pro."
 ---
 
 # Turning exit1.dev Logs into Warehouse-Ready Data
@@ -16,21 +16,24 @@ Monitoring data belongs in your warehouse, not in a vendor’s walled garden. ex
 
 - Complete request logs with timestamp, region, status, latency, and error details.
 - Uptime and response-time analytics for any tag or monitor group.
-- 60 days of retention on Free and up to three years on Pro, so you can export before anything rolls off.
+- API access to all of it, with one API key.
+- 60 days of retention on Free, 90 days on Indie, a year on Nano and three years on Pro, so you can export before anything rolls off.
 
 ## Export paths
 
 ### CSV/Excel download
 
-From the Logs screen, filter by monitor, timeframe, or status. Export straight to CSV or Excel. Hand it to finance, ops, or whoever needs a spreadsheet.
+From the Logs screen, filter by monitor, timeframe, or status. Export the page you see to CSV or Excel, on every plan. Hand it to finance, ops, or whoever needs a spreadsheet.
+
+Need more than one page? Pro ($24/month) has a bulk export on the Checks page. It gives you all your checks as CSV, with up to 90 days of history.
 
 ### API access
 
-Prefer automation? Use the exit1.dev API to pull logs in batches. Paginate through results and load them into BigQuery, Snowflake, or Redshift.
+Prefer automation? The API is part of every plan. Use it to pull logs in batches. Paginate through results and load them into BigQuery, Snowflake, or Redshift.
 
 ### Scheduled jobs
 
-Set a cron job or serverless function to export daily or hourly. Because the API is free, you can run it as often as you like.
+Set a cron job or serverless function to export daily or hourly. Keep it inside the [API rate limits](https://docs.exit1.dev/api-reference/rate-limits), which rise with your plan.
 
 ## Warehouse loading tips
 
@@ -46,11 +49,11 @@ Once the data is in your warehouse, use whatever BI tool you already pay for. Po
 
 ### Do exports cost extra?
 
-No. Exports, API calls, and history are all part of the free tier.
+No, not for the API or for a page of logs as CSV or Excel. Both are on every plan, Free included. The bulk CSV export is part of Pro.
 
 ### How fast is the API?
 
-Fast enough to pull thousands of records per request. Throttle with sensible intervals to avoid hammering yourself.
+A history request returns up to 200 records. On Free you can make one history request per minute, on Indie 5, on Nano 10 and on Pro 20. There is also a daily quota for how many days of history you read.
 
 ### Can I filter by tag or status?
 
@@ -58,5 +61,5 @@ Yes. Both the UI export and the API let you filter by status and time window. Th
 
 ### Is there a retention limit?
 
-No. We keep your data. Delete it if you want, but we won’t force you.
+Yes. History is kept for 60 days on Free, 90 days on Indie, a year on Nano and three years on Pro. Export it before then if you need it longer.
 

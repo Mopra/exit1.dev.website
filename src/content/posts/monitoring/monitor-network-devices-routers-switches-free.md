@@ -98,7 +98,7 @@ This gives you network-layer visibility (is it reachable?), transport-layer visi
 
 ## Start Monitoring Your Network
 
-Exit1.dev's ICMP ping monitoring is live and free. Add your first router or switch check in under a minute. No credit card, no trial expiration, no limits on check types.
+Exit1.dev's ICMP ping monitoring is live and free. Add your first router or switch check in under a minute. No credit card, no trial expiration, and HTTP and TCP checks are free too.
 
 Get started at [exit1.dev](https://app.exit1.dev).
 

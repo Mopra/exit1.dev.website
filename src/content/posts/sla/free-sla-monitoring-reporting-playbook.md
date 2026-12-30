@@ -57,11 +57,11 @@ Exit1.dev status pages and internal dashboards cover both speed and clarity:
 
 This is the mechanical core of every SLA report:
 
-1. **Availability** – Open the Analytics page in Exit1.dev, select your tag, and export the uptime percentage and response-time percentiles directly. No paywall.
-2. **Incident logs** – Download CSV logs for the period. They include start/stop times, status codes, and locations. Drop them into Google Sheets, Excel, or your BI tool.
-3. **Context** – Add notes from your incident runbooks. You already get instant alerts via email or webhook; translate those into the report with root cause and remediation.
+1. **Availability:** Open the Analytics page in Exit1.dev, select your tag, and note the uptime percentage and response times. You can also pull them from the API, on every plan.
+2. **Incident logs:** Pull the logs for the period from the API on any plan, or use the bulk CSV export on Pro (up to 90 days). They include start/stop times, status codes, and locations. Drop them into Google Sheets, Excel, or your BI tool.
+3. **Context:** Add notes from your incident runbooks. You already get instant alerts via email or webhook; translate those into the report with root cause and remediation.
 
-Exit1.dev keeps up to 90 days of retention and never throttles data access on the free tier, so the data is portable by design.
+Exit1.dev keeps 60 days of history on Free, 90 days on Indie, a year on Nano and three years on Pro. Pull the numbers each month and they never roll off before you have them.
 
 ## Step 6: Automate Scheduled Reports
 
@@ -115,7 +115,7 @@ You're already doing the work. Repurpose it:
 
 ### Does Exit1.dev limit how much data I can export?
 
-No. Export as much as you want. The free tier doesn't throttle data access, and retention runs up to 90 days.
+Yes, but there is enough for a monthly report. The Logs page exports the page you see as CSV or Excel, on every plan. The bulk CSV export is part of Pro and covers up to 90 days at a time. The API is on every plan, with [rate limits](https://docs.exit1.dev/api-reference/rate-limits) that rise with the plan. History goes back 60 days on Free and up to three years on Pro.
 
 ### Can I schedule SLA reports automatically?
 
@@ -131,7 +131,7 @@ Store them wherever you like — Notion, Confluence, Git — and link to them. E
 
 ### What if I need management-friendly charts?
 
-Use the Analytics UI for at-a-glance charts, or drop the CSV into your BI tool of choice. The data is portable by design.
+Use the Analytics UI for at-a-glance charts, or load a CSV export or API data into your BI tool of choice. The data is portable by design.
 
 ### Does this work for MSPs reporting across many clients?
 

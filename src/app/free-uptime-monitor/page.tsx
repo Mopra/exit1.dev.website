@@ -61,7 +61,7 @@ const FreeUptimeMonitorPage = () => {
     },
     {
       title: 'Instant data exports',
-      description: '60 days of history on Free and up to 3 years on Pro, plus CSV/Excel exports and API access so you can run real audits and SLAs without premium lock-in.',
+      description: '60 days of history on Free and up to 3 years on Pro. API access is on every plan, and Pro adds a bulk CSV export for audits and SLAs.',
       icon: <Database className="w-6 h-6 text-foreground" />,
     },
     {
@@ -74,7 +74,7 @@ const FreeUptimeMonitorPage = () => {
   const comparisonTable = [
     {
       feature: 'Free monitors',
-      exit1: '10 (up to 1,000 on paid)',
+      exit1: '50 (up to 1,000 on paid)',
       competitors: 'Capped unless you pay',
     },
     {

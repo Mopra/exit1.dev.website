@@ -65,7 +65,7 @@ const DomainIntelligence = () => {
     },
     {
       title: "Multi-Channel Alerts",
-      description: "Email, SMS, webhooks - Slack, Discord, or your custom endpoint. Your choice.",
+      description: "Email and webhooks for Slack, Discord or your own endpoint. SMS on Pro.",
       icon: <AlertTriangle className="w-6 h-6 text-foreground" />
     }
   ];
@@ -93,7 +93,7 @@ const DomainIntelligence = () => {
     },
     {
       feature: "Multi-channel alerts",
-      exit1: "Email, SMS, Webhooks",
+      exit1: "Email, webhooks, SMS on Pro",
       competitors: "Email only"
     },
     {
@@ -138,7 +138,7 @@ const DomainIntelligence = () => {
     },
     {
       question: "What notification channels are available?",
-      answer: "Email with detailed HTML and urgency indicators, SMS for concise alerts, and webhooks including pre-formatted Slack and Discord messages. You can also set up custom webhook endpoints for your own automation."
+      answer: "Email with detailed HTML and urgency indicators, SMS for concise alerts on Pro, and webhooks including pre-formatted Slack and Discord messages. You can also set up custom webhook endpoints for your own automation."
     },
     {
       question: "Do I need to manually enter my domains?",

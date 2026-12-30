@@ -117,7 +117,7 @@ And be ruthless about noise: **if an alert doesn't map to a person and a fix, de
 
 ## Next Steps
 
-Run your current provider through this free uptime monitor checklist. If they miss two items, stop justifying mediocrity and migrate to Exit1.dev. It ships every requirement without the upsell song and dance.
+Run your current provider through this free uptime monitor checklist. If they miss two items, stop justifying mediocrity and look at Exit1.dev. Not every item is on our free plan: sub-minute checks start on Nano ($9/month), and SMS, team roles and SLA reports are on Pro ($24/month).
 
 
 ## Recommended Free Monitoring Resources

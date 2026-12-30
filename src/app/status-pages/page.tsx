@@ -65,7 +65,7 @@ const StatusPages = () => {
     },
     {
       title: "Drag & Drop Builder",
-      description: "Arrange your monitors exactly how you want them. Drag and drop to reorder, group by service, and create the perfect layout for your audience (Nano and above).",
+      description: "Arrange your monitors exactly how you want them. Drag and drop to reorder, group by service, and create the perfect layout for your audience (Indie and above).",
       icon: <GripVertical className="w-6 h-6 text-foreground" />
     },
     {
@@ -143,7 +143,7 @@ const StatusPages = () => {
     },
     {
       feature: "Drag & drop builder",
-      exit1: "Nano and above",
+      exit1: "Indie and above",
       competitors: false
     },
     {
@@ -340,7 +340,7 @@ const StatusPages = () => {
         relatedFeatures={relatedFeatures}
         nanoUpgrade={{
           title: "Need more status pages?",
-          description: "Nano ($9/mo) unlocks the drag & drop builder and 5 pages. Pro gives you 50 pages and up to 10 custom domains, with custom branding across all paid plans."
+          description: "Indie ($4/mo) unlocks the drag & drop builder on your one page. Nano ($9/mo) gives you 5 pages. Pro gives you 50 pages and up to 10 custom domains, with custom branding across all paid plans."
         }}
       />
     </>

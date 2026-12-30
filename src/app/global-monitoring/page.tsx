@@ -110,7 +110,7 @@ const GlobalMonitoring = () => {
   const technicalDetails = {
     architecture: "Dedicated servers in Frankfurt and Boston run the checks. Each check belongs to one of them, and each server can ask the other to test an address again after a failure.",
     performance: "The second test only runs after a failure, so it adds nothing to a healthy check. Checks run as often as every 15 seconds on Pro.",
-    api: "The REST API returns the home region of a check, whether the other region was asked, and what it saw. You sign in with an API key. Limits are 5 requests a minute and 500 a day per key."
+    api: "The REST API returns the home region of a check, whether the other region was asked, and what it saw. You sign in with an API key. Limits go from 5 requests a minute and 500 a day per key on Free to 60 a minute and 5,000 a day on Pro."
   };
 
   const relatedFeatures = [

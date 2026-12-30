@@ -46,7 +46,7 @@ export default function WhyFree() {
               </div>
               <div className="flex items-start gap-3">
                 <div className="w-1.5 h-1.5 bg-success rounded-full mt-2 flex-shrink-0"></div>
-                <p className="text-muted-foreground">Simple, transparent pricing with no hidden costs. Pay only if you want concierge support or custom retention.</p>
+                <p className="text-muted-foreground">Simple, transparent pricing with no hidden costs. Pay only if you want more monitors, faster checks or longer history.</p>
               </div>
               <div className="flex items-start gap-3">
                 <div className="w-1.5 h-1.5 bg-success rounded-full mt-2 flex-shrink-0"></div>
@@ -114,7 +114,7 @@ export default function WhyFree() {
                   </tr>
                   <tr>
                     <td className="py-3 font-medium">Full log &amp; analytics export</td>
-                    <td className="py-3 text-success">Open access</td>
+                    <td className="py-3 text-success">API on every plan, bulk CSV on Pro ($24/mo)</td>
                     <td className="py-3">Pay or pray</td>
                   </tr>
                   <tr>

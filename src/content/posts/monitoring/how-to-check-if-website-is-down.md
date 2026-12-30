@@ -142,7 +142,7 @@ Exit1.dev monitors your endpoints continuously:
 - Response time tracking with historical data
 - Security header auditing
 - SSL certificate monitoring
-- Multi-channel alerts via email, Slack, Discord, webhooks, and SMS
+- Multi-channel alerts via email, Slack, Discord, and webhooks, plus SMS on Pro
 
 Start with a quick check using the [API status checker](/tools/api-status-checker), then set up continuous monitoring at [exit1.dev](https://app.exit1.dev) for free.
 

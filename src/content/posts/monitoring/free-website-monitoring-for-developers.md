@@ -161,7 +161,7 @@ Rate limits: Batch. Bad data: Validate. For product teams juggling customers, ap
 
 Free: up to 50 sites, SSL, webhooks, API access, budget.
 
-Paid: 10+ sites, collab, analytics, phone/SMS, custom, enterprise, stakes high.
+Paid: more than 50 sites, faster checks, longer history. Pro adds SMS and team seats.
 
 ## Conclusion
 

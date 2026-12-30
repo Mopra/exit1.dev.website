@@ -55,7 +55,7 @@ Set up additional monitors for:
 1. Jump into **Notifications** inside Exit1.dev.
 2. Add email alerts for marketing and support—fine, but don’t stop there.
 3. Pipe alerts into Slack or Teams via webhook to ping `#ops` immediately.
-4. Enable SMS for after-hours coverage if you serve multiple time zones.
+4. Enable SMS (Pro plan) for after-hours coverage if you serve multiple time zones.
 
 ## Step 6: Build Incident Muscle Memory
 
@@ -83,7 +83,7 @@ Exit1.dev gives you response time analytics alongside uptime.
 ## Step 9: Report Like A Pro
 
 - Embed the public status page in client or stakeholder updates.
-- Export CSVs for SLA proof without manual spreadsheets.
+- Export CSVs (in bulk on the Pro plan) for SLA proof without manual spreadsheets.
 - Highlight improvements every time you tighten caching or hosting.
 
 ## Ongoing Checklist

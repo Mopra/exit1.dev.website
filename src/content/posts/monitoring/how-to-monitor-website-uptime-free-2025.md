@@ -223,10 +223,10 @@ curl -X POST https://api.exit1.dev/monitors \
 ### Status Page Creation
 1. **Create public status page** for customers
 2. **Show real-time uptime** statistics
-3. **Custom branding** (logo, colors, favicon)
+3. **Custom branding** (logo, colors, favicon) from Indie
 4. **Incident updates** and maintenance notices
 
-### Team Collaboration
+### Team Collaboration (Pro)
 - **Shared monitoring dashboards**
 - **Role-based access** (admin, viewer)
 - **Team alert routing**

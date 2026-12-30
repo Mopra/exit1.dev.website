@@ -97,7 +97,7 @@ This approach ensures no single point of failure goes undetected. A web server c
 
 Exit1.dev supports all these check types in a single platform. You can add ICMP, HTTP, TCP, and UDP checks for the same host and manage them from one dashboard.
 
-Both ICMP and HTTP monitoring are included in the free tier. No credit card. No artificial limits on check types. Just add a check, pick the type, and start monitoring.
+ICMP, HTTP, TCP and UDP monitoring are all included in the free tier. No credit card. Just add a check, pick the type, and start monitoring.
 
 Get started at [exit1.dev](https://app.exit1.dev).
 

@@ -66,7 +66,7 @@ If you claimed reliability on a homepage, monitor it. Minimum viable coverage:
 Response time commitments are meaningless if alerts lag. Wire alerts like you mean it:
 
 - **Primary channel**: Use [Slack incident playbooks](/blog/free-uptime-monitor-slack-integration) to hit the right team instantly.
-- **Fallback**: Email and SMS via [Free Uptime Monitor Email Alerts](/blog/free-uptime-monitor-email-alerts) for when Slack is the outage.
+- **Fallback**: Email via [Free Uptime Monitor Email Alerts](/blog/free-uptime-monitor-email-alerts), plus SMS on Pro, for when Slack is the outage.
 - **Community visibility**: Mirror to Discord with the [Free Website Monitor Discord Integration](/blog/free-website-monitor-discord-integration) if community managers need eyes on it.
 - **Escalation**: Webhooks into PagerDuty or Opsgenie when response commitments run under an hour.
 

@@ -171,7 +171,7 @@ For everything else, REST and Firestore `onSnapshot` are still right.
 
 ## See the actual implementation
 
-Exit1.dev runs this for every check on Indie, Nano, and Pro. [Open a check on the Live page](/live-checks) and watch the architecture above translate to UI: sub-second paint, individual probes, drag-to-zoom, per-region streaming, replay on reconnect.
+Exit1.dev runs this for every check on every plan, Free included. [Open a check on the Live page](/live-checks) and watch the architecture above translate to UI: sub-second paint, individual probes, drag-to-zoom, per-region streaming, replay on reconnect.
 
 ## Related reading
 

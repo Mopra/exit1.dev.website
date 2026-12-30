@@ -80,5 +80,5 @@ Sixty days on the free tier, 90 on Indie, a year on Nano, and three years on Pro
 
 ### Do you support custom reporting formats?
 
-Yes. Export CSV/Excel or use the API to format data however your auditor wants it.
+Yes. Use the API on any plan, or the bulk CSV export on Pro, to format data however your auditor wants it.
 

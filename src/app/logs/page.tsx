@@ -55,7 +55,7 @@ const Logs = () => {
     },
     {
       title: "Easy Export",
-      description: "Download logs as CSV or Excel for external analysis and reporting.",
+      description: "Save the page of logs you see as CSV or Excel, or pull them all from the API. Pro adds bulk CSV.",
       icon: <Download className="w-6 h-6 text-foreground" />
     },
     {
@@ -88,7 +88,7 @@ const Logs = () => {
     },
     {
       feature: "Export all data formats",
-      exit1: "CSV, Excel, JSON",
+      exit1: "JSON API on every plan, bulk CSV on Pro",
       competitors: "Limited formats"
     },
     {
@@ -113,7 +113,7 @@ const Logs = () => {
     },
     {
       feature: "Free tier logging",
-      exit1: "Full features",
+      exit1: "Everything except bulk CSV and comments",
       competitors: "Limited logs"
     },
     {
@@ -138,7 +138,7 @@ const Logs = () => {
     },
     {
       question: "How do I export my logs?",
-      answer: "You can export logs in CSV or Excel format. Select your desired time range and filters, then download the data. We also provide API access to programmatically retrieve logs. There are no limits on export volume or frequency."
+      answer: "On every plan you can save the page of logs you see as CSV or Excel. Pick a website, a time range and filters, then press Export. For more than one page, use the REST API, also on every plan. The rate limits rise with the plan. Pro adds a bulk CSV export of all your checks, with up to 90 days of history."
     },
     {
       question: "Are logs updated in real-time?",
@@ -161,7 +161,7 @@ const Logs = () => {
   const technicalDetails = {
     architecture: "Logs are stored in BigQuery for durable, fast querying across your full retention window. Real-time updates flow instantly for immediate UI updates. Search and filtering use optimized BigQuery queries for sub-second response times.",
     performance: "Log queries return results in under 1 second even for years of data. Real-time streaming updates have sub-100ms latency. Export operations handle millions of log entries efficiently with progress indicators.",
-    api: "Logs API provides programmatic access to all historical data with powerful filtering. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Supports pagination for large datasets."
+    api: "Logs API provides programmatic access to all historical data with powerful filtering. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Supports pagination for large datasets."
   };
 
   const relatedFeatures = [

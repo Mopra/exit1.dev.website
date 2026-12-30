@@ -78,7 +78,7 @@ Tweak the copy so it screams severity. Add owner tags or runbook links. If someo
 
 ## When You Actually Need Paid Tools
 
-Exit1.dev’s free plan handles up to 50 monitors with 5-minute checks, second-region confirmation, Slack webhooks, and status pages. The Nano plan ($9/month) unlocks 250 monitors with 30-second checks. Pay more only if you need:
+Exit1.dev’s free plan handles up to 50 monitors with 5-minute checks, second-region confirmation, one webhook for Slack, and one status page. The Nano plan ($9/month) unlocks 250 monitors with 30-second checks. Pay more only if you need:
 
 - Complex on-call rotations with SMS/phone escalation.
 - Compliance evidence beyond Slack’s retention limits.

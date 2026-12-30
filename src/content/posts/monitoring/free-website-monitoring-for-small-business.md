@@ -56,7 +56,7 @@ exit1.dev:
 1. Visit https://exit1.dev
 2. Start free
 3. Add URL
-4. Frequency 1 min
+4. Frequency 5 min (1 min from Indie, $4/mo)
 5. Webhooks for Slack/email
 6. Test
 

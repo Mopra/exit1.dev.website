@@ -59,7 +59,7 @@ Getting started takes less than a minute:
 2. Click "Add Check" and select **WebSocket** as the check type
 3. Enter your WebSocket URL (e.g., `wss://api.example.com/ws`)
 4. Set your check frequency (5 minutes on Free, 1 minute on Indie, 30 seconds on Nano)
-5. Configure alert channels (email, webhooks, or SMS)
+5. Configure alert channels (email, webhooks, or SMS on Pro)
 
 Exit1.dev will begin monitoring your WebSocket endpoint from Frankfurt (or Boston, on Nano and Pro), recording connection latency and alerting you when failures occur.
 
@@ -98,17 +98,19 @@ WebSocket connections can be briefly interrupted by deployments, load balancer r
 
 ## Free vs paid tiers
 
-Both tiers include full WebSocket monitoring:
+Every plan includes full WebSocket monitoring:
 
-| Feature | Free | Nano |
-|---------|------|------|
-| WebSocket monitors | Up to 50 | Up to 200 |
-| Check frequency | 5 minutes | 1 minute |
-| Email alerts | 10/hour | 100/hour |
-| SMS alerts | — | 30/hour |
-| Webhooks | 1 | 50 |
-| SSL expiry reminders (HTTPS checks) | Included | Included |
-| Data retention | 60 days | 365 days |
+| Feature | Free | Indie ($4/month) | Nano ($9/month) | Pro ($24/month) |
+|---------|------|------|------|------|
+| WebSocket monitors | Up to 50 | Up to 100 | Up to 250 | Up to 1,000 |
+| Fastest check interval | 5 minutes | 1 minute | 30 seconds | 15 seconds |
+| Email alerts | 50/hour, 300/month | 100/hour, 800/month | 250/hour, 2,500/month | 1,000/hour, 10,000/month |
+| SMS alerts | No | No | No | 25/hour, 50/month |
+| Webhooks in total | 1 | 3 | 10 | 100 |
+| SSL expiry reminders (HTTPS checks) | Included | Included | Included | Included |
+| Data retention | 60 days | 90 days | 365 days | 3 years |
+
+The monitor limit counts all your checks together, not only WebSocket checks.
 
 ## Getting Started
 

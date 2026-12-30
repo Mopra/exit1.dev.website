@@ -76,7 +76,7 @@ Stripe, PayPal, Klarna, tax calculators, personalisation scripts — every one i
 - Where it isn't, monitor the JavaScript and network calls that initialise the payment sheet, and alert on slowdown rather than only on failure — a payment form that takes eight seconds to appear is already costing you carts.
 - Document every dependency on your public status page so customers know what broke and why.
 
-Ship monitor logs to your warehouse via the [CSV export](/blog/exit1-logs-to-warehouse-csv-excel) so finance can reconcile incidents against lost sales. That number is what gets reliability work funded.
+Ship monitor logs to your warehouse via the [API or CSV export](/blog/exit1-logs-to-warehouse-csv-excel) so finance can reconcile incidents against lost sales. That number is what gets reliability work funded.
 
 ## Free beats “free trial”
 
@@ -94,7 +94,7 @@ Use monitor-specific webhooks. Send EU store incidents to one Slack channel, US 
 
 ### Can I export uptime for clients?
 
-Yes. Analytics and logs export to CSV or hit the API directly. No data caps, no invoices.
+Yes. The API is on every plan, Free included, and so is saving a page of logs as CSV or Excel. The bulk CSV export is part of Pro ($24/month).
 
 ### How fast can I get set up?
 

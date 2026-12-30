@@ -54,7 +54,7 @@ You’re providing 24/7 coverage. Bake it into your retainers. The tooling cost 
 
 ### Can I give clients access?
 
-Yes. Invite them as read-only users or share exports. You choose the visibility.
+Yes. Give each client a status page with only their own monitors: Free has 1, Nano 5 and Pro 50. Read-only users are part of Pro, up to 10, and they see the whole account. Keep those for your own team.
 
 ### How do I handle hundreds of monitors?
 
@@ -62,7 +62,7 @@ Use tags, sensible naming, and the API. You can bulk update intervals, alerts, a
 
 ### Do you throttle API usage?
 
-The free tier gives you 1,000 API requests per hour per key. Plenty for onboarding and reporting.
+Yes. Free allows 5 requests per minute and 500 per day for each key. The limits rise with the plan, up to 60 per minute and 5,000 per day on Pro. The full table is in the [API docs](https://docs.exit1.dev/api-reference/rate-limits).
 
 ### What about white-labeling?
 

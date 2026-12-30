@@ -36,7 +36,7 @@ Use this as the checklist before you trust a platform with an SLA promise.
 
 Competitor figures come from our comparison pages, checked against each pricing page on 2026-12-05: [UptimeRobot alternative](/compare/uptimerobot), [Better Stack alternative](/compare/better-stack) and [StatusCake alternative](/compare/statuscake). Plans change, so confirm on their sites before you commit.
 
-On exit1.dev the free plan includes SSL certificate monitoring, JSON validation, a REST API and MCP access. Paid tiers move the check interval, not the feature set:
+On exit1.dev the free plan includes SSL certificate monitoring, JSON validation, a REST API and MCP access. Paid tiers add faster checks, longer history and more features:
 
 - **Indie ($4/month):** 100 monitors, 1-minute checks, a fully branded status page, 90-day retention.
 - **Nano ($9/month):** 250 monitors, 30-second checks, region choice, 1-year retention.

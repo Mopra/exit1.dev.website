@@ -66,7 +66,7 @@ const WebSocketMonitoring = () => {
     },
     {
       title: "Real-Time Alerts",
-      description: "Get notified instantly via email, SMS, Slack, Discord, or any webhook when your WebSocket endpoints fail.",
+      description: "Get notified instantly via email, Slack, Discord, or any webhook when your WebSocket endpoints fail. SMS is on Pro.",
       icon: <Zap className="w-6 h-6 text-foreground" />
     }
   ];
@@ -99,7 +99,7 @@ const WebSocketMonitoring = () => {
     },
     {
       feature: "Instant alerts (email, SMS, webhooks)",
-      exit1: true,
+      exit1: "Every plan, SMS on Pro",
       competitors: "Email only on free"
     },
     {
@@ -151,7 +151,7 @@ const WebSocketMonitoring = () => {
   const technicalDetails = {
     architecture: "WebSocket monitoring runs on the same infrastructure as all exit1.dev checks. Each check performs a complete WebSocket handshake including the HTTP upgrade request and 101 Switching Protocols response. For WSS endpoints, that includes the TLS negotiation. The result is one total connection time.",
     performance: "WebSocket handshake checks execute quickly with minimal overhead. The connection is closed immediately after successful handshake verification. Strict URL validation ensures only valid WebSocket URLs are accepted. Process-level timeouts prevent hung connections from affecting other checks.",
-    api: "WebSocket checks are fully supported through the exit1.dev REST API. Create, update, delete, and query WebSocket monitors programmatically. Access check history and connection times via API endpoints. Requests authenticate with an API key in the X-Api-Key header, with rate limits of 5 requests/minute and 500/day per key."
+    api: "WebSocket checks are fully supported through the exit1.dev REST API. Create, update, delete, and query WebSocket monitors programmatically. Access check history and connection times via API endpoints. Requests authenticate with an API key in the X-Api-Key header, with rate limits from 5 requests/minute and 500/day per key on Free to 60/minute and 5,000/day on Pro."
   };
 
   const relatedFeatures = [

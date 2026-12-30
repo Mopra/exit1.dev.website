@@ -93,7 +93,7 @@ The cheap version of this test: clone the heartbeat monitor for staging, shorten
 - **Slack / Discord** — supporting jobs that still deserve visibility.
 - **Email digests** — long-running, low-urgency tasks. Pair with the [email alerts guide](/blog/free-uptime-monitor-email-alerts) to keep execs informed without giving them dashboard logins.
 
-Split alerts per team and per environment. Production failures page someone; nightly staging jobs do not. Integrations are not metered, so be generous — do not throw everything into one `#alerts` channel and hope the right person notices.
+Split alerts per team and per environment. Production failures page someone; nightly staging jobs do not. Each channel uses one webhook: Free has 1 in total, Indie 3, Nano 10 and Pro 100. With more than one, do not throw everything into one `#alerts` channel and hope the right person notices.
 
 ## Step 9: Report the wins
 

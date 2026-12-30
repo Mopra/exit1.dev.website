@@ -49,7 +49,7 @@ You don't need a compliance department to pull this off. Stick to this workflow 
 1. **Create an Exit1.dev account** — no credit card, no data fishing.
 2. **Add your website endpoint:** choose simple HTTPS or advanced probes. Settings are stored in Europe, check history in the US.
 3. **Configure the fastest interval your plan allows** (15-second on Pro) — faster detection without hoarding payloads.
-4. **Pipe alerts to compliant channels** — email, SMS, Slack, or webhook endpoints you control.
+4. **Pipe alerts to compliant channels:** email, Slack, SMS (Pro), or webhook endpoints you control.
 5. **Enable status pages** — show uptime without leaking customer info.
 6. **Schedule data pruning** — use the API to purge logs on your terms.
 

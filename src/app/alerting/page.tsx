@@ -113,12 +113,12 @@ const Alerting = () => {
     },
     {
       feature: "Free tier alerting",
-      exit1: "Full features",
+      exit1: "Email and 1 webhook, SMS on Pro",
       competitors: "Limited alerts"
     },
     {
-      feature: "No alert volume limits",
-      exit1: true,
+      feature: "Email alerts included",
+      exit1: "300 a month on Free, up to 10,000 on Pro",
       competitors: "Daily limits"
     }
   ];
@@ -161,7 +161,7 @@ const Alerting = () => {
   const technicalDetails = {
     architecture: "Alert system built on serverless functions for instant delivery. Webhooks use HTTP POST with retry logic and timeout handling. Email alerts sent via reliable email service with delivery tracking. All alert configurations stored securely.",
     performance: "Alert delivery typically completes in under 2 seconds. Webhook retries with exponential backoff for failed deliveries. Email alerts processed within 30 seconds. System handles thousands of concurrent alerts with intelligent queuing.",
-    api: "Alerting API allows programmatic management of webhooks and email settings. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Webhook delivery includes detailed payloads with retry logic."
+    api: "Alerting API allows programmatic management of webhooks and email settings. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Webhook delivery includes detailed payloads with retry logic."
   };
 
   const relatedFeatures = [

@@ -187,7 +187,7 @@ Prevention combines strong authentication including hardware 2FA, monitoring for
 
 ### Level 1: Basic Monitoring
 
-For domains where the stakes are relatively low, basic monitoring covers the essentials at minimal cost. Monitor domain expiration so you don't lose the registration. Monitor SSL expiration so your site doesn't show security warnings. Check basic uptime so you know when the site is down. Exit1's free tier covers these needs, supplemented by periodic manual checks using tools like SSL Labs.
+For domains where the stakes are relatively low, basic monitoring covers the essentials at minimal cost. Monitor domain expiration so you don't lose the registration. Monitor SSL expiration so your site doesn't show security warnings. Check basic uptime so you know when the site is down. Exit1's free tier covers SSL and uptime, and domain expiration starts on the Nano plan ($9/month). Supplement it with periodic manual checks using tools like SSL Labs.
 
 ### Level 2: Standard Monitoring
 

@@ -55,12 +55,12 @@ const Analytics = () => {
     },
     {
       title: "Data That Lasts",
-      description: "Keep years of history. Analyze long-term without paying extra.",
+      description: "60 days of history on Free, up to 3 years on Pro.",
       icon: <Clock className="w-6 h-6 text-foreground" />
     },
     {
       title: "Export Everything",
-      description: "Grab your data in CSV, JSON. Own it, don't rent it.",
+      description: "JSON from the API on every plan, bulk CSV on Pro. Own it, don't rent it.",
       icon: <Download className="w-6 h-6 text-foreground" />
     },
     {
@@ -88,7 +88,7 @@ const Analytics = () => {
     },
     {
       feature: "Export all data",
-      exit1: true,
+      exit1: "API on every plan, bulk CSV on Pro",
       competitors: "Limited exports"
     },
     {
@@ -113,7 +113,7 @@ const Analytics = () => {
     },
     {
       feature: "Free tier analytics",
-      exit1: "Full features",
+      exit1: "All dashboards and the API",
       competitors: "Limited metrics"
     },
     {
@@ -126,7 +126,7 @@ const Analytics = () => {
   const faq = [
     {
       question: "What metrics do you track in analytics?",
-      answer: "We track uptime percentage, response times (average, min, max), incident counts, total downtime, Mean Time Between Incidents (MTBI), and Overall Reliability Score (ORS). All metrics are calculated in real-time and stored indefinitely for trend analysis."
+      answer: "We track uptime percentage, response times (average, min, max), incident counts, total downtime, Mean Time Between Incidents (MTBI), and Overall Reliability Score (ORS). All metrics are calculated in real-time. History is kept for 60 days on Free and up to three years on Pro."
     },
     {
       question: "How accurate are your analytics compared to Google Analytics?",
@@ -134,7 +134,7 @@ const Analytics = () => {
     },
     {
       question: "Can I export my analytics data?",
-      answer: "Yes. Export analytics as CSV or Excel on Pro, or pull it programmatically through the REST API on any plan. Nothing is metered on export volume - you own your data completely."
+      answer: "Yes. Pull it through the REST API on any plan. The API rate limits rise with the plan. Pro adds a bulk CSV export of all your checks, with up to 90 days of history."
     },
     {
       question: "How far back does your historical data go?",
@@ -161,7 +161,7 @@ const Analytics = () => {
   const technicalDetails = {
     architecture: "Real-time analytics powered by BigQuery for durable storage and fast queries. Live updates flow instantly while BigQuery processes historical analysis and complex aggregations.",
     performance: "Analytics queries return results in under 500ms even for years of data. Real-time dashboards update instantly with new monitoring data. Aggregated metrics are pre-calculated for optimal performance.",
-    api: "Analytics API provides programmatic access to all metrics, trends, and reports. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits: 5 requests/minute and 500/day per API key (2,000/day per account). Full OpenAPI documentation available."
+    api: "Analytics API provides programmatic access to all metrics, trends, and reports. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Full OpenAPI documentation available."
   };
 
   const relatedFeatures = [

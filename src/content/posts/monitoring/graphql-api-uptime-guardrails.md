@@ -67,7 +67,7 @@ Absolutely. Send JSON, form data, or raw payloads. We replay them exactly as con
 
 ### How often can I run checks?
 
-Every minute if you want. No upgrade required.
+Every 5 minutes on Free, every minute on Indie ($4/month), every 30 seconds on Nano and every 15 seconds on Pro.
 
 ### Can I chain monitors?
 

@@ -46,7 +46,7 @@ Getting started takes less than a minute:
 2. Click "Add Check" and select **ICMP Ping** as the check type
 3. Enter the hostname or public IP address of your target
 4. Set your check frequency (5 minutes on Free, 1 minute on Indie, 30 seconds on Nano)
-5. Configure your alert channels (email, webhooks, or SMS)
+5. Configure your alert channels (email, webhooks, or SMS on Pro)
 
 That's it. Exit1.dev handles the rest: sending pings from Frankfurt (or Boston, on Nano and Pro), recording latency metrics, enriching results with geolocation data, and alerting you when something goes down.
 
@@ -92,16 +92,18 @@ These aren't dealbreakers — they're design boundaries. Use the right check typ
 
 ## Free vs paid tiers for ICMP monitoring
 
-Both tiers include full ICMP ping monitoring:
+Every plan includes full ICMP ping monitoring:
 
-| Feature | Free | Nano |
-|---------|------|------|
-| ICMP monitors | Up to 50 | Up to 200 |
-| Check frequency | 5 minutes | 1 minute |
-| Email alerts | 10/hour | 100/hour |
-| SMS alerts | — | 30/hour |
-| Webhooks | 1 | 50 |
-| Data retention | 60 days | 365 days |
+| Feature | Free | Indie ($4/month) | Nano ($9/month) | Pro ($24/month) |
+|---------|------|------|------|------|
+| ICMP monitors | Up to 50 | Up to 100 | Up to 250 | Up to 1,000 |
+| Fastest check interval | 5 minutes | 1 minute | 30 seconds | 15 seconds |
+| Email alerts | 50/hour, 300/month | 100/hour, 800/month | 250/hour, 2,500/month | 1,000/hour, 10,000/month |
+| SMS alerts | No | No | No | 25/hour, 50/month |
+| Webhooks in total | 1 | 3 | 10 | 100 |
+| Data retention | 60 days | 90 days | 365 days | 3 years |
+
+The monitor limit counts all your checks together, not only ICMP checks.
 
 For most infrastructure monitoring use cases, the Free tier is more than enough to get started.
 
