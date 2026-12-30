@@ -2,6 +2,7 @@
 title: "How to Set Up a Free Uptime Monitor for WordPress in Under 15 Minutes"
 author: "Morten Pradsgaard"
 date: "2025-01-24"
+updated: "2026-12-30"
 category: "monitoring"
 excerpt: "Step-by-step guide for adding a free uptime monitor to any WordPress site using Exit1.dev plus automation tips."
 readTime: "10 min read"
@@ -11,6 +12,8 @@ metaDescription: "Tutorial: configure a free uptime monitor for WordPress with i
 # WordPress Downtime Is Expensive—Here’s the Free Fix
 
 WordPress isn't fragile, people just treat it that way. Install a free uptime monitor and you’ll know about outages before your customers blow up support. This is the no-nonsense way to wire Exit1.dev into any WordPress stack without another bloated plugin.
+
+Is your site broken right now, after an update? Read [which plugin update broke my WordPress site](/blog/which-plugin-update-broke-my-wordpress-site) first. We are also making a [WordPress plugin](/wordpress) that shows recent updates next to each failed check. This guide works without it.
 
 ## What You Need On Day Zero
 
@@ -91,7 +94,7 @@ Exit1.dev gives you response time analytics alongside uptime.
 
 ## Final Word
 
-You don’t need another premium plugin to stay online. Wire up Exit1.dev as your free uptime monitor, get 15-second checks from $4/month, and keep WordPress revenue safe without begging finance for budget.
+You don’t need another premium plugin to stay online. Wire up Exit1.dev as your free uptime monitor, get checks every 5 minutes for free, and keep WordPress revenue safe without begging finance for budget.
 
 
 ## Recommended Free Monitoring Resources

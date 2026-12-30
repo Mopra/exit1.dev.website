@@ -74,6 +74,7 @@
         { "name": "We move you", "href": "/switch" },
         { "name": "Which plan are you?", "href": "/why-upgrade" },
         { "name": "For web agencies", "href": "/agencies" },
+        { "name": "For WordPress sites", "href": "/wordpress" },
         { "name": "For SaaS platforms", "href": "/saas" },
         { "name": "For MSPs", "href": "/msp" },
         { "name": "For apps built with AI", "href": "/ai-apps" },

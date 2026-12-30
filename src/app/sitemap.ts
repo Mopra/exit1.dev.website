@@ -53,7 +53,7 @@ type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'y
  */
 const CONTENT_REVISIONS: Record<string, string> = {
   '/': '2026-12-23',
-  '/agencies': '2026-12-24',
+  '/agencies': '2026-12-30',
   '/alerting': '2026-08-28',
   '/analytics': '2026-08-28',
   '/api-webhooks': '2026-08-28',
@@ -89,6 +89,7 @@ const CONTENT_REVISIONS: Record<string, string> = {
   '/tools/ssl-checker': '2026-12-05',
   '/tools/uptime-checker': '2026-12-23',
   '/websocket-monitoring': '2026-08-28',
+  '/wordpress': '2026-12-30',
 };
 
 /** Every head-to-head page is generated from competitors.ts, so they share one

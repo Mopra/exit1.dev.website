@@ -132,6 +132,13 @@ export default function AgenciesPage() {
                 <Link href="/tools/client-site-checker">Check my client sites</Link>
               </Button>
             </div>
+            <p className="mt-6 text-foreground/70 leading-relaxed">
+              Are your client sites on WordPress? See{" "}
+              <Link href="/wordpress" className="text-foreground underline underline-offset-4 hover:text-primary transition-colors">
+                how to know when one goes down, and what was updated just before
+              </Link>
+              .
+            </p>
           </SectionContent>
         </PageSection>
         <PageSection id="sla-report" className="py-16 scroll-mt-20">
