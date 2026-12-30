@@ -2,6 +2,7 @@
 title: "Free Website Monitor with Discord Alerts: Keep Communities Informed"
 author: "Morten Pradsgaard"
 date: "2025-01-02"
+updated: "2026-12-30"
 category: "monitoring"
 excerpt: "Pipe Exit1.dev uptime alerts into Discord so your community hears the truth first."
 readTime: "7 min read"
@@ -16,7 +17,7 @@ Discord is the town square for your product. If you let rumor threads explain do
 
 - **Community expects transparency**: Your players, customers, and moderators live in Discord. Meet them there or watch trust evaporate.
 - **Channel control**: Post critical incidents in a locked `#status` channel, drip maintenance notes into `#announcements`, and stop the chaos.
-- **Automation playground**: Webhook embeds let you flag roles, trigger bot workflows, and format clean status cards without hacking together a bot.
+- **Automation playground**: A webhook posts straight to the channel, and your bots can react to it, without hacking together a bot of your own.
 
 The free plan includes Discord webhooks. No “enterprise tier” bait-and-switch. Use it.
 
@@ -28,39 +29,32 @@ The free plan includes Discord webhooks. No “enterprise tier” bait-and-switc
 2. **Copy the webhook URL**
    - Discord hands you a unique URL tied to that channel. Guard it. Anyone with the link can post as you.
 3. **Drop it into Exit1.dev**
-   - Edit your monitor, open **Notifications**, choose **Discord webhook**, and paste.
-   - Tick the events worth broadcasting: downtime, recovery, SSL expiry, performance regression. Don’t flood the channel with fluff.
+   - Open **Webhooks**, click **Add Webhook**, set **Platform** to **Discord**, and paste.
+   - Tick the events worth broadcasting: down, up, SSL expiry. Don’t flood the channel with fluff.
 4. **Fire a test**
-   - Trigger a test alert. If the embed doesn’t land exactly how you want, tweak now instead of during a live incident.
+   - Click **Test webhook** in the menu on the webhook’s row. If nothing lands, fix it now instead of during a live incident.
 
 That’s the whole integration. No bots, no extra hosting, no excuses.
 
-## Steal This Discord Embed Format
+## What the Discord Alert Looks Like
+
+This is what we post when a site goes down:
 
 ```
-{
-  "username": "Exit1.dev Monitor",
-  "embeds": [
-    {
-      "title": "🚨 Website Down",
-      "description": "`app.exit1.dev` is failing health checks.",
-      "color": 15158332,
-      "fields": [
-        { "name": "Error Rate", "value": "72%" },
-        { "name": "Regions", "value": "Frankfurt, Boston" }
-      ],
-      "footer": { "text": "Detected 2025-01-14 10:07 UTC" }
-    }
-  ]
-}
+🚨 **Example Shop** is DOWN
+URL: https://shop.example.com
+Time: Jan 14, 2025, 10:07:31 UTC
+**Response Time: 412ms**
+**Status Code: HTTP 503**
+**Error: Service Unavailable**
 ```
 
-Make it your own—change colors, drop runbook links, mention roles like `@moderators` when humans need to jump in. The alert should answer “what, where, now what?” in one hit.
+It is plain text, not an embed. You can’t change it, and it never pings a role. Want your own colors, runbook links or a ping to `@moderators`? Send a **Generic Webhook** to your own code and post to Discord from there. The fields are in the [webhook docs](https://docs.exit1.dev/alerting/webhook-alerts).
 
 ## Keep Discord Alert Hygiene Tight
 
 - **Lock the status channel**: Only the webhook should post. Chatter belongs in threads, not the main feed.
-- **Pin recoveries**: When you fix the issue, pin the recovery embed or start a summary thread. Don’t leave the last message screaming “DOWN.”
+- **Pin recoveries**: When you fix the issue, pin the recovery message or start a summary thread. Don’t leave the last message screaming “DOWN.”
 - **Auto-answer repeat questions**: Use bots (MEE6, Carl-bot) to respond to “is the site down?” with the status post.
 - **Archive incident threads**: Keep a read-only archive channel for transparency and postmortems without cluttering live chat.
 
@@ -83,8 +77,8 @@ Until then, keep your money and keep your community informed.
 ## Ship It Today
 
 1. Sign up for Exit1.dev’s free monitor.
-2. Paste the Discord webhook into your monitor settings.
-3. Test the embed, write the playbook, and tell your server where to look when things break.
+2. Paste the Discord webhook under **Webhooks**.
+3. Test it, write the playbook, and tell your server where to look when things break.
 
 Do this now and your community stops guessing. They’ll know you’re on it, and you’ll keep them loyal.
 

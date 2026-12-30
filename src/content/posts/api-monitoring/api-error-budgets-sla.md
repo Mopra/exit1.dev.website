@@ -4,6 +4,7 @@ author: "Morten Pradsgaard"
 category: "api-monitoring"
 excerpt: "Define uptime targets for APIs that don’t blow up engineering velocity. Convert error budgets into monitors, alerts, and honest dashboards."
 date: "2025-09-12"
+updated: "2026-12-30"
 metaDescription: "Set API error budgets, SLAs, and SLOs using exit1.dev. Learn how to map budgets to monitors, alerts, and executive reporting that proves reliability."
 ---
 
@@ -46,7 +47,7 @@ If an incident blows past the budget, run a postmortem instantly. Use the templa
 Executives sign SLAs to close deals. Make them own the reliability reality too.
 
 - Publish a dashboard with uptime per API, latency percentiles, and remaining budget.
-- Export monitor results via webhooks to your warehouse. Combine with [Exit1 Logs to Warehouse CSV/Excel](/blog/exit1-logs-to-warehouse-csv-excel) so finance sees the same truth.
+- Pull monitor results into your warehouse with the [history API](https://docs.exit1.dev/api-reference/check-history). Webhooks only tell you when something changes. Combine with [Exit1 Logs to Warehouse CSV/Excel](/blog/exit1-logs-to-warehouse-csv-excel) so finance sees the same truth.
 - Include customer-impact annotations from support tickets or status page posts.
 
 When the budget goes negative, freeze new feature launches. Nothing motivates leadership like a delayed release.

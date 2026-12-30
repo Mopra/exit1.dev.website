@@ -2,6 +2,7 @@
 title: "Free Server Monitoring Checklist 2025: No-Compromise Infrastructure Visibility"
 author: "Morten Pradsgaard"
 date: "2025-09-06"
+updated: "2026-12-30"
 category: "infrastructure-monitoring"
 excerpt: "A complete free infrastructure monitoring program: the checklist, the open-source stack around it, and how to run it across hybrid cloud."
 readTime: "9 min read"
@@ -59,8 +60,8 @@ Hybrid infrastructure means time zones, so tier the routing to match who is actu
 
 Every deploy should update monitors, or your coverage decays silently:
 
-1. Terraform applies fire a webhook that registers new monitors automatically.
-2. GitHub Actions run smoke tests and feed results into the [real-time alert workflow](/blog/importance-of-real-time-alerts).
+1. After `terraform apply`, let a script add the new address with the [Create Check API](https://docs.exit1.dev/api-reference/create-check). We have no Terraform provider.
+2. GitHub Actions run smoke tests and ping a [heartbeat](https://docs.exit1.dev/monitoring/heartbeats) when they pass. No ping, and you get an alert.
 3. Pull request templates link the affected monitors so reviewers catch blind spots.
 
 Pair this with infrastructure-as-code tagging so environment metadata travels with the monitor. Review it against [website monitoring best practices](/blog/website-monitoring-best-practices-2025) periodically.

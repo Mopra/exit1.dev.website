@@ -2,6 +2,7 @@
 title: "Free Uptime Monitoring with Email Alerts: Inbox Discipline for Real Incidents"
 author: "Morten Pradsgaard"
 date: "2025-02-20"
+updated: "2026-12-30"
 category: "monitoring"
 excerpt: "Use Exit1.dev’s free uptime monitor with sharp email alerts that cut through the noise."
 readTime: "7 min read"
@@ -25,9 +26,9 @@ If your inbox is a wasteland, fix that. The tool isn’t the problem; your proce
 1. **Create or pick a distribution list**
    - Use an address like `uptime-alerts@yourcompany.com`. Make sure it hits everyone who must react.
 2. **Add the list to Exit1.dev**
-   - Edit your monitor, open **Notifications**, and drop in the email address. Select the events that actually require action: downtime start, recovery, SSL expiry.
+   - Open **Emails** in the sidebar and drop in the address. Select the events that actually require action: down, up, SSL expiry. You can add extra addresses to a single check too.
 3. **Send a test**
-   - Smash the **Send test** button. If it lands in spam, fix your filters immediately. Downtime alerts don’t belong in Promotions.
+   - Smash the **Test Email** button. If it lands in spam, fix your filters immediately. Downtime alerts don’t belong in Promotions.
 4. **Document response rules**
    - Decide who owns the inbox during business hours and after hours. Put it in writing. No more “I thought you had it.”
 
@@ -40,14 +41,15 @@ If your inbox is a wasteland, fix that. The tool isn’t the problem; your proce
 
 ## Suggested Email Template
 
-```
-Subject: [PROD][DOWN] api.exit1.dev failing health checks
+Exit1.dev writes the alert itself: which check, its address, the error and the time. You can’t change that text. Use this one when you forward the alert and add what only you know:
 
-Service: api.exit1.dev
-Regions: Frankfurt, Boston
-Error rate: 71% (threshold 5%)
+```
+Subject: [PROD][DOWN] api.example.com failing health checks
+
+Service: api.example.com
+Error: HTTP 503, seen from Frankfurt and Boston
 Detected: 2025-01-14 09:43 UTC
-Runbook: https://runbooks.exit1.dev/api-outage
+Runbook: https://runbooks.example.com/api-outage
 Owner on call: platform@yourcompany.com
 ```
 

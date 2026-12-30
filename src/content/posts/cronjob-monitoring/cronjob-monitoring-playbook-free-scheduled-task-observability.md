@@ -2,11 +2,12 @@
 title: "Cronjob Monitoring Playbook: Free Scheduled Task Observability"
 author: "Morten Pradsgaard"
 category: "cronjob-monitoring"
-excerpt: "The complete free playbook for cron jobs, serverless schedules, and background workers: heartbeats, payload assertions, the metrics that predict failure, and retry verification."
+excerpt: "The complete free playbook for cron jobs, serverless schedules, and background workers: heartbeats, freshness checks, the metrics that predict failure, and retry verification."
 date: "2025-09-14"
+updated: "2026-12-30"
 readTime: "10 min read"
 seoTitle: "Cronjob Monitoring: Free Scheduled Task Playbook"
-metaDescription: "Complete cronjob monitoring playbook: heartbeats, JSON payload assertions, serverless setup for Lambda and Workers, the four metrics that predict failure, retry testing, and alert routing."
+metaDescription: "Complete cronjob monitoring playbook: heartbeats, pinging only on success, serverless setup for Lambda and Workers, the four metrics that predict failure, retry testing, and alert routing."
 ---
 
 # Cronjob Monitoring Playbook: Free Scheduled Task Observability
@@ -25,41 +26,44 @@ For each job, write down cadence, owner, timeout, blast radius, and *why it exis
 
 ## Step 2: Wire up heartbeats
 
-1. Create a monitor and choose **Heartbeat / Cron**.
-2. Drop the generated URL into your job. Call it when the run finishes.
-3. **Set the expected interval tighter than the job schedule.** If the job runs hourly, enforce 65 minutes, not 90.
-4. Tag by team or service — `billing`, `analytics`, `ops` — so dashboards stay filterable.
+1. Click **Add Check** and choose **Beat**.
+2. Copy the generated URL into your job. It looks like `https://vps.exit1.dev/heartbeat/<token>`. Call it when the run finishes.
+3. **Set the interval to the job schedule.** If the job runs hourly, choose 1 hour. A ping may come up to 20% late, so one missed hourly run gives an alert about 1 hour 14 minutes after the last ping.
+4. Give it a clear name and a folder, such as `billing`, `analytics` or `ops`, so the list stays readable.
 
-You now have a watchdog that screams when the job disappears. Because it is plain HTTP, every language and platform can participate:
+You now have a watchdog that screams when the job disappears. It is plain HTTP, so every language and platform can join in. In a crontab it is one line:
 
-1. Add a monitor pointing to a unique URL.
-2. Have the job hit that URL when it starts or finishes.
-3. If the ping doesn't arrive, alerts fire.
+```bash
+0 3 * * * /usr/local/bin/backup.sh && curl -fsS https://vps.exit1.dev/heartbeat/<token>
+```
 
 ## Step 3: Serverless setup
 
 Serverless schedulers promise simplicity, then a function stalls and you find out three days later. Add the ping at the end of the handler:
 
 ```javascript
-await fetch(process.env.EXIT1_MONITOR_URL, {
+await fetch(process.env.EXIT1_HEARTBEAT_URL, {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
     status: "success",
-    duration_ms: duration,
-    region: context.invokedFunctionArn?.split(":")[3]
+    duration: durationMs, // milliseconds
+    message: `Handled ${count} records`
   })
 });
 ```
 
-Keep the monitor URL in an environment variable so you can rotate it without redeploying, and keep the payload lean — only the numbers you will actually assert on.
+Keep the URL in a secret or an environment variable. Anyone who has it can send a ping. The body is optional and has three fields: `status`, `duration` and `message`. We keep them with the ping. Other fields are ignored.
 
-## Step 4: Validate payloads, not just presence
+## Step 4: Ping only when the job worked
 
-Heartbeat-only monitoring is lazy. A job that runs and fails still sends a heartbeat. Send JSON alongside the ping with fields like `duration_ms`, `records_processed`, and `result`, then assert on them with JSONPath:
+A heartbeat only asks one thing: did the ping come? We do not judge what is in it. A ping with `"status": "failed"` still counts as a ping. So let the ping itself be the proof:
 
-- `$.status == "success"` — catches `"succeeded": false` states before support tickets pile up.
-- `$.duration_ms < 60000` — catches slow runs that technically completed.
+- **Shell:** use `&&`, so a failed job sends nothing.
+- **Code:** ping after the last step, and let errors skip it.
+- **Bad output:** check it in the job first. No rows imported? Exit with an error, and do not ping.
+
+Need to check the numbers from outside? Let the job write its result to an endpoint, and point an API check at it with JSONPath: `$.records_processed` greater than 0, for example.
 
 This is the difference between "the job ran" and "the job produced healthy output".
 
@@ -69,7 +73,7 @@ Most cron dashboards are noise — line charts nobody reads and aggregate succes
 
 **1. Expected cadence vs. observed cadence.** How often the job *should* run versus how often it actually pings. A missing run is a failure, not a rounding error. Alert on a single miss; anything softer invites customer-facing outages.
 
-**2. Start-to-finish duration.** Compare each run's `duration_ms` against the historical median and alert when it doubles. That is how you catch a slowing database before it starts timing out — and how you spot cost creep before the cloud bill does.
+**2. Start-to-finish duration.** Send `duration` with each ping and compare it with your usual run. exit1.dev stores the number but does not alert on it, so let the job fail itself when it takes too long. That is how you catch a slowing database before it starts timing out, and how you spot cost creep before the cloud bill does.
 
 **3. Time-to-detect and time-to-resolve.** How long until someone notices and fixes a failed job. You should know within minutes, not hours. Tighten the loop with the [incident postmortem templates](/blog/incident-postmortem-templates-with-exit1).
 
@@ -85,7 +89,7 @@ For workers specifically, expose an endpoint reporting queue length or worker he
 
 If a job fails, how does it actually recover? Document whether the script retries automatically, whether you re-run manually, or whether there is a queue to drain. **Then test the failure path at least quarterly.** Trusting untested retries is naive.
 
-The cheap version of this test: clone the heartbeat monitor for staging, shorten the interval, and block the outbound ping before a release. If no alert fires, your monitoring is broken — fix that before shipping.
+The cheap version of this test: make a second heartbeat for staging, shorten the interval, and block the outbound ping before a release. If no alert fires, your monitoring is broken. Fix that before shipping.
 
 ## Step 8: Route alerts with intent
 
@@ -113,15 +117,15 @@ The free tier includes 50 monitors with 5-minute checks. Indie ($4/month) gives 
 
 ### Can I monitor serverless schedules?
 
-Yes. Cloud Functions, Cloudflare Workers, and Lambda cron jobs all speak HTTP — hit the monitor URL from the handler and you're covered. See the serverless example above.
+Yes. Cloud Functions, Cloudflare Workers, and Lambda cron jobs all speak HTTP. Hit the ping URL from the handler and you're covered. See the serverless example above.
 
 ### Do you support POST payloads?
 
-Yes. Send JSON with execution metadata and assert on it with JSONPath expressions.
+Yes. Send JSON with `status`, `duration` and `message`. We store them with the ping. JSONPath rules are for API checks, not for heartbeats, so only ping when the job worked.
 
 ### What if a job runs more than once per interval?
 
-Set the monitor interval to match the job cadence; multiple hits simply confirm it's alive. If you need stricter guarantees, monitor start and finish as separate heartbeats.
+Extra pings are fine. Each one just confirms it's alive. If you need stricter guarantees, use one heartbeat for start and one for finish.
 
 ### How do I monitor a job that has no outbound network access?
 

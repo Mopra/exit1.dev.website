@@ -2,7 +2,7 @@
 title: "How to Never Lose a Domain Again: A Complete Guide"
 author: "Exit1 Team"
 date: "2026-01-03"
-updated: "2026-09-13"
+updated: "2026-12-30"
 category: "domain-intelligence"
 excerpt: "The definitive guide to domain expiration protection. Set up monitoring, configure alerts, and build a system that guarantees you'll never lose a domain."
 readTime: "8 min read"
@@ -100,16 +100,16 @@ Customize these per domain if needed. A domain you own outright might only need 
 
 **SMS**: Reserve for 7-day and 1-day alerts. Phone buzzes cut through noise.
 
-### Webhook Example for Slack
+### What the Slack Message Looks Like
 
-```json
-{
-  "channel": "#ops-alerts",
-  "username": "Domain Bot",
-  "text": "Domain example.com expires in 7 days. Renew now at Cloudflare.",
-  "icon_emoji": ":warning:"
-}
 ```
+⏰ *Domain EXPIRING SOON*
+Domain: example.com
+Expires in: 7 days
+Check: Example website
+```
+
+Using your own endpoint instead of Slack? Then you get JSON with the event `domain_expiring` and fields such as `domain`, `daysUntilExpiry`, `expiryDate` and `registrar`. See the [webhook docs](https://docs.exit1.dev/alerting/webhook-alerts).
 
 ### Escalation Path
 

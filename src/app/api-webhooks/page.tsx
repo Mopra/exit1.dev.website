@@ -45,7 +45,7 @@ const APIWebhooks = () => {
     },
     {
       title: "Webhook Integration",
-      description: "Send real-time alerts to your systems via webhooks with custom payloads and HMAC signatures.",
+      description: "Send real-time alerts to your systems via webhooks with JSON payloads and optional HMAC signatures.",
       icon: <Webhook className="w-6 h-6 text-foreground" />
     },
     {
@@ -149,7 +149,7 @@ const APIWebhooks = () => {
     },
     {
       question: "Do you provide API documentation?",
-      answer: "Yes, we provide comprehensive OpenAPI documentation with examples, authentication details, and endpoint descriptions. The documentation is interactive and allows you to test API calls directly from the browser to understand how everything works. Visit docs.exit1.dev/api-reference for the full API reference."
+      answer: "Yes. docs.exit1.dev/api-reference describes every endpoint, with examples in cURL, JavaScript and Python. There is also an OpenAPI file at docs.exit1.dev/openapi.yaml, which you can load in tools like Postman."
     }
   ];
 

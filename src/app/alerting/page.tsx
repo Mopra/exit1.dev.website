@@ -45,7 +45,7 @@ const Alerting = () => {
     },
     {
       title: "Webhook Alerts",
-      description: "Send alerts to your systems via webhooks with custom payloads and HMAC signatures.",
+      description: "Send alerts to your systems via webhooks with JSON payloads and optional HMAC signatures.",
       icon: <Webhook className="w-6 h-6 text-foreground" />
     },
     {

@@ -2,6 +2,7 @@
 title: "Integrate AI and Ditch Monitoring Drudgery"
 author: "Morten Pradsgaard"
 date: "2025-01-05"
+updated: "2026-12-30"
 category: "ai"
 excerpt: "Manual monitoring wastes time. AI automates. Hook it up easy, code included."
 readTime: "6 min read"
@@ -30,7 +31,10 @@ Start with a simple webhook that fires when your site hiccups. Pipe that into a 
 
 - Wikipedia: Anomaly detection — https://en.wikipedia.org/wiki/Anomaly_detection
 - scikit-learn: Outlier and novelty detection — https://scikit-learn.org/stable/modules/outlier_detection.html
+
 ### Triggers
+
+The fields below are the ones an exit1.dev webhook sends: the event on top, the check under `website`. The rest is a sketch to build on.
 
 ```javascript
 const trigger = {
@@ -40,8 +44,8 @@ const trigger = {
     responseMode: 'onReceived'
   },
   conditions: [
-    { field: 'status', operation: 'equal', value: 'DOWN' },
-    { field: 'responseTime', operation: 'greaterThan', value: 30000 }
+    { field: 'event', operation: 'equal', value: 'website_down' },
+    { field: 'website.status', operation: 'equal', value: 'offline' }
   ]
 };
 
@@ -52,9 +56,9 @@ const aiNode = {
     
     async function analyze(alert) {
       const prompt = \`
-        Alert: ${alert.url} is ${alert.status} (time: ${alert.responseTime}ms)
-        Error: ${alert.error}
-        History: ${alert.historicalData}
+        Alert: ${alert.website.url} is ${alert.website.status} (time: ${alert.website.responseTime}ms)
+        Error: ${alert.website.error}
+        Before: ${alert.previousStatus}
         
         Give: cause, severity (1-5), fixes, ETA
       \`;
@@ -74,6 +78,8 @@ const aiNode = {
 
 ### Auto-Handle
 
+`alert` is the webhook body. `stats` is `data["7d"]` from the [stats API](https://docs.exit1.dev/api-reference/check-stats), called with `ranges=7d`.
+
 ```python
 import openai
 import json
@@ -82,16 +88,17 @@ class Alerter:
     def __init__(self, api_key):
         self.client = openai.OpenAI(api_key=api_key)
     
-    def classify(self, alert):
+    def classify(self, alert, stats):
+        site = alert["website"]
         prompt = f"""
-        Alert: {alert['url']} status {alert['status_code']} ({alert['response_time']}ms)
-        Error: {alert['error']}
+        Alert: {site['url']} status {site.get('lastStatusCode')} ({site.get('responseTime')}ms)
+        Error: {site.get('error')}
         Time: {alert['timestamp']}
         
         History:
-        - Avg time: {alert['avg_response_time']}ms
-        - Uptime: {alert['uptime_percentage']}%
-        - Incidents: {alert['recent_incidents']}
+        - Avg time: {stats['avgResponseTime']}ms
+        - Uptime: {stats['uptimePercentage']}%
+        - Failed checks: {stats['offlineChecks']}
         
         JSON output:
         {{

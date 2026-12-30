@@ -2,6 +2,7 @@
 title: "Free Uptime Monitor with Slack Integration: 2025 Incident Playbook"
 author: "Morten Pradsgaard"
 date: "2025-02-27"
+updated: "2026-12-30"
 category: "monitoring"
 excerpt: "Wire Exit1.dev's free uptime monitor to Slack and make outages impossible to ignore."
 readTime: "8 min read"
@@ -28,10 +29,10 @@ Exit1.dev ships Slack webhooks on the free tier. No upsell. No nickel-and-diming
 2. **Copy the webhook URL**
    - Slack hands you a long HTTPS URL. Treat it like a token; anyone holding it can post as you.
 3. **Drop it into Exit1.dev**
-   - Edit your monitor, open **Notifications**, choose **Slack webhook**, and paste the URL.
-   - Decide which events matter: downtime, recovery, SSL expiry, performance regression. Keep the list tight.
+   - Open **Webhooks**, click **Add Webhook**, set **Platform** to **Slack**, and paste the URL.
+   - Decide which events matter: down, up, SSL expiry. Keep the list tight.
 4. **Punch the test button**
-   - Fire a test alert or toggle maintenance mode to simulate downtime. If the message doesn’t hit Slack, fix it now—not at 2 a.m.
+   - Open the menu on the webhook’s row and click **Test webhook**. If the message doesn’t hit Slack, fix it now, not at 2 a.m.
 
 That’s the setup. No scripts. No Lambda detours. Just working alerts.
 
@@ -50,18 +51,20 @@ Use Slack permissions. Stop random chatter from burying the messages that matter
 - **Slash command shortcuts**: Wire `/pagerduty`, `/statuspage`, or custom commands to update external tools without leaving Slack.
 - **Reminder discipline**: Schedule reminders on open threads. Stale incidents are a choice.
 
-## Steal This Slack Alert Template
+## What the Slack Alert Looks Like
+
+This is what we post. You can’t edit it, so give each check a name that says it all:
 
 ```
-:rotating_light: *Production API DOWN*
-Service: api.exit1.dev
-Regions: Frankfurt, Boston
-Error rate: 65% (threshold 5%)
-Detected: 2025-01-14 09:43 UTC
-Runbook: https://runbooks.exit1.dev/api-outage
+🚨 *Production API* is DOWN
+URL: https://api.example.com/health
+Time: Jan 14, 2025, 09:43:12 UTC
+Response Time: 412ms
+Status Code: HTTP 503
+Error: Service Unavailable
 ```
 
-Tweak the copy so it screams severity. Add owner tags or runbook links. If someone has to guess what to do next, you failed.
+Put owner and runbook links in the channel topic or a pinned message. If someone has to guess what to do next, you failed.
 
 ## Keep Signal High, Noise Low
 
@@ -89,7 +92,7 @@ Until then, keep your cash and run with the free stack.
 ## Do the Work Now
 
 1. Create your free Exit1.dev account.
-2. Paste the Slack webhook into your monitor.
+2. Paste the Slack webhook under **Webhooks**.
 3. Fire a test, document the workflow, and make the team practice once.
 
 That’s the whole playbook. Free uptime monitoring plus Slack alerts means incidents stop slipping through the cracks, and you stay focused on shipping real features.

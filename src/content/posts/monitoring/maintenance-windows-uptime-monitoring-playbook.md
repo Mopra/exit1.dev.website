@@ -4,6 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Immediate, scheduled, and recurring maintenance windows: when to use each, how to set them up, and the mistakes that catch teams off guard."
 date: "2026-02-13"
+updated: "2026-12-30"
 metaDescription: "Complete guide to maintenance windows in uptime monitoring. Learn immediate, scheduled, and recurring window types, setup steps, and common mistakes to avoid."
 ---
 
@@ -60,22 +61,29 @@ This is fundamentally different from pausing a monitor, which stops data collect
 
 ### Pattern 1: Deploy pipeline integration
 
-Wire maintenance mode into your CI/CD pipeline so it activates automatically when a deploy starts. The pipeline enters maintenance, runs the deploy, and maintenance auto-exits after the set duration. Zero human steps.
+If your pipeline deploys at fixed times, set a recurring window that covers them. The window opens and closes by itself, and the pipeline needs no extra step.
+
+If you deploy at any time of day, the pipeline can pause the check and start it again. The REST API cannot start a maintenance window yet, so this is a pause: no alerts, but no data either while it runs.
 
 ```bash
-# Enter maintenance before deploy
-curl -X POST https://app.exit1.dev/api/v1/checks/$CHECK_ID/maintenance \
-  -H "Authorization: Bearer $EXIT1_API_KEY" \
-  -d '{"duration": 15, "reason": "Deploy v2.4.1"}'
+EXIT1_CHECK="https://us-central1-exit1-dev.cloudfunctions.net/publicApi/v1/public/checks/YOUR_CHECK_ID"
 
-# Run deploy
+toggle() {
+  curl -fsS --retry 5 -X POST "$EXIT1_CHECK/toggle" \
+    -H "X-Api-Key: $EXIT1_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d "$1"
+}
+
+# Start the check again when the script ends, also if the deploy fails
+trap 'toggle "{\"disabled\": false}"' EXIT
+
+toggle '{"disabled": true, "reason": "Deploy v2.4.1"}'
+
 ./deploy.sh
-
-# Maintenance auto-exits after 15 minutes
-# Verification check confirms service health
 ```
 
-This is the gold standard. See [How to Deploy Without Waking Up Your On-Call Team](/blog/deploy-without-waking-oncall-team) for the full integration walkthrough.
+See [How to Deploy Without Waking Up Your On-Call Team](/blog/deploy-without-waking-oncall-team) for the GitHub Actions version and the trade-offs.
 
 ### Pattern 2: Bulk maintenance for microservices
 
@@ -103,7 +111,7 @@ Your cloud provider sends a maintenance notification for next Thursday 2–4 AM 
 
 A well-maintained monitoring setup has two properties: **every alert is actionable** and **every maintenance window is intentional.** Maintenance windows are the bridge between your operational calendar and your monitoring tool.
 
-Set them up once for your regular cadence. Wire them into your pipeline for ad-hoc work. And review them quarterly to make sure they still match reality.
+Set them up once for your regular cadence. Use an immediate window for ad-hoc work. And review them quarterly to make sure they still match reality.
 
 Your on-call team will notice the difference immediately.
 

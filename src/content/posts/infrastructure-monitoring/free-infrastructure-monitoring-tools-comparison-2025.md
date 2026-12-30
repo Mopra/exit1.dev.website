@@ -2,7 +2,7 @@
 title: "Free Infrastructure Monitoring Tools 2025: Exit1.dev vs. The Rest"
 author: "Morten Pradsgaard"
 date: "2025-09-26"
-updated: "2026-08-21"
+updated: "2026-12-30"
 category: "infrastructure-monitoring"
 excerpt: "Compare free server and infrastructure monitoring options. Learn why Exit1.dev outruns legacy free tiers in 2025."
 readTime: "8 min read"
@@ -23,13 +23,13 @@ Everyone claims "free" server monitoring. Most bolt on strings. Here is the blun
 
 - **Strengths:** Rich metrics collection, huge exporter ecosystem.
 - **Weaknesses:** No turnkey alerts, no uptime checks. You must wire Alertmanager, hosts, and notifications manually.
-- **Fix:** Trigger webhooks into Exit1.dev to reuse the alerting and incident stack described in the [infrastructure monitoring stack guide](/blog/free-server-monitoring-checklist-2025).
+- **Fix:** Let Exit1.dev watch your public endpoints from outside, and let Alertmanager post an always-firing alert to an Exit1.dev heartbeat. If Prometheus dies, the pings stop and you get told. More in the [infrastructure monitoring stack guide](/blog/free-server-monitoring-checklist-2025).
 
 ## Zabbix: Heavyweight Legacy
 
 - **Strengths:** Deep protocol coverage, SNMP heritage.
 - **Weaknesses:** Painful UI, self-hosted burden, alerting needs babysitting.
-- **Fix:** Keep Zabbix for network edge cases but forward incidents to Exit1.dev so you consolidate real-time alerts in Slack and PagerDuty.
+- **Fix:** Keep Zabbix for network edge cases and check public endpoints with Exit1.dev. Send both to the same Slack or PagerDuty, so alerts land in one place. Exit1.dev does not take in alerts from other tools.
 
 ## Netdata: Gorgeous Dashboards, Narrow Scope
 

@@ -2,6 +2,7 @@
 title: "Real-Time Alerts: Speed or Bleed Money"
 author: "Morten Pradsgaard"
 date: "2025-01-14"
+updated: "2026-12-30"
 category: "monitoring"
 excerpt: "Real-time catches issues fast, minimizes loss."
 readTime: "4 min read"
@@ -203,26 +204,49 @@ Actionable:
 
 ## Quickstart exit1.dev
 
-exit1 add https://api.myapp.com/health \
-  --name "API Health" \
-  --interval 60 \
-  --timeout 30 \
-  --expected-status 200 \
-  --alert-on-failure \
-  --alert-on-recovery
+App: add the check, then an address under **Emails** and a channel under **Webhooks**. Or use the REST API. Create a key under **API**, with the scopes `checks:write` and `alerts:write`.
 
-exit1 alert add-channel slack \
-  --webhook-url "https://hooks.slack.com/..." \
-  --channel "#alerts" \
-  --severity critical,high
+Add the check:
+```bash
+export EXIT1_API="https://us-central1-exit1-dev.cloudfunctions.net/publicApi/v1/public"
 
-exit1 alert add-channel discord \
-  --webhook-url "https://discord.com/api/webhooks/..." \
-  --severity critical
+curl -X POST "$EXIT1_API/checks" \
+  -H "X-Api-Key: $EXIT1_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: api-health-001" \
+  -d '{
+    "url": "https://api.myapp.com/health",
+    "name": "API Health",
+    "type": "rest_endpoint",
+    "checkFrequency": 5,
+    "expectedStatusCodes": [200]
+  }'
+```
 
-exit1 alert add-channel email \
-  --addresses "team@company.com,oncall@company.com" \
-  --severity high,medium
+`checkFrequency` is minutes: 5 on Free, 1 on Indie, faster on Nano and Pro.
+
+Slack or Discord:
+```bash
+curl -X POST "$EXIT1_API/alerts/webhooks" \
+  -H "X-Api-Key: $EXIT1_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Alerts channel",
+    "url": "https://hooks.slack.com/services/...",
+    "events": ["website_down", "website_up"]
+  }'
+```
+
+Email:
+```bash
+curl -X PATCH "$EXIT1_API/alerts/email" \
+  -H "X-Api-Key: $EXIT1_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "recipients": ["team@company.com", "oncall@company.com"],
+    "events": ["website_down", "website_up", "ssl_warning"]
+  }'
+```
 
 ## Advanced
 

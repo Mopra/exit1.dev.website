@@ -2,7 +2,7 @@
 title: "Monitoring Practices 2025: What Pros Do"
 author: "Morten Pradsgaard"
 date: "2025-02-09"
-updated: "2026-08-21"
+updated: "2026-12-30"
 category: "monitoring"
 excerpt: "Pro tips from Hotjar, Better Stack, Robotalp."
 readTime: "11 min read"
@@ -843,7 +843,7 @@ comparison:
     strengths:
       - "50 free monitors, 5-min checks"
       - "Indie: 100 monitors, 1-min, $4/mo"
-      - "CLI friendly"
+      - "REST API and MCP server"
       - "Transparent"
       - "Fast setup"
     weaknesses:
@@ -879,11 +879,11 @@ comparison:
 
 ### Integration
 
-Multi-tool:
+Multi-tool. A sketch: the client classes are your own thin wrappers around each tool's API. For exit1.dev that is the [REST API](https://docs.exit1.dev/api-reference), there is no SDK:
 ```python
 class Stack:
     def __init__(self):
-        self.uptime = Exit1DevClient()
+        self.uptime = UptimeApi()  # your wrapper, exit1.dev REST API
         self.obs = DatadogClient()
         self.logs = LogDNAClient()
         self.errors = SentryClient()
@@ -909,7 +909,7 @@ class Stack:
             {
                 'name': 'Outage',
                 'conditions': [
-                    'uptime.status == "down"',
+                    'uptime.status == "offline"',
                     'perf.response > 30000',
                     'logs.error_rate > 50'
                 ],

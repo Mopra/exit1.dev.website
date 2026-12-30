@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Use exit1.dev to satisfy SOC 2 and ISO uptime requirements without buying enterprise tooling. Free monitoring, exportable evidence, privacy-first."
 date: "2025-02-15"
-updated: "2026-08-28"
+updated: "2026-12-30"
 metaDescription: "Prepare for SOC 2 and ISO audits using exit1.dev's free monitoring stack. Capture uptime evidence, alert history, and privacy controls without pricey tools."
 ---
 
@@ -31,7 +31,7 @@ Screenshot or export your monitor list. Tag monitors by system so auditors see c
 
 ## Step 3: Prove alerting works
 
-Pull webhook delivery logs or email history. The alert payloads include timestamps, URLs, status, and regions—exactly what auditors expect. Pair them with PagerDuty/Opsgenie incident IDs.
+Pull webhook delivery logs or email history. The alert payloads include timestamps, URLs, status and the error, exactly what auditors expect. Pair them with PagerDuty/Opsgenie incident IDs.
 
 ## Step 4: Show incident handling
 

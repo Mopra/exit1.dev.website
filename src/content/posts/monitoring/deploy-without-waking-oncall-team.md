@@ -4,6 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Every deployment triggers alerts. Here's how to suppress monitoring noise during planned work so your on-call team sleeps through the deploy."
 date: "2026-02-13"
+updated: "2026-12-30"
 metaDescription: "Stop uptime monitoring alerts during deployments. Use maintenance mode to suppress false alarms, protect uptime stats, and let your on-call team sleep."
 ---
 
@@ -21,7 +22,7 @@ There's also the data pollution problem. If your monitoring tool counts a 30-sec
 
 ## Why pausing checks doesn't work
 
-The obvious move is to disable the monitor before you deploy and re-enable it after. Three problems:
+The obvious move is to disable the monitor before you deploy and re-enable it after. Three problems when you do it by hand:
 
 1. **You forget to re-enable.** It happens. The deploy goes fine, everyone moves on, and the monitor sits paused for hours or days. Real downtime goes undetected.
 2. **You lose data.** Paused monitors don't collect response times during the deploy. You can't verify the service came back healthy — you're flying blind during the riskiest window.
@@ -52,24 +53,50 @@ Different deploy patterns need different maintenance approaches:
 
 ## Wire it into your CI/CD pipeline
 
-The ideal state is zero human steps. Your CI/CD pipeline knows when a deploy starts. Use the exit1.dev API to toggle maintenance mode as part of the pipeline:
+The ideal state is zero human steps. There are two ways to get there.
+
+**Fixed deploy times:** use a recurring maintenance window. You set it once in the app, and your pipeline needs no extra step. This is the better way, because the check keeps running.
+
+**Deploys at any time:** the REST API cannot start maintenance mode yet. What it can do is pause a check and start it again. Let the pipeline do both, so nobody can forget the second half:
 
 ```yaml
-# Example: GitHub Actions step
-- name: Enter maintenance mode
-  run: |
-    curl -X POST https://app.exit1.dev/api/v1/checks/$CHECK_ID/maintenance \
-      -H "Authorization: Bearer $EXIT1_API_KEY" \
-      -d '{"duration": 15, "reason": "Deploy $GITHUB_SHA"}'
+# Example: GitHub Actions
+env:
+  EXIT1_CHECK: https://us-central1-exit1-dev.cloudfunctions.net/publicApi/v1/public/checks/YOUR_CHECK_ID
+  EXIT1_API_KEY: ${{ secrets.EXIT1_API_KEY }}
 
-- name: Deploy
-  run: ./deploy.sh
+steps:
+  - uses: actions/checkout@v4
 
-# Maintenance auto-exits after 15 minutes
-# Verification check confirms the service is up
+  - name: Pause the check
+    run: |
+      curl -fsS --retry 5 -X POST "$EXIT1_CHECK/toggle" \
+        -H "X-Api-Key: $EXIT1_API_KEY" \
+        -H "Content-Type: application/json" \
+        -d '{"disabled": true, "reason": "Deploy"}'
+
+  - name: Deploy
+    run: ./deploy.sh
+
+  - name: Start the check again
+    if: always()
+    run: |
+      curl -fsS --retry 5 -X POST "$EXIT1_CHECK/toggle" \
+        -H "X-Api-Key: $EXIT1_API_KEY" \
+        -H "Content-Type: application/json" \
+        -d '{"disabled": false}'
 ```
 
-The deploy log captures the maintenance reason. The monitoring log shows the window. Everything is traceable.
+`if: always()` matters. It starts the check again even when the deploy fails. `--retry 5` waits and tries again if you hit the rate limit: Free allows one toggle a minute.
+
+Know the trade-off:
+
+- The key needs the `checks:write` scope.
+- A paused check records nothing, so you have no data from the deploy itself.
+- You get an email each time a check is paused, with the reason you sent.
+- If the pipeline dies before the last step, the check stays paused. Look at your check list now and then.
+
+This way works on every plan. Maintenance mode is on Nano and Pro.
 
 ## The outcome
 

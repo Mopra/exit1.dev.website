@@ -201,7 +201,7 @@ const LiveChecks = () => {
     performance:
       "Probe → paint p50 under 1 second. Wire format ~30 bytes per probe (compact float fields: {t, rt, sc?, st, dn?, cn?, tl?, ft?}), ~100 bytes in browser heap. Sub-minute check support (30-second on Nano, 15-second floor on Pro). Hardened DNS stack (c-ares resolver plus a local recursive Unbound cache on the VPS), so DNS phase noise stays out of the chart.",
     api:
-      "Live Checks is a frontend feature on top of the same Firebase ID token bridge that backs the rest of the app, with no new SDK. For programmatic export, the Public API (every plan, with the checks:read scope) exposes /v1/checks/{id}/history and /v1/checks/{id}/stats for the same data the Live page renders, and the exit1-mcp server gives AI assistants the same windows.",
+      "Live Checks is a frontend feature on top of the same Firebase ID token bridge that backs the rest of the app, with no new SDK. For programmatic export, the Public API (every plan, with the checks:read scope) exposes /v1/public/checks/{id}/history and /v1/public/checks/{id}/stats for the same data the Live page renders, and the exit1-mcp server gives AI assistants the same windows.",
   };
 
   const relatedFeatures = [

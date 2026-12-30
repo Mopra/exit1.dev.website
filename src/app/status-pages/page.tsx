@@ -206,7 +206,7 @@ const StatusPages = () => {
   const technicalDetails = {
     architecture: "Status pages are served from our global edge network for fast loading worldwide. Real-time data is pulled from our monitoring infrastructure with intelligent caching.",
     performance: "Status pages load in under 1 second globally. Auto-refresh every 60 seconds with minimal bandwidth usage. Snapshot data cached for 1 minute, uptime history cached for 5 minutes for optimal performance.",
-    api: "Full API access to manage status pages programmatically. Create, update, and delete status pages via REST endpoints. Configure visibility, branding, and monitor selection through the API."
+    api: "You create and edit status pages in the app. The REST API does not manage them yet. An AI assistant can read a public status page through the MCP server, with the get_status_page tool."
   };
 
   const relatedFeatures = [

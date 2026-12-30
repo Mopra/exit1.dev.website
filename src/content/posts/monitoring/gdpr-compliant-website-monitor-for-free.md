@@ -2,7 +2,7 @@
 title: "GDPR Compliant Website Monitor for Free"
 author: "Morten Pradsgaard"
 date: "2025-01-10"
-updated: "2026-12-23"
+updated: "2026-12-30"
 category: "monitoring"
 excerpt: "Get a free website monitor that respects GDPR by default: no cookie popups, no data hoarding, just fast uptime alerts."
 readTime: "6 min read"
@@ -37,7 +37,7 @@ Checks run from Frankfurt, Germany by default. When one fails, our server in Bos
 The service monitors endpoints, not users. No cookies, no session tracking, no "optional" analytics packages. You get clean uptime logs without personal identifiers.
 
 ### Full Transparency
-All retention rules are documented. You know how long logs live, how to nuke them, and who can access them. There's an API for automating wipe requests too.
+All retention rules are documented. You know how long logs live and who can access them. Old history is deleted by itself: after 60 days on Free, 90 days on Indie, a year on Nano and three years on Pro.
 
 ### Consent-Free Operation
 Because Exit1.dev doesn't drop cookies or track visitors, you don't owe anyone another cookie banner. Monitoring happens server-to-server, no browser shenanigans.
@@ -51,7 +51,7 @@ You don't need a compliance department to pull this off. Stick to this workflow 
 3. **Configure the fastest interval your plan allows** (15-second on Pro) — faster detection without hoarding payloads.
 4. **Pipe alerts to compliant channels:** email, Slack, SMS (Pro), or webhook endpoints you control.
 5. **Enable status pages** — show uptime without leaking customer info.
-6. **Schedule data pruning** — use the API to purge logs on your terms.
+6. **Write down the retention.** History is deleted by itself when your plan's limit is reached. There is no API call that deletes logs earlier, so write to us if you need that.
 
 That's it. No marketing drip campaigns, no "just one more field" forms. You get monitoring, not surveillance.
 
@@ -70,7 +70,7 @@ If the vendor can't tell you exactly where data sits or how to delete it, you al
 ## Keep Legal Happy Without Killing Velocity
 
 ### Automate Data Control
-Use Exit1.dev's API to rotate tokens, purge logs, and document every action. Compliance should be scriptable, not a quarterly panic.
+Give API keys an expiry and only the scopes they need. Use the API to list your checks and pull uptime for your records, and to delete checks you no longer need. Compliance should be scriptable, not a quarterly panic.
 
 ### Lock Down Integrations
 If you forward alerts to Slack, Teams, or SMS providers, make sure those accounts follow the same GDPR hygiene. The weakest link ruins the chain.

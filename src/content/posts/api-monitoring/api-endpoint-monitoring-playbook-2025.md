@@ -4,6 +4,7 @@ author: "Morten Pradsgaard"
 category: "api-monitoring"
 excerpt: "Instrument every endpoint like your revenue depends on it: payload validation, synthetic flows, automation, partner transparency, and audit-ready reporting."
 date: "2025-09-02"
+updated: "2026-12-30"
 readTime: "11 min read"
 seoTitle: "API Endpoint Monitoring Playbook: Free & Complete"
 metaDescription: "Complete API endpoint monitoring playbook: JSONPath payload validation, synthetic auth flows, regional probes, automated status pages, version discipline, and SOC 2-ready reporting."
@@ -91,7 +92,7 @@ You can't ship reliable APIs if every alert is a fire drill:
 
 Customers hate silence more than they hate outages:
 
-- Trigger your status page API when a monitor fails twice.
+- Put the monitor on your status page. On exit1.dev the page follows the check by itself, so there is nothing to trigger.
 - Post to Slack, Discord, and email simultaneously — the [Slack](/blog/free-uptime-monitor-slack-integration) and [Discord](/blog/free-website-monitor-discord-integration) integration workflows already exist.
 - When the monitor recovers, auto-close the incident and attach a link to the forthcoming postmortem.
 
@@ -129,7 +130,7 @@ Product, sales, and compliance all want proof that APIs stay up:
 
 For regulated workflows, auditors want receipts: export uptime and alert history monthly into your governance repository, store SLA adherence alongside the SLA documents, and map critical endpoints to controls like SOC 2 CC7.2 so compliance questions get resolved before the meeting ends. The [SOC 2 and ISO prep guide](/blog/soc2-iso-website-monitoring-prep-guide) covers the evidence trail.
 
-Export raw data into your warehouse via webhooks and correlate it with churn, support tickets, and revenue dips. That's how reliability work gets budget.
+Pull raw data into your warehouse with the [history API](https://docs.exit1.dev/api-reference/check-history) and correlate it with churn, support tickets, and revenue dips. That's how reliability work gets budget.
 
 ## Next actions
 
