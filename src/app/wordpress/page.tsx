@@ -42,7 +42,7 @@ type Screenshot = { src: string; alt: string; width: number; height: number };
 const SCREENSHOTS: Record<'failedChecks' | 'jobs' | 'dashboard', Screenshot> = {
   failedChecks: {
     src: '/wordpress/failed-checks.png',
-    alt: 'Table on the settings page of the plugin. The first failed check was on December 28 at 11:23 pm. The site worked again by 11:53 pm. A plugin called Example Shop was updated from 4.1.0 to 4.2.0 four minutes before. A second failure, on December 25, has no update or other change on record.',
+    alt: 'Table on the settings page of the plugin. The first failed check was on December 29 at 12:04 am. The site worked again by 12:34 am. A plugin called Example Shop was updated from 4.1.0 to 4.2.0 four minutes before. A second failure, on December 25, has no update or other change on record. A note below says that a change close to a failed check is no proof, and that a single failed check may not have raised an alert.',
     width: 1830,
     height: 444,
   },
@@ -87,11 +87,11 @@ const nowSteps = [
   WORDPRESS_PLUGIN_URL
     ? {
         title: 'Add the plugin',
-        text: 'Install it from the WordPress plugin directory, paste an API key with Read and Write from exit1 and press "Monitor this site". It uses the monitor you already have for exactly the same address. On a client site, use a key for that client only.',
+        text: 'Install it from the WordPress plugin directory, paste an API key from exit1 and press "Monitor this site". When you make the key, Read is always on. Tick Write as well. The plugin uses the monitor you already have for exactly the same address. If others are administrators on the site too, read about client sites below first.',
       }
     : {
         title: 'Add the plugin when it is out',
-        text: 'You paste an API key with Read and Write from exit1 and press "Monitor this site". It uses the monitor you already have for exactly the same address, so adding the site now is no wasted work. On a client site, use a key for that client only.',
+        text: 'You paste an API key from exit1 and press "Monitor this site". When you make the key, Read is always on. Tick Write as well. The plugin uses the monitor you already have for exactly the same address, so adding the site now is no wasted work. If others are administrators on the site too, read about client sites below first.',
       },
 ];
 
@@ -115,7 +115,7 @@ const faq = [
   {
     question: 'Can I install the plugin today?',
     answer: WORDPRESS_PLUGIN_URL
-      ? 'Yes. It is free in the WordPress plugin directory. You also need an exit1 account, and the Free plan is enough.'
+      ? 'Yes. It is free in the WordPress plugin directory. You also need an exit1 account. The Free plan is enough for sites where you are the only administrator.'
       : 'Not yet. It is coming to the WordPress plugin directory, and WordPress has to approve it first. You can add your sites to exit1 now. The checks and alerts work without the plugin.',
   },
   {
@@ -136,22 +136,27 @@ const faq = [
   {
     question: 'I look after many client sites. Can I put it on all of them?',
     answer:
-      'Yes, but never put a key for your whole account on a client site. Every administrator there can get hold of it. Make one key for each client. First add the site of the client in exit1, in a folder for that client, because a key can only be limited to a folder that has a monitor in it. Then make a key with Read and Write, limited to that folder, and paste it on the client site. With that key, someone can still change the monitors in that folder, add new ones there, and see your plan and how many monitors you have in total. They cannot see the monitors of your other clients.',
+      'On a paid plan, up to the number of keys it has. Never put a key for your whole account on a client site. Every administrator there can get hold of it. Make one key for each client. First add the site of the client in exit1, in a folder for that client, because a key can only be limited to a folder that has a monitor in it. Then make a key with Write ticked, limited to that folder, and paste it on the client site. With that key, someone can still change the monitors in that folder, add new ones there, and see your plan and how many monitors you have in total. They cannot see the monitors of your other clients.',
   },
   {
     question: 'How many client keys can I make?',
     answer:
-      'Free has 1 key, Indie 3, Nano 10 and Pro 100. With one key for each client, that is also how many clients can have the plugin. You can watch the sites of all other clients from exit1 itself. That needs no plugin and no key.',
+      'Indie has 3 keys, Nano 10 and Pro 100. With one key for each client, that is also how many clients can have the plugin. Free has 1 key. On the Free plan, use the plugin only on sites where you are the only administrator. You can watch all other client sites from exit1 itself, on every plan. That needs no plugin and no key.',
   },
   {
     question: 'What must the API key be allowed to do?',
     answer:
-      'Read and Write. It needs Delete only if you want to delete the monitor for WordPress jobs from inside the plugin. Without Delete, you can still turn the jobs watch off there, and delete its monitor in exit1.',
+      'Read and Write. Read is always on, so tick Write. It needs Delete only if you want to delete the monitor for WordPress jobs from inside the plugin. Without Delete, you can still turn the jobs watch off there, and delete its monitor in exit1.',
   },
   {
     question: 'What does the plugin send to exit1?',
     answer:
-      'Nothing before you press a button. Every request to the exit1 API carries your API key. When you press "Monitor this site", the plugin first looks for the address among your monitors. If it is not there, it sends the address and the title of the site. After that, it asks exit1 for news only when an administrator opens a page: the status on the dashboard, and on the settings page also the failed checks and whether email alerts are on. If you turn on the jobs watch, it sends the host name of the site once, and then one report every hour. If you turn it off again, or deactivate the plugin, it asks exit1 to pause that monitor. As with any web request, exit1 also sees the IP address of the server. The list of updates is never sent anywhere. It stays on the site.',
+      'Nothing before you press a button. Every request to the exit1 API carries your API key. When you press "Monitor this site", the plugin first looks for the address among your monitors. If it is not there, it sends the address and the title of the site. After that, it asks exit1 for news only when an administrator opens a page: the status on the dashboard, and on the settings page also the failed checks and whether email alerts are on. If you turn on the jobs watch, it sends the host name of the site to make a second monitor, and then one report every hour. If you turn it off, disconnect or deactivate the plugin, it asks exit1 to pause that monitor. If you turn it on again, it asks exit1 to resume it and sends one report at once. As with any web request, exit1 also sees the IP address of the server. The list of updates is never sent anywhere. It stays on the site.',
+  },
+  {
+    question: 'What does the plugin keep on the site?',
+    answer:
+      'The API key, the last answers from exit1 and the list of updates. The key is in the database, or in wp-config.php if you put it there yourself. "Disconnect" removes the key from the database. If you used the jobs watch, the id of its paused monitor and its secret report address stay, so that you can turn it on again. Deleting the plugin removes all it stored, but not a key you put in wp-config.php. Your monitors stay in exit1 until you delete them there.',
   },
 ];
 
@@ -257,6 +262,10 @@ export default function WordPressPage() {
             </ul>
             <ScreenshotFigure shot={SCREENSHOTS.failedChecks} />
             <p className="mt-6 text-foreground/70 leading-relaxed max-w-3xl">
+              A single failed check may not have sent you an alert. It can be a short hiccup, and
+              exit1 only sends an alert when it is sure that the site is down.
+            </p>
+            <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
               The list shows what happened close together. It does not say that an update was the
               cause. It stays on the site and is never sent anywhere. Do you need to find
               an update right now, without a plugin?{' '}
@@ -302,12 +311,17 @@ export default function WordPressPage() {
             <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
               This alert is slow on purpose. WordPress only starts its jobs when someone visits, so
               a quiet site can be silent for hours without a fault. exit1 waits for a full day of
-              silence, so the alert comes 24 to 53 hours after the last report. There is no alert
-              before the first report. It works like our{' '}
+              silence, so the alert comes 24 to 53 hours after the last report. It works like our{' '}
               <a href="https://docs.exit1.dev/monitoring/heartbeats" className={inlineLink}>
                 heartbeat checks
               </a>{' '}
               and uses one extra monitor.
+            </p>
+            <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
+              Look at the settings page a few minutes after you turn it on. If it still waits for
+              the first report, the jobs do not run. On the Free plan, turning it on right after you
+              add the site can mean waiting up to a minute first, because a key can only make a few
+              requests a minute.
             </p>
             <ScreenshotFigure shot={SCREENSHOTS.jobs} />
           </SectionContent>

@@ -25,7 +25,7 @@ Does the page say "Briefly unavailable for scheduled maintenance"? Then an updat
 
 ## 1. Read the two mails from WordPress
 
-**The mail about a critical error.** When a plugin or theme causes a fatal error, WordPress [sends a mail to the admin address](https://make.wordpress.org/core/2019/04/16/fatal-error-recovery-mode-in-5-2/). It has a link to recovery mode. There, the broken plugin is paused for you only, so you can log in, read the error and fix it. Your visitors still see the broken site until you do.
+**The mail about a critical error.** When a plugin or theme causes a fatal error, WordPress [sends a mail to the admin address](https://make.wordpress.org/core/2019/04/16/fatal-error-recovery-mode-in-5-2/). It has a link to recovery mode. There, the broken plugin is paused only in the browser where you opened the link, so you can log in, read the error and fix it. Your visitors still see the broken site until you do.
 
 By default this mail comes [at most once a day](https://developer.wordpress.org/reference/classes/wp_recovery_mode/get_email_rate_limit/). It goes to the address under Settings, General, unless someone set [another one in `wp-config.php`](https://developer.wordpress.org/reference/classes/wp_recovery_mode_email_service/get_recovery_mode_email_address/). On a client site, that is often the client or an old colleague. Ask them.
 
@@ -84,7 +84,7 @@ Start with what changed last, not with the letter A.
 
 ### Turn off a plugin without logging in
 
-With SFTP or the file manager of your host, rename the folder of that one plugin in `wp-content/plugins`, for example to `some-plugin-off`. WordPress can't find it any more, so it does not load it. To turn off all of them, [rename the whole `plugins` folder](https://developer.wordpress.org/advanced-administration/wordpress/common-errors/). You have to turn them on again by hand later.
+With SFTP or the file manager of your host, rename the folder of that one plugin in `wp-content/plugins`, for example to `some-plugin-off`. WordPress can't find it any more, so it does not load it. To turn off all of them, [rename the whole `plugins` folder](https://developer.wordpress.org/advanced-administration/wordpress/common-errors/). Give the folder its old name back when you are done. You may have to turn the plugins on again by hand.
 
 With [WP-CLI](https://developer.wordpress.org/cli/commands/plugin/deactivate/) it is one line:
 
@@ -133,7 +133,7 @@ So it can miss an error that only shows in the checkout, or a page that opens bu
 
 *We make exit1.dev, so this part is about our own product. Everything above works without it.*
 
-exit1 checks your site from outside and mails you when it is down. We are making a WordPress plugin for it, and it is not out yet. It keeps a list of plugin, theme and WordPress updates on your site. For each time the site failed in the last 7 days, it shows what changed just before. It does not say what the cause was. It does the step of putting the times next to each other for you. The list stays on your site and is never sent anywhere. The plugin sends no downtime alerts itself. Those come from exit1.
+exit1 checks your site from outside and mails you when it is down. We are making a WordPress plugin for it, and it is not out yet. It keeps a list of plugin, theme and WordPress updates on your site. For each time the site failed in the last 7 days, it shows what changed just before. A single failed check in that list may not have sent an alert. The plugin does not say what the cause was. It does the step of putting the times next to each other for you. The list stays on your site and is never sent anywhere. The plugin sends no downtime alerts itself. Those come from exit1.
 
 It can't look back to before you turned it on, and you have to be able to log in to read it. [Read what it does, and see whether it is out](/wordpress).
 
