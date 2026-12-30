@@ -60,7 +60,7 @@ const sections = [
       {
         name: "SSL Monitoring",
         href: "/ssl-monitoring",
-        description: "Certificate expiration tracking, chain validation, and protocol analysis.",
+        description: "Reminders before a certificate expires, and an alert when it has expired.",
         icon: <Shield className="w-6 h-6 text-foreground" />,
       },
       {

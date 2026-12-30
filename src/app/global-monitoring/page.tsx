@@ -140,7 +140,7 @@ const GlobalMonitoring = () => {
     },
     {
       title: "SSL Monitoring",
-      description: "Monitor SSL certificate validity, expiration dates, and security issues automatically.",
+      description: "Alerts before an SSL certificate expires, and when it has expired. On for every HTTPS check.",
       href: "/ssl-monitoring",
       icon: <ShieldIcon className="w-6 h-6 text-foreground" />
     },

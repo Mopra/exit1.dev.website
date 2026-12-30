@@ -50,8 +50,8 @@ const WebSocketMonitoring = () => {
       icon: <Gauge className="w-6 h-6 text-foreground" />
     },
     {
-      title: "SSL Certificate Monitoring",
-      description: "WSS endpoints get automatic SSL certificate validation, expiration alerts, and security checks included with every check.",
+      title: "Bad Certificates Show Up",
+      description: "On WSS, a certificate that has expired, has a broken chain or belongs to another domain fails the handshake, so the check goes down and you get an alert.",
       icon: <Lock className="w-6 h-6 text-foreground" />
     },
     {
@@ -93,11 +93,6 @@ const WebSocketMonitoring = () => {
       competitors: false
     },
     {
-      feature: "SSL monitoring for WSS",
-      exit1: true,
-      competitors: "Separate service"
-    },
-    {
       feature: "Sub-minute check intervals",
       exit1: "1-min from Indie ($4/mo), 15-sec on Pro",
       competitors: "5+ minutes"
@@ -130,7 +125,11 @@ const WebSocketMonitoring = () => {
     },
     {
       question: "What is the difference between WS and WSS?",
-      answer: "WS (ws://) is unencrypted WebSocket, while WSS (wss://) is WebSocket Secure which runs over TLS, similar to HTTPS. For production services you should always use WSS. Exit1.dev supports both protocols and automatically monitors SSL certificates for WSS endpoints."
+      answer: "WS (ws://) is unencrypted WebSocket, while WSS (wss://) is WebSocket Secure which runs over TLS, similar to HTTPS. For production services you should always use WSS. Exit1.dev supports both protocols."
+    },
+    {
+      question: "Do WSS checks warn me before the certificate expires?",
+      answer: "No. A WSS check goes down when the certificate has expired or is not valid for the domain, but it does not track the expiry date. Add an HTTPS check for the same host to get reminders 30, 14, 7, 3 and 1 day before expiry."
     },
     {
       question: "Can WebSocket checks detect message-level issues?",
@@ -142,7 +141,7 @@ const WebSocketMonitoring = () => {
     },
     {
       question: "What metrics do WebSocket checks provide?",
-      answer: "Each check records the total connection time, DNS lookup duration, TCP connect time, TLS handshake time (for WSS), the resolved IP address, and IP family. For WSS endpoints, SSL certificate details including issuer, validity dates, and expiration warnings are also captured."
+      answer: "Each check records the total connection time, DNS lookup duration, TCP connect time, TLS handshake time (for WSS), the resolved IP address, and IP family."
     },
     {
       question: "How does exit1.dev prevent false WebSocket alerts?",
@@ -155,9 +154,9 @@ const WebSocketMonitoring = () => {
   ];
 
   const technicalDetails = {
-    architecture: "WebSocket monitoring runs on the same infrastructure as all exit1.dev checks. Each check performs a complete WebSocket handshake including the HTTP upgrade request and 101 Switching Protocols response. For WSS endpoints, the TLS negotiation is timed separately. Results include full connection phase breakdown and SSL certificate analysis.",
+    architecture: "WebSocket monitoring runs on the same infrastructure as all exit1.dev checks. Each check performs a complete WebSocket handshake including the HTTP upgrade request and 101 Switching Protocols response. For WSS endpoints, the TLS negotiation is timed separately. Results include full connection phase breakdown.",
     performance: "WebSocket handshake checks execute quickly with minimal overhead. The connection is closed immediately after successful handshake verification. Strict URL validation ensures only valid WebSocket URLs are accepted. Process-level timeouts prevent hung connections from affecting other checks.",
-    api: "WebSocket checks are fully supported through the exit1.dev REST API. Create, update, delete, and query WebSocket monitors programmatically. Access check history, connection times, and SSL data via API endpoints. Requests authenticate with an API key in the X-Api-Key header, with rate limits of 5 requests/minute and 500/day per key."
+    api: "WebSocket checks are fully supported through the exit1.dev REST API. Create, update, delete, and query WebSocket monitors programmatically. Access check history and connection times via API endpoints. Requests authenticate with an API key in the X-Api-Key header, with rate limits of 5 requests/minute and 500/day per key."
   };
 
   const relatedFeatures = [
@@ -169,7 +168,7 @@ const WebSocketMonitoring = () => {
     },
     {
       title: "SSL Monitoring",
-      description: "Automatic certificate validation, expiration alerts, and security checks for HTTPS and WSS endpoints.",
+      description: "Alerts before an SSL certificate expires, and when it has expired. On for every HTTPS check.",
       href: "/ssl-monitoring",
       icon: <Lock className="w-6 h-6 text-foreground" />
     },

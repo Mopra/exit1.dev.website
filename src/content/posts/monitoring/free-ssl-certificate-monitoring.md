@@ -59,9 +59,10 @@ Pick this kind of tool if certificates are all you need to watch.
 An uptime monitor already opens your site every few minutes, so it can read the certificate as well. At exit1.dev it is on for every HTTPS check, on every plan:
 
 - You get an alert **30, 14, 7, 3 and 1 day** before the certificate expires.
-- You get another one if it expires, has a broken chain or belongs to a different domain.
+- You get an SSL error alert if it expires.
+- A broken chain or a wrong domain takes the check down, so you get a down alert.
 - Renewing the certificate stops the reminders.
-- The same check tells you when the site goes down.
+- The same check tells you when the site goes down for any other reason.
 
 To set it up:
 
@@ -119,7 +120,7 @@ Yes. We read the certificate your site sends, whoever issued it. Add each hostna
 
 ### What if I use a self-signed certificate on purpose?
 
-Turn on **Ignore SSL errors** for that check. It then stays up as long as the server answers, and SSL alerts are off for it.
+Turn on **Ignore SSL errors** for that check. It then stays up as long as the server answers, and SSL alerts are off for it. You then hear nothing about an expired certificate, a broken chain or a wrong domain.
 
 ## Read next
 

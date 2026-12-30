@@ -72,7 +72,7 @@ Monitor from an external location independent of your own infrastructure. Exit1.
 
 ### SSL certificate expiration
 
-For WSS endpoints, a certificate issue doesn't just show a browser warning — it completely prevents WebSocket connections. Exit1.dev automatically monitors SSL for WSS endpoints and alerts you before certificates expire.
+For WSS endpoints, a certificate issue doesn't just show a browser warning. It completely prevents WebSocket connections. The WebSocket check then goes down and you get an alert. To hear about it before the certificate expires, add an HTTPS check for the same host. HTTPS checks send reminders 30, 14, 7, 3 and 1 day before expiry.
 
 ## Combining Checks for Fast Triage
 

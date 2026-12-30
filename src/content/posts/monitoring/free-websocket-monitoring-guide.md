@@ -49,7 +49,7 @@ If any step fails or times out, the check is marked as down and an alert fires. 
 - **WS (ws://)** — unencrypted WebSocket. Fine for local development, not for production.
 - **WSS (wss://)** — WebSocket over TLS. Required for production. All modern browsers require WSS for non-localhost connections.
 
-Always monitor your production endpoints with WSS. Exit1.dev automatically monitors SSL certificates for WSS endpoints, so you get certificate expiration alerts as a bonus.
+Always monitor your production endpoints with WSS. A WSS check goes down when the certificate has expired or is not valid for the domain. It does not warn you before the expiry date. For that, add an HTTPS check for the same host.
 
 ## Setting Up Free WebSocket Monitoring
 
@@ -74,7 +74,6 @@ Every WebSocket check captures:
 | TCP connect | Time to establish the socket |
 | TLS handshake | Time for encryption negotiation (WSS) |
 | Target IP | Which IP the hostname resolved to |
-| SSL certificate | Issuer, expiration, and validity (WSS) |
 
 These metrics help you identify where slowdowns occur. A spike in TLS handshake time points to a certificate or proxy issue. A spike in TCP connect time suggests network congestion.
 

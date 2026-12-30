@@ -57,7 +57,7 @@ const features = [
   },
   {
     title: "Invalid certificates",
-    description: "You get an alert when a certificate has expired, has a broken chain or belongs to another domain.",
+    description: "An expired certificate, a broken chain or a wrong domain takes the check down, and you get a down alert. An expired one also sends an SSL error alert.",
     icon: <AlertTriangle className="w-6 h-6 text-foreground" />
   },
   {
@@ -84,7 +84,11 @@ const faq = [
   },
   {
     question: "When do I get an SSL expiry alert?",
-    answer: "At 30, 14, 7, 3 and 1 day before the certificate expires. If it then expires or becomes invalid, you get a separate SSL error alert. Renewing the certificate stops the reminders."
+    answer: "At 30, 14, 7, 3 and 1 day before the certificate expires. If it then expires, the check goes down and you also get a separate SSL error alert. Renewing the certificate stops the reminders."
+  },
+  {
+    question: "Do I get an alert for a broken chain or a wrong domain?",
+    answer: "Yes, as a down alert. The secure connection fails, just as it does in a browser, so the check goes down. The separate SSL alerts are about the dates only. If you turn on Ignore SSL errors for a check, you get neither."
   },
   {
     question: "My certificate renews by itself. Why watch it?",
@@ -238,7 +242,7 @@ const SSLMonitoring = () => {
         type="Product"
         data={{
           name: "SSL Certificate Monitoring",
-          description: "Monitor SSL certificate validity, expiration dates, and security issues automatically. Get alerts before certificates expire and ensure your websites stay secure. Free SSL monitoring for developers.",
+          description: "Reads the SSL certificate of every HTTPS check. Alerts 30, 14, 7, 3 and 1 day before it expires, and when it has expired. Free for 50 sites.",
           url: "https://exit1.dev/ssl-monitoring",
           brand: {
             "@type": "Brand",

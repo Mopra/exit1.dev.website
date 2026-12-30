@@ -104,7 +104,7 @@ Modern cloud infrastructure makes monitoring incredibly cheap to provide. Exit1.
 ### SSL Certificate Monitoring
 - **Automatic SSL checks** included with website monitoring
 - **Expiry alerts** 30 days before certificates expire
-- **Certificate chain validation** to catch configuration issues
+- **Down alert** when the chain is broken or the certificate belongs to another domain
 
 ### Custom HTTP Headers
 ```

@@ -61,8 +61,8 @@ Monitor your REST API, health check endpoints, and web pages with standard HTTP 
 ### 2. WebSocket endpoints with WebSocket checks
 Monitor your WS/WSS endpoints with dedicated WebSocket checks. These verify the handshake, track connection latency, and catch upgrade-specific failures.
 
-### 3. SSL certificates automatically
-For WSS endpoints, exit1.dev automatically monitors the SSL certificate. You get expiration alerts without any extra setup.
+### 3. SSL certificates with an HTTPS check
+A WSS check goes down when the certificate is bad, but it does not track the expiry date. Add an HTTPS check for the same host. exit1.dev then sends reminders 30, 14, 7, 3 and 1 day before the certificate expires.
 
 ### Diagnostic combinations
 
