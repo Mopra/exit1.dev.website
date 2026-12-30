@@ -187,7 +187,7 @@ export const competitors: Competitor[] = [
         { feature: "Check types", exit1: EXIT1_FREE_PROTOCOLS, competitor: "HTTP, port, ping, keyword" },
         { feature: "SSL certificate monitoring", exit1: true, competitor: "Solo and up" },
         { feature: "Domain expiry alerts", exit1: "Nano and up", competitor: "Solo and up" },
-        { feature: "Response validation (JSON, headers, body)", exit1: true, competitor: "Keyword only" },
+        { feature: "Response validation (JSON, text)", exit1: true, competitor: "Keyword only" },
         { feature: "Webhooks", exit1: "1, for Slack, Teams, Discord or your own", competitor: "Team and up" },
         { feature: "Slack / Teams", exit1: "Uses the 1 webhook", competitor: "Solo and up" },
         { feature: "Discord", exit1: "Uses the 1 webhook", competitor: true },
@@ -1057,7 +1057,7 @@ export const competitors: Competitor[] = [
       {
         question: "Does exit1.dev do browser or Playwright checks?",
         answer:
-          "No. exit1.dev checks HTTP, TCP, UDP, ICMP and WebSocket endpoints and validates status codes, headers, body text and JSON. It does not run a browser. For scripted login or checkout flows, use Checkly.",
+          "No. exit1.dev checks HTTP, TCP, UDP, ICMP and WebSocket endpoints and validates status codes, body text and JSON. It does not run a browser. For scripted login or checkout flows, use Checkly.",
       },
       {
         question: "How do the free plans compare?",

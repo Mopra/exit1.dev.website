@@ -445,7 +445,7 @@ export function AiLanding() {
               </a>{" "}
               ·{" "}
               <a href="/mcp" className="underline underline-offset-4 hover:text-foreground">
-                All 14 tools
+                All 15 tools
               </a>
             </p>
           </Reveal>

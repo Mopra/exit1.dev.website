@@ -27,7 +27,7 @@ Write the control: “We monitor production websites and APIs with exit1.dev at 
 
 ## Step 2: Capture monitoring configuration
 
-Screenshot or export your monitor list. Tag monitors by system so auditors see coverage. Because exit1.dev keeps everything accessible, you can export at will.
+Screenshot or export your monitor list. Put monitors in a folder per system so auditors see coverage. Because exit1.dev keeps everything accessible, you can export at will.
 
 ## Step 3: Prove alerting works
 

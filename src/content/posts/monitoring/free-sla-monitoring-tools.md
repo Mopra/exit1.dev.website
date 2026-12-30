@@ -2,7 +2,7 @@
 title: "SLA Monitoring Solutions: Free Tools Compared"
 author: "Morten Pradsgaard"
 date: "2025-01-31"
-updated: "2026-10-20"
+updated: "2026-12-30"
 category: "monitoring"
 excerpt: "What SLA monitoring needs, and how the free plans of exit1.dev, UptimeRobot, Better Stack and StatusCake compare."
 readTime: "6 min read"
@@ -82,7 +82,7 @@ For a 99.9% target, yes. Pair with a second tool if you need redundancy or a fas
 Export downtime logs, annotate incidents, and link your status page history. The workflows in [Free SLA Monitoring: How to Track Service Levels Without Paying a Dime](/blog/free-sla-monitoring-strategy) keep you audit-ready.
 
 **What about API monitoring?**
-Use JSON assertions and header checks. [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) has setup ideas.
+Use JSON assertions and rules for the response text. [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) has setup ideas.
 
 **Do free tiers cap alert channels?**
 On exit1.dev, email alerts are on every plan. Free also has one webhook in total, and it can go to Slack, Discord, Teams or your own endpoint. Indie has 3, Nano 10 and Pro 100. SMS comes with Pro. Other tools gate channels differently, so check before you rely on one.

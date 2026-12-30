@@ -2,6 +2,7 @@
 title: "HTTP Security Headers Explained: A Complete Checklist"
 author: "Exit1 Team"
 date: "2026-03-10"
+updated: "2026-12-30"
 category: "monitoring"
 excerpt: "Every HTTP security header explained: what it does, why it matters, and how to implement it. Check your site's headers for free with our API status checker."
 readTime: "8 min read"
@@ -211,7 +212,7 @@ Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
 Security headers can break when you update server configurations, change CDN providers, or modify your deployment pipeline. Use the [API status checker](/tools/api-status-checker) to verify headers after any infrastructure change.
 
-For continuous monitoring, exit1.dev checks your endpoints regularly and can alert you when security configurations change unexpectedly.
+For continuous monitoring, exit1.dev checks that your site is up and its certificate is valid. It does not watch security headers, so run the checker again after each deploy or config change.
 
 ---
 

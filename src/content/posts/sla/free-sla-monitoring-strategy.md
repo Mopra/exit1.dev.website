@@ -3,6 +3,7 @@ title: "Free SLA Monitoring Strategy: Nail Commitments Without Paying Enterprise
 seoTitle: "Free SLA Monitoring Strategy + How-To Guide"
 author: "Morten Pradsgaard"
 date: "2025-09-08"
+updated: "2026-12-30"
 category: "sla"
 excerpt: "The complete free SLA monitoring strategy: map contract clauses to monitors, do the SLO math, wire alerts to legal timelines, and run a weekly checklist."
 readTime: "14 min read"
@@ -51,7 +52,7 @@ When procurement challenges your numbers, you want the budget math written down 
 If you claimed reliability on a homepage, monitor it. Minimum viable coverage:
 
 1. **Transactional flows** – Checkout, signup, auth. Monitor the steps customers actually use when they quote your SLA back to you.
-2. **Core APIs** – REST, GraphQL, gRPC. Pair request monitors with JSON assertions and header checks so a 200 with a broken body doesn't slip through.
+2. **Core APIs**: REST and GraphQL. Pair request monitors with JSON assertions so a 200 with a broken body doesn't slip through.
 3. **Third-party dependencies** – Payment, email, auth. Don't hide behind "not our fault." Monitor them and show you escalated fast.
 4. **Status surfaces** – Status pages, support widgets, public uptime badges. Keep them updated or your SLA is a lie.
 

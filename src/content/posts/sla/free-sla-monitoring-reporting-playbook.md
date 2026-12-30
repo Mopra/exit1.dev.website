@@ -3,10 +3,11 @@ title: "Free SLA Monitoring Reporting Playbook: Ship Audit-Ready Evidence On Dem
 seoTitle: "Free SLA Monitoring Reporting Playbook"
 author: "Morten Pradsgaard"
 date: "2025-10-05"
+updated: "2026-12-30"
 category: "sla"
-excerpt: "The complete free SLA reporting playbook: tag monitors by contract, pull availability and incident logs, automate exports, and ship audit-ready evidence."
+excerpt: "The complete free SLA reporting playbook: group monitors by contract, pull availability and incident logs, automate exports, and ship audit-ready evidence."
 readTime: "14 min read"
-metaDescription: "Free SLA monitoring reporting playbook: build dashboards, tag monitors by contract, export uptime logs, and ship audit-ready evidence without paid tools."
+metaDescription: "Free SLA monitoring reporting playbook: build dashboards, group monitors by contract, export uptime logs, and ship audit-ready evidence without paid tools."
 ---
 
 # Free SLA Monitoring Reporting Playbook That Wins Trust Every Time
@@ -38,13 +39,13 @@ Exit1.dev handles the measurements. You decide what story to tell. Map each numb
 
 ## Step 3: Organize Monitors By Contract
 
-The single highest-leverage move for clean reports: tag monitors by client or internal service level.
+The single highest-leverage move for clean reports: group monitors by client or internal service level.
 
-- Tag each monitor with the contract or service it belongs to.
-- That lets you slice analytics for just the monitors tied to one SLA.
+- Put each monitor in a folder for the contract or service it belongs to.
+- That lets you pick just the monitors tied to one SLA.
 - It also keeps multi-client reporting from turning into a copy-paste nightmare.
 
-Do this once at setup and every export afterward stays scoped and honest. In Exit1.dev, folders do the tagging: put each client's monitors in their own folder, and an SLA report scoped to that folder picks up new monitors automatically.
+Do this once at setup and every export afterward stays scoped and honest. On Pro, an SLA report scoped to a folder picks up new monitors automatically.
 
 ## Step 4: Build Real-Time Dashboards For Operators And Execs
 
@@ -57,7 +58,7 @@ Exit1.dev status pages and internal dashboards cover both speed and clarity:
 
 This is the mechanical core of every SLA report:
 
-1. **Availability:** Open the Analytics page in Exit1.dev, select your tag, and note the uptime percentage and response times. You can also pull them from the API, on every plan.
+1. **Availability:** Open the Reports page in Exit1.dev, select the checks in your folder, and note the uptime percentage and response times. You can also pull them from the API, on every plan.
 2. **Incident logs:** Pull the logs for the period from the API on any plan, or use the bulk CSV export on Pro (up to 90 days). They include start/stop times, status codes, and locations. Drop them into Google Sheets, Excel, or your BI tool.
 3. **Context:** Add notes from your incident runbooks. You already get instant alerts via email or webhook; translate those into the report with root cause and remediation.
 
@@ -135,7 +136,7 @@ Use the Analytics UI for at-a-glance charts, or load a CSV export or API data in
 
 ### Does this work for MSPs reporting across many clients?
 
-Yes. Tag-per-contract plus scheduled API exports is exactly the model MSPs use — see [Free SLA Monitoring for MSPs](/blog/free-sla-monitoring-for-msps) for the fleet-wide version.
+Yes. One folder per contract plus scheduled API exports is exactly the model MSPs use. See [Free SLA Monitoring for MSPs](/blog/free-sla-monitoring-for-msps) for the fleet-wide version.
 
 ## Free SLA Monitoring Reporting That Actually Impresses
 

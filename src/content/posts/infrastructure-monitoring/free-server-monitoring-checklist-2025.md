@@ -22,7 +22,7 @@ You cannot monitor what you never list. Start with the workloads that make money
 - Internal services that trigger cascading failures when they fall over.
 - Certificate renewal workflows and DNS records.
 
-Tag everything with the same names you use in [Free Uptime Monitor for SaaS](/blog/free-uptime-monitor-for-saas) so the story stays consistent between website and infrastructure monitoring. If you run client environments, mirror the tags from the [agency and MSP playbook](/blog/agency-msp-free-uptime-monitor-playbook) to keep segments tidy.
+Use the same folder names as in [Free Uptime Monitor for SaaS](/blog/free-uptime-monitor-for-saas) so the story stays consistent between website and infrastructure monitoring. If you run client environments, mirror the folders from the [agency and MSP playbook](/blog/agency-msp-free-uptime-monitor-playbook) to keep them apart.
 
 ## 2. Wire Infrastructure Heartbeats
 
@@ -64,7 +64,7 @@ Every deploy should update monitors, or your coverage decays silently:
 2. GitHub Actions run smoke tests and ping a [heartbeat](https://docs.exit1.dev/monitoring/heartbeats) when they pass. No ping, and you get an alert.
 3. Pull request templates link the affected monitors so reviewers catch blind spots.
 
-Pair this with infrastructure-as-code tagging so environment metadata travels with the monitor. Review it against [website monitoring best practices](/blog/website-monitoring-best-practices-2025) periodically.
+Send `folder` in the API call, for example `Production/Web`, so each new check lands in the right place. Review it against [website monitoring best practices](/blog/website-monitoring-best-practices-2025) periodically.
 
 ## 6. Track Infrastructure SLAs Automatically
 

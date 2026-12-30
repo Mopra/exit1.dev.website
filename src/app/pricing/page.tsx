@@ -25,7 +25,7 @@ const featureGroups: FeatureGroup[] = [
       { label: "HTTP/HTTPS, TCP, UDP, WebSocket, ICMP", values: { free: true, indie: true, nano: true, pro: true } },
       { label: "SSL certificate monitoring", values: { free: true, indie: true, nano: true, pro: true } },
       { label: "DNS record monitoring", values: { free: false, indie: true, nano: true, pro: true } },
-      { label: "Response validation (JSON, headers, body)", values: { free: true, indie: true, nano: true, pro: true } },
+      { label: "Response validation (JSON, text)", values: { free: true, indie: true, nano: true, pro: true } },
       { label: "Bulk import + bulk edit", values: { free: true, indie: true, nano: true, pro: true } },
       { label: "Maintenance mode", values: { free: false, indie: false, nano: true, pro: true } },
     ],

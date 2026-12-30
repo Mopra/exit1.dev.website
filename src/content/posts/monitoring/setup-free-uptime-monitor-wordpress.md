@@ -30,17 +30,18 @@ Is your site broken right now, after an update? Read [which plugin update broke 
 
 ## Step 2: Create Your Exit1.dev Account
 
-1. Sign up with email or GitHub. Takes a minute, no credit card theatre.
-2. Verify your email to unlock webhooks and invite teammates.
-3. Flip on two-factor auth. Security theater? No. Basic hygiene.
+1. Sign up with email, Google or GitHub. Takes a minute, no credit card theatre.
+2. Use a strong password if you pick email. Basic hygiene.
+3. Working with others? Teammates are part of Pro, under **Team**.
 
 ## Step 3: Add The First Monitor
 
-1. Click **Add Monitor → HTTP(S)**.
+1. Open **Checks**, click **Add Check** and choose **Web**.
 2. Paste your primary WordPress URL, like `https://example.com`.
 3. Set the fastest interval your plan allows: 5 minutes on Free, 1 minute on Indie, **30 seconds** on Nano.
 4. Leave the region on Frankfurt, or choose Boston on Nano and Pro. If a check fails, the other region tests it too before you are alerted.
-5. Enable content verification with a keyword only your homepage shows.
+5. Open **Headers, body & validation**. Under **Response text**, type a word only your homepage shows.
+6. Click **Add Check** to save.
 
 ## Step 4: Cover Critical WordPress Paths
 
@@ -52,16 +53,15 @@ Set up additional monitors for:
 
 ## Step 5: Route Alerts Where Action Happens
 
-1. Jump into **Notifications** inside Exit1.dev.
-2. Add email alerts for marketing and support—fine, but don’t stop there.
-3. Pipe alerts into Slack or Teams via webhook to ping `#ops` immediately.
-4. Enable SMS (Pro plan) for after-hours coverage if you serve multiple time zones.
+1. Open **Emails**, add your address and press **Test Email**. Fine for marketing and support, but don’t stop there.
+2. Open **Webhooks** and click **Add Webhook** to post in Slack or Teams, so `#ops` sees it immediately. Free has one webhook.
+3. Open **SMS & WhatsApp** (Pro plan) for after-hours coverage if you serve multiple time zones.
 
 ## Step 6: Build Incident Muscle Memory
 
-- Configure auto-resolve notices so people stop refreshing status pages.
+- Turn on the event for a site that is up again, so people stop refreshing status pages.
 - Draft incident templates for "WordPress outage" and "Checkout failure" before chaos hits.
-- Schedule weekly uptime reports to drop straight into client inboxes.
+- Send clients a monthly report. On Pro, SLA reports are mailed to them by themselves on the 1st.
 
 ## Step 7: Tune The Stack
 
@@ -90,7 +90,7 @@ Exit1.dev gives you response time analytics alongside uptime.
 
 - Review alert routes monthly so real humans still receive them.
 - Add monitors for every new campaign page before it launches.
-- Refresh content verification whenever you redesign the site.
+- Update the **Response text** word whenever you redesign the site.
 
 ## Final Word
 

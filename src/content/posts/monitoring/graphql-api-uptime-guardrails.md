@@ -2,8 +2,9 @@
 title: "GraphQL and API Uptime Guardrails"
 author: "Morten Pradsgaard"
 category: "monitoring"
-excerpt: "Keep GraphQL and REST APIs honest with exit1.dev. Validate JSON payloads, auth headers, and performance without paying for enterprise observability."
+excerpt: "Keep GraphQL and REST APIs honest with exit1.dev. Validate JSON payloads, send auth headers, and watch response times without paying for enterprise observability."
 date: "2025-02-18"
+updated: "2026-12-30"
 metaDescription: "Monitor GraphQL and REST APIs using exit1.dev's free uptime monitor. Add JSON path checks, headers, and auth to keep services reliable."
 ---
 
@@ -17,14 +18,14 @@ Status 200 means nothing if the payload is broken. exit1.dev lets you:
 
 - Add custom headers (auth tokens, API keys, versioning).
 - Validate JSON responses with JSONPath.
-- Assert body keywords for HTML or plaintext endpoints.
+- Require or forbid words in the body, for HTML or plaintext endpoints.
 - Track the response time of every check.
 
 All of that lives in the free tier. Try our [free API status checker](/tools/api-status-checker) to test any endpoint right now.
 
 ## GraphQL specifics
 
-GraphQL returns a 200 even when there are errors. Configure exit1.dev to check the `errors` array and ensure it’s empty. Validate specific fields:
+GraphQL returns a 200 even when there are errors. Create an **API** check with method `POST` and send a small query as the request body:
 
 ```json
 {
@@ -32,20 +33,22 @@ GraphQL returns a 200 even when there are errors. Configure exit1.dev to check t
 }
 ```
 
-Add JSONPath checks for `$.data.healthcheck.status == "OK"`. If the resolver fails, you’ll know immediately.
+Add a JSONPath rule: `$.data.healthcheck.status` equals `OK`. Then put `"errors"` under **Must not contain**, so an answer with an errors list counts as down. If the resolver fails, the check does too.
 
 ## REST APIs
 
 For REST endpoints, validate:
 
-- Expected status code.
-- JSON fields (e.g., `$.status == "ready"`).
-- Response size to catch truncated payloads.
-- Headers like `cache-control` or custom flags.
+- Expected status codes.
+- JSON fields: `$.status` equals `ready`, or `$.queue.depth` less than 1000.
+- Words that must be in the body, or must not. Pick one near the end of the answer to catch a cut-off payload.
+- Response time. Set a limit, and a slower answer counts as down.
+
+exit1.dev does not check the size of the response or its headers. For a redirect there is a separate check type that looks at where it points.
 
 ## Auth and headers
 
-Need bearer tokens, HMAC headers, or basic auth? exit1.dev supports them all. Store secrets securely in the monitor configuration and rotate them whenever you like.
+Need a bearer token, an API key or basic auth? Add it as a request header on the check. The value is fixed and goes out the same every time, so signatures that must be worked out for each request do not work. Use a key with as few rights as possible, and change it whenever you like.
 
 ## External validation
 
@@ -63,7 +66,7 @@ Yes. Send POST requests with variables. Validate the response payload and make s
 
 ### Do you support custom request bodies?
 
-Absolutely. Send JSON, form data, or raw payloads. We replay them exactly as configured.
+Yes, with `POST`, `PUT` and `PATCH`. API checks send JSON, up to 65,536 characters.
 
 ### How often can I run checks?
 

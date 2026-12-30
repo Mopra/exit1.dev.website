@@ -28,21 +28,20 @@ Wire each critical path into a monitor. Point at production first, then mirror t
 
 ### Build a catalog, not a list
 
-For each endpoint record the path and method, the auth model (API key, OAuth, service token), the owning squad, and a criticality tier (enterprise contract, internal tool, experimental). Feed that catalog into your monitors using a consistent tag taxonomy:
+For each endpoint record the path and method, the auth model (API key, OAuth, service token), the owning squad, and a criticality tier (enterprise contract, internal tool, experimental). Feed that catalog into your monitors using folders and clear names. In exit1.dev a check sits in one folder, and folders can have subfolders:
 
-- `service:billing` — group by service
-- `tier:gold` / `contract:platinum` — group by commitment
-- `owner:payments` — route alerts automatically
-- `version:v1` — see version discipline below
+- `Billing/Gold`: the service first, then the commitment
+- `Payments`: one folder per team, so a webhook can listen to that folder only
+- `Orders v1`: put the version in the name, see version discipline below
 
-One taxonomy lets you slice uptime, latency, and error-budget consumption on demand, and it makes routing and escalation automatic rather than tribal.
+One clear structure makes it easy to find the right checks, and a webhook per folder sends each alert to the team that owns it.
 
 ## Monitor beyond status codes
 
 A 200 response hiding an error payload is a lie. Assert on content:
 
 - **JSONPath assertions** — `$.data.status == "ok"`, or value ranges on `$.order.total` and `$.token.expires_at`.
-- **Header checks** — require caching headers, `X-Request-ID`, or auth tokens, so a missing token throws an alert instead of silently degrading.
+- **Status codes**: choose which codes count as up. exit1.dev does not check response headers, so let a health endpoint test those and report the result in its JSON.
 - **Body keyword scans** — catch legacy XML or HTML error pages leaking through JSON endpoints.
 - **Negative tests** — hit endpoints with an expired token and confirm you get `401` *with the right error body*. An API that fails open is worse than one that's down.
 
@@ -110,7 +109,7 @@ Transparency turns partners into allies instead of angry support tickets.
 
 Zombie API versions drain resources and widen your attack surface. Monitor them with the same rigor:
 
-1. Tag monitors by version (`version:v1`, `version:v2`).
+1. Put each version in its own folder, or in the check name (`Orders v1`, `Orders v2`).
 2. When usage drops below your deprecation threshold, trigger a communication campaign.
 3. Post deprecation countdowns to Slack, email, and the status page automatically.
 

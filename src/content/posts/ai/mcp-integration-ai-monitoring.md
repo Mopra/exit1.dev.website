@@ -2,11 +2,11 @@
 title: "MCP Is Here: Query Your Monitors from Claude, Cursor, VS Code & More"
 author: "Morten Pradsgaard"
 date: "2026-03-31"
-updated: "2026-11-14"
+updated: "2026-12-30"
 category: "ai"
 excerpt: "Connect exit1.dev to your AI assistant via the Model Context Protocol. Let it create monitors and set up alerts, then ask about uptime, failures, and response times in plain English."
 readTime: "4 min read"
-metaDescription: "exit1.dev supports MCP with 14 tools, read and write. Connect Claude, Cursor, VS Code, Windsurf, Codex, Gemini, and more with one command and no API key."
+metaDescription: "exit1.dev supports MCP with 15 tools, read and write. Connect Claude, Cursor, VS Code, Windsurf, Codex, Gemini, and more with one command and no API key."
 ---
 
 # MCP Is Here: Query Your Monitors from AI
@@ -23,7 +23,7 @@ No dashboards. No API calls. Just ask.
 
 ## What You Can Do
 
-Once connected, your AI assistant has 14 tools: 7 read and 7 write.
+Once connected, your AI assistant has 15 tools: 8 read and 7 write.
 
 The read tools:
 
@@ -33,6 +33,7 @@ The read tools:
 - **`get_check_history`**: timestamps, status codes, and errors for any check
 - **`get_check_stats`**: uptime % and response times across time ranges
 - **`get_status_page`**: current snapshot of a status page
+- **`get_sla_report`**: your SLA reports, or one month of a report (Pro)
 - **`get_alert_settings`**: where your alerts go today
 
 The write tools are `create_check`, `update_check`, `toggle_check`, `delete_check`, `set_email_alerts`, `add_webhook_alert`, and `send_test_alert`. There is also a `setup_monitoring` prompt that carries the full setup playbook.
@@ -55,7 +56,7 @@ claude mcp add --transport http exit1 https://app.exit1.dev/mcp/v1
 
 Your browser opens, you sign in or sign up, approve the permissions, and you're connected.
 
-If your client doesn't support the hosted server yet, run the `exit1-mcp` npm package locally with an API key. It exposes the same tools.
+If your client doesn't support the hosted server yet, run the `exit1-mcp` npm package locally with an API key. It has the same 15 tools from version 0.5.0. Start it without a key, and it also has `create_account`, so your assistant can sign you up.
 
 1. **Create an API key** in your exit1.dev dashboard (Settings > API Keys)
 2. **Add the MCP config** to your AI assistant:

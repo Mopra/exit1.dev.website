@@ -5,6 +5,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Keep Shopify and WooCommerce stores online with exit1.dev's website monitor. 50 free monitors with 5-minute checks, SSL protection, and blunt advice on keeping carts alive."
 date: "2025-02-10"
+updated: "2026-12-30"
 metaDescription: "Free uptime monitoring for e-commerce on Shopify, WooCommerce, and Magento. Covers checkout probes, cache-bypass checks, SSL, DNS, payment gateway dependencies, and alert routing."
 ---
 
@@ -59,7 +60,7 @@ Our analytics show response-time trends for every monitor. Spot plugin regressio
 
 ## Bundle stores, headless front-ends, and multiple markets
 
-Running Hydrogen, custom Next.js front-ends, or multiple Shopify markets? Add every URL and subdomain. Use tags in exit1.dev to separate locales and campaigns. The Nano ($9/month) gives you 250 monitors for broad segmentation.
+Running Hydrogen, custom Next.js front-ends, or multiple Shopify markets? Add every URL and subdomain. Use folders in exit1.dev to separate locales and campaigns. The Nano ($9/month) gives you 250 monitors for broad segmentation.
 
 ## Magento, Varnish, and the cache problem
 

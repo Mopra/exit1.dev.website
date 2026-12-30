@@ -75,6 +75,6 @@ Discovery: the OAuth metadata at `https://app.exit1.dev/.well-known/oauth-author
 ## More
 
 - Site overview for LLMs: https://exit1.dev/llms.txt
-- MCP server and its 14 tools: https://exit1.dev/mcp
+- MCP server and its 15 tools: https://exit1.dev/mcp
 - API reference: https://docs.exit1.dev/api-reference
 - Contact: connect@exit1.dev

@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Run client uptime monitoring affordably. exit1.dev gives agencies and MSPs 50 free monitors with 5-minute checks, or 250 monitors with 30-second checks on the Nano plan ($9/month)."
 date: "2025-02-17"
-updated: "2026-08-28"
+updated: "2026-12-30"
 metaDescription: "Agencies and MSPs can start monitoring client sites free with exit1.dev (50 monitors, 5-min checks) or scale to 250 monitors with Nano ($9/month). Organize monitors, report uptime, and automate alerts."
 ---
 
@@ -12,9 +12,9 @@ metaDescription: "Agencies and MSPs can start monitoring client sites free with 
 
 Billing clients for uptime and then paying another vendor for “premium” monitoring is backwards. exit1.dev lets agencies and MSPs get started with 50 free monitors (5-minute checks) and scale to 250 monitors with 30-second checks on the Nano plan for just $9/month. Here’s how to run it like a pro.
 
-## Step 1: Tag everything by client
+## Step 1: One folder per client
 
-Create monitors for each client’s sites and APIs. Use tags (e.g., `client-acme`, `client-zenith`) so analytics and reports segment cleanly. You can share exports without redacting other clients’ data.
+Create monitors for each client’s sites and APIs. Give each client a folder (e.g., `Clients/Acme`, `Clients/Zenith`). Pick that client’s checks on the Logs page, and you can share the export without redacting other clients’ data.
 
 ## Step 2: Standardize the monitor set
 
@@ -58,7 +58,7 @@ Yes. Give each client a status page with only their own monitors: Free has 1, Na
 
 ### How do I handle hundreds of monitors?
 
-Use tags, sensible naming, and the API. You can bulk update intervals, alerts, and headers whenever needed.
+Use folders, sensible naming, and the API. In the app you can select many checks and change interval, retries, status codes and folder in one go.
 
 ### Do you throttle API usage?
 

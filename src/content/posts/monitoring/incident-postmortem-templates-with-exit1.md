@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Write faster postmortems using exit1.dev logs, analytics, and alert history. Free tooling, honest timelines."
 date: "2025-02-20"
-updated: "2026-08-28"
+updated: "2026-12-30"
 metaDescription: "Build better incident postmortems with exit1.dev. Use free monitoring logs, alert history, and analytics to document downtime and remediation."
 ---
 
@@ -46,7 +46,7 @@ Drop the evidence into your template (Notion, Confluence, Google Docs). The resu
 
 ## Continuous improvement
 
-Use exit1.dev tags to group monitors by service. After each postmortem, review the tag analytics to see if response times drifted or if downtime clusters around specific hours. Feed that back into engineering priorities.
+Use exit1.dev folders to group monitors by service. After each postmortem, pick those checks in Reports to see if response times drifted or if downtime clusters around specific hours. Feed that back into engineering priorities.
 
 ## FAQs
 
@@ -64,5 +64,5 @@ Export the relevant logs and analytics. Clients get proof that you handled the i
 
 ### What if multiple monitors were involved?
 
-Filter logs by tag or monitor group. Combine the data into a single timeline so the story is crystal clear.
+Pick those checks on the Logs page, where the picker is grouped by folder. Combine the data into a single timeline so the story is crystal clear.
 

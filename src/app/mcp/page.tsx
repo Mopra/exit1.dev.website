@@ -54,8 +54,8 @@ const MCPPage = () => {
       icon: <Zap className="w-6 h-6 text-foreground" />,
     },
     {
-      title: "14 Tools, Read And Write",
-      description: "Seven read tools for uptime, history and stats. Seven write tools to create and update checks, pause them, set email recipients, and connect Slack, Discord or Teams. Delete is opt-in and never granted by default.",
+      title: "15 Tools, Read And Write",
+      description: "Eight read tools for uptime, history, stats and SLA reports. Seven write tools to create and update checks, pause them, set email recipients, and connect Slack, Discord or Teams. Delete is opt-in and never granted by default.",
       icon: <Bot className="w-6 h-6 text-foreground" />,
     },
     {
@@ -131,7 +131,7 @@ const MCPPage = () => {
     performance:
       "Most tool calls return in well under a second. The hosted server needs no install and no warm-up; the local package starts instantly via npx and carries a single runtime dependency, the official MCP SDK. Nothing is stored on your machine beyond your client's own config.",
     api:
-      "14 tools. Read: get_account, list_checks, get_check, get_check_history, get_check_stats, get_status_page, get_alert_settings. Write: create_check, update_check, toggle_check, delete_check, set_email_alerts, add_webhook_alert, send_test_alert. Plus a setup_monitoring prompt carrying the full playbook. Every tool is annotated with readOnlyHint, and delete_check with destructiveHint, so your client can warn you before it acts. Published as exit1-mcp on npm and as dev.exit1/exit1-mcp on the official MCP registry.",
+      "15 tools. Read: get_account, list_checks, get_check, get_check_history, get_check_stats, get_status_page, get_sla_report (SLA reports are part of Pro), get_alert_settings. Write: create_check, update_check, toggle_check, delete_check, set_email_alerts, add_webhook_alert, send_test_alert. Plus a setup_monitoring prompt carrying the full playbook. The npm package has the same 15 from version 0.5.0, and one more, create_account, which only shows when you start it without a login or API key. Every tool is annotated with readOnlyHint, and delete_check with destructiveHint, so your client can warn you before it acts. Published as exit1-mcp on npm and as dev.exit1/exit1-mcp on the official MCP registry.",
   };
 
   const relatedFeatures = [

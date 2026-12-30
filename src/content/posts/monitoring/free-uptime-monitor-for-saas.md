@@ -2,6 +2,7 @@
 title: "Best Free Uptime Monitor for SaaS Platforms: 2025 Playbook"
 author: "Morten Pradsgaard"
 date: "2025-02-24"
+updated: "2026-12-30"
 category: "monitoring"
 excerpt: "SaaS uptime benchmarks, alert routing, and onboarding templates to deploy a free uptime monitor without slowing releases."
 readTime: "9 min read"
@@ -42,7 +43,7 @@ Exit1.dev covers this, but not all of it for free. The free tier has 50 monitors
 
 ### Day 1: Inventory Critical Services
 - List every public touchpoint: marketing site, login, API gateways, webhook listeners.
-- Tag them by severity (P0, P1, P2) so alert routing matches impact.
+- Sort them into folders by severity (P0, P1, P2). A webhook can listen to one folder, so alert routing matches impact.
 
 ### Day 2: Configure Monitors
 - Create HTTP monitors at the fastest interval your plan allows — 15-second checks on Pro.

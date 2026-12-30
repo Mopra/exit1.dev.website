@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Get exit1.dev monitoring logs into your data warehouse. API on every plan, bulk CSV export on Pro."
 date: "2025-02-19"
-updated: "2026-08-28"
+updated: "2026-12-30"
 metaDescription: "Get exit1.dev monitoring logs into your data warehouse. Use the API on every plan, or the bulk CSV export on Pro."
 ---
 
@@ -15,7 +15,7 @@ Monitoring data belongs in your warehouse, not in a vendor’s walled garden. ex
 ## What you get for free
 
 - Complete request logs with timestamp, region, status, latency, and error details.
-- Uptime and response-time analytics for any tag or monitor group.
+- Uptime and response-time analytics for each monitor.
 - API access to all of it, with one API key.
 - 60 days of retention on Free, 90 days on Indie, a year on Nano and three years on Pro, so you can export before anything rolls off.
 
@@ -55,9 +55,9 @@ No, not for the API or for a page of logs as CSV or Excel. Both are on every pla
 
 A history request returns up to 200 records. On Free you can make one history request per minute, on Indie 5, on Nano 10 and on Pro 20. There is also a daily quota for how many days of history you read.
 
-### Can I filter by tag or status?
+### Can I filter by folder or status?
 
-Yes. Both the UI export and the API let you filter by status and time window. The region is in each record, so you can filter on it after the export.
+Yes. Both the UI export and the API let you filter by status and time window. In the app, the check picker is grouped by folder. The API gives history for one check at a time, and its check list can be filtered with `folder`. The region is in each record, so you can filter on it after the export.
 
 ### Is there a retention limit?
 
