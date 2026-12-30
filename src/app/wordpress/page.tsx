@@ -42,21 +42,21 @@ type Screenshot = { src: string; alt: string; width: number; height: number };
 const SCREENSHOTS: Record<'failedChecks' | 'jobs' | 'dashboard', Screenshot> = {
   failedChecks: {
     src: '/wordpress/failed-checks.png',
-    alt: 'Table on the settings page of the plugin. The first failed check was on December 29 at 12:04 am. The site worked again by 12:34 am. A plugin called Example Shop was updated from 4.1.0 to 4.2.0 four minutes before. A second failure, on December 25, has no update or other change on record. A note below says that a change close to a failed check is no proof, and that a single failed check may not have raised an alert.',
+    alt: 'Table on the settings page of the plugin. The first failed check was on December 29 at 1:45 am. The site worked again by 2:15 am. A plugin called Example Shop was updated from 4.1.0 to 4.2.0 four minutes before. A second failure, on December 25, has no update or other change on record. A note below says that a change close to a failed check is no proof, and that a single failed check may not have raised an alert.',
     width: 1830,
     height: 444,
   },
   jobs: {
     src: '/wordpress/jobs-watch.png',
-    alt: 'The WordPress jobs section on the settings page of the plugin. It says that no job is late right now, that exit1 watches the jobs, and that the last report was 12 minutes ago. Below is a button to turn off the jobs watch.',
+    alt: 'The WordPress jobs section on the settings page of the plugin. It says that no job is late right now, that exit1 watches the jobs, and that the last report was 12 minutes ago. Below it says that turning this off pauses the monitor in exit1, which then mails you "Check disabled", and there is a button to turn off the jobs watch.',
     width: 1860,
     height: 670,
   },
   dashboard: {
     src: '/wordpress/dashboard-status.png',
-    alt: 'The exit1 Uptime box on the WordPress dashboard. It shows the address www.example.com, the status Online, a response time of 1,245 ms, the day the certificate ends and the time of the last check.',
+    alt: 'The exit1 Uptime box on the WordPress dashboard. It shows the address www.example.com, the status Online, a response time of 1,245 ms and the day the certificate ends.',
     width: 922,
-    height: 672,
+    height: 601,
   },
 };
 
@@ -136,7 +136,7 @@ const faq = [
   {
     question: 'I look after many client sites. Can I put it on all of them?',
     answer:
-      'On a paid plan, up to the number of keys it has. Never put a key for your whole account on a client site. Every administrator there can get hold of it. Make one key for each client. First add the site of the client in exit1, in a folder for that client, because a key can only be limited to a folder that has a monitor in it. Then make a key with Write ticked, limited to that folder, and paste it on the client site. With that key, someone can still change the monitors in that folder, add new ones there, and see your plan and how many monitors you have in total. They cannot see the monitors of your other clients.',
+      'On a paid plan, up to the number of keys it has. Never put a key for your whole account on a client site. Every administrator there can get hold of it. Make one key for each client. First add the site of the client in exit1, in a folder for that client. If it is there already, move it into that folder. The folder comes first, because a key can only be limited to a folder that has a monitor in it. Then make a key with Write ticked, limited to that folder, and paste it on the client site. With that key, someone can still change the monitors in that folder, add new ones there, and see your plan and how many monitors you have in total. They cannot see the monitors of your other clients.',
   },
   {
     question: 'How many client keys can I make?',
@@ -156,7 +156,7 @@ const faq = [
   {
     question: 'What does the plugin keep on the site?',
     answer:
-      'The API key, the last answers from exit1 and the list of updates. The key is in the database, or in wp-config.php if you put it there yourself. "Disconnect" removes the key from the database. If you used the jobs watch, the id of its paused monitor and its secret report address stay, so that you can turn it on again. Deleting the plugin removes all it stored, but not a key you put in wp-config.php. Your monitors stay in exit1 until you delete them there.',
+      'The API key, the last answers from exit1 and the list of updates. The key is in the database, or in wp-config.php if you put it there yourself. "Disconnect" removes the key from the database. If the jobs watch is on and exit1 can not pause its monitor right then, the plugin stays connected and asks you to try again later. If you used the jobs watch, the id of its monitor and its secret report address stay, so that you can turn it on again. Deleting the plugin removes all it stored, but not a key you put in wp-config.php. Your monitors stay in exit1 until you delete them there.',
   },
 ];
 
@@ -262,8 +262,8 @@ export default function WordPressPage() {
             </ul>
             <ScreenshotFigure shot={SCREENSHOTS.failedChecks} />
             <p className="mt-6 text-foreground/70 leading-relaxed max-w-3xl">
-              A single failed check may not have sent you an alert. It can be a short hiccup, and
-              exit1 only sends an alert when it is sure that the site is down.
+              Not every failed check sends an alert. A single one can be a short hiccup, and exit1 only
+              sends an alert when it is sure that the site is down.
             </p>
             <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
               The list shows what happened close together. It does not say that an update was the
@@ -311,7 +311,7 @@ export default function WordPressPage() {
             <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
               This alert is slow on purpose. WordPress only starts its jobs when someone visits, so
               a quiet site can be silent for hours without a fault. exit1 waits for a full day of
-              silence, so the alert comes 24 to 53 hours after the last report. It works like our{' '}
+              silence, so the alert comes more than a day after the last report. It works like our{' '}
               <a href="https://docs.exit1.dev/monitoring/heartbeats" className={inlineLink}>
                 heartbeat checks
               </a>{' '}
@@ -322,6 +322,10 @@ export default function WordPressPage() {
               the first report, the jobs do not run. On the Free plan, turning it on right after you
               add the site can mean waiting up to a minute first, because a key can only make a few
               requests a minute.
+            </p>
+            <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
+              When you turn the watch off or deactivate the plugin, it pauses that monitor, so you get
+              no false alarm. If email alerts are on, exit1 then mails you &quot;Check disabled&quot;.
             </p>
             <ScreenshotFigure shot={SCREENSHOTS.jobs} />
           </SectionContent>
