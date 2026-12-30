@@ -42,7 +42,7 @@ A WebSocket check follows the same connection flow your users' browsers do:
 5. 101 response — server confirms the protocol switch
 6. Connection verified — check passes, connection closed
 
-If any step fails or times out, the check is marked as down and an alert fires. Each step is timed individually, giving you a full latency breakdown.
+If any step fails or times out, the check is marked as down and an alert fires. The time for the whole handshake is recorded as one number.
 
 ## WS vs WSS: Which to Monitor
 
@@ -70,12 +70,9 @@ Every WebSocket check captures:
 | Metric | What It Tells You |
 |--------|-------------------|
 | Total connection time | End-to-end handshake duration |
-| DNS lookup | Time to resolve the hostname |
-| TCP connect | Time to establish the socket |
-| TLS handshake | Time for encryption negotiation (WSS) |
 | Target IP | Which IP the hostname resolved to |
 
-These metrics help you identify where slowdowns occur. A spike in TLS handshake time points to a certificate or proxy issue. A spike in TCP connect time suggests network congestion.
+Watch the connection time for a slow rise or a sudden jump. To see which step is slow, add an HTTPS check for the same host. HTTP checks record DNS, connect and TLS times separately.
 
 ## Real-World Use Cases
 
@@ -110,7 +107,7 @@ Both tiers include full WebSocket monitoring:
 | Email alerts | 10/hour | 100/hour |
 | SMS alerts | — | 30/hour |
 | Webhooks | 1 | 50 |
-| SSL monitoring | Included | Included |
+| SSL expiry reminders (HTTPS checks) | Included | Included |
 | Data retention | 60 days | 365 days |
 
 ## Getting Started

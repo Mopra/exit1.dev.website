@@ -65,8 +65,8 @@ const ICMPMonitoring = () => {
       icon: <Shield className="w-6 h-6 text-foreground" />
     },
     {
-      title: "European Monitoring",
-      description: "Ping hosts from our European server to detect network issues and measure latency.",
+      title: "Frankfurt and Boston",
+      description: "Ping hosts from Frankfurt, or from Boston on Nano and Pro. The other region confirms a failure before you are alerted.",
       icon: <Globe className="w-6 h-6 text-foreground" />
     }
   ];

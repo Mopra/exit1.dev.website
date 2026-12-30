@@ -119,7 +119,7 @@ const FreeWebsiteMonitorPage = () => {
     {
       question: 'Does it work with static Jamstack deployments?',
       answer:
-        'Absolutely. We monitor Netlify, Vercel, GitHub Pages, Cloudflare Pages, or any CDN-backed site. No agents, no cron scripts, just HTTP checks from our European server.',
+        'Absolutely. We monitor Netlify, Vercel, GitHub Pages, Cloudflare Pages, or any CDN-backed site. No agents, no cron scripts, just HTTP checks from Frankfurt, with failures confirmed from Boston.',
     },
     {
       question: 'How do alerts work for marketing teams?',

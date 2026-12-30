@@ -49,7 +49,7 @@ Need bearer tokens, HMAC headers, or basic auth? exit1.dev supports them all. St
 
 ## External validation
 
-Monitor your APIs from outside your own infrastructure. Checking from an independent European server lets you catch issues that internal health checks miss, such as DNS failures, CDN misconfigurations, or network routing problems.
+Monitor your APIs from outside your own infrastructure. Checking from independent servers in Frankfurt and Boston lets you catch issues that internal health checks miss, such as DNS failures, CDN misconfigurations, or network routing problems.
 
 ## Combine with logs and analytics
 

@@ -45,8 +45,8 @@ const WebSocketMonitoring = () => {
       icon: <Radio className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Connection Latency Tracking",
-      description: "Measure how long it takes to establish a WebSocket connection, broken down by DNS, TCP, TLS, and handshake phases.",
+      title: "Connection Time Tracking",
+      description: "See how long the full WebSocket handshake takes on every check, and spot when it gets slower.",
       icon: <Gauge className="w-6 h-6 text-foreground" />
     },
     {
@@ -60,8 +60,8 @@ const WebSocketMonitoring = () => {
       icon: <Shield className="w-6 h-6 text-foreground" />
     },
     {
-      title: "European Monitoring",
-      description: "Test WebSocket connections from our European server to verify connectivity and catch issues fast.",
+      title: "Frankfurt and Boston",
+      description: "Checks run from Frankfurt, or from Boston on Nano and Pro. The other region confirms a failure before you are alerted.",
       icon: <Globe className="w-6 h-6 text-foreground" />
     },
     {
@@ -86,11 +86,6 @@ const WebSocketMonitoring = () => {
       feature: "Full handshake verification",
       exit1: true,
       competitors: "Basic HTTP check"
-    },
-    {
-      feature: "Connection latency breakdown",
-      exit1: true,
-      competitors: false
     },
     {
       feature: "Sub-minute check intervals",
@@ -141,7 +136,7 @@ const WebSocketMonitoring = () => {
     },
     {
       question: "What metrics do WebSocket checks provide?",
-      answer: "Each check records the total connection time, DNS lookup duration, TCP connect time, TLS handshake time (for WSS), the resolved IP address, and IP family."
+      answer: "Each check records the total time to complete the handshake, the resolved IP address and the IP family. DNS, TCP and TLS times are not shown separately for WebSocket checks. HTTP checks do show them."
     },
     {
       question: "How does exit1.dev prevent false WebSocket alerts?",
@@ -154,7 +149,7 @@ const WebSocketMonitoring = () => {
   ];
 
   const technicalDetails = {
-    architecture: "WebSocket monitoring runs on the same infrastructure as all exit1.dev checks. Each check performs a complete WebSocket handshake including the HTTP upgrade request and 101 Switching Protocols response. For WSS endpoints, the TLS negotiation is timed separately. Results include full connection phase breakdown.",
+    architecture: "WebSocket monitoring runs on the same infrastructure as all exit1.dev checks. Each check performs a complete WebSocket handshake including the HTTP upgrade request and 101 Switching Protocols response. For WSS endpoints, that includes the TLS negotiation. The result is one total connection time.",
     performance: "WebSocket handshake checks execute quickly with minimal overhead. The connection is closed immediately after successful handshake verification. Strict URL validation ensures only valid WebSocket URLs are accepted. Process-level timeouts prevent hung connections from affecting other checks.",
     api: "WebSocket checks are fully supported through the exit1.dev REST API. Create, update, delete, and query WebSocket monitors programmatically. Access check history and connection times via API endpoints. Requests authenticate with an API key in the X-Api-Key header, with rate limits of 5 requests/minute and 500/day per key."
   };

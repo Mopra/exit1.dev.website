@@ -68,7 +68,7 @@ A healthy WebSocket endpoint has consistent connection times. If you see a gradu
 
 ### Regional differences
 
-Monitor from an external location independent of your own infrastructure. Exit1.dev checks from Europe, giving you an outside perspective on connectivity and latency that internal health checks can miss.
+Monitor from an external location independent of your own infrastructure. Exit1.dev checks from Frankfurt, or from Boston on Nano and Pro, and the other region confirms a failure. That gives you an outside view that internal health checks can miss.
 
 ### SSL certificate expiration
 
