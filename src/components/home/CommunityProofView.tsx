@@ -8,9 +8,7 @@ type Avatar = { id: string; name: string; avatarUrl: string };
 
 type Props = {
   inviteUrl: string;
-  /** Total human members, or null if the count couldn't be resolved. */
-  memberCount: number | null;
-  /** Avatars to stack; may be empty (count-only / offline fallback). */
+  /** Avatars to stack; may be empty (offline fallback). */
   avatars: Avatar[];
 };
 
@@ -29,18 +27,10 @@ function DiscordGlyph({ className }: { className?: string }) {
 
 /**
  * Calm social-proof section. A stacked row of real Discord member avatars leads
- * into an honest "Join N builders" headline and a single Discord CTA. Matches
+ * into a headline and a single Discord CTA. Matches
  * the below-fold rhythm (mono eyebrow, Reveal, generous whitespace, no rules).
  */
-export function CommunityProofView({ inviteUrl, memberCount, avatars }: Props) {
-  const extra =
-    memberCount != null ? Math.max(0, memberCount - avatars.length) : 0;
-
-  const headline =
-    memberCount != null
-      ? `Join ${memberCount} builders in our Discord`
-      : 'Join the builders in our Discord';
-
+export function CommunityProofView({ inviteUrl, avatars }: Props) {
   return (
     <section
       aria-label="Community"
@@ -70,18 +60,13 @@ export function CommunityProofView({ inviteUrl, memberCount, avatars }: Props) {
                   />
                 </li>
               ))}
-              {extra > 0 && (
-                <li className="relative flex h-8 w-8 items-center justify-center rounded-full bg-muted text-[0.65rem] font-medium text-muted-foreground ring-2 ring-background sm:h-12 sm:w-12 sm:text-sm">
-                  +{extra}
-                </li>
-              )}
             </ul>
           </Reveal>
         )}
 
         <Reveal delay={0.1}>
           <h2 className="mt-10 text-4xl font-medium leading-[1.05] tracking-tight sm:mt-12 sm:text-5xl lg:text-6xl">
-            {headline}
+            Join the builders in our Discord
           </h2>
         </Reveal>
 

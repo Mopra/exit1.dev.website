@@ -1,13 +1,13 @@
 import { getDiscordCommunity, DISCORD_INVITE_URL } from '@/lib/discord';
 import { CommunityProofView } from './CommunityProofView';
 
-/** Avatars rendered into the stack; the remainder rolls up into a "+N" chip. */
+/** Most avatars shown in the stack. */
 const MAX_AVATARS = 12;
 
 /**
- * Social-proof beat: a stacked row of real exit1.dev Discord members with an
- * honest member count and a join CTA. Data is fetched server-side and
- * revalidated hourly; the view degrades gracefully when the roster (or count)
+ * Social-proof beat: a stacked row of real exit1.dev Discord members with
+ * a join CTA. Data is fetched server-side and
+ * revalidated hourly; the view degrades gracefully when the roster
  * isn't available.
  */
 export async function CommunityProof() {
@@ -16,7 +16,6 @@ export async function CommunityProof() {
   return (
     <CommunityProofView
       inviteUrl={DISCORD_INVITE_URL}
-      memberCount={community?.memberCount ?? null}
       avatars={community?.members.slice(0, MAX_AVATARS) ?? []}
     />
   );
