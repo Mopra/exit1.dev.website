@@ -2,18 +2,20 @@
 title: "Building Exit1.dev: How I Made Premium Website Monitoring Free"
 author: "Morten Pradsgaard"
 date: "2025-01-18"
-updated: "2026-08-28"
+updated: "2027-01-02"
 category: "monitoring"
 excerpt: "Tired of paying $50/month for basic HTTP requests? I built premium monitoring for free using modern cloud infrastructure."
 readTime: "12 min read"
-metaDescription: "Building Exit1.dev: How I Made Premium Website Monitoring Affordable - Learn the architecture behind Exit1.dev's free tier (50 monitors, 5-min checks) and paid tiers (Indie $4/mo, 1-min; Nano $9/mo, 250 monitors) using Firebase Functions, smart batching, and cost optimization."
+metaDescription: "How I built the first version of Exit1.dev on Firebase Functions, Firestore and BigQuery, what it cost to run, and what has changed since then."
 ---
 
 # Building Exit1.dev: How I Made Premium Website Monitoring Free
 
+> **This is the story of the first version.** The code and the costs below are from back then. What is different now: the checks run on our own servers in Frankfurt and Boston, and Firebase Functions runs the API and the work around the checks. We use more than the free tiers give, so the bill is higher. There are paid plans from $4 a month, and they help keep the free plan free.
+
 *Tired of paying premium for basic tools.*
 
-That's the simple truth that started this whole journey. I was paying $20-50/month for website monitoring services that, frankly, weren't doing anything particularly complex. They were just pinging URLs and sending me emails when things broke.
+That's the simple truth that started this whole journey. I was paying $20-50/month for website monitoring services that, frankly, weren't doing anything particularly complex. They were mostly pinging URLs and sending me emails when things broke.
 
 So I built my own. And I made it free.
 
@@ -26,21 +28,21 @@ Let's be honest about what most monitoring services actually do:
 3. **Alerting** - They send emails/webhooks when things go down
 4. **Basic analytics** - They track uptime percentages and response times
 
-That's it. That's the entire value proposition of services charging $20-100/month per user.
+That was most of what I got for $20 to $50 a month.
 
-The "premium" features? SSL certificate monitoring, custom headers, response validation - these are all trivial to implement. The real cost isn't in the features, it's in the infrastructure to run checks at scale.
+The "premium" features? SSL certificate monitoring, custom headers, response validation - a basic version of each is not hard to build. The real cost isn't in the features, it's in the infrastructure to run checks at scale.
 
 But here's the thing: **modern cloud infrastructure makes this incredibly cheap to run at scale.**
 
-Compare tools: [Best 2025](/blog/best-free-uptime-monitoring-tools). Free alternatives: [Free Tools](/blog/best-free-uptime-monitoring-tools).
+Compare tools: [Best free uptime monitoring tools (2026)](/blog/best-free-uptime-monitoring-tools).
 
 ## The Architecture That Makes It Possible
 
-Exit1.dev is built on a foundation that would have been impossible just a few years ago. Here's how I made premium monitoring free:
+The first version of Exit1.dev stood on cloud services with generous free tiers. Here's how I made premium monitoring free:
 
 ### The Core: Firebase Functions + Firestore
 
-The entire backend runs on **Firebase Functions** - Google's serverless platform. No servers to manage, no scaling headaches, no infrastructure costs until you actually need them.
+The entire backend ran on **Firebase Functions**, Google's serverless platform. No servers to manage, and almost no infrastructure cost until you grow.
 
 ```typescript
 // The heart of the system - one function that checks everything
@@ -62,17 +64,17 @@ export const checkAllChecks = onSchedule(`every ${CONFIG.CHECK_INTERVAL_MINUTES}
 });
 ```
 
-**One function. Every minute. Checking thousands of websites.**
+**One function on a timer, built to check thousands of websites per run.**
 
 ### The Cost Optimization Magic
 
-Here's where it gets interesting. Traditional monitoring services run individual functions or containers for each check. That's expensive and inefficient.
+Here's where it gets interesting. The obvious way to build this is one function call or container per check. That gets expensive.
 
 I built a **single, highly optimized function** that:
 
 1. **Batches everything** - Processes up to 5,000 websites per run
 2. **Uses aggressive concurrency** - Up to 200 concurrent HTTP requests
-3. **Implements smart timeouts** - Fast sites get 5-second timeouts, slow sites get 10 seconds
+3. **Implements smart timeouts** - Fast sites get a shorter timeout than slow or failing ones
 4. **Auto-disables dead sites** - Stops wasting resources on permanently down websites
 5. **Uses circuit breakers** - Prevents cascade failures
 
@@ -88,7 +90,7 @@ getAdaptiveTimeout(website: { responseTime?: number; consecutiveFailures: number
   }
   
   if (website.responseTime && website.responseTime < 1000) {
-    return this.FAST_HTTP_TIMEOUT_MS; // 2 seconds for fast sites
+    return this.FAST_HTTP_TIMEOUT_MS; // Shorter timeout for fast sites
   }
   
   return this.HTTP_TIMEOUT_MS; // Default timeout
@@ -224,7 +226,7 @@ const handleReorder = async (newOrder: Website[]) => {
 
 ## The Business Model: How It Stays Free
 
-Here's the beautiful part: **it actually costs almost nothing to run.**
+Here's the beautiful part: **the first version cost almost nothing to run.**
 
 ### Firebase Functions Pricing
 - **2 million invocations/month** - Free
@@ -242,12 +244,12 @@ Here's the beautiful part: **it actually costs almost nothing to run.**
 
 **For a typical user with 10 websites checked every 3 minutes:**
 - Functions: ~14,400 invocations/month (well under 2M free tier)
-- Firestore: ~1,000 reads/day (well under 50K free tier)
-- BigQuery: ~1GB storage (well under 10GB free tier)
+- Firestore: ~1,000 reads/day by my estimate (well under 50K free tier)
+- BigQuery: ~144,000 rows a month (well under 10GB free tier)
 
-**Total cost per user: $0.00**
+**Cost for the first users: $0.00**
 
-Even with 1,000 users, you're still in the free tiers. The economics only break down at massive scale - which is exactly when you'd want to introduce premium features anyway.
+That does not last forever. At 1,000 reads a day each, 50 users fill the free Firestore reads. After that you pay for what you use, and that is when you need a paid plan.
 
 ## The Technical Challenges I Solved
 
@@ -314,50 +316,43 @@ if (failureCount > 5) {
 }
 ```
 
-## The Performance Numbers
+## What It Cost Back Then
 
-**Current scale:**
-- **~1,000 active users**
-- **~5,000 websites monitored**
-- **~2.4 million checks per month**
-- **~99.9% uptime**
-- **~200ms average response time**
-
-**Cost breakdown:**
-- **Firebase Functions**: $0 (well under free tier)
-- **Firestore**: $0 (well under free tier)  
-- **BigQuery**: $0 (well under free tier)
+**My rough monthly bill for the first version:**
+- **Firebase Functions**: $0 (inside the free tier)
+- **Firestore**: $0 (inside the free tier)
+- **BigQuery**: $0 (inside the free tier)
 - **Resend**: ~$20/month (email delivery)
 - **Domain + hosting**: ~$10/month
 - **Total**: ~$30/month for everything
 
-**That's $0.03 per user per month.**
+Today's bill is higher. It also has the two servers that run the checks, SMS, and cloud use above the free tiers.
 
 ## What I Learned
 
 Building this has been eye-opening. The biggest lesson isn't technical - it's about **questioning the status quo**.
 
-Every "premium" SaaS tool is built on the same foundation:
+Many "premium" SaaS tools are built on the same foundation:
 - HTTP requests
 - Database storage  
 - Email delivery
 - Basic analytics
 
-The difference between a $50/month service and a free one isn't the features - it's the **business model and infrastructure choices**.
+Often the big difference between a $50/month service and a free one is the **business model and infrastructure choices**.
 
 Modern cloud platforms (Firebase, Vercel, Supabase, etc.) have made it possible to build and scale applications that would have required massive infrastructure investments just a few years ago.
 
 ## The Real Question
 
-The architecture I built can scale to millions of users with minimal changes. But the real question is: **what else can we build this way?**
+The first version went a long way before I had to change it. But the real question is: **what else can we build this way?**
 
 Every time I see a "premium" SaaS tool, I think: "What's the actual cost to run this? What's the real complexity?"
 
-Most of the time, the answer is: "Not much."
+Often my answer is: "Less than the price suggests."
 
 The tools are there. The infrastructure is there. The only thing missing is the willingness to question whether the current pricing makes sense.
 
-## The Technical Stack
+## The Technical Stack (First Version)
 
 ### Backend
 - **Firebase Functions** - Serverless compute
@@ -375,15 +370,12 @@ The tools are there. The infrastructure is there. The only thing missing is the 
 ### Infrastructure
 - **Firebase Hosting** - Static site hosting
 - **Cloudflare** - CDN and DNS
-- **GitHub Actions** - CI/CD
 
 ## What's Next
 
-I'm still figuring out what to do with this project. The code is solid, the architecture scales, and it's been fun to build. 
+When I built the first version, I had no plan for it. Maybe open source, maybe a side project, maybe a case study in cheap SaaS.
 
-Maybe I'll open source it. Maybe I'll keep it as a side project. Maybe I'll use it as a case study for how to build cost-effective SaaS applications.
-
-Either way, it's been a great learning experience. And if nothing else, it proves that **modern cloud infrastructure makes premium monitoring free.**
+It became a real product instead, with a free plan and paid plans. And it taught me that **modern cloud infrastructure makes monitoring cheap enough to give a lot of it away.**
 
 The question is: what are you going to build with these tools?
 
@@ -391,20 +383,18 @@ The question is: what are you going to build with these tools?
 
 50 monitors free with 5-minute checks, dev-friendly, transparent. Failures are confirmed from a second region.
 
-[Sign up free](https://app.exit1.dev/). See the architecture in action.
+[Sign up free](https://app.exit1.dev/).
 
 Related: [Free Tools](/blog/best-free-uptime-monitoring-tools), [Best Practices](/blog/website-monitoring-best-practices-2025), [Real-time vs 5-min](/blog/real-time-vs-5-minute-monitoring), [Free vs Paid](/blog/free-uptime-monitor-vs-paid)
 
 ## Sources
 
-- Firebase Functions Documentation — https://firebase.google.com/docs/functions
-- Firestore Real-time Updates — https://firebase.google.com/docs/firestore/query-data/listen
-- BigQuery Analytics — https://cloud.google.com/bigquery/docs
-- RDAP Protocol — https://datatracker.ietf.org/doc/html/rfc7483
+- Firebase Functions Documentation: https://firebase.google.com/docs/functions
+- Firestore Real-time Updates: https://firebase.google.com/docs/firestore/query-data/listen
+- BigQuery Analytics: https://cloud.google.com/bigquery/docs
 
 ## Recommended Free Monitoring Resources
 
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools) – Evaluate which free website monitor fits your stack and alerting needs.
-- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) – See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
+- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist): Step-by-step actions to configure a free uptime monitor that catches incidents fast.
+- [Best Free Uptime Monitoring Tools (2026)](/blog/best-free-uptime-monitoring-tools): Compare the strongest free uptime monitor platforms and when to upgrade.
+- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers): See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.

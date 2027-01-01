@@ -2,7 +2,7 @@
 title: 'Freshping Migration: A 60-Minute Checklist'
 author: 'Exit1 Team'
 date: '2026-01-15'
-updated: '2026-12-29'
+updated: '2027-01-02'
 category: 'monitoring'
 excerpt: 'A Freshping migration in about an hour: export what you still can, list your monitors, rebuild your alerts and test the new setup.'
 readTime: '4 min read'
@@ -59,7 +59,7 @@ SSL expiry is watched on every HTTPS check, with nothing to set up.
 ## 4. Rebuild the alerts (10 minutes)
 
 - Open **Emails**, add the addresses that should know, and keep the filter on **All checks**.
-- Open **Webhooks** for Slack, Teams, Discord, PagerDuty or your own address. Free has one webhook, Indie three.
+- Open **Webhooks** for Slack, Teams, Discord or your own address, and **Integrations** for PagerDuty, Pushover or Telegram. They share one limit: one on Free, three on Indie.
 - Give each site one person who acts on it.
 
 ## 5. Test them (10 minutes)

@@ -3,11 +3,11 @@ title: 'Freshping Replacement: Free Uptime Monitoring That Stays Simple'
 seoTitle: 'Freshping Shut Down: How to Replace It (50 Free Monitors)'
 author: 'Exit1 Team'
 date: '2026-01-15'
-updated: '2026-12-29'
+updated: '2027-01-02'
 category: 'monitoring'
 excerpt: 'Freshping closed its free accounts in March 2026. Replace it with a free Freshping alternative: 50 monitors and 5-minute checks, SSL alerts, and webhooks, or go Nano ($9/mo) for 250 monitors and 30-second checks. Comparison, team setup, and migration steps inside.'
 readTime: '9 min read'
-metaDescription: 'Freshping is closing. Switch to a free plan with 50 monitors, 5-minute checks, SSL alerts and webhooks, no credit card. 250 monitors on Nano ($9/mo).'
+metaDescription: 'Freshping has closed its free plan. Switch to a free plan with 50 monitors, 5-minute checks, SSL alerts and webhooks, no credit card. 250 monitors on Nano ($9/mo).'
 ---
 
 # Freshping Replacement: Free Uptime Monitoring That Stays Simple
@@ -58,7 +58,7 @@ The closing date is from the [Freshping FAQ](https://support.freshping.io/suppor
 
 ## The minimal replacement stack
 
-Three layers cover the vast majority of real incidents:
+Three layers cover most of what Freshping did for you:
 
 1. **Uptime checks** for every critical endpoint
 2. **SSL monitoring** for public sites and APIs
@@ -68,7 +68,7 @@ Get those right before you reach for anything heavier.
 
 ## Migration steps that avoid downtime
 
-You can move in under an hour if you start with the critical URLs. For a minute-by-minute version, see the [60-minute migration checklist](/blog/freshping-shutdown-migration-checklist).
+You can move in about an hour if you start with the critical URLs. For a minute-by-minute version, see the [60-minute migration checklist](/blog/freshping-shutdown-migration-checklist).
 
 1. **List your monitors**: one line per site, the address, a comma, then the name.
 2. **Create your exit1.dev account.** No credit card.
@@ -125,21 +125,21 @@ Route by responsibility, not by habit:
 |---------|-------|---------------|--------------|
 | Web app | Product | Email | Slack webhook |
 | Public API | Platform | Slack webhook | Email |
-| Checkout | Ops | PagerDuty webhook | Email |
+| Checkout | Ops | PagerDuty | Email |
 
 General rules:
 
 - Product alerts to a shared inbox (email)
 - Platform alerts to Slack or Teams via webhook
-- Critical API alerts to PagerDuty or Opsgenie via webhook
+- Critical API alerts to PagerDuty, under **Integrations**
 
-A free account has one webhook, Indie has three and Nano ten.
+Webhooks and integrations share one limit: one on a free account, three on Indie and ten on Nano.
 
 Noise kills response time. Keep each monitor pointed at one primary channel.
 
 ### Integrate with on-call (optional)
 
-If you run a real on-call rotation, route critical alerts through webhooks to PagerDuty or Opsgenie. Everything else can stay in Slack, Discord, or email. See [PagerDuty and Opsgenie Webhook Automation](/blog/pagerduty-opsgenie-webhook-automation-exit1).
+If you run a real on-call rotation, route critical alerts to PagerDuty. Opsgenie works too, but it closes on 5 April 2027. Everything else can stay in Slack, Discord, or email. See [PagerDuty and Opsgenie Webhook Automation](/blog/pagerduty-opsgenie-webhook-automation-exit1).
 
 ## Common migration mistakes
 
@@ -179,15 +179,15 @@ Your sites are not touched, so there is no downtime. But nothing has checked a f
 
 ### How long does migration take?
 
-Most teams move in under an hour if they start with the critical URLs. The [60-minute migration checklist](/blog/freshping-shutdown-migration-checklist) breaks it down step by step.
+Plan for about an hour if you start with the critical URLs. The [60-minute migration checklist](/blog/freshping-shutdown-migration-checklist) breaks it down step by step.
 
 ### Can I keep my existing alert channels?
 
-Yes. Recreate email alerts and webhooks for Slack, Discord, Teams, PagerDuty, or Opsgenie.
+Yes, if you set them up again. Email is under **Emails**, Slack, Discord and Teams are under **Webhooks**, and PagerDuty is under **Integrations**. Free has room for one webhook or integration.
 
 ### Does Exit1.dev support team alerting?
 
-Yes. You can add extra email addresses to each check, so each team gets its own alerts. Free has one webhook. Team seats are on Pro, up to 10.
+Yes. On Pro ($24 a month) you can add extra email addresses to a check or a folder, and up to 10 team seats. On other plans every address on your list gets the alerts, and you can send a webhook for chosen checks only: Free has one webhook, Indie three, Nano ten.
 
 ### Does Exit1.dev support bulk setup?
 
@@ -199,4 +199,4 @@ Freshping's free accounts are gone, and paid plans end with their term. Indie gi
 
 [Try Indie free for 7 days](https://app.exit1.dev/billing?tab=plans&plan=indie&ref=blog&ref_c=blog_freshping_replacement)
 
-Related: [Real-Time vs 5-Minute Monitoring](/blog/real-time-vs-5-minute-monitoring), [Free Website Monitoring Tools 2025](/blog/best-free-uptime-monitoring-tools), [Website Monitoring 101](/blog/intro-to-website-monitoring)
+Related: [Real-Time vs 5-Minute Monitoring](/blog/real-time-vs-5-minute-monitoring), [Best Free Uptime Monitoring Tools (2026)](/blog/best-free-uptime-monitoring-tools), [Website Monitoring 101](/blog/intro-to-website-monitoring)

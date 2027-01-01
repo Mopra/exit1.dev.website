@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "How to move your monitors from UptimeRobot to exit1.dev, step by step: import with a read-only API key, set up alerts, test, and see what does not come along."
 date: "2025-02-12"
-updated: "2027-01-01"
+updated: "2027-01-02"
 metaDescription: "Move from UptimeRobot to exit1.dev with this checklist: import your monitors with a read-only key, set up alerts and test. 100 monitors every minute cost $4 a month."
 ---
 
@@ -59,7 +59,8 @@ These you set again by hand:
 UptimeRobot Free has no Slack, Teams or webhooks. Our free plan has one webhook, and it can go to Slack, Teams, Discord or an address of your own. Indie has 3, Nano 10 and Pro 100.
 
 - Open **Emails**, add your address and keep the filter on **All checks**.
-- Open **Webhooks** for Slack, Teams, Discord, PagerDuty or Opsgenie.
+- Open **Webhooks** for Slack, Teams, Discord or your own address.
+- Open **Integrations** for PagerDuty, Pushover, Telegram or Opsgenie (which closes on 5 April 2027). Webhooks and integrations share one limit.
 - For your own webhook, set a signing secret if you want to verify that a call came from us.
 
 UptimeRobot has voice calls and we do not. SMS is on Pro only.
@@ -85,7 +86,7 @@ Indie gives you 100 monitors, checked every minute. It is free for 7 days, then 
 
 ### Can I create monitors from code?
 
-Yes. The [REST API](https://docs.exit1.dev/api-reference/create-check) creates one check per call, on every plan. It takes up to 10 new checks a minute.
+Yes. The [REST API](https://docs.exit1.dev/api-reference/create-check) creates one check per call, on every plan. An API key can create 1 check a minute on Free and 2 a minute on paid plans, up to 100 a day. Use Bulk Import for a long list.
 
 ### Are webhooks signed?
 
@@ -93,7 +94,7 @@ Yes, if you set a signing secret. Each call then has an HMAC signature in the `X
 
 ### How do I compare downtime after moving?
 
-Keep the last month from UptimeRobot, and let both tools run side by side for a while. exit1.dev can export its data as CSV (Pro).
+Keep the last month from UptimeRobot, and let both tools run side by side for a while. exit1.dev can export a page of logs as CSV on every plan, and all checks at once on Pro.
 
 ### Where does exit1.dev check from?
 

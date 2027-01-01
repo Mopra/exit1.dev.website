@@ -2,7 +2,7 @@
 title: "SLA Monitoring Solutions: Free Tools Compared"
 author: "Morten Pradsgaard"
 date: "2025-01-31"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "monitoring"
 excerpt: "What SLA monitoring needs, and how the free plans of exit1.dev, UptimeRobot, Better Stack and StatusCake compare."
 readTime: "6 min read"
@@ -30,7 +30,7 @@ Use this as the checklist before you trust a platform with an SLA promise.
 | --- | --- | --- | --- | --- |
 | **Free monitors** | 50 | 50 | 10 | 10 |
 | **Free check interval** | 5 min | 5 min | 3 min | 5 min |
-| **Public status page** | 1 | 1 | 1 | 1 |
+| **Public status page** | 1 | 1 | 1 | Reporting pages, last 7 days. Full status pages are sold separately |
 | **Free chat alerts** | One of Slack, Discord or Teams | Discord, Google Chat | Slack | See their pricing page |
 | **Free history retention** | 60 days | 3 months | See their pricing page | See their pricing page |
 
@@ -46,14 +46,14 @@ Details are on the [pricing page](/pricing).
 
 ## What A Free Plan Cannot Do For An SLA
 
-Be honest about the gap. A 5-minute interval cannot prove a 99.99% promise, because a 4-minute outage can slip between checks. For a 99.9% target (about 43 minutes of downtime a month) it is workable. For tighter targets, or contracts that need a year or more of records, you need a paid interval and retention tier.
+Be honest about the gap. A 5-minute interval cannot prove a 99.99% promise, because a 4-minute outage can slip between checks, and 99.99% allows only about 4 minutes a month. For a 99.9% target (about 43 minutes of downtime a month) it is workable. For tighter targets, or contracts that need a year or more of records, you need a paid interval and retention tier.
 
 Free retention also matters. 60 days will not cover a 12-month audit, so export or screenshot your numbers monthly, or move to a tier with longer retention.
 
 ## How To Assemble A Free SLA Monitoring Stack
 
 1. **Set up uptime checks.** Follow the [Intro to Website Monitoring](/blog/intro-to-website-monitoring) primer if you need a refresher on fundamentals.
-2. **Add status transparency.** Publish a [status page](/status-pages) so customers can self-serve incident history. The playbook in [Free Uptime Monitors With No Limits](/blog/best-free-uptime-monitoring-tools) covers the setup.
+2. **Add status transparency.** Publish a [status page](/status-pages) so customers can self-serve incident history. The [status page docs](https://docs.exit1.dev/status-pages) cover the setup.
 3. **Route alerts where they matter.** Email and webhooks are free. See the [Slack integration guide](/blog/free-uptime-monitor-slack-integration) and the [Discord guide](/blog/free-website-monitor-discord-integration) for chat routing.
 4. **Calculate availability monthly.** Pull downtime from your history, compare it to the SLA target, and share it with stakeholders. [Free Uptime Monitor vs Paid](/blog/free-uptime-monitor-vs-paid) helps you decide when to upgrade.
 
@@ -96,6 +96,6 @@ Teams that win renewals show customers their uptime numbers before being asked. 
 ## Next Steps & Related Reads
 
 - [Free SLA Monitoring: How to Track Service Levels Without Paying a Dime](/blog/free-sla-monitoring-strategy)
-- [Free Uptime Monitors With No Limits](/blog/best-free-uptime-monitoring-tools)
-- [UptimeRobot Alternative: Free & Unlimited Monitoring](/blog/uptimerobot-alternative-free-unlimited)
+- [Best Free Website & Uptime Monitoring Tools](/blog/best-free-uptime-monitoring-tools)
+- [Is UptimeRobot Free? Plan Limits & the Best Free Alternative](/blog/uptimerobot-alternative-free-unlimited)
 - [Pingdom alternative: exit1.dev and Pingdom side by side](/compare/pingdom)

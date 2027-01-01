@@ -2,7 +2,7 @@
 title: "Free Uptime Monitoring with Email Alerts: Inbox Discipline for Real Incidents"
 author: "Morten Pradsgaard"
 date: "2025-02-20"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "monitoring"
 excerpt: "Use Exit1.dev’s free uptime monitor with sharp email alerts that cut through the noise."
 readTime: "7 min read"
@@ -17,7 +17,7 @@ Email alerts get mocked because most teams treat the inbox like a trash heap. Cl
 
 - **Universal access**: Every exec, contractor, and vendor already has email. No onboarding circus.
 - **Audit trail**: Compliance teams love archived emails. Give them receipts instead of screenshots.
-- **Filter power**: Gmail, Outlook, Fastmail—doesn’t matter. You can slice, color, auto-forward, and escalate with rules you control. Combine filters with a [free uptime monitor checklist](/blog/free-uptime-monitor-checklist) so every alert maps to a documented response.
+- **Filter power**: Gmail, Outlook or Fastmail, it doesn’t matter. You can sort, color and auto-forward with rules you control. Combine filters with a [free uptime monitor checklist](/blog/free-uptime-monitor-checklist) so every alert maps to a documented response.
 
 If your inbox is a wasteland, fix that. The tool isn’t the problem; your process is.
 
@@ -26,7 +26,7 @@ If your inbox is a wasteland, fix that. The tool isn’t the problem; your proce
 1. **Create or pick a distribution list**
    - Use an address like `uptime-alerts@yourcompany.com`. Make sure it hits everyone who must react.
 2. **Add the list to Exit1.dev**
-   - Open **Emails** in the sidebar and drop in the address. Select the events that actually require action: down, up, SSL expiry. You can add extra addresses to a single check too.
+   - Open **Emails** in the sidebar and drop in the address. Select the events that actually require action: down, up, SSL expiry. On Pro you can add extra addresses to a single check too.
 3. **Send a test**
    - Smash the **Test Email** button. If it lands in spam, fix your filters immediately. Downtime alerts don’t belong in Promotions.
 4. **Document response rules**
@@ -35,9 +35,9 @@ If your inbox is a wasteland, fix that. The tool isn’t the problem; your proce
 ## Build Ruthless Email Filters
 
 - **Priority inbox**: Label uptime alerts as “Critical” or slap a color-coded tag. They should scream at you.
-- **Auto-forwarding**: Forward after five minutes to escalation targets if nobody replies. Gmail filters plus filters in your email client make this painless.
+- **Auto-forwarding**: Forward outage mails to a second person with a filter. A filter cannot wait and see if somebody replied. Need a timed nudge? Turn on the “Still down” reminder in Exit1.dev (every 10, 30 or 60 minutes), or send the alert to an on-call tool.
 - **Mobile push**: Turn on high-priority notifications for the alert label only. Your phone should light up for outages, not newsletters.
-- **Calendar reminders**: Auto-create a calendar event when an incident email arrives. If it’s still on the calendar an hour later, your process is broken.
+- **Calendar reminders**: Create a calendar event when an incident email arrives, by hand or with an automation tool. If it’s still on the calendar an hour later, your process is broken.
 
 ## Suggested Email Template
 
@@ -59,12 +59,12 @@ Short, blunt, informative. No poetry. The subject line should tell you severity,
 
 - **Purge stale recipients**: If someone hasn’t responded to an alert in three months, remove them. Freeloaders mute the list.
 - **Review weekly**: Audit false positives and fix thresholds. Inbox fatigue is self-inflicted.
-- **Bundle FYIs**: Route low-severity warnings to a digest instead of the main list. Save the red siren for real outages.
+- **Bundle FYIs**: Filter low-severity warnings into their own folder and read them once a day. Save the red siren for real outages.
 - **Close the loop**: Reply-all with the fix summary. The thread becomes the incident log.
 
 ## When to Escalate Beyond Email
 
-Exit1.dev’s free plan gives you up to 50 monitors with 5-minute checks, email alerts, and one status page. The Nano plan ($9/month) unlocks 250 monitors with 30-second checks. Only add SMS, chat, or phone trees if:
+Exit1.dev’s free plan gives you up to 50 monitors with 5-minute checks, email alerts, and one status page. The Nano plan ($9/month) unlocks 250 monitors with 30-second checks. SMS is on Pro. Only add SMS, chat, or phone trees if:
 
 - Regulators demand multi-channel paging.
 - You run 24/7 on-call rotations that can’t trust inboxes at 3 a.m.
@@ -85,8 +85,7 @@ That’s it. Free uptime monitoring, zero new tools, and email that finally pull
 
 ## Recommended Free Monitoring Resources
 
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools) – Evaluate which free website monitor fits your stack and alerting needs.
-- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) – See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
+- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist): Step-by-step actions to configure a free uptime monitor that catches incidents fast.
+- [Best Free Uptime Monitoring Tools (2026)](/blog/best-free-uptime-monitoring-tools): Compare the strongest free uptime monitor platforms and when to upgrade.
+- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers): See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
 

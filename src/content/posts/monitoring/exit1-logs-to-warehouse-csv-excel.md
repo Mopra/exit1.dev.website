@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Get exit1.dev monitoring logs into your data warehouse. API on every plan, bulk CSV export on Pro."
 date: "2025-02-19"
-updated: "2026-12-30"
+updated: "2027-01-02"
 metaDescription: "Get exit1.dev monitoring logs into your data warehouse. Use the API on every plan, or the bulk CSV export on Pro."
 ---
 
@@ -14,7 +14,7 @@ Monitoring data belongs in your warehouse, not in a vendor’s walled garden. ex
 
 ## What you get for free
 
-- Complete request logs with timestamp, region, status, latency, and error details.
+- Logs with time, status, status code, response time and error details. We store every status change and failed check, plus about one sample an hour while the site is up.
 - Uptime and response-time analytics for each monitor.
 - API access to all of it, with one API key.
 - 60 days of retention on Free, 90 days on Indie, a year on Nano and three years on Pro, so you can export before anything rolls off.
@@ -38,12 +38,13 @@ Set a cron job or serverless function to export daily or hourly. Keep it inside 
 ## Warehouse loading tips
 
 - Store raw logs in object storage (S3, GCS) first.
-- Use lightweight transforms (dbt, SQL scripts) to aggregate by monitor, status, and region.
+- Use lightweight transforms (dbt, SQL scripts) to aggregate by monitor and status.
+- Do not work out uptime by counting rows, because healthy checks are stored only about once an hour. Use the time between status changes, or the uptime figures from the API.
 - Join with incident tickets or business metrics to show impact.
 
 ## Dashboards without upsells
 
-Once the data is in your warehouse, use whatever BI tool you already pay for. Power BI, Looker Studio, Metabase—it all works. exit1.dev doesn’t lock you in.
+Once the data is in your warehouse, use whatever BI tool you already pay for. Power BI, Looker Studio and Metabase all work. exit1.dev doesn’t lock you in.
 
 ## FAQs
 
@@ -57,7 +58,7 @@ A history request returns up to 200 records. On Free you can make one history re
 
 ### Can I filter by folder or status?
 
-Yes. Both the UI export and the API let you filter by status and time window. In the app, the check picker is grouped by folder. The API gives history for one check at a time, and its check list can be filtered with `folder`. The region is in each record, so you can filter on it after the export.
+Yes. Both the UI export and the API let you filter by status and time window. In the app, the check picker is grouped by folder. The API gives history for one check at a time, and its check list can be filtered with `folder`. History records do not carry the region. The check itself has it.
 
 ### Is there a retention limit?
 

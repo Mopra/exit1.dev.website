@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Run client uptime monitoring affordably. exit1.dev gives agencies and MSPs 50 free monitors with 5-minute checks, or 250 monitors with 30-second checks on the Nano plan ($9/month)."
 date: "2025-02-17"
-updated: "2026-12-30"
+updated: "2027-01-02"
 metaDescription: "Agencies and MSPs can start monitoring client sites free with exit1.dev (50 monitors, 5-min checks) or scale to 250 monitors with Nano ($9/month). Organize monitors, report uptime, and automate alerts."
 ---
 
@@ -30,11 +30,11 @@ Build a template checklist and clone it per client. The Nano plan ($9/month) giv
 
 ## Step 3: Route alerts by responsibility
 
-Keep marketing alerts lightweight (email, Slack). Push production outages to PagerDuty or Opsgenie through webhooks. exit1.dev lets you configure both per monitor.
+Keep marketing alerts lightweight (email, Slack). Push production outages to PagerDuty from the Integrations page. You choose which monitors each webhook or integration listens to. They share one limit: 1 on Free, 3 on Indie, 10 on Nano and 100 on Pro.
 
 ## Step 4: Share proof of reliability
 
-Export uptime analytics monthly and drop them into your client reports. Include incident notes from your ticketing system. Clients love seeing that you caught issues before they escalated.
+Copy the uptime figures from Reports into your client reports each month. On Pro, client reports with your branding do it for you. Include incident notes from your ticketing system. Clients like to see that you caught an issue early.
 
 ## Step 5: Automate onboarding
 
@@ -42,11 +42,11 @@ Use the exit1.dev API to spin up monitors when you sign a new client. Feed the m
 
 ## Step 6: Monetize the value
 
-You’re providing 24/7 coverage. Bake it into your retainers. The tooling cost is minimal—free for small setups, $9/month for 250 monitors—which means nearly every bit of value flows to your margin.
+You’re providing 24/7 coverage. Bake it into your retainers. The tool costs little: free for small setups, $9/month for 250 monitors. Most of what you charge for it stays with you.
 
 ## Extra benefits
 
-- Privacy-first monitoring keeps you compliant with GDPR-heavy clients.
+- An uptime check needs only a web address and adds no script to the client’s site, so you rarely have to share client personal data with us. Check history is stored in the US, so tell clients who ask.
 - 60 days of retained history on Free, a full year on Nano, makes client audits and postmortems painless.
 - A failed check is tested again from a second region (Frankfurt or Boston), so a network blip in one place does not page you.
 
@@ -66,5 +66,5 @@ Yes. Free allows 5 requests per minute and 500 per day for each key. The limits 
 
 ### What about white-labeling?
 
-Export the data and present it however you want—your branding, your decks. exit1.dev just feeds you the truth.
+Status pages take your branding from Indie ($4/month). On Pro, client reports carry your branding too. Or export the data and put it in your own decks.
 

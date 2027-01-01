@@ -2,7 +2,7 @@
 title: "Free Monitoring for Devs: API, MCP, No Fluff"
 author: "Exit1 Team"
 date: "2025-01-04"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "monitoring"
 excerpt: "Tools for devs: REST API, MCP, heartbeats, webhooks. Free."
 readTime: "8 min read"
@@ -188,7 +188,7 @@ Want the alert in your own code? Add a webhook. It gets a `POST` with this JSON 
     "status": "offline",
     "lastStatusCode": 503,
     "statusCodeInfo": "HTTP 503",
-    "error": "Service Unavailable"
+    "error": "HTTP 503: Service Unavailable"
   },
   "previousStatus": "online",
   "userId": "user_abc123"
@@ -255,8 +255,7 @@ Tools that help code, not hinder. Start free.
 
 ## Recommended Free Monitoring Resources
 
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools) – Evaluate which free website monitor fits your stack and alerting needs.
-- [Free Website Uptime Checker](/tools/uptime-checker) – Deep one-off check across DNS, SSL, security headers, TTFB and content health.
+- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist): Step-by-step actions to configure a free uptime monitor that catches incidents fast.
+- [Best Free Uptime Monitoring Tools (2026)](/blog/best-free-uptime-monitoring-tools): Compare the strongest free uptime monitor platforms and when to upgrade.
+- [Free Website Uptime Checker](/tools/uptime-checker): Deep one-off check across DNS, SSL, security headers, TTFB and content health.
 

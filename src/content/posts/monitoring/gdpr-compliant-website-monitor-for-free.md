@@ -1,117 +1,144 @@
 ---
-title: "GDPR Compliant Website Monitor for Free"
+title: "GDPR and Free Website Monitoring: Where Your Data Goes"
 author: "Morten Pradsgaard"
 date: "2025-01-10"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "monitoring"
-excerpt: "Get a free website monitor that respects GDPR by default: no cookie popups, no data hoarding, just fast uptime alerts."
+excerpt: "What a website monitor stores about you, where exit1.dev keeps it and for how long, who processes it, and what to ask any monitoring tool."
 readTime: "6 min read"
-metaDescription: "How to monitor websites for free without breaking GDPR. Learn the exact setup, data practices, and alerting stack that keeps users and regulators happy."
+metaDescription: "GDPR and website monitoring in plain facts: what exit1.dev stores, where, for how long and who processes it, plus the questions to ask any monitoring tool."
 ---
 
-# Free Website Monitoring Without Violating GDPR
+# GDPR and Free Website Monitoring: Where Your Data Goes
 
-Most "free" monitors treat privacy like an afterthought. They scoop user data, then spam you into paid plans. Exit1.dev doesn't play that game. It's built in Europe, engineered for compliance, and still costs nothing.
+An uptime monitor asks your server for a page and writes down what came back. It does not need to know who your visitors are. But the company behind it still stores data about you, and sometimes more than you expect.
 
-**Bottom line:** You can run serious uptime monitoring, stay on the right side of GDPR, and skip the enterprise price tag. Here's the blueprint.
+**Bottom line:** no monitoring tool can make you GDPR compliant, and a badge on a website proves little. What helps is plain answers: what is stored, where, for how long, and by whom. Here are ours, and the questions to ask anyone else.
 
-## What GDPR Compliance Actually Means for Monitoring
+This is practical information, not legal advice.
 
-GDPR isn't just some legal checkbox. It dictates where data lives, who can access it, and how you justify every log you keep.
+## What GDPR Means for Monitoring
 
-- **Data minimization**: Collect only what's required to detect downtime.
-- **Storage transparency**: Know exactly which region holds your health checks.
-- **User rights**: Be ready to delete or export data when the lawyers come calling.
-- **Audit trails**: Track who touched what, without hoarding personal info.
+Four ideas matter most here:
 
-Any monitor that shrugs at these basics is a ticking liability. Don't bolt compliance on later—pick a platform that bakes it in.
+- **Data minimization**: collect only what you need to detect downtime.
+- **Location**: know in which country your data is stored. Data that leaves the EU needs a legal basis for the transfer.
+- **Time limits**: know when it is deleted.
+- **Rights**: people can ask to see their data and to have it deleted, so you must know where it is.
 
-## Why Exit1.dev Checks Every GDPR Box
+## What exit1.dev Stores
 
-Exit1.dev was built with European compliance first, not bolted on after growth. That means:
+**About your website.** The address, the status code, the response times, the error message and details about the server, such as its IP address. If you use a content rule and it fails, we also keep a short sample of the response, so you can see why. That sample can hold whatever your page or API returned, so do not point a content rule at an address that returns personal data.
 
-### Where Your Data Sits
-Checks run from Frankfurt, Germany by default. When one fails, our server in Boston tests the same address before you are alerted. You can switch that second test off per check. Your monitor settings are stored in Europe. Check history is stored in the United States. If your policy says everything must stay in the EU, know that before you choose.
+**In your settings.** Any request headers and request body you add to a check. Use a key with few rights, and never put personal data in there.
 
-### No Personal Data Harvesting
-The service monitors endpoints, not users. No cookies, no session tracking, no "optional" analytics packages. You get clean uptime logs without personal identifiers.
+**About you.** Your name and email, the addresses, phone numbers and chat accounts that get alerts, your team members, where you signed up from, and how you use the app.
 
-### Full Transparency
-All retention rules are documented. You know how long logs live and who can access them. Old history is deleted by itself: after 60 days on Free, 90 days on Indie, a year on Nano and three years on Pro.
+**About your visitors.** Nothing from a check. It runs from our server to yours. It adds no script and no cookie to your site, and it does not see who visits.
 
-### Consent-Free Operation
-Because Exit1.dev doesn't drop cookies or track visitors, you don't owe anyone another cookie banner. Monitoring happens server-to-server, no browser shenanigans.
+Our own website and app are another matter. Both use cookies, Google Analytics and Microsoft Clarity, and the website also uses the Meta Pixel. That includes status pages on our address. Status pages on your own domain (Pro) load no analytics. More is in our [privacy policy](/privacy).
 
-## The Setup: GDPR-Safe Monitoring Stack
+## Where It Is Stored
 
-You don't need a compliance department to pull this off. Stick to this workflow and you're golden.
+| Data | Where |
+|------|-------|
+| Monitors, alert settings and account settings | Europe (Google Firestore) |
+| Check history | United States (Google BigQuery) |
+| The checks themselves | Frankfurt, Germany, or Boston, US |
 
-1. **Create an Exit1.dev account** — no credit card, no data fishing.
-2. **Add your website endpoint:** choose simple HTTPS or advanced probes. Settings are stored in Europe, check history in the US.
-3. **Configure the fastest interval your plan allows** (15-second on Pro) — faster detection without hoarding payloads.
-4. **Pipe alerts to compliant channels:** email, Slack, SMS (Pro), or webhook endpoints you control.
-5. **Enable status pages** — show uptime without leaking customer info.
-6. **Write down the retention.** History is deleted by itself when your plan's limit is reached. There is no API call that deletes logs earlier, so write to us if you need that.
+Some of the companies listed further down are in the United States, so what they handle for us, such as your sign-in, can be processed there too.
 
-That's it. No marketing drip campaigns, no "just one more field" forms. You get monitoring, not surveillance.
+Checks run from Frankfurt by default. When one fails, our server in Boston tests the same address before you get an alert. You can switch that second test off for each check.
 
-## Comparing Popular "Free" Monitors
+**If your policy says everything must stay in the EU, exit1.dev does not fit today.** Know that before you choose.
 
-| Tool | GDPR Stance | Data Residency | Personal Data Collected | Free Tier Limits |
-|------|-------------|----------------|-------------------------|------------------|
-| **Exit1.dev** | Built in the EU, transparent | Settings in the EU, check history in the US | None beyond uptime metadata | 50 monitors, 5-min checks (1-min on Indie $4/mo) |
-| [UptimeRobot](/compare/uptimerobot) | Claims compliance, vague docs | Mixed EU/US | Emails, team data, IP logs | 50 monitors, 5-min checks |
-| [Pingdom](/compare/pingdom) | Compliance add-on | Primarily US | Extensive user analytics | No free plan, trial only |
-| [StatusCake](/compare/statuscake) | Optional EU zones | EU & US mix | Team + visitor data | 10 monitors, 5-min checks |
-| DIY scripts | Your responsibility | Wherever you deploy | Depends on your logging | Maintenance headache |
+## How Long We Keep It
 
-If the vendor can't tell you exactly where data sits or how to delete it, you already lost.
+Old check history is deleted by itself every night. The limit depends on your plan:
 
-## Keep Legal Happy Without Killing Velocity
+| Plan | Check history |
+|------|---------------|
+| Free | 60 days |
+| Indie | 90 days |
+| Nano | 1 year |
+| Pro | 3 years |
 
-### Automate Data Control
-Give API keys an expiry and only the scopes they need. Use the API to list your checks and pull uptime for your records, and to delete checks you no longer need. Compliance should be scriptable, not a quarterly panic.
+Daily uptime totals, which hold no content from your site, can be stored for up to three years.
 
-### Lock Down Integrations
-If you forward alerts to Slack, Teams, or SMS providers, make sure those accounts follow the same GDPR hygiene. The weakest link ruins the chain.
+You can delete a monitor or your whole account at any time. Check history is not wiped at that moment. It goes in the nightly clean-up when it reaches the limit. There is no button or API call that deletes history earlier, so write to [connect@exit1.dev](mailto:connect@exit1.dev) if you need that, or if you want everything about you removed.
 
-### Document Everything Once
-Generate a simple monitoring DPIA (Data Protection Impact Assessment). List endpoints, data flow, retention policy, and deletion process. Done. No need for a 40-page novella.
+## Who Processes It
 
-## Future-Proof Monitoring
+We do not sell your data. These companies help us run the service:
 
-Regulations will tighten. Competitors will upsell compliance as a premium feature. Skip the ransom. Exit1.dev's free tier already includes:
+- **Google Cloud and Firebase**: databases and backend.
+- **Hostinger**: the two servers that run the checks.
+- **Clerk**: sign-in and billing, with Stripe for the payments.
+- **Day3 and Resend**: email. Day3 is our own product.
+- **Twilio**: SMS and WhatsApp, if you use them (Pro).
+- **Vercel and Cloudflare**: our website, and status pages on your own domain.
+- **Google Analytics, Microsoft Clarity and Meta**: statistics and ads, as described above.
 
-- 50 free monitors with EU-based probes (250 on Nano $9/mo)
-- 5-minute checks on free tier, 30-second on Nano (15-second on Pro)
-- SSL expiry monitoring and performance baselines
-- Webhooks for your own automation, not theirs
-- Status pages without third-party trackers
+If you send alerts to Slack, Discord, Teams, PagerDuty or another tool, that company gets the alert too.
 
-If another vendor wants to charge you for basic transparency, they're not a partner—they're a risk.
+We have not published a data processing agreement. If your company needs one, write to us before you sign up.
+
+## Set It Up With Little Personal Data
+
+1. **Use a shared address for alerts**, such as `alerts@yourcompany.com`, and not each person's own mail.
+2. **Watch public pages and health addresses.** Keep names, emails and customer numbers out of the address itself.
+3. **Keep content rules on pages without personal data.**
+4. **Give API keys an expiry** and only the scopes they need.
+5. **Show only what customers need** on a public status page. Check names are visible there.
+6. **Check your alert channels.** Slack and the others keep messages by their own rules.
+
+Then write it down. Add monitoring to your record of processing activities: which addresses, which data, which suppliers, how long, and how it is deleted. A full impact assessment (DPIA) is for processing with a [likely high risk](https://gdpr-info.eu/art-35-gdpr/). Plain uptime checks rarely are, but that is your call to make.
+
+## What to Ask Any Monitoring Tool
+
+- In which country is the check history stored? And the account data?
+- From which countries do the checks run?
+- How long is history kept, and is it deleted or only hidden?
+- Can I delete it earlier, and how?
+- Does it store the content of my pages?
+- Which other companies process the data? Is there a list?
+- Is there a data processing agreement I can sign?
+- Does the status page load trackers for my visitors?
+
+Here is where to start with four well known options, as we read their pages on 1 January 2027:
+
+| Tool | What they publish | Free plan |
+|------|-------------------|-----------|
+| **exit1.dev** | This page and our [privacy policy](/privacy). No published agreement | 50 monitors, 5-minute checks |
+| [UptimeRobot](/compare/uptimerobot) | An agreement on request and a list of suppliers. We found no storage country in the [privacy policy](https://uptimerobot.com/privacy/) | 50 monitors, 5-minute checks |
+| [StatusCake](/compare/statuscake) | Personal data mainly in the United Kingdom, and an [agreement with a supplier list](https://www.statuscake.com/gdpr-statuscake-data-processing-agreement/) | 10 monitors, 5-minute checks |
+| [Pingdom](/compare/pingdom) | A [data processing addendum](https://www.solarwinds.com/legal/legal-documents/customer-data-processing-addendum) from its owner SolarWinds | No free plan, trial only |
+
+You can also run your own script on your own server. Then the data stays where you put it, and keeping it running is your job.
 
 ## Final Take
 
-GDPR compliance shouldn't be a bolt-on tax. Pick tools that respect privacy out of the box, tell you where your data sits, and let you delete whatever you want without filing a support ticket. Exit1.dev does that today, for free. Stop subsidizing platforms that treat compliance like a premium feature.
+Pick a tool that gives you straight answers, and check them against what your company needs. If check history in the US is fine for you, the free plan at exit1.dev gives you 50 monitors with 5-minute checks, SSL expiry alerts, one webhook and one status page. If it is not, pick a tool that stores everything in the EU.
 
 ---
 
 ## FAQs
 
 ### Do I need a cookie banner for uptime monitoring?
-No. Server-to-server monitoring doesn't touch visitors, so there's nothing to disclose.
+Not because of the checks. They run from server to server and put nothing in your visitors' browsers. A monitoring script that you add to your page is a different thing.
 
 ### How fast can I delete monitoring data?
-Instantly. Use the dashboard or API to wipe logs, then carry on like nothing happened.
+You can delete a monitor at once. Its history is deleted by itself when your plan's limit is reached: 60 days on Free, 90 on Indie, a year on Nano and three years on Pro. To have it deleted earlier, write to connect@exit1.dev.
 
-### What happens if regulators ask for evidence?
-You export your uptime logs, show the retention policy, and go back to building. That's the whole point.
+### Is all exit1.dev data stored in the EU?
+No. Your monitors and settings are stored in Europe. Check history is stored in the United States, and some of our suppliers are there too.
+
+### What can I show if somebody asks for evidence?
+Your own record of processing, the storage and time limits on this page, and your uptime logs. You can save a page of logs as CSV or read them over the API on every plan.
 
 
 ## Recommended Free Monitoring Resources
 
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools) – Evaluate which free website monitor fits your stack and alerting needs.
-- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) – See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
-
+- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist): what to look for in a free uptime monitor.
+- [Best Free Uptime Monitoring Tools (2026)](/blog/best-free-uptime-monitoring-tools): free plans compared, and when to upgrade.
+- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers): checks, heartbeats and webhooks from code.

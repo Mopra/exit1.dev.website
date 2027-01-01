@@ -2,7 +2,7 @@
 title: "Free Website Monitor with Discord Alerts: Keep Communities Informed"
 author: "Morten Pradsgaard"
 date: "2025-01-02"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "monitoring"
 excerpt: "Pipe Exit1.dev uptime alerts into Discord so your community hears the truth first."
 readTime: "7 min read"
@@ -25,7 +25,7 @@ The free plan includes Discord webhooks. No “enterprise tier” bait-and-switc
 
 1. **Create a Discord webhook**
    - In the server settings for `#status` (or any channel built for truth), open **Integrations → Webhooks** and click **New Webhook**.
-   - Give it a name that screams authority—“Exit1.dev Monitor” works.
+   - Give it a clear name. “Exit1.dev Monitor” works.
 2. **Copy the webhook URL**
    - Discord hands you a unique URL tied to that channel. Guard it. Anyone with the link can post as you.
 3. **Drop it into Exit1.dev**
@@ -46,7 +46,8 @@ URL: https://shop.example.com
 Time: Jan 14, 2025, 10:07:31 UTC
 **Response Time: 412ms**
 **Status Code: HTTP 503**
-**Error: Service Unavailable**
+**Error: HTTP 503: Service Unavailable**
+Target IP: 203.0.113.10
 ```
 
 It is plain text, not an embed. You can’t change it, and it never pings a role. Want your own colors, runbook links or a ping to `@moderators`? Send a **Generic Webhook** to your own code and post to Discord from there. The fields are in the [webhook docs](https://docs.exit1.dev/alerting/webhook-alerts).
@@ -60,17 +61,17 @@ It is plain text, not an embed. You can’t change it, and it never pings a role
 
 ## Go Beyond Outage Blasts
 
-- **Maintenance countdowns**: Schedule a post 24 hours before planned downtime so your community isn’t blindsided.
-- **Launch updates**: Reuse the webhook to ship changelog snippets or deployment successes. Celebrate the wins.
-- **VIP segmentation**: Send premium members a role-specific ping with deeper technical context or compensation instructions.
+- **Maintenance countdowns**: Write a post 24 hours before planned downtime so your community isn’t blindsided.
+- **Launch updates**: Let your own scripts use the same Discord webhook to ship changelog snippets or deployment successes. Celebrate the wins.
+- **VIP segmentation**: Send premium members a role-specific ping from your own bot with deeper technical context or compensation instructions.
 
 ## When You Outgrow “Free”
 
 Exit1.dev’s free website monitor already brings second-region confirmation, SSL tracking, and Discord alerts. Upgrade only if you need:
 
-- Voice/SMS paging for hardcore on-call rotations.
+- Phone calls and on-call rotations. SMS alone is on our Pro plan, $24 a month.
 - Compliance paperwork that Discord can’t satisfy.
-- Full observability stacks—logs, traces, the heavy artillery.
+- Full observability stacks: logs, traces, the heavy artillery.
 
 Until then, keep your money and keep your community informed.
 
@@ -80,13 +81,12 @@ Until then, keep your money and keep your community informed.
 2. Paste the Discord webhook under **Webhooks**.
 3. Test it, write the playbook, and tell your server where to look when things break.
 
-Do this now and your community stops guessing. They’ll know you’re on it, and you’ll keep them loyal.
+Do this now and your community can stop guessing. They’ll know you’re on it.
 
 
 ## Recommended Free Monitoring Resources
 
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools) – Evaluate which free website monitor fits your stack and alerting needs.
-- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) – See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
+- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist): Step-by-step actions to configure a free uptime monitor that catches incidents fast.
+- [Best Free Uptime Monitoring Tools (2026)](/blog/best-free-uptime-monitoring-tools): Compare the strongest free uptime monitor platforms and when to upgrade.
+- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers): See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
 

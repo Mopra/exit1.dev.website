@@ -2,8 +2,9 @@
 title: "Free Monitoring for Small Biz: Online Without Cost"
 author: "Exit1 Team"
 date: "2025-01-06"
+updated: "2027-01-02"
 category: "monitoring"
-excerpt: "Protect presence free. Enterprise features, zero price."
+excerpt: "Watch your site for free. What to check, which tools to look at, and a simple plan for three weeks."
 readTime: "6 min read"
 metaDescription: "Free monitoring for small biz: Save cash, avoid downtime in 2025."
 ---
@@ -16,7 +17,7 @@ Downtime loses sales. Free tools work.
 
 Revenue calc: Hourly * hours down = loss. Example: $500/hr * 2 = $1000.
 
-Hidden: Trust loss (60% don't return), SEO hits, productivity drop, reputation damage.
+Hidden: lost trust, SEO hits, lost work time, a worse reputation.
 
 ## Best Free
 
@@ -28,14 +29,13 @@ exit1.dev: Simple, affordable.
 - Quick setup
 - SSL, webhooks, API
 
-For: Pro without cost.
+For: small businesses that want the basics without cost.
 
 2. UptimeRobot
-- 50 sites
+- 50 monitors
 - 5-min checks
-- SSL
-- Headers
-- API (limited)
+- API
+- SSL checks on paid plans
 
 For: Multi-sites. See the [UptimeRobot alternative comparison](/compare/uptimerobot).
 
@@ -57,24 +57,10 @@ exit1.dev:
 2. Start free
 3. Add URL
 4. Frequency 5 min (1 min from Indie, $4/mo)
-5. Webhooks for Slack/email
+5. Add your address under Emails, and Slack under Webhooks
 6. Test
 
-Business hours:
-```javascript
-const schedule = {
-  "business": {
-    "frequency": "1 minute",
-    "hours": "9:00-17:00",
-    "timezone": "America/New_York"
-  },
-  "after": {
-    "frequency": "5 minutes",
-    "hours": "17:00-9:00",
-    "timezone": "America/New_York"
-  }
-};
-```
+Each check has one interval, and it runs day and night.
 
 ## Scenarios
 
@@ -82,13 +68,13 @@ const schedule = {
 
 Monitor: Home, products, cart, payment, confirmation.
 
-Peak hours, processor alerts, load times.
+Watch load times too, and test the checkout before a busy weekend.
 
 ### Service Biz
 
 Monitor: Services, contact, booking, portal, blog.
 
-Business hours focus.
+Booking matters most, also outside opening hours.
 
 ### Pro Services
 
@@ -96,7 +82,7 @@ Monitor: Site, portal, sharing, calendar, billing.
 
 ## Budget Impact
 
-Free saves $100s/mo vs paid.
+Free costs $0. Our paid plans start at $4/mo, and large suites can cost a lot more.
 
 ## Checklist
 
@@ -104,7 +90,7 @@ Week 1: Tool, main site, email alerts, test, doc.
 
 Week 2: Add pages, SSL, webhooks, procedures, train.
 
-Week 3: Adjust, hours monitoring, dashboards, escalation, scale plan.
+Week 3: Adjust, agree who reacts after hours, check the reports, plan for more sites.
 
 ## Practices
 
@@ -115,7 +101,7 @@ Week 3: Adjust, hours monitoring, dashboards, escalation, scale plan.
 
 2. Realistic
 - Free limits
-- False positives ok
+- A false alarm can happen now and then
 - Backup for critical
 
 3. Response Procedures
@@ -136,17 +122,19 @@ Week 3: Adjust, hours monitoring, dashboards, escalation, scale plan.
 - Dependencies
 - Security (SSL)
 
-## Stories
+## Examples
 
-Restaurant: 3 locations, ordering monitored, 99.9% uptime, $0.
+These are made-up examples, not customers.
 
-Startup: Budget tight, checkout monitored, caught issues, saved $2000.
+Say you run a restaurant with 3 locations. Watch the home page, the menu and online ordering for each one. That is 9 checks, and it costs $0.
 
-Firm: Portal monitored, better satisfaction, fewer tickets.
+Say you run a small shop that sells for $500 an hour. An alert that lets you fix the checkout 2 hours sooner is worth $1000.
+
+Say you run an accounting firm. Watch the client portal, and you can write to clients before they write to you.
 
 ## Conclusion
 
-Free works. Start now.
+Free is enough to start. Start now.
 
 [Monitor free](https://exit1.dev)
 
@@ -154,13 +142,12 @@ Remember: The best monitoring system is the one you actually use. Start with exi
 
 ## Sources
 
-- AWS Well-Architected: Reliability Pillar — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
-- Google SRE Book: Monitoring Distributed Systems — https://sre.google/sre-book/monitoring-distributed-systems/
+- AWS Well-Architected: Reliability Pillar: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+- Google SRE Book: Monitoring Distributed Systems: https://sre.google/sre-book/monitoring-distributed-systems/
 
 ## Recommended Free Monitoring Resources
 
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools) – Evaluate which free website monitor fits your stack and alerting needs.
-- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) – See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
+- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist): Step-by-step actions to configure a free uptime monitor that catches incidents fast.
+- [Best Free Uptime Monitoring Tools (2026)](/blog/best-free-uptime-monitoring-tools): Compare the strongest free uptime monitor platforms and when to upgrade.
+- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers): See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
 

@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Keep GraphQL and REST APIs honest with exit1.dev. Validate JSON payloads, send auth headers, and watch response times without paying for enterprise observability."
 date: "2025-02-18"
-updated: "2026-12-30"
+updated: "2027-01-02"
 metaDescription: "Monitor GraphQL and REST APIs using exit1.dev's free uptime monitor. Add JSON path checks, headers, and auth to keep services reliable."
 ---
 
@@ -52,17 +52,17 @@ Need a bearer token, an API key or basic auth? Add it as a request header on the
 
 ## External validation
 
-Monitor your APIs from outside your own infrastructure. Checking from independent servers in Frankfurt and Boston lets you catch issues that internal health checks miss, such as DNS failures, CDN misconfigurations, or network routing problems.
+Monitor your APIs from outside your own infrastructure. Checking from independent servers in Frankfurt and Boston lets you catch issues that internal health checks can miss, such as DNS failures, CDN misconfigurations, or network routing problems.
 
 ## Combine with logs and analytics
 
-exit1.dev keeps detailed logs for every request. Export them to CSV or hit the API for deeper analysis. Analytics show uptime, response times, and trends—perfect for SLOs.
+exit1.dev stores a log entry at every status change, at every failure and about once an hour while the API is up. Save a page of them as CSV on any plan, read them over the API, or use the bulk CSV export on Pro. Reports show uptime, response times and trends. Uptime is worked out from time, not from the number of log entries, so you can use it for SLOs.
 
 ## FAQs
 
 ### Can I monitor GraphQL mutations?
 
-Yes. Send POST requests with variables. Validate the response payload and make sure side effects completed by checking downstream monitors.
+Yes. Send POST requests with variables. The check runs again and again, so only use a mutation that is safe to repeat. Validate the response payload and make sure side effects completed by checking downstream monitors.
 
 ### Do you support custom request bodies?
 
