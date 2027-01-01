@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-type Status = 'down' | 'up' | 'warn';
+type Status = 'down' | 'up';
 
 type Notif = {
   app: string;
@@ -31,10 +31,10 @@ const FEED: Notif[] = [
   {
     app: 'Slack',
     sender: '#alerts',
-    body: 'cdn.acme.com slow: 1,240ms response',
+    body: 'cdn.acme.com is DOWN: response time 1240ms exceeded limit of 1000ms',
     time: 'now',
     tileColor: '#4A154B',
-    status: 'warn',
+    status: 'down',
     logo: '/slack.svg',
   },
   {
@@ -51,7 +51,6 @@ const FEED: Notif[] = [
 const STATUS_DOT: Record<Status, string> = {
   down: 'bg-destructive',
   up: 'bg-success',
-  warn: 'bg-warning',
 };
 
 const maskStyle = (src: string): CSSProperties => ({

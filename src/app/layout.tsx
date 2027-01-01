@@ -58,7 +58,7 @@ const appDarkTheme: React.CSSProperties & Record<string, string> = {
 };
 
 const siteTitle = "Exit1.dev - Free Uptime Monitor & Free Website Monitor";
-const siteDescription = "The best free uptime and website monitoring stack with API observability and instant alerts. 50 monitors free with 5-minute checks and API access, or 1-minute checks from $4/mo. No credit card required.";
+const siteDescription = "Free uptime and website monitoring for sites and APIs, with instant alerts. 50 monitors free with 5-minute checks and API access, or 1-minute checks from $4/mo. No credit card required.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://exit1.dev"),

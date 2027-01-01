@@ -1,11 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import footerContent from '../content/footer.json';
-import CookieSettings from './CookieSettings';
-import CookieBanner from './CookieBanner';
 import { UptimeBadge } from './UptimeBadge';
 
 const BADGE_TYPES = ['status', 'uptime', 'response'] as const;
@@ -17,7 +14,7 @@ const FAMILY_LINKS = [
 ];
 
 // Dark tokens scoped to the footer. The footer mounts at layout level (above
-// the page wrapper), so it inherits the global light theme — overriding tokens
+// the page wrapper), so it inherits the global light theme. Overriding tokens
 // here makes the footer dark on every page without touching globals.css.
 const footerDarkTokens: React.CSSProperties & Record<string, string> = {
   "--background": "#0A0A0F",
@@ -31,21 +28,10 @@ const footerDarkTokens: React.CSSProperties & Record<string, string> = {
 };
 
 const Footer = () => {
-  const [showCookieSettings, setShowCookieSettings] = useState(false);
   const content = footerContent;
 
   const renderLink = (item: { name: string; href: string }) => {
-    if (item.href === '#cookie-settings') {
-      // Cookie settings modal trigger
-      return (
-        <button
-          onClick={() => setShowCookieSettings(true)}
-          className="text-base text-foreground/70 hover:text-foreground transition-colors duration-200 font-light cursor-pointer text-left interactive"
-        >
-          {item.name}
-        </button>
-      );
-    } else if (item.href.startsWith('#')) {
+    if (item.href.startsWith('#')) {
       // Anchor link for smooth scrolling
       return (
         <button
@@ -207,15 +193,6 @@ const Footer = () => {
         </div>
       </div>
     </div>
-
-      {/* Cookie consent banner (first visit) */}
-      <CookieBanner onCustomize={() => setShowCookieSettings(true)} />
-
-      {/* Cookie Settings Modal */}
-      <CookieSettings
-        isOpen={showCookieSettings}
-        onClose={() => setShowCookieSettings(false)}
-      />
     </footer>
   );
 };

@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: 'Which plan are you?',
   description:
     'Find yourself first. Free already runs 50 monitors. Indie is for solo makers who need minute-resolution and a branded status page. Nano is for small teams running production. Pro is for teams with paying users and someone on call. Read the moment you outgrow each step, and the pain the next one solves.',
+  alternates: { canonical: 'https://exit1.dev/why-upgrade' },
   openGraph: {
     title: 'Which plan are you? | exit1.dev',
     description:
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 /** One pain, paired with the capability that answers it. The pain leads;
- *  the fix is the answer beneath it — never a bare spec. */
+ *  the fix is the answer beneath it, never a bare spec. */
 type Solve = { pain: string; solvedBy: string };
 
 type Tier = {
@@ -27,7 +28,7 @@ type Tier = {
   plan: PaidPlanKey;
   /** Cumulative note shown next to the tier name. */
   cumulative: string;
-  /** Who recognises themselves here — the lead, most scannable line. */
+  /** Who recognises themselves here: the lead, most scannable line. */
   personaLabel: string;
   /** The persona paragraph, beneath the label. */
   who: string;
@@ -47,7 +48,7 @@ type Tier = {
   statUnit: string;
   statLabel: string;
   statDelta: string;
-  /** Gives Pro a quiet focal marker — where most teams settle. */
+  /** Gives Pro a quiet focal marker: the plan built for teams. */
   focal?: boolean;
 };
 
@@ -75,7 +76,7 @@ const TIERS: Tier[] = [
       {
         pain: 'Outages that vanish between checks',
         solvedBy:
-          '1-minute checks: five times the resolution of Free, enough to catch the short ones.',
+          '1-minute checks: five times the resolution of Free, enough to catch many of the short ones.',
       },
       {
         pain: 'A status page that looks borrowed',
@@ -134,7 +135,7 @@ const TIERS: Tier[] = [
       {
         pain: 'A domain that quietly lapses',
         solvedBy:
-          'Domain Intelligence tracks WHOIS/DNS expiry alongside your uptime and warns you before a domain runs out, so the renewal stops depending on memory.',
+          'Domain Intelligence tracks when each domain expires, alongside your uptime, and warns you before a domain runs out, so the renewal stops depending on memory.',
       },
       {
         pain: 'Deploys that page the whole channel',
@@ -172,7 +173,7 @@ const TIERS: Tier[] = [
     ],
     headline: 'When an outage has to wake someone, not just fill an inbox.',
     story:
-      'On the smaller plans, a failed check at 3am is an email or a chat message that gets read at 9am. On Pro, the same failure is also a text on the on-call phone as soon as the next fifteen-second check confirms it, so someone is on it before the support queue moves. Afterward you pull the full timeline from three years of retained logs to write the postmortem, and your REST keys and MCP connection mean the next question, “what broke last night?”, gets answered straight from your editor.',
+      'On the smaller plans, a failed check at 3am is an email or a chat message that gets read at 9am. On Pro, the same failure is also a text on the on-call phone within about two minutes of the first failed check, once the rechecks agree, so someone can be on it before the support queue moves. Afterward you pull the timeline of what failed and when from up to three years of logs to write the postmortem, and your REST keys and MCP connection mean the next question, “what broke last night?”, gets answered straight from your editor.',
     solvesLabel: 'How Pro fixes it',
     solves: [
       {
@@ -213,7 +214,7 @@ const TIERS: Tier[] = [
 export default function WhyUpgradePage() {
   return (
     <>
-      {/* ── Hero — the self-diagnostic framing, Free as the starting line ── */}
+      {/* Hero: the self-diagnostic framing, Free as the starting line */}
       <section className="px-4 pt-32 pb-16 sm:px-6 sm:pt-44 sm:pb-20">
         <div className="mx-auto max-w-5xl">
           <Reveal y={0}>
@@ -276,7 +277,7 @@ export default function WhyUpgradePage() {
         </div>
       </section>
 
-      {/* ── The three personas — recognition → relief, persona-forward ──── */}
+      {/* The three personas: recognition → relief, persona-forward */}
       <section className="px-4 pb-8 sm:px-6">
         <div className="mx-auto max-w-5xl">
           <div>
@@ -286,7 +287,7 @@ export default function WhyUpgradePage() {
                 className="py-20 sm:py-28 lg:py-32"
                 aria-labelledby={`tier-${t.tier}`}
               >
-                {/* — Identity row: index, tier, cumulative note — */}
+                {/* Identity row: index, tier, cumulative note */}
                 <Reveal>
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-baseline sm:justify-between">
                     <div className="flex items-baseline gap-4">
@@ -301,7 +302,7 @@ export default function WhyUpgradePage() {
                       </h2>
                       {t.focal && (
                         <Eyebrow dot className="text-primary">
-                          Where most teams settle
+                          Built for teams
                         </Eyebrow>
                       )}
                     </div>
@@ -311,7 +312,7 @@ export default function WhyUpgradePage() {
                   </div>
                 </Reveal>
 
-                {/* — PRIMARY scannable block: who you are + the outgrown signals — */}
+                {/* PRIMARY scannable block: who you are + the outgrown signals */}
                 <div className="mt-12 grid gap-10 md:grid-cols-12 md:gap-10">
                   {/* Left: who this is for, stated plainly first. */}
                   <div className="md:col-span-5">
@@ -330,7 +331,7 @@ export default function WhyUpgradePage() {
                     </Reveal>
                   </div>
 
-                  {/* Right: the moment you outgrew the step below — the most
+                  {/* Right: the moment you outgrew the step below: the most
                       scannable, self-selecting element on the page. */}
                   <div className="md:col-span-6 md:col-start-7">
                     <Reveal>
@@ -364,7 +365,7 @@ export default function WhyUpgradePage() {
                   </div>
                 </div>
 
-                {/* — Recognition → relief: the headline, big stat, story turn — */}
+                {/* Recognition → relief: the headline, big stat, story turn */}
                 <div className="mt-20 grid gap-10 md:grid-cols-12 md:gap-10">
                   <div className="md:col-span-5">
                     <Reveal>
@@ -373,7 +374,7 @@ export default function WhyUpgradePage() {
                       </h3>
                     </Reveal>
 
-                    {/* Big-number stat moment — the tier's signature interval. */}
+                    {/* Big-number stat moment: the tier's signature interval. */}
                     <Reveal delay={0.05}>
                       <div className="mt-10">
                         <span className="flex items-baseline gap-1.5 leading-none">
@@ -403,7 +404,7 @@ export default function WhyUpgradePage() {
                   </div>
                 </div>
 
-                {/* — Deltas demoted to answers: each pain paired with its fix — */}
+                {/* Deltas demoted to answers: each pain paired with its fix */}
                 <div className="mt-20 grid gap-10 md:grid-cols-12 md:gap-10">
                   <div className="md:col-span-5">
                     <Reveal>
@@ -421,7 +422,7 @@ export default function WhyUpgradePage() {
                     {t.solves.map((s) => (
                       <Reveal key={s.pain}>
                         <div>
-                          {/* Pain leads — foreground. */}
+                          {/* Pain leads, in foreground. */}
                           <dt className="text-[15px] leading-relaxed text-muted-foreground/70">
                             <span className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground/50">
                               The pain ·{' '}
@@ -444,7 +445,7 @@ export default function WhyUpgradePage() {
                   </dl>
                 </div>
 
-                {/* — Signature value + the self-selecting per-tier CTA — */}
+                {/* Signature value + the self-selecting per-tier CTA */}
                 <Reveal delay={0.05}>
                   <div className="mt-16 grid md:grid-cols-12 md:gap-10">
                     <div className="md:col-span-6 md:col-start-7">
@@ -472,7 +473,7 @@ export default function WhyUpgradePage() {
         </div>
       </section>
 
-      {/* ── Closing CTA ────────────────────────────────────────────────── */}
+      {/* Closing CTA */}
       <section className="relative overflow-hidden px-4 py-32 sm:px-6 sm:py-44">
         <div
           aria-hidden="true"

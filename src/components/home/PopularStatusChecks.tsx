@@ -18,12 +18,15 @@ const FEATURED = 9;
 const MIN_TO_SHOW = 6;
 
 /**
- * Curated brands for the homepage proof grid — recognizable names across our
+ * Curated brands for the homepage proof grid: recognizable names across our
  * three core audiences (developers, agencies, store owners), so the wall reads
  * as "tools you already depend on" rather than a random sample. Matched by host
  * against the live public-monitor index; anything not public or not yet mature
  * is simply skipped, and if too few are live we fall back to the global
  * highest-uptime set so the section never goes sparse.
+ *
+ * Leave out services we read from the vendor's own status feed (openai.com): the
+ * section says the numbers come from our own probes.
  */
 const HOMEPAGE_FEATURED_HOSTS = new Set<string>([
   // Developer infra & tooling
@@ -31,7 +34,6 @@ const HOMEPAGE_FEATURED_HOSTS = new Set<string>([
   'cloudflare.com',
   'vercel.com',
   'stripe.com',
-  'openai.com',
   'anthropic.com',
   'supabase.com',
   'docker.com',
@@ -61,7 +63,7 @@ const HOMEPAGE_FEATURED_HOSTS = new Set<string>([
  * green/red signal motif and seeds internal links into the /status section from
  * the highest-authority page on the site.
  *
- * Async server component — fetches the curated index (ISR-cached) and renders
+ * Async server component: fetches the curated index (ISR-cached) and renders
  * nothing if there isn't a healthy set of mature pages yet, so the homepage
  * never shows a sparse module.
  */
@@ -75,7 +77,7 @@ export async function PopularStatusChecks() {
   const curated = monitors.filter((m) => HOMEPAGE_FEATURED_HOSTS.has(m.host));
   const pool = curated.length >= MIN_TO_SHOW ? curated : monitors;
 
-  // Highest uptime first — show our best, capped to a tidy grid.
+  // Highest uptime first, capped to a tidy grid.
   const featured = [...pool].sort(makeComparator('uptime-desc')).slice(0, FEATURED);
 
   return (
@@ -95,8 +97,8 @@ export async function PopularStatusChecks() {
         </Reveal>
         <Reveal delay={0.1}>
           <p className="mx-auto mt-5 max-w-xl text-center text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Live status and 90-day uptime for tools you already depend on,
-            independently measured, not self-reported.
+            Live status and 30-day uptime for tools you already depend on,
+            measured by our own probes.
           </p>
         </Reveal>
 

@@ -63,7 +63,7 @@ export default async function Image() {
               display: "flex",
             }}
           >
-            All systems operational
+            Uptime monitoring
           </div>
         </div>
 
@@ -105,7 +105,7 @@ export default async function Image() {
         </div>
 
         <div style={{ display: "flex", gap: "12px", marginTop: "32px" }}>
-          {["15s checks", "Live probe stream", "1,000 monitors", "50 free, no card", "From $3/mo"].map(
+          {["15s checks", "Live probe stream", "1,000 monitors", "50 free, no card", "From $4/mo"].map(
             (label) => (
               <div
                 key={label}

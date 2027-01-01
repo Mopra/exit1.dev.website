@@ -2,7 +2,7 @@ import { Reveal } from './Reveal';
 
 /**
  * Philosophy beat. A single full-width statement of the product's point of
- * view — calm by design, which is also the differentiator (flap detection,
+ * view: calm by design, which is also the differentiator (flap detection,
  * one alert that matters). One soft glow, vast whitespace, nothing else.
  */
 export function SignalStatement() {
@@ -21,7 +21,7 @@ export function SignalStatement() {
         <Reveal delay={0.08}>
           <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
             Flap detection filters the flicker, so the one alert you get is the one
-            that matters, delivered by SMS, email, Slack, Discord, Teams, or webhook.
+            that matters, by email, Slack, Discord, Teams or webhook, and by SMS on Pro.
           </p>
         </Reveal>
       </div>

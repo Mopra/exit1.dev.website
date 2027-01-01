@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Roadmap',
   description: 'See what we\'re building next for Exit1.dev monitoring platform',
+  alternates: { canonical: 'https://exit1.dev/roadmap' },
 };
 
 export default function RoadmapPage() {
@@ -20,13 +21,12 @@ export default function RoadmapPage() {
             <div className="border-l-4 border-success pl-6">
               <h2 className="text-2xl font-semibold mb-4">✅ Recently Completed</h2>
               <ul className="space-y-2">
-                <li>• Free website monitoring (50 monitors, up to 1,000 on Pro)</li>
-                <li>• Real-time alerts via email, Slack, and Discord</li>
-                <li>• SSL certificate monitoring</li>
-                <li>• Checks from Frankfurt and Boston</li>
+                <li>• Alerts in Pumble, Telegram, PagerDuty, Opsgenie and Pushover</li>
+                <li>• Higher API rate limits on paid plans</li>
                 <li>• Team members with editor and viewer roles (Pro)</li>
                 <li>• Custom domains for status pages (Pro)</li>
                 <li>• SLA reports with a monthly client email (Pro)</li>
+                <li>• Client reports, with or without an SLA target (Pro)</li>
               </ul>
             </div>
             
@@ -34,8 +34,6 @@ export default function RoadmapPage() {
               <h2 className="text-2xl font-semibold mb-4">🚧 In Progress</h2>
               <ul className="space-y-2">
                 <li>• Enhanced analytics dashboard</li>
-                <li>• Mobile app for iOS and Android</li>
-                <li>• API rate limiting improvements</li>
               </ul>
             </div>
             
@@ -43,7 +41,7 @@ export default function RoadmapPage() {
               <h2 className="text-2xl font-semibold mb-4">📋 Planned</h2>
               <ul className="space-y-2">
                 <li>• Advanced alerting rules and conditions</li>
-                <li>• Custom monitoring intervals</li>
+                <li>• Mobile app for iOS and Android</li>
                 <li>• Integration with more third-party services</li>
                 <li>• White-label monitoring solutions</li>
               </ul>

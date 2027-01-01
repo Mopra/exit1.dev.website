@@ -13,7 +13,7 @@ const NATIVE: Channel[] = [
   { name: 'Discord', src: '/discord.svg' },
   { name: 'Microsoft Teams', src: '/integrations/teams.svg' },
   { name: 'Email', icon: Mail },
-  { name: 'SMS', icon: MessageSquare },
+  { name: 'SMS (Pro)', icon: MessageSquare },
   { name: 'Webhooks', icon: Webhook },
 ];
 
@@ -60,15 +60,14 @@ export function Integrations() {
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-              The moment a check fails, the right people hear about it: a text on
-              your phone, a ping in your team channel, in the tools you already live
-              in.
+              As soon as a failure is confirmed, the right people hear about it: an
+              email, a ping in your team channel, or a text on your phone on Pro.
             </p>
           </Reveal>
         </div>
 
         <div className="mt-14 grid items-center gap-12 sm:mt-16 lg:grid-cols-2 lg:gap-16">
-          {/* Phone — leads on mobile, sits right on desktop */}
+          {/* Phone: leads on mobile, sits right on desktop */}
           <Reveal className="order-1 lg:order-2">
             <LazyNotificationPhone />
           </Reveal>

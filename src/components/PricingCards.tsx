@@ -20,7 +20,7 @@ type Highlight = { label: string; comingSoon?: boolean };
 
 // Mirrors PLAN_MATRIX in the app repo (src/components/billing/plan-matrix-data.ts)
 // and TIER_LIMITS in functions/src/config.ts, which is authoritative. Keep the
-// three in step — the app's tier-ladder test suite guards the backend numbers
+// three in step: the app's tier-ladder test suite guards the backend numbers
 // but cannot see this file.
 const tierHighlights: Record<TierKey, Highlight[]> = {
   free: [
@@ -173,7 +173,7 @@ export function PricingCards() {
 
   return (
     <div>
-      {/* Billing toggle — pill style matching the app */}
+      {/* Billing toggle: pill style matching the app */}
       <div className="flex justify-center mb-10">
         <div
           role="tablist"
@@ -206,13 +206,13 @@ export function PricingCards() {
                   : "border-border text-foreground/50"
               }`}
             >
-              Save ~20%
+              Save 17 to 25%
             </span>
           </button>
         </div>
       </div>
 
-      {/* Pricing cards — each card is a 4-row subgrid (header / price / CTA /
+      {/* Pricing cards: each card is a 4-row subgrid (header / price / CTA /
           features) so those rows align across cards no matter how the taglines
           wrap at a given width. */}
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
@@ -235,7 +235,7 @@ export function PricingCards() {
                 ? undefined
                 : t === "nano"
                   ? `No credit card. ${TRIAL_DAYS} days of Nano on signup, then Free unless you subscribe.`
-                  : `${TRIAL_DAYS} days free, then $${monthlyPrice[t]}/mo`
+                  : `${TRIAL_DAYS} days free, then ${isAnnual ? `$${annualTotal[t]}/year` : `$${monthlyPrice[t]}/mo`}`
             }
             ctaHref={
               t === "free"
@@ -290,7 +290,7 @@ function PricingCard({
         <div className="absolute -top-3 left-1/2 -translate-x-1/2">
           <span className="inline-flex items-center gap-1 whitespace-nowrap bg-tier-nano text-tier-nano-foreground text-[10px] font-bold uppercase tracking-wide px-3 py-1 rounded-full">
             <Sparkles className="w-3 h-3" />
-            Most Popular
+            {TRIAL_DAYS} days free, no card
           </span>
         </div>
       )}

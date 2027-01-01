@@ -4,7 +4,8 @@ import { LazyVideo } from './LazyVideo';
 
 /**
  * The headline differentiator, told as one big number. exit1 checks down to
- * 15 seconds while most monitors stop at 30 — a calm, Apple-style stat moment.
+ * 15 seconds while many paid plans elsewhere stop at 30 or 60: a calm, Apple-style
+ * stat moment.
  */
 export function Speed() {
   return (
@@ -50,15 +51,15 @@ export function Speed() {
             </Reveal>
             <Reveal delay={0.05}>
               <h2 className="mt-6 text-3xl font-medium leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
-                The fastest checks in monitoring.
+                Checks every 15 seconds.
               </h2>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-                Most tools check once a minute. exit1 goes down to{' '}
-                <span className="font-medium text-primary">every 15 seconds</span>, so
-                you catch incidents up to four times sooner, with four times the detail
-                in every chart.
+                Many paid plans stop at 30 or 60 seconds. exit1 goes down to{' '}
+                <span className="font-medium text-primary">every 15 seconds</span> on
+                Pro, so the first failed probe comes up to four times sooner than with a
+                1-minute check, and the Live view shows every one of them.
               </p>
             </Reveal>
             <Reveal delay={0.15}>
@@ -73,9 +74,9 @@ export function Speed() {
                 <div className="flex items-center justify-between gap-4">
                   <span className="flex items-center gap-2.5 text-sm text-muted-foreground">
                     <span className="h-2 w-2 rounded-full bg-muted-foreground/40" />
-                    Most monitors
+                    Many paid plans
                   </span>
-                  <span className="font-mono text-sm text-muted-foreground/70">1m</span>
+                  <span className="font-mono text-sm text-muted-foreground/70">30s to 1m</span>
                 </div>
               </div>
             </Reveal>

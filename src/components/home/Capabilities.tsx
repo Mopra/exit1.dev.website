@@ -24,14 +24,14 @@ const CAPABILITIES: Capability[] = [
   {
     n: '03',
     title: 'Domains, fully accounted for.',
-    body: 'SSL certificate expiry, WHOIS registrar data, and DNS records tracked alongside your uptime, so a renewal never surprises you at 2am.',
-    meta: ['SSL', 'WHOIS', 'DNS'],
+    body: 'SSL certificate expiry on every plan, DNS records from Indie, and WHOIS registrar data with domain expiry on Nano and Pro. All next to your uptime, so you hear about a renewal before it is due.',
+    meta: ['SSL', 'DNS from Indie', 'WHOIS on Nano'],
   },
   {
     n: '04',
     title: 'A status page without the design ticket.',
-    body: 'Drag-and-drop builder, real-time updates, uptime history, and your own domain. Show customers you are up in a few minutes, not a sprint.',
-    meta: ['Real-time', 'Custom domain', 'Uptime history'],
+    body: 'Real-time updates and uptime history on every plan, a drag-and-drop builder from Indie, and your own domain on Pro. Show customers you are up in a few minutes, not a sprint.',
+    meta: ['Real-time', 'Uptime history', 'Custom domain on Pro'],
   },
   {
     n: '05',

@@ -98,7 +98,7 @@ const billingFaq: { q: string; a: ReactNode }[] = [
   },
   {
     q: "How do I cancel?",
-    a: "Any time, from Plans & billing. You keep your plan until the period ends. Nothing is deleted.",
+    a: "Any time, from Plans & billing. You keep your plan until the period ends, then move to Free. Your monitors are kept: those over the Free limit are paused. Free keeps 60 days of history, so older history is deleted. Export what you need first.",
   },
   {
     q: "Refunds or other questions?",
@@ -111,7 +111,7 @@ const billingFaq: { q: string; a: ReactNode }[] = [
         >
           connect@exit1.dev
         </a>
-        {" "}and we will sort it out.
+        {" "}within 14 days of a charge and we will look at your refund request. Other questions are welcome any time.
       </>
     ),
   },
@@ -140,7 +140,7 @@ const PricingPage = () => {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          // `offers` is not a property of WebPage — the previous shape was
+          // `offers` is not a property of WebPage: the previous shape was
           // silently dropped by every parser. SoftwareApplication is the right
           // entity for a monitoring SaaS and is what Google reads offers from.
           __html: JSON.stringify({
@@ -260,7 +260,7 @@ const PricingPage = () => {
                 expiry. Every new account starts with 7 days of Nano, no credit card
                 needed, and drops to Free afterwards unless you subscribe. Indie
                 and Pro also open with 7 days free, and you can cancel before it
-                ends without being charged. Save ~20% on any paid plan with annual billing, and
+                ends without being charged. Save 17 to 25% with annual billing, and
                 change plans anytime.
               </p>
               <dl className="grid sm:grid-cols-2 gap-4 max-w-3xl mx-auto mb-8 text-left">

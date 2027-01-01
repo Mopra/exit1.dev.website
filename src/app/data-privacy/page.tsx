@@ -1,72 +1,75 @@
 import React from 'react';
 import { Metadata } from 'next';
 import ProductPage from '@/components/ProductPage';
-import { 
-  Shield, 
-  Lock, 
-  Eye, 
-  FileCheck, 
-  Globe, 
-  CheckCircle 
+import {
+  Clock,
+  Database,
+  Eye,
+  FileText,
+  Globe,
+  Trash2
 } from 'lucide-react';
 
+const metaTitle = "Data Privacy: What We Store and Where";
+const metaDescription =
+  "What exit1.dev stores about you, where it is stored and how to get it deleted. Monitors and settings are in Europe, check history is in the United States.";
+
 export const metadata: Metadata = {
-  title: "GDPR Compliant Data Privacy",
-  description: "GDPR compliant monitoring with transparent data handling and user control. Your data privacy is our priority with clear policies and complete control over your information. Start using privacy-first monitoring for free.",
+  title: metaTitle,
+  description: metaDescription,
+  alternates: { canonical: "https://exit1.dev/data-privacy" },
   openGraph: {
-    title: "GDPR Compliant Data Privacy | exit1.dev",
-    description: "GDPR compliant monitoring with transparent data handling and user control. Your data privacy is our priority with clear policies and complete control over your information. Start using privacy-first monitoring for free.",
+    title: `${metaTitle} | exit1.dev`,
+    description: metaDescription,
   },
   twitter: {
-    title: "GDPR Compliant Data Privacy | exit1.dev",
-    description: "GDPR compliant monitoring with transparent data handling and user control. Your data privacy is our priority with clear policies and complete control over your information. Start using privacy-first monitoring for free.",
+    title: `${metaTitle} | exit1.dev`,
+    description: metaDescription,
   },
 };
 
 const DataPrivacy = () => {
   const features = [
     {
-      title: "GDPR Compliant",
-      description: "Built to meet European data protection standards and regulations.",
-      icon: <Shield className="w-6 h-6 text-foreground" />
+      title: "Where It Is Stored",
+      description: "Your monitors and settings are stored in Europe. Your check history is stored in the United States.",
+      icon: <Database className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Data Control",
-      description: "Full control over your monitoring data and account information.",
-      icon: <Lock className="w-6 h-6 text-foreground" />
+      title: "How Long We Keep It",
+      description: "Check history is kept for 60 days on Free, 90 days on Indie, 1 year on Nano and 3 years on Pro, then deleted automatically. Daily uptime totals are kept for up to 3 years.",
+      icon: <Clock className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Privacy First",
-      description: "Privacy considerations built into every feature from the ground up.",
-      icon: <Eye className="w-6 h-6 text-foreground" />
+      title: "Not for Sale",
+      description: "We do not sell your personal data. The companies that process it for us are listed in our privacy policy.",
+      icon: <FileText className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Transparent Policies",
-      description: "Clear, understandable privacy policies with no hidden fine print.",
-      icon: <FileCheck className="w-6 h-6 text-foreground" />
-    },
-    {
-      title: "Global Standards",
-      description: "Meets international privacy standards and best practices.",
+      title: "Nothing Added to Your Site",
+      description: "Checks run from our servers. They add no script and no cookie to the sites you monitor.",
       icon: <Globe className="w-6 h-6 text-foreground" />
     },
     {
-      title: "User Rights",
-      description: "Easy access to view, export, and manage your personal data.",
-      icon: <CheckCircle className="w-6 h-6 text-foreground" />
+      title: "Tracking We Use",
+      description: "This website and our app use Google Analytics and Microsoft Clarity. The website also uses the Meta Pixel.",
+      icon: <Eye className="w-6 h-6 text-foreground" />
+    },
+    {
+      title: "Deleting Your Data",
+      description: "Delete your account on your Profile page. Monitors and settings go at once, check history within 30 days. Write to connect@exit1.dev if you want a copy first.",
+      icon: <Trash2 className="w-6 h-6 text-foreground" />
     }
   ];
 
   return (
     <ProductPage
-      title="Privacy That Respects You"
-      subtitle="GDPR compliant, transparent policies"
-      description="Your data privacy matters. We're GDPR compliant with transparent policies, user control, and privacy-first design. Monitor your sites without compromising on privacy."
+      title="Your Data, in Plain Words"
+      subtitle="What we store, where, and for how long"
+      description="To monitor your sites we need your email, your alert contacts and the addresses you want watched. Here is what happens to them. The full list is in our privacy policy."
       features={features}
-      ctaText="Monitor With Privacy"
+      ctaText="Start Monitoring"
       ctaHref="https://app.exit1.dev/"
-      seoTitle="GDPR Compliant Monitoring | exit1.dev"
-      seoDescription="Privacy-first monitoring with transparent data policies. Free."
     />
   );
 };

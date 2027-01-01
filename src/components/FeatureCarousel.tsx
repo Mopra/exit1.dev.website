@@ -67,9 +67,9 @@ const FEATURES: Feature[] = [
     id: 'logs',
     label: 'Logs',
     icon: Activity,
-    title: 'Replay every probe.',
+    title: 'See what happened, and when.',
     description:
-      'Full request history with status codes, response bodies, and timing, so postmortems take minutes, not afternoons.',
+      'Every status change with its status code, error and timing, plus an hourly sample while the site is healthy. When a content rule fails, the log keeps a sample of the response.',
     media: {
       kind: 'video',
       src: '/exit1-logs-mockup-1.web.mp4',
@@ -82,7 +82,7 @@ const FEATURES: Feature[] = [
     icon: ShieldCheck,
     title: 'SSL, WHOIS, and DNS in one place.',
     description:
-      'Track certificate expiry, registrar info, and domain health alongside your uptime checks, so renewals never surprise you.',
+      'Certificate expiry on every plan, DNS checks from Indie, and registrar info and domain expiry on Nano and Pro, all next to your uptime checks.',
     media: {
       kind: 'video',
       src: '/exit1-domain-intelligence-mockup-1.web.mp4',
@@ -97,7 +97,7 @@ const FEATURES: Feature[] = [
     icon: Globe,
     title: 'Show customers you are up, without the design ticket.',
     description:
-      'Drag-and-drop builder, real-time updates, 30-day history, and your domain. Ship a polished status page in minutes.',
+      'Real-time updates and up to 90 days of history. A drag-and-drop builder from Indie, and your own domain on Pro. Ship a polished status page in minutes.',
     media: {
       kind: 'video',
       src: '/exit1-custom-status-page-setup-1.web.mp4',
@@ -141,7 +141,7 @@ export function FeatureCarousel() {
   return (
     <section ref={sectionRef} className="relative py-12 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Tab row — scrollable pill bar on mobile, wraps on larger screens */}
+        {/* Tab row: scrollable pill bar on mobile, wraps on larger screens */}
         <div className="flex justify-center">
           <div
             role="tablist"

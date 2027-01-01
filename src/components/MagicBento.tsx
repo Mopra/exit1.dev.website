@@ -46,7 +46,7 @@ const cardData: BentoCardProps[] = [
   {
     color: "var(--card)",
     title: "Live Checks",
-    description: "Probes stream into your browser the moment they finish: sub-second paint, drag-to-zoom",
+    description: "Probes stream into your browser the moment they finish, with drag-to-zoom",
     label: "Core",
     href: "/live-checks",
   },
@@ -90,7 +90,7 @@ const cardData: BentoCardProps[] = [
   {
     color: "var(--card)",
     title: "Data Privacy",
-    description: "GDPR compliant with transparent data handling",
+    description: "What we store, where, and how to get it deleted",
     label: "Protection",
     href: "/data-privacy",
   },
@@ -690,7 +690,7 @@ const MagicBento: React.FC<BentoProps> = ({
                  color-mix(in oklch, var(--primary) calc(var(--glow-intensity) * 40%), transparent) 30%,
                  transparent 60%);
              border-radius: inherit;
-             /* mask gradient endpoints just need an opaque color — currentColor works in any theme */
+             /* mask gradient endpoints just need an opaque color: currentColor works in any theme */
              mask: linear-gradient(currentColor 0 0) content-box, linear-gradient(currentColor 0 0);
              mask-composite: subtract;
              -webkit-mask: linear-gradient(currentColor 0 0) content-box, linear-gradient(currentColor 0 0);

@@ -23,7 +23,7 @@ export function ClosingCTA() {
 
         <Reveal delay={0.05}>
           <p className="mt-5 text-lg text-muted-foreground">
-            Start monitoring in under a minute. No credit card. 7 days of Nano, then 50 monitors free.
+            Start monitoring in a few minutes. No credit card. 7 days of Nano, then 50 monitors free.
             <br className="hidden sm:block" />
             Sign up with GitHub or Google.
           </p>
@@ -35,7 +35,7 @@ export function ClosingCTA() {
             aria-label="Start monitoring"
             className="group relative inline-flex cursor-pointer items-center justify-center rounded-full outline-none transition-transform duration-300 hover:scale-[1.04] focus-visible:ring-2 focus-visible:ring-[#22F0B5] focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           >
-            {/* Glow anchored behind the badge — its own halo extended into the scene. */}
+            {/* Glow anchored behind the badge: its own halo extended into the scene. */}
             <span
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-1/2 h-[16rem] w-[24rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[rgba(34,240,181,0.10)] blur-[80px]"

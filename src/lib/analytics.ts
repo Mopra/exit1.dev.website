@@ -7,6 +7,14 @@
 // clicked (Sign In links to the app root are deliberately not counted). Mark it as
 // a Key Event in the GA4 UI to turn it into a conversion.
 
+// Set by the inline GA4 snippet in DeferredAnalytics once the tags have loaded.
+declare global {
+  interface Window {
+    gtag: (...args: unknown[]) => void;
+    dataLayer: unknown[];
+  }
+}
+
 export const SIGNUP_CLICK_EVENT = "sign_up_click";
 
 /**

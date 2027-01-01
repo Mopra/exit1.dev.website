@@ -14,7 +14,7 @@ import { buildSignupUrl } from '@/lib/cta'
 
 const DISCORD_INVITE_URL = 'https://discord.gg/uZvWbpwJZS'
 
-// Discord's brand glyph — lucide dropped brand icons, so we inline the official mark.
+// Discord's brand glyph: lucide dropped brand icons, so we inline the official mark.
 function DiscordIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
@@ -23,7 +23,7 @@ function DiscordIcon({ className }: { className?: string }) {
   )
 }
 
-// GitHub star pill — nudges a star without claiming a count.
+// GitHub star pill: nudges a star without claiming a count.
 function GitHubStars({ className }: { className?: string }) {
   return (
     <a
@@ -100,7 +100,7 @@ const featuresMenu = {
       title: "Monitoring",
       items: [
         { name: "Uptime Monitoring", href: "/free-uptime-monitor", description: "HTTP, HTTPS, and endpoint checks" },
-        { name: "Live Checks", href: "/live-checks", description: "Streamed probes with sub-second charts" },
+        { name: "Live Checks", href: "/live-checks", description: "Watch every probe as it happens" },
         { name: "US & EU Monitoring", href: "/global-monitoring", description: "Checks from Frankfurt and Boston" },
         { name: "Domain Intelligence", href: "/domain-intelligence", description: "Automatic domain expiration alerts" },
         { name: "Smart Alerting", href: "/alerting", description: "Webhooks and real-time notifications" },
@@ -221,7 +221,7 @@ export default function Header() {
                 </Button>
               ))}
 
-              {/* Dropdown Menus — single NavigationMenu root for instant transitions */}
+              {/* Dropdown Menus: single NavigationMenu root for instant transitions */}
               <NavigationMenu delayDuration={0} viewport={false}>
                 <NavigationMenuList className="gap-0">
                   {/* Features Mega Menu */}

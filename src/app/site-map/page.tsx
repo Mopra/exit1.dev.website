@@ -6,18 +6,20 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { InsetCard } from '@/components/InsetCard';
 import { PageHero } from '@/components/PageHero';
+import { UNLISTED_ROUTES } from '@/lib/unlistedRoutes';
 import { PageContainer, PageSection, PageShell, SectionContent } from '@/components/PageLayout';
 
 export const metadata: Metadata = {
   title: "Sitemap",
-  description: "Complete sitemap of exit1.dev - Find all pages, features, and resources for our website monitoring platform.",
+  description: "Complete sitemap of exit1.dev: find all pages, features, and resources for our website monitoring platform.",
+  alternates: { canonical: "https://exit1.dev/site-map" },
   openGraph: {
     title: "Sitemap | exit1.dev",
-    description: "Complete sitemap of exit1.dev - Find all pages, features, and resources for our website monitoring platform.",
+    description: "Complete sitemap of exit1.dev: find all pages, features, and resources for our website monitoring platform.",
   },
   twitter: {
     title: "Sitemap | exit1.dev",
-    description: "Complete sitemap of exit1.dev - Find all pages, features, and resources for our website monitoring platform.",
+    description: "Complete sitemap of exit1.dev: find all pages, features, and resources for our website monitoring platform.",
   },
 };
 
@@ -45,6 +47,9 @@ async function getStaticPages() {
             await scanDirectory(fullPath, nextUrlPath);
           } else if (entry.name === 'page.tsx') {
             const finalUrl = urlPath === '' ? '/' : urlPath;
+            if (UNLISTED_ROUTES.has(finalUrl)) {
+              continue;
+            }
             const name = getPageName(finalUrl);
             pages.push({
               url: finalUrl,
@@ -115,16 +120,8 @@ function getPageName(url: string): string {
   if (url === '/privacy') return 'Privacy Policy';
   if (url === '/data-privacy') return 'Data Privacy';
   if (url === '/blog') return 'Blog';
-  if (url === '/signup') return 'Sign Up';
-  if (url === '/signin') return 'Sign In';
-  if (url === '/dashboard') return 'Dashboard';
-  if (url === '/install') return 'Install';
   if (url === '/roadmap') return 'Roadmap';
   if (url === '/site-map') return 'Sitemap';
-  if (url.startsWith('/product/')) {
-    const product = url.replace('/product/', '');
-    return `${product.charAt(0).toUpperCase() + product.slice(1).replace('-', ' ')}`;
-  }
 
   return url.split('/').pop()?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || url;
 }
@@ -171,17 +168,6 @@ const Sitemap = async () => {
             api: { name: "API & Webhooks", url: "/api-webhooks" }
           }
         },
-        product: {
-          name: "Product Pages",
-          children: Object.fromEntries(
-            staticPages
-              .filter(page => page.url.startsWith('/product/'))
-              .map((page, index) => [
-                `product-${index}`,
-                { name: page.name, url: page.url }
-              ])
-          )
-        },
         content: {
           name: "Content",
           children: {
@@ -209,10 +195,8 @@ const Sitemap = async () => {
           children: Object.fromEntries(
             staticPages
               .filter(page =>
-                !['/', '/blog', '/getting-started', '/privacy', '/data-privacy', '/roadmap', '/sitemap',
-                  '/live-checks', '/ssl-monitoring', '/global-monitoring', '/alerting', '/analytics', '/logs', '/api-webhooks',
-                  '/signup', '/signin', '/dashboard', '/install'].includes(page.url) &&
-                !page.url.startsWith('/product/')
+                !['/', '/blog', '/getting-started', '/privacy', '/data-privacy', '/roadmap', '/site-map',
+                  '/live-checks', '/ssl-monitoring', '/global-monitoring', '/alerting', '/analytics', '/logs', '/api-webhooks'].includes(page.url)
               )
               .map((page, index) => [
                 `other-${index}`,
@@ -225,7 +209,7 @@ const Sitemap = async () => {
           children: {
             app: { name: "App Dashboard", url: "https://app.exit1.dev", external: true },
             signup: { name: "Sign Up", url: "https://app.exit1.dev/sign-up", external: true },
-            discord: { name: "Discord Support", url: "https://discord.gg/exit1", external: true }
+            discord: { name: "Discord Support", url: "https://discord.gg/uZvWbpwJZS", external: true }
           }
         }
       }

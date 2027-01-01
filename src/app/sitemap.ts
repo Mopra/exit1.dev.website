@@ -8,6 +8,7 @@ import { getAllPosts } from '@/lib/markdownLoader';
 import blogData from '@/content/blog.json';
 import { competitors } from '@/content/competitors';
 import { movesAwaitingRecrawl } from '@/content/contentMoves';
+import { UNLISTED_ROUTES } from '@/lib/unlistedRoutes';
 
 // NOTE: this route is ISR'd (it inherits the hourly revalidate from the
 // monitors fetch) and Vercel only charges write units when the output actually
@@ -50,99 +51,61 @@ type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'y
  * 2026-12-23: check regions. Removed the Asia and "all locations" claims:
  * checks run from Frankfurt or Boston and the other one confirms a failure.
  * Same day: /ssl-monitoring rewritten against the docs, uptime checker H1.
+ *
+ * 2027-01-02: truth audit. Corrected claims about speed, logs, cancelling,
+ * tracking and where data is stored.
  */
 const CONTENT_REVISIONS: Record<string, string> = {
-  '/': '2026-12-23',
-  '/agencies': '2027-01-01',
-  '/alerting': '2026-08-28',
-  '/analytics': '2026-08-28',
-  '/api-webhooks': '2026-08-28',
-  '/ai-apps': '2026-12-23',
-  '/badges': '2026-08-28',
-  '/compare': '2026-12-29',
-  '/domain-intelligence': '2026-08-28',
-  '/features': '2026-12-23',
-  '/free-uptime-monitor': '2026-12-23',
-  '/free-website-monitor': '2026-12-23',
-  '/getting-started': '2026-12-23',
-  '/global-monitoring': '2026-12-23',
-  '/icmp-monitoring': '2026-08-28',
-  '/live-checks': '2026-08-28',
-  '/mcp': '2026-12-29',
-  '/msp': '2026-11-29',
-  '/logs': '2026-08-28',
-  '/maintenance-mode': '2026-08-28',
-  '/pricing': '2027-01-01',
+  '/': '2027-01-02',
+  '/agencies': '2027-01-02',
+  '/alerting': '2027-01-02',
+  '/analytics': '2027-01-02',
+  '/api-webhooks': '2027-01-02',
+  '/ai-apps': '2027-01-02',
+  '/badges': '2027-01-02',
+  '/compare': '2027-01-02',
+  '/data-privacy': '2027-01-02',
+  '/domain-intelligence': '2027-01-02',
+  '/features': '2027-01-02',
+  '/free-uptime-monitor': '2027-01-02',
+  '/free-website-monitor': '2027-01-02',
+  '/getting-started': '2027-01-02',
+  '/global-monitoring': '2027-01-02',
+  '/icmp-monitoring': '2027-01-02',
+  '/live-checks': '2027-01-02',
+  '/mcp': '2027-01-02',
+  '/msp': '2027-01-02',
+  '/logs': '2027-01-02',
+  '/maintenance-mode': '2027-01-02',
+  '/pricing': '2027-01-02',
+  '/privacy': '2027-01-02',
+  '/roadmap': '2027-01-02',
   '/saas': '2026-11-29',
-  '/ssl-monitoring': '2026-12-23',
-  '/status-pages': '2026-08-28',
-  '/switch': '2027-01-01',
-  '/switch/uptimerobot': '2027-01-01',
-  '/tools': '2026-12-23',
-  '/tools/api-status-checker': '2026-12-05',
-  '/tools/client-site-checker': '2026-12-24',
-  '/tools/dns-checker': '2026-12-05',
-  '/tools/domain-expiration-checker': '2026-12-23',
-  '/tools/mx-lookup': '2026-12-05',
-  '/tools/nameserver-lookup': '2026-12-05',
-  '/tools/ping-test': '2026-12-05',
-  '/tools/redirect-checker': '2026-12-05',
-  '/tools/ssl-checker': '2026-12-05',
-  '/tools/uptime-checker': '2026-12-23',
-  '/websocket-monitoring': '2026-08-28',
-  '/wordpress': '2027-01-01',
+  '/ssl-monitoring': '2027-01-02',
+  '/status-pages': '2027-01-02',
+  '/switch': '2027-01-02',
+  '/switch/uptimerobot': '2027-01-02',
+  '/tools': '2027-01-02',
+  '/tools/api-status-checker': '2027-01-02',
+  '/tools/client-site-checker': '2027-01-02',
+  '/tools/dns-checker': '2027-01-02',
+  '/tools/domain-expiration-checker': '2027-01-02',
+  '/tools/mx-lookup': '2027-01-02',
+  '/tools/nameserver-lookup': '2027-01-02',
+  '/tools/ping-test': '2027-01-02',
+  '/tools/redirect-checker': '2027-01-02',
+  '/tools/ssl-checker': '2027-01-02',
+  '/tools/uptime-checker': '2027-01-02',
+  '/websocket-monitoring': '2027-01-02',
+  '/why-upgrade': '2027-01-02',
+  '/wordpress': '2027-01-02',
 };
 
 /** Every head-to-head page is generated from competitors.ts, so they share one
  *  revision date. */
-const COMPARE_PAGES_REVISED = '2026-11-14';
+const COMPARE_PAGES_REVISED = '2027-01-02';
 /** Compare pages changed on their own after that. */
-const COMPARE_PAGE_REVISIONS: Record<string, string> = {
-  cronhub: '2026-12-23',
-  pingdom: '2026-12-23',
-  hetrixtools: '2026-12-29',
-  hyperping: '2026-12-29',
-  freshping: '2026-12-29',
-  statuscake: '2026-12-29',
-  'better-stack': '2026-12-29',
-  uptimerobot: '2027-01-01',
-  checkly: '2026-12-29',
-};
-
-/**
- * Routes that have a `page.tsx` but must never be advertised to crawlers.
- *
- * The filesystem scan below finds every `page.tsx`, which silently swept in
- * redirect stubs and internal pages: a sitemap full of 301s and off-site
- * bounces wastes crawl budget and tells Google the file is unmaintained.
- *
- * When adding a `redirect()` stub or an internal-only route, add it here.
- */
-const SITEMAP_EXCLUDED_ROUTES = new Set<string>([
-  // Redirect stubs: the real 301 lives in next.config.js. Listing the source
-  // URL asks Google to crawl a page whose only job is to point elsewhere.
-  '/real-time-monitoring', // -> /live-checks
-  '/install', // -> /getting-started
-  '/product/alerting', // -> /alerting
-  '/product/analytics', // -> /analytics
-  '/product/global', // -> /global-monitoring
-  '/product/monitoring', // -> /live-checks
-  '/product/ssl-monitoring', // -> /ssl-monitoring
-
-  // Off-site bounces into the app. Nothing to index, and they leak crawl
-  // budget to a host we don't control.
-  '/dashboard',
-  '/signin',
-  '/signup',
-
-  // `/status` is emitted explicitly by the statusPages block below (with its
-  // own changeFrequency), so the filesystem scan would duplicate it.
-  '/status',
-
-  // Internal-only routes. Both also carry `robots: { index: false }`.
-  '/badge-lab', // component sandbox
-  '/ai', // kickbacks.ai campaign landing page, /mcp is the indexed equivalent
-]);
+const COMPARE_PAGE_REVISIONS: Record<string, string> = {};
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://exit1.dev';
@@ -172,7 +135,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         } else if (entry.name === 'page.tsx') {
           // Found a page
           const finalUrl = urlPath === '' ? '/' : urlPath;
-          if (SITEMAP_EXCLUDED_ROUTES.has(finalUrl)) {
+          // `/status` is emitted explicitly by the statusPages block below (with
+          // its own changeFrequency), so the scan would duplicate it.
+          if (UNLISTED_ROUTES.has(finalUrl) || finalUrl === '/status') {
             continue;
           }
           pages.push({

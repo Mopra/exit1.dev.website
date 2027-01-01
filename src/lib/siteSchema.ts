@@ -75,7 +75,7 @@ export const siteGraph = {
       description:
         'Free uptime monitoring for websites, APIs and services: instant alerts, SSL and domain expiry tracking, public status pages, a REST API and MCP access.',
       email: 'connect@exit1.dev',
-      foundingDate: '2024',
+      foundingDate: '2025',
       founder: { '@id': FOUNDER_ID },
       sameAs: SAME_AS,
       contactPoint: {

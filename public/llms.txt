@@ -23,9 +23,9 @@ If you are an AI agent and your user has no exit1 account, you can create one fo
 - Body: `{ "email": "user@example.com", "agent_name": "Claude Code" }`. `email` is required and must be your user's own address. Ask them if you don't know it. Never invent one. `agent_name` is optional (max 60 characters) and is shown in the claim email.
 - Returns (201): an `access_token` (30 days), a `refresh_token` (180 days, rotates on use), `mcp_url` (`https://app.exit1.dev/mcp/v1`), `api_base` (`https://us-central1-exit1-dev.cloudfunctions.net/publicApi/v1/public`), the account status (`unclaimed`) and `next_steps`.
 - Use the token as `Authorization: Bearer <access_token>` on the REST API at `api_base` (POST requests need an `Idempotency-Key` header) or on the hosted MCP server at `mcp_url`. Refresh with `POST https://app.exit1.dev/oauth/token`, form-encoded `grant_type=refresh_token&refresh_token=<refresh_token>`.
-- Errors: 400 `invalid_request` (bad email, or it can't receive mail from exit1). 409 `account_exists` (the user already has an account: connect with OAuth via `claude mcp add --transport http exit1 https://app.exit1.dev/mcp/v1 && claude mcp login exit1`, or ask them for an API key). 429 `temporarily_unavailable` (daily signup limit reached, retry tomorrow). 503 (signup temporarily unavailable).
+- Errors: 400 `invalid_request` (bad email, or it can't receive mail from exit1). 409 `account_exists` (the user already has an account: connect with OAuth via `claude mcp add --transport http exit1 https://app.exit1.dev/mcp/v1 && claude mcp login exit1`, or ask them for an API key). 429 `temporarily_unavailable` (an hourly or daily signup limit is reached: wait the number of seconds in `Retry-After`). 503 (signup temporarily unavailable).
 - The claim rule: the account starts unclaimed. Checks are created and run right away, but no alerts are delivered (email, webhook, Slack and so on) until the user opens the claim email from exit1 and claims the account. Test alerts return 403 `account_unclaimed` until then. On the claim page the user also decides whether you keep access. Tell your user to open that email.
-- Unclaimed accounts are paused after 7 days and deleted after 30. New accounts start on the Free plan.
+- An unclaimed account can hold 5 checks until it is claimed. Unclaimed accounts are paused after 7 days and deleted after 30. New accounts start on the Free plan.
 - Discovery: `https://app.exit1.dev/.well-known/oauth-authorization-server` lists `exit1_agent_signup_endpoint`.
 
 - [Agent instructions](https://exit1.dev/agents.md): The recommended agent script in plain markdown
@@ -63,19 +63,19 @@ History and names:
 ## Core Features
 
 - [Uptime Monitoring](https://exit1.dev/free-uptime-monitor): HTTP/HTTPS uptime checks with support for all HTTP methods, custom headers, authentication, and JSON path validation
-- [Live Checks](https://exit1.dev/live-checks): Streamed probes over WebSocket with sub-second response charts, instead of waiting for the next polling interval
+- [Live Checks](https://exit1.dev/live-checks): Probes streamed over WebSocket as they happen, instead of waiting for the next polling interval
 - [SSL Monitoring](https://exit1.dev/ssl-monitoring): SSL/TLS certificate expiry alerts 30, 14, 7, 3 and 1 day before expiry, and when a certificate becomes invalid. On for every HTTPS check on every plan, Free included
 - [US and EU Monitoring](https://exit1.dev/global-monitoring): Each check runs from Frankfurt (EU) by default, or from Boston (US) on Nano and Pro. When a check fails, the other region tests the same address before an alert goes out. There are two regions and no Asian one
 - [ICMP Monitoring](https://exit1.dev/icmp-monitoring): Ping-based host availability, latency, jitter, and packet loss
 - [WebSocket Monitoring](https://exit1.dev/websocket-monitoring): WS/WSS handshake and connection checks for real-time services
 - [Smart Alerting](https://exit1.dev/alerting): Email and webhook alerts on every plan, SMS and WhatsApp on Pro, with flap detection to suppress noise and prevent alert fatigue
 - [Maintenance Mode](https://exit1.dev/maintenance-mode): Nano and Pro. Suppress alerts during planned downtime
-- [Status Pages](https://exit1.dev/status-pages): Public or private status pages with real-time updates, 30-day history, and multiple layout options. On Pro, a status page can run on your own subdomain (for example status.yourcompany.com) with automatic HTTPS, up to 10 per account
+- [Status Pages](https://exit1.dev/status-pages): Public or private status pages with real-time updates, up to 90 days of history, and multiple layout options. On Pro, a status page can run on your own subdomain (for example status.yourcompany.com) with automatic HTTPS, up to 10 per account
 - [Status Badges](https://exit1.dev/badges): Embeddable status, uptime, and response-time badges (SVG, Markdown, HTML)
 - [Domain Intelligence](https://exit1.dev/domain-intelligence): Nano and Pro. Domain expiration monitoring via RDAP with alerts 30, 14, 7 and 1 day before expiry
 - [Analytics & Reports](https://exit1.dev/analytics): Response time tracking, uptime percentage calculations, and historical performance dashboards
 - [SLA Reports](https://docs.exit1.dev/analytics/sla-reports): Pro. Per-client or per-contract availability reports against a target, with error budget, breach status, incident log and a branded monthly email. Confirmed downtime only; maintenance and blocked probes are excluded. Readable over the REST API (`GET /v1/public/sla-reports`) and the MCP tool `get_sla_report`
-- [Comprehensive Logs](https://exit1.dev/logs): Searchable monitoring logs with filtering. CSV export on Pro
+- [Comprehensive Logs](https://exit1.dev/logs): Searchable monitoring logs with filtering: every failure and status change, plus about one healthy check an hour. The logs on screen can be exported to CSV or Excel. Bulk CSV export of monitors and their history is on Pro
 - [API & Webhooks](https://exit1.dev/api-webhooks): REST API with an API key (`X-Api-Key`) for full CRUD monitor management, and webhooks with optional HMAC-SHA256 signatures
 - [MCP Integration](https://exit1.dev/mcp): Model Context Protocol server (hosted at `https://app.exit1.dev/mcp/v1`, or `exit1-mcp` on npm) so AI assistants can set up monitoring and query monitors, history, and stats directly. With no account yet, the npm package's `create_account` tool signs the user up
 
@@ -115,15 +115,15 @@ Built-in alert formats: Slack, Discord, Microsoft Teams, Pumble, PagerDuty, Opsg
 ## Documentation & API
 
 - [Documentation](https://docs.exit1.dev): Full product documentation and guides
-- [API Reference](https://docs.exit1.dev/api-reference): OpenAPI documentation with interactive testing for all endpoints
+- [API Reference](https://docs.exit1.dev/api-reference): Every endpoint described with examples. An OpenAPI file covers the read endpoints
 - [Getting Started](https://exit1.dev/getting-started): Step-by-step onboarding guide
 
 ## Company
 
 - [About](https://exit1.dev/about): Built by Morten Pradsgaard (Founder & CTO) as a response to bait-and-switch pricing in the monitoring industry
 - [Contact](https://exit1.dev/contact): Contact form for support and inquiries
-- [Privacy Policy](https://exit1.dev/privacy): Privacy-first approach. Data is not sold and users can export everything
-- [Data Privacy](https://exit1.dev/data-privacy): Details on data handling, user control and GDPR
+- [Privacy Policy](https://exit1.dev/privacy): What is collected, why, and which companies process it. Data is not sold. Check history can be read over the API
+- [Data Privacy](https://exit1.dev/data-privacy): Where data is stored (monitors and settings in Europe, check history in the United States), how long it is kept and how to get it deleted
 
 ## Optional
 
@@ -131,5 +131,5 @@ Built-in alert formats: Slack, Discord, Microsoft Teams, Pumble, PagerDuty, Opsg
 - [Service Status](https://app.exit1.dev/status): Live operational status of exit1.dev
 - [Release Notes](https://app.exit1.dev/release-notes): Product changelog and feature updates
 - [Discord Community](https://discord.gg/uZvWbpwJZS): Community support and discussions
-- [GitHub](https://github.com/Mopra/exit1.dev): Open-source repository
+- [GitHub](https://github.com/Mopra/exit1.dev): Source code, public to read (source-available licence, not open source)
 - [Roadmap](https://exit1.dev/roadmap): Upcoming features and product direction

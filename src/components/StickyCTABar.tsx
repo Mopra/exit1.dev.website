@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { X, ArrowRight, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useCookieConsent } from "@/hooks/useCookieConsent";
 import { buildSignupUrl } from "@/lib/cta";
 
 // Persisted dismissal so the bar never nags. Re-shows after the window below.
@@ -19,7 +18,7 @@ const BOTTOM_OFFSET = 600;
 // Excluded routes: the auth pages are redundant (signup is already underway there).
 const HIDDEN_PATHS = new Set(["/signin", "/signup"]);
 
-// Dark tokens scoped to the bar, mirroring CookieBanner/Footer — this component
+// Dark tokens scoped to the bar, mirroring Footer. This component
 // mounts at layout level, so scoping guarantees it looks right on every page
 // regardless of the host page's theme.
 const darkTokens: React.CSSProperties & Record<string, string> = {
@@ -33,10 +32,9 @@ const darkTokens: React.CSSProperties & Record<string, string> = {
 
 export default function StickyCTABar() {
   const pathname = usePathname();
-  const { showBanner } = useCookieConsent();
   const [scrolledPast, setScrolledPast] = useState(false);
   const [nearBottom, setNearBottom] = useState(false);
-  // Start hidden until we've read storage — avoids a flash on first paint.
+  // Start hidden until we've read storage: avoids a flash on first paint.
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
@@ -79,9 +77,8 @@ export default function StickyCTABar() {
     }
   };
 
-  // Don't render at all on excluded routes, while the cookie banner is up
-  // (avoids a bottom-left collision), or once dismissed.
-  if (HIDDEN_PATHS.has(pathname ?? "") || dismissed || showBanner) return null;
+  // Don't render at all on excluded routes, or once dismissed.
+  if (HIDDEN_PATHS.has(pathname ?? "") || dismissed) return null;
 
   const visible = scrolledPast && !nearBottom;
 
