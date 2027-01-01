@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ToolResultCTA } from "@/components/tools/ToolResultCTA";
+import type { DmarcReading, SpfReading } from "@/lib/dnsRules";
 
 // ── Types ────────────────────────────────────────────────────────────
 
@@ -48,11 +49,14 @@ interface DnsCheckResult {
     } | null;
     caa: { critical: number; tag: string; value: string }[];
   };
+  caaInheritedFrom: string | null;
+  isSubdomain: boolean;
   totalRecords: number;
   emailSecurity: {
-    spf: { found: boolean; record?: string };
-    dmarc: { found: boolean; record?: string };
+    spf: SpfReading;
+    dmarc: DmarcReading;
     hasMx: boolean;
+    nullMx: boolean;
   };
   grade: string;
   goodPoints: string[];
@@ -93,6 +97,33 @@ function formatSoaEmail(hostmaster: string): string {
   const i = hostmaster.indexOf(".");
   if (i === -1) return hostmaster;
   return hostmaster.substring(0, i) + "@" + hostmaster.substring(i + 1);
+}
+
+/** A host such as www that takes no mail and has no SPF record of its own. */
+function isPlainHost(r: DnsCheckResult): boolean {
+  return r.isSubdomain && !r.emailSecurity.hasMx && !r.emailSecurity.nullMx && !r.emailSecurity.spf.found;
+}
+
+/** Everything in the mail section is there and does its job. */
+function mailHasNoGaps(r: DnsCheckResult): boolean {
+  const { spf, dmarc, hasMx, nullMx } = r.emailSecurity;
+  return dmarc.blocks && (isPlainHost(r) || ((hasMx || nullMx || r.isSubdomain) && spf.strict));
+}
+
+function spfText(r: DnsCheckResult): string {
+  const { spf } = r.emailSecurity;
+  if (!spf.found) return isPlainHost(r) ? "None on this name. SPF belongs on names that send mail" : "Not found: receivers cannot tell who may send for this domain";
+  if (spf.multiple) return "More than one SPF record, which is an error";
+  if (spf.all === "pass") return "Found, but +all allows every sender";
+  return spf.strict ? "Found" : "Found, but it does not rule out other senders";
+}
+
+function dmarcText(r: DnsCheckResult): string {
+  const { dmarc } = r.emailSecurity;
+  if (!dmarc.found) return "Not found: receivers get no policy for forged mail";
+  const from = dmarc.inherited ? ` (from ${dmarc.foundAt})` : "";
+  if (dmarc.blocks) return `Policy ${dmarc.policy}${from}`;
+  return `Policy ${dmarc.policy ?? "missing"}${from}: forged mail is not blocked`;
 }
 
 // ── Sub-components ───────────────────────────────────────────────────
@@ -285,8 +316,10 @@ function GradeBadge({ result }: { result: DnsCheckResult }) {
         <div className="flex flex-wrap gap-2 mt-3">
           <StatusPill ok={result.records.a.length > 0} label="IPv4" />
           <StatusPill ok={result.records.aaaa.length > 0} label="IPv6" />
-          <StatusPill ok={result.emailSecurity.spf.found} label="SPF" />
-          <StatusPill ok={result.emailSecurity.dmarc.found} label="DMARC" />
+          {!isPlainHost(result) && (
+            <StatusPill ok={result.emailSecurity.spf.strict} label="SPF" />
+          )}
+          <StatusPill ok={result.emailSecurity.dmarc.blocks} label="DMARC" />
           {result.records.caa.length > 0 && (
             <StatusPill ok label="CAA" />
           )}
@@ -429,6 +462,8 @@ export default function DnsCheckerTool() {
         lines.push(`  ${mx.priority} ${mx.exchange}`)
       );
       lines.push(``);
+    } else if (r.emailSecurity.nullMx) {
+      lines.push(`MX Records:`, `  Null MX (0 .), the domain accepts no email`, ``);
     }
 
     if (r.records.soa) {
@@ -452,7 +487,7 @@ export default function DnsCheckerTool() {
     }
 
     if (r.records.caa.length > 0) {
-      lines.push(`CAA Records:`);
+      lines.push(`CAA Records${r.caaInheritedFrom ? ` (from ${r.caaInheritedFrom})` : ""}:`);
       r.records.caa.forEach((caa) =>
         lines.push(
           `  ${caa.tag}: ${caa.value}${caa.critical ? " (critical)" : ""}`
@@ -463,10 +498,10 @@ export default function DnsCheckerTool() {
 
     lines.push(`Email Security:`);
     lines.push(
-      `  SPF:   ${r.emailSecurity.spf.found ? "Found" : "Not found"}`
+      `  SPF:   ${spfText(r)}`
     );
     lines.push(
-      `  DMARC: ${r.emailSecurity.dmarc.found ? "Found" : "Not found"}`
+      `  DMARC: ${dmarcText(r)}`
     );
     lines.push(``);
     lines.push(`Checked:             ${new Date().toISOString()}`);
@@ -659,7 +694,8 @@ export default function DnsCheckerTool() {
                   target={domain}
                   tone="alert"
                   headline={`${issues} DNS issue${issues > 1 ? "s" : ""} found on ${domain}`}
-                  subline="DNS and email-security gaps cause silent outages and spoofing. exit1 monitors your domain and alerts you when uptime or records change."
+                  subline="exit1 monitors uptime and SSL for free. Alerts when a DNS record changes are on the paid plans, from Indie at $4 a month."
+                  ctaLabel="Start monitoring"
                 />
               );
             }
@@ -903,18 +939,8 @@ export default function DnsCheckerTool() {
             title="Mail & Email Security"
             badge={
               <StatusPill
-                ok={
-                  result.emailSecurity.hasMx &&
-                  result.emailSecurity.spf.found &&
-                  result.emailSecurity.dmarc.found
-                }
-                label={
-                  result.emailSecurity.hasMx &&
-                  result.emailSecurity.spf.found &&
-                  result.emailSecurity.dmarc.found
-                    ? "Secure"
-                    : "Issues"
-                }
+                ok={mailHasNoGaps(result)}
+                label={mailHasNoGaps(result) ? "No gaps found" : "Gaps found"}
               />
             }
           >
@@ -950,8 +976,18 @@ export default function DnsCheckerTool() {
                 <ResultRow
                   icon={Mail}
                   label="MX Records"
-                  value="No mail servers configured"
-                  className="text-destructive"
+                  value={
+                    result.emailSecurity.nullMx
+                      ? "Accepts no email (null MX)"
+                      : result.isSubdomain
+                        ? "None on this name"
+                        : "No mail servers listed"
+                  }
+                  className={
+                    result.emailSecurity.nullMx || result.isSubdomain
+                      ? "text-muted-foreground"
+                      : "text-destructive"
+                  }
                 />
               )}
 
@@ -961,22 +997,21 @@ export default function DnsCheckerTool() {
                   <Shield
                     className={cn(
                       "w-4 h-4 mt-0.5 shrink-0",
-                      result.emailSecurity.spf.found
+                      result.emailSecurity.spf.strict
                         ? "text-success"
-                        : "text-destructive"
+                        : isPlainHost(result)
+                          ? "text-muted-foreground"
+                          : "text-destructive"
                     )}
                   />
                   <div className="min-w-0 flex-1">
                     <div className="text-xs text-muted-foreground">
                       SPF Record
                     </div>
-                    {result.emailSecurity.spf.found ? (
+                    <div className="text-sm font-medium">{spfText(result)}</div>
+                    {result.emailSecurity.spf.record && (
                       <div className="text-xs font-mono text-foreground/70 bg-background/40 border border-foreground/5 rounded-lg p-2 mt-1.5 break-all">
                         {result.emailSecurity.spf.record}
-                      </div>
-                    ) : (
-                      <div className="text-sm font-medium text-destructive">
-                        Not found: vulnerable to email spoofing
                       </div>
                     )}
                   </div>
@@ -989,7 +1024,7 @@ export default function DnsCheckerTool() {
                   <Shield
                     className={cn(
                       "w-4 h-4 mt-0.5 shrink-0",
-                      result.emailSecurity.dmarc.found
+                      result.emailSecurity.dmarc.blocks
                         ? "text-success"
                         : "text-destructive"
                     )}
@@ -998,13 +1033,10 @@ export default function DnsCheckerTool() {
                     <div className="text-xs text-muted-foreground">
                       DMARC Record
                     </div>
-                    {result.emailSecurity.dmarc.found ? (
+                    <div className="text-sm font-medium">{dmarcText(result)}</div>
+                    {result.emailSecurity.dmarc.record && (
                       <div className="text-xs font-mono text-foreground/70 bg-background/40 border border-foreground/5 rounded-lg p-2 mt-1.5 break-all">
                         {result.emailSecurity.dmarc.record}
-                      </div>
-                    ) : (
-                      <div className="text-sm font-medium text-destructive">
-                        Not found, no email impersonation protection
                       </div>
                     )}
                   </div>
@@ -1041,6 +1073,11 @@ export default function DnsCheckerTool() {
               defaultOpen={focus === "caa"}
             >
               <div className="space-y-2">
+                {result.caaInheritedFrom && (
+                  <p className="text-xs text-muted-foreground">
+                    From {result.caaInheritedFrom}. A name without CAA records follows its parent.
+                  </p>
+                )}
                 {result.records.caa.map((caa, i) => (
                   <div key={i} className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-foreground/5 text-foreground/80 border border-foreground/10">

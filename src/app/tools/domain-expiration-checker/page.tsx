@@ -25,7 +25,7 @@ import { RelatedTools } from "@/components/tools/RelatedTools";
 // whole title fits in a search result. Set from Search Console, 2026-12-05.
 const TITLE = "Domain Expiry Checker: Check Any Domain's Expiry Date Free";
 const DESCRIPTION =
-  "Free domain expiry checker. See when any domain expires, the days left, whether it has already expired, plus its registrar and nameservers. No signup.";
+  "Free domain expiry checker. See when a domain expires, the days left, whether it has already expired, plus its registrar and nameservers. No signup.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -48,8 +48,8 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-12-23";
-const LAST_UPDATED_DISPLAY = "December 23, 2026";
+const LAST_UPDATED_ISO = "2027-01-02";
+const LAST_UPDATED_DISPLAY = "January 2, 2027";
 
 const howToSteps = [
   {
@@ -100,12 +100,12 @@ const domainStatuses = [
   {
     code: "autoRenewPeriod",
     title: "In auto-renew grace window",
-    body: "The registrar auto-renewed the domain and is in the grace period before billing finalises. Cancellable in this window. Most registrars use ~45 days.",
+    body: "The domain reached its expiry date and the registry extended it by itself. That does not mean the owner has paid. If nobody pays, the registrar can still delete it in this window, up to 45 days for .com. Check in your registrar account that the renewal went through.",
   },
   {
     code: "serverHold",
     title: "Removed from the DNS by the registry",
-    body: "The registry has put the domain on hold, usually due to non-payment, a UDRP/legal action, or abuse. The domain still exists but does not resolve.",
+    body: "The registry has put the domain on hold, usually due to non-payment, a UDRP/legal action, or abuse. The code clientHold does the same and is set by the registrar, often for an unpaid renewal. The domain still exists but does not resolve.",
   },
 ];
 
@@ -124,7 +124,7 @@ const glossary = [
   },
   {
     term: "Grace period",
-    body: "After the expiry date, most registrars give a 30 to 45 day grace period where you can renew at the normal price. Your domain still works during this window in many TLDs.",
+    body: "After the expiry date, many registrars give a grace period of up to 45 days where you can renew at the normal price. The website and email can stop at any point after the expiry date, often within days.",
   },
   {
     term: "Redemption period",
@@ -132,7 +132,7 @@ const glossary = [
   },
   {
     term: "Pending delete",
-    body: "Final ~5-day window before the domain drops to the public pool. After this, anyone (including drop-catchers and squatters) can register it. If your domain hits pendingDelete, recovery is no longer guaranteed.",
+    body: "Final ~5-day window before the domain drops to the public pool. After this, anyone (including drop-catchers and squatters) can register it. If your domain is here, the time to restore it has normally passed.",
   },
   {
     term: "ccTLD vs gTLD",
@@ -154,12 +154,12 @@ const faq = [
   {
     question: "What happens when a domain expires?",
     answer:
-      "When a domain expires, it typically goes through several stages: a grace period (usually 30-45 days) where the owner can still renew at regular price, a redemption period (30 days) where renewal is possible but at a premium, and finally deletion where the domain becomes available for anyone to register. During expiry, your website and email will stop working.",
+      "When a domain expires, it typically goes through several stages: a grace period (often up to 45 days) where the owner can still renew at the regular price, a redemption period (30 days) where renewal is possible but at a premium, and finally deletion, where the domain becomes available for anyone to register. At some point after the expiry date, often within days, the website and email stop working.",
   },
   {
     question: "How often should I check my domain expiration?",
     answer:
-      "You should check at least monthly, especially if auto-renewal isn't enabled. For critical business domains, continuous monitoring is recommended. exit1.dev offers automated domain expiration monitoring that alerts you 30, 14, 7, and 1 day before expiry.",
+      "You should check at least monthly, especially if auto-renewal isn't enabled. For critical business domains, continuous monitoring is recommended. On the Nano and Pro plans, exit1.dev reads the date for you and alerts you 30, 14, 7 and 1 day before expiry.",
   },
   {
     question: "What is RDAP and how is it different from WHOIS?",
@@ -174,17 +174,17 @@ const faq = [
   {
     question: "Why can't I find information for my domain?",
     answer:
-      "Some registries have rate limits or don't expose all data publicly. Country-code TLDs (like .de, .fr) may have stricter privacy policies. If a lookup fails, try again after a minute. For some TLDs, only basic information like expiry date and nameservers may be available.",
+      "Some registries have rate limits or don't expose all data publicly. Country-code TLDs (like .de, .fr) may have stricter privacy policies. If a lookup fails, try again after a minute. Some registries, like .de and .nl, never publish the expiry date, so you only see the nameservers, the status and sometimes the registrar.",
   },
   {
     question: "How do I check a domain's expiry date?",
     answer:
-      "Enter the domain above and run the check. The result shows the exact expiry date and the number of days remaining, read from the registry through RDAP, with WHOIS as the fallback. It works for domains you do not own, since expiry dates are public registration data.",
+      "Enter the domain above and run the check. The result shows the expiry date and the number of days remaining, read from the registry through RDAP, with WHOIS as the fallback. It works for domains you do not own, as long as the registry publishes the date. Some countries do not, for example .de, .nl, .be, .eu, .ch, .at, .no and .au. Then we show what is public, without an expiry date.",
   },
   {
     question: "How do I check if a domain is expired?",
     answer:
-      "Look the domain up above. If the registration has lapsed, the result is marked Expired and shows how many days ago it ran out. An expired domain usually still appears in the registry for a while: most registrars allow a grace period, then a redemption period, before the name is released for anyone to register.",
+      "Look the domain up above. If the end date has passed, the result is marked Expired and shows how many days ago it ran out. Be careful with .com and .net when you look elsewhere: the registry moves the date a year ahead by itself on the expiry day, even when the owner has not paid. In those weeks we also read the date at the registrar. If we cannot read it, we say that the renewal is not confirmed. An expired domain usually still appears in the registry for a while: most registrars allow a grace period, then a redemption period, before the name is released for anyone to register.",
   },
   {
     question: "Can I monitor my domain expiration automatically?",
@@ -219,7 +219,7 @@ export default function DomainExpirationCheckerPage() {
           operatingSystem: "Web",
           url: "https://exit1.dev/tools/domain-expiration-checker",
           description:
-            "Free online domain expiration checker. Queries RDAP and WHOIS for any domain to retrieve expiry, registrar, nameservers, EPP status codes, and registration history.",
+            "Free online domain expiration checker. Queries RDAP and WHOIS for any domain to retrieve expiry, registrar, nameservers, EPP status codes, and registration dates.",
           offers: {
             "@type": "Offer",
             price: "0",
@@ -266,7 +266,7 @@ export default function DomainExpirationCheckerPage() {
             toolName="Domain Checker"
             href="/tools/domain-expiration-checker"
             title="Domain Expiry Checker"
-            description="Check when any domain expires. Enter a domain to see its expiration date, the days remaining, whether it has already expired, and its registrar and nameservers. Free, no signup required."
+            description="Check when a domain expires. Enter a domain to see its expiration date, the days remaining, whether it has already expired, and its registrar and nameservers. Free, no signup required."
           />
 
           {/* Tool Section: directly under the title, so the form shows without scrolling */}
@@ -292,8 +292,7 @@ export default function DomainExpirationCheckerPage() {
                 What You Get
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                Here&apos;s an example of the domain registration details this
-                tool reveals. Try it above with any domain.
+                Here&apos;s an example of the domain registration details this tool reveals, with sample data. Try it above with your own domain.
               </p>
               <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6 sm:p-8" aria-label="Example domain check result">
                 <div className="flex items-center gap-3 mb-6 pb-4 border-b border-foreground/10">
@@ -302,42 +301,41 @@ export default function DomainExpirationCheckerPage() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-success">Domain Active</p>
-                    <p className="text-xs text-muted-foreground">example.com · Expires in 243 days</p>
+                    <p className="text-xs text-muted-foreground">yourdomain.com · Expires in 243 days</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">Domain</span>
-                    <span className="text-sm font-medium">example.com</span>
+                    <span className="text-sm font-medium">yourdomain.com</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">Registrar</span>
-                    <span className="text-sm font-medium">ICANN</span>
+                    <span className="text-sm font-medium">Your registrar</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">Created</span>
-                    <span className="text-sm font-medium">Aug 14, 1995</span>
+                    <span className="text-sm font-medium">March 3, 2015</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">Expires</span>
-                    <span className="text-sm font-medium">Aug 13, 2026</span>
+                    <span className="text-sm font-medium">in 243 days</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">Nameservers</span>
-                    <span className="text-sm font-medium">a.iana-servers.net</span>
+                    <span className="text-sm font-medium">ns1.yourprovider.com</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">Domain Age</span>
-                    <span className="text-sm font-medium">30 years</span>
+                    <span className="text-sm font-medium">Over 10 years</span>
                   </div>
                 </div>
               </div>
               <div className="mt-8 space-y-4 text-sm text-muted-foreground leading-relaxed max-w-3xl mx-auto">
                 <p>
                   The checker queries RDAP and WHOIS databases to retrieve your
-                  domain&apos;s registration record. You&apos;ll see the exact{" "}
-                  <strong className="text-foreground">expiry date</strong> with a
-                  countdown in days, the registrar that manages the domain,
+                  domain&apos;s registration record. You&apos;ll see the{" "}
+                  <strong className="text-foreground">expiry date</strong> (where the registry publishes it) with a countdown in days, the registrar that manages the domain,
                   authoritative nameservers, and the original creation date. This
                   tells you how much time you have before renewal is required.
                 </p>
@@ -345,9 +343,7 @@ export default function DomainExpirationCheckerPage() {
                   <strong className="text-foreground">Registry status codes</strong> like
                   clientTransferProhibited or serverDeleteProhibited indicate
                   protections applied to the domain. If a domain shows
-                  pendingDelete or redemptionPeriod, it may be expiring or already
-                  dropped. Monitoring your domain&apos;s expiration prevents
-                  accidental lapses that could take your website offline or let
+                  pendingDelete or redemptionPeriod, it has expired and is on its way to being deleted. Monitoring your domain&apos;s expiration helps you avoid accidental lapses that could take your website offline or let
                   someone else register it.
                 </p>
               </div>

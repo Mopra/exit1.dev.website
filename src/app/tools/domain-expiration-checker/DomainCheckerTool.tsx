@@ -27,6 +27,7 @@ import {
   Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { daysInWords, type DomainStatus } from "@/lib/domainRules";
 import { cn } from "@/lib/utils";
 import { DomainExpiryCTA } from "./DomainExpiryCTA";
 
@@ -40,8 +41,12 @@ interface DnsRecords {
 
 interface DomainResult {
   domain: string;
-  status: "active" | "expiring_soon" | "expired" | "unknown";
+  status: DomainStatus;
   expiryDate?: string;
+  /** The registry's later date, when it moved the date by itself. */
+  extendedTo?: string;
+  /** What the visitor has to know beyond the date. */
+  note?: string;
   createdDate?: string;
   updatedDate?: string;
   registrar?: string;
@@ -70,6 +75,7 @@ function formatDate(iso: string) {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 
@@ -187,11 +193,19 @@ function StatusPill({ ok, label }: { ok: boolean; label: string }) {
 }
 
 function StatusBadge({ result }: { result: DomainResult }) {
+  const daysText = result.daysUntilExpiry != null ? daysInWords(result.daysUntilExpiry) : undefined;
+  const warning = {
+    icon: AlertTriangle,
+    bg: "bg-warning/10 border-warning/20",
+    iconBg: "bg-warning/20 border-warning/30",
+    iconClass: "text-warning",
+    textClass: "text-warning",
+  };
   const config = {
     active: {
       icon: ShieldCheck,
       label: "Active",
-      sublabel: result.daysUntilExpiry != null ? `Expires in ${result.daysUntilExpiry} days` : undefined,
+      sublabel: daysText,
       bg: "bg-success/10 border-success/20",
       iconBg: "bg-success/20 border-success/30",
       iconClass: "text-success",
@@ -200,7 +214,7 @@ function StatusBadge({ result }: { result: DomainResult }) {
     expiring_soon: {
       icon: AlertTriangle,
       label: "Expiring Soon",
-      sublabel: result.daysUntilExpiry != null ? `Only ${result.daysUntilExpiry} days remaining` : undefined,
+      sublabel: daysText,
       bg: "bg-warning/10 border-warning/20",
       iconBg: "bg-warning/20 border-warning/30",
       iconClass: "text-warning",
@@ -209,16 +223,26 @@ function StatusBadge({ result }: { result: DomainResult }) {
     expired: {
       icon: ShieldAlert,
       label: "Expired",
-      sublabel: result.daysUntilExpiry != null ? `Expired ${Math.abs(result.daysUntilExpiry)} days ago` : undefined,
+      sublabel: result.daysUntilExpiry != null && result.daysUntilExpiry < 0 ? daysText : "Not renewed",
       bg: "bg-destructive/10 border-destructive/20",
       iconBg: "bg-destructive/20 border-destructive/30",
       iconClass: "text-destructive",
       textClass: "text-destructive",
     },
+    on_hold: {
+      ...warning,
+      label: "On Hold",
+      sublabel: daysText && `Not working now. ${daysText}`,
+    },
+    unconfirmed: {
+      ...warning,
+      label: "Renewal Not Confirmed",
+      sublabel: daysText && `${daysText} according to the registry`,
+    },
     unknown: {
       icon: Shield,
-      label: "Unknown",
-      sublabel: "Expiry date could not be determined",
+      label: "No Expiry Date",
+      sublabel: "The registry does not publish one, or we could not read it",
       bg: "bg-foreground/5 border-foreground/10",
       iconBg: "bg-foreground/10 border-foreground/20",
       iconClass: "text-muted-foreground",
@@ -241,11 +265,10 @@ function StatusBadge({ result }: { result: DomainResult }) {
         {c.sublabel && (
           <div className="text-sm text-muted-foreground mt-0.5">{c.sublabel}</div>
         )}
+        {result.note && <p className="text-sm mt-2 max-w-2xl">{result.note}</p>}
         {/* Quick status pills */}
         <div className="flex flex-wrap gap-2 mt-3">
-          {result.dnssec != null && (
-            <StatusPill ok={result.dnssec} label="DNSSEC" />
-          )}
+          {result.dnssec && <StatusPill ok label="DNSSEC" />}
           {result.registrar && (
             <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border bg-primary/10 border-primary/20 text-primary">
               {result.registrar.length > 30 ? result.registrar.slice(0, 30) + "..." : result.registrar}
@@ -338,7 +361,9 @@ export default function DomainCheckerTool() {
       `Domain:              ${r.domain}`,
       `Status:              ${r.status.replace(/_/g, " ")}`,
       r.expiryDate && `Expiry Date:         ${formatDate(r.expiryDate)}`,
-      r.daysUntilExpiry != null && `Days Until Expiry:   ${r.daysUntilExpiry}`,
+      r.extendedTo && `Registry Date:       ${formatDate(r.extendedTo)} (moved ahead by the registry itself)`,
+      r.daysUntilExpiry != null && `Time Left:           ${daysInWords(r.daysUntilExpiry)}`,
+      r.note && `Note:                ${r.note}`,
       r.createdDate && `Domain Age:          ${formatDomainAge(r.createdDate)}`,
       r.createdDate && `Created:             ${formatDate(r.createdDate)}`,
       r.updatedDate && `Updated:             ${formatDate(r.updatedDate)}`,
@@ -601,34 +626,36 @@ export default function DomainCheckerTool() {
               {result.expiryDate && (
                 <ResultRow
                   icon={CalendarClock}
-                  label="Expiry Date"
+                  label={result.extendedTo ? "Expiry Date (at the registrar)" : "Expiry Date"}
                   value={formatDate(result.expiryDate)}
                   className={cn(
                     result.daysUntilExpiry != null && result.daysUntilExpiry <= 30
                       ? result.daysUntilExpiry <= 7
                         ? "text-destructive"
                         : "text-warning"
-                      : "text-success"
+                      : result.status === "active" ? "text-success" : "text-warning"
                   )}
+                />
+              )}
+              {result.extendedTo && (
+                <ResultRow
+                  icon={CalendarClock}
+                  label="Date at the registry (moved ahead by itself)"
+                  value={formatDate(result.extendedTo)}
+                  className="text-muted-foreground"
                 />
               )}
               {result.daysUntilExpiry != null && (
                 <ResultRow
                   icon={Clock}
                   label="Days Until Expiry"
-                  value={
-                    result.daysUntilExpiry > 0
-                      ? `${result.daysUntilExpiry} days`
-                      : result.daysUntilExpiry === 0
-                        ? "Expires today"
-                        : `Expired ${Math.abs(result.daysUntilExpiry)} days ago`
-                  }
+                  value={daysInWords(result.daysUntilExpiry)}
                   className={cn(
                     result.daysUntilExpiry <= 7
                       ? "text-destructive"
                       : result.daysUntilExpiry <= 30
                         ? "text-warning"
-                        : "text-success"
+                        : result.status === "active" ? "text-success" : "text-warning"
                   )}
                 />
               )}
@@ -705,7 +732,7 @@ export default function DomainCheckerTool() {
                 <ResultRow
                   icon={Lock}
                   label="DNSSEC"
-                  value={result.dnssec ? "Signed: domain is DNSSEC protected" : "Not signed"}
+                  value={result.dnssec ? "Signed" : "Not signed"}
                   className={result.dnssec ? "text-success" : "text-muted-foreground"}
                 />
               )}

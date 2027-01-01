@@ -21,6 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ToolResultCTA } from "@/components/tools/ToolResultCTA";
+import type { DmarcReading, SpfReading } from "@/lib/dnsRules";
 
 // Types (mirror /api/mx-lookup)
 
@@ -45,19 +46,8 @@ interface MxLookupResult {
   nullMx: boolean;
   providers: { name: string; kind: ProviderKind }[];
   hasAddressFallback: boolean;
-  spf: {
-    found: boolean;
-    record?: string;
-    all: "fail" | "softfail" | "neutral" | "pass" | null;
-    multiple: boolean;
-  };
-  dmarc: {
-    found: boolean;
-    record?: string;
-    policy: string | null;
-    foundAt: string | null;
-    inherited: boolean;
-  };
+  spf: SpfReading;
+  dmarc: DmarcReading;
   goodPoints: string[];
   issues: string[];
 }
@@ -97,17 +87,13 @@ function spfSummary(spf: MxLookupResult["spf"]): string {
   if (spf.all === "softfail") return "Found, soft fail (~all)";
   if (spf.all === "neutral") return "Found, neutral (?all)";
   if (spf.all === "pass") return "Found, but +all allows every sender";
-  return "Found";
+  return spf.strict ? "Found, points to another SPF record" : "Found, without an ending such as ~all";
 }
 
 function dmarcSummary(dmarc: MxLookupResult["dmarc"]): string {
   if (!dmarc.found) return "Not found";
   const policy = dmarc.policy ? `policy ${dmarc.policy}` : "no policy tag";
   return dmarc.inherited ? `Found on parent domain, ${policy}` : `Found, ${policy}`;
-}
-
-function spfOk(spf: MxLookupResult["spf"]): boolean {
-  return spf.found && !spf.multiple && spf.all !== "pass";
 }
 
 // Sub-components
@@ -251,8 +237,8 @@ function SummaryBadge({ result }: { result: MxLookupResult }) {
               label="Servers resolve"
             />
           )}
-          <StatusPill ok={spfOk(result.spf)} label="SPF" />
-          <StatusPill ok={result.dmarc.found} label="DMARC" />
+          <StatusPill ok={result.spf.strict} label="SPF" />
+          <StatusPill ok={result.dmarc.blocks} label="DMARC" />
         </div>
       </div>
     </div>
@@ -594,7 +580,8 @@ export default function MxLookupTool() {
                   target={result.domain}
                   tone="alert"
                   headline={`${issues} mail setup issue${issues > 1 ? "s" : ""} found on ${result.domain}`}
-                  subline="Mail breaks quietly: the website stays up while messages bounce. exit1 watches your domain around the clock and alerts you when it goes down, its SSL certificate is about to expire or the registration is running out."
+                  subline="exit1 watches your website and its SSL certificate for free. Domain expiry alerts are on the Nano and Pro plans."
+                  ctaLabel="Start monitoring"
                 />
               );
             }
@@ -667,7 +654,7 @@ export default function MxLookupTool() {
                 {result.nullMx
                   ? "The domain publishes a null MX record (priority 0, target \".\"). That is a deliberate statement that it accepts no email, so senders give up at once instead of retrying for days."
                   : result.hasAddressFallback
-                    ? "No MX records. The mail standard lets a sender fall back to the domain's own A or AAAA record, but many senders do not, so treat this domain as unable to receive email."
+                    ? "No MX records. By the mail standard, senders then try the domain's own A or AAAA record, and the web server at that address rarely accepts mail."
                     : "No MX records and no address record to fall back on. This domain cannot receive email."}
               </p>
             ) : (
@@ -777,9 +764,9 @@ export default function MxLookupTool() {
             title="SPF and DMARC"
             badge={
               <StatusPill
-                ok={spfOk(result.spf) && result.dmarc.found}
+                ok={result.spf.strict && result.dmarc.blocks}
                 label={
-                  spfOk(result.spf) && result.dmarc.found ? "Both present" : "Gaps found"
+                  result.spf.strict && result.dmarc.blocks ? "No gaps found" : "Gaps found"
                 }
               />
             }
@@ -788,7 +775,7 @@ export default function MxLookupTool() {
               <RecordBlock
                 label="SPF"
                 status={spfSummary(result.spf)}
-                ok={spfOk(result.spf)}
+                ok={result.spf.strict}
                 record={result.spf.record}
                 note={
                   result.spf.found
@@ -799,13 +786,13 @@ export default function MxLookupTool() {
               <RecordBlock
                 label={`DMARC${result.dmarc.foundAt ? ` (${result.dmarc.foundAt})` : ""}`}
                 status={dmarcSummary(result.dmarc)}
-                ok={result.dmarc.found}
+                ok={result.dmarc.blocks}
                 record={result.dmarc.record}
                 note={
                   !result.dmarc.found
                     ? `DMARC is a TXT record at _dmarc.${result.domain} that tells receivers what to do with mail that fails SPF and DKIM.`
                     : result.dmarc.policy === "none"
-                      ? "Policy none only collects reports. Spoofed mail is still delivered until the policy is quarantine or reject."
+                      ? "Policy none does not ask receivers to block spoofed mail. That takes quarantine or reject."
                       : undefined
                 }
               />

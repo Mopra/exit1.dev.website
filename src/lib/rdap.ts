@@ -1,3 +1,4 @@
+import { extendsByItself, needsRegistrarRecord, type RegistrationFacts } from "./domainRules.ts";
 import { createDeadline, guardedFetch } from "./ssrfGuard.ts";
 
 // RDAP: the registries' own answer to "who holds this domain, and until when".
@@ -21,6 +22,7 @@ export interface RdapResponse {
   }>;
   nameservers?: Array<{ ldhName: string }>;
   secureDNS?: { delegationSigned?: boolean; dsData?: unknown[] };
+  links?: Array<{ rel?: string; type?: string; href?: string }>;
 }
 
 let bootstrapCache: { data: RdapBootstrapData; expiresAt: number } | null = null;
@@ -72,6 +74,24 @@ async function getRdapServer(tld: string): Promise<string | null> {
   return null;
 }
 
+async function readRecord(url: string, timeoutMs: number): Promise<{ status: number; record?: RdapResponse } | null> {
+  try {
+    // The address comes from a registry list or a registry's answer and may
+    // redirect to a registrar, so it goes through the SSRF guard, every hop.
+    const res = await guardedFetch(url, {
+      headers: { Accept: "application/rdap+json, application/json" },
+      timeoutMs,
+      // One budget for all the hops together.
+      deadline: createDeadline(timeoutMs),
+      maxRedirects: 3,
+    });
+    if (!res.ok) return { status: res.status };
+    return { status: res.status, record: (await res.json()) as RdapResponse };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Ask the registry about a domain. `record` is missing when the registry
  * answered without one: status 404 means it has no such domain. Null when
@@ -83,20 +103,53 @@ export async function fetchRdap(
 ): Promise<{ status: number; record?: RdapResponse } | null> {
   const server = await getRdapServer(domain.split(".").pop()!);
   if (!server) return null;
+  return readRecord(`${server}domain/${encodeURIComponent(domain)}`, timeoutMs);
+}
 
+function eventDate(record: RdapResponse, action: RegExp): string | undefined {
+  for (const event of record.events ?? []) {
+    const time = new Date(event.eventDate);
+    if (action.test(event.eventAction) && !Number.isNaN(time.getTime())) return time.toISOString();
+  }
+  return undefined;
+}
+
+/** The dates and status codes in a registry's record. */
+export function registrationFacts(record: RdapResponse, domain: string): RegistrationFacts {
+  return {
+    registryExpiry: eventDate(record, /^expiration$/i),
+    created: eventDate(record, /^registration$/i),
+    updated: eventDate(record, /^last changed$/i) ?? eventDate(record, /^last update of rdap database$/i),
+    statuses: Array.isArray(record.status) ? record.status.map(String) : undefined,
+    autoExtends: extendsByItself(domain),
+  };
+}
+
+/** Where the registrar keeps its own record of the domain, by the registry's link. */
+function registrarRecordUrl(record: RdapResponse): string | undefined {
+  const links = Array.isArray(record.links) ? record.links : [];
+  const link = links.find((l) => l?.rel === "related" && /rdap/i.test(l.type ?? "") && /^https:/i.test(l.href ?? ""));
+  return link?.href;
+}
+
+/**
+ * The end date in the registrar's own record. Asked only in the weeks after
+ * the yearly expiry day, when the registry's date alone proves nothing.
+ */
+export async function withRegistrarDate(
+  facts: RegistrationFacts,
+  record: RdapResponse,
+  timeoutMs: number,
+): Promise<RegistrationFacts> {
+  if (!needsRegistrarRecord(facts, Date.now())) return facts;
+  const url = registrarRecordUrl(record);
+  const answer = url ? await readRecord(url, timeoutMs) : null;
+  if (!answer?.record) return facts;
   try {
-    // The server comes from a registry list and may redirect to a registrar,
-    // so it goes through the SSRF guard, every hop of it.
-    const res = await guardedFetch(`${server}domain/${encodeURIComponent(domain)}`, {
-      headers: { Accept: "application/rdap+json, application/json" },
-      timeoutMs,
-      // One budget for all the hops together.
-      deadline: createDeadline(timeoutMs),
-      maxRedirects: 3,
-    });
-    if (!res.ok) return { status: res.status };
-    return { status: res.status, record: (await res.json()) as RdapResponse };
+    // Only "registrar expiration" is the registrar's own date. Its plain
+    // "expiration" is a copy of the registry's.
+    return { ...facts, registrarExpiry: eventDate(answer.record, /^registrar expiration$/i) };
   } catch {
-    return null;
+    return facts; // A record in a shape we do not know.
   }
 }

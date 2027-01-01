@@ -452,7 +452,7 @@ export default function ClientSiteCheckerTool() {
           )}
           {phase === "done" && (
             <p className="text-sm text-muted-foreground leading-relaxed">
-              We looked once, from one place, and a second time where something failed. Open a site yourself before you call the client.
+              We looked from one place, and a second time where a site did not answer or gave a server error. Open a site yourself before you call the client.
               {found && found.sites.length > 0 && (
                 <>
                   {" "}

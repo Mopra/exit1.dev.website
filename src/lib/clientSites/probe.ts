@@ -1,6 +1,7 @@
 import { Resolver } from "node:dns/promises";
 import { isIP } from "node:net";
-import { fetchRdap } from "../rdap.ts";
+import { judgeRegistration } from "../domainRules.ts";
+import { fetchRdap, registrationFacts, withRegistrarDate } from "../rdap.ts";
 import {
   createDeadline,
   guardedFetch,
@@ -240,13 +241,15 @@ async function lookUpDomain(name: string, run: Run): Promise<Observation["domain
     if (!answer) return undefined;
     if (answer.status === 404) return { name, registered: false, status: [] };
     if (!answer.record) return undefined;
-    const ends = answer.record.events?.find((e) => /^expiration$/i.test(e.eventAction))?.eventDate;
-    const day = new Date(ends ?? "");
+    const known = registrationFacts(answer.record, name);
+    const facts = await withRegistrarDate(known, answer.record, run.deadline.cap(4000));
+    const { expiryDate, extendedTo } = judgeRegistration(facts, Date.now());
     return {
       name,
       registered: true,
-      expires: Number.isNaN(day.getTime()) ? undefined : day.toISOString(),
-      status: (answer.record.status ?? []).map((s) => String(s).toLowerCase()),
+      expires: expiryDate,
+      extendedTo,
+      status: (facts.statuses ?? []).map((s) => s.toLowerCase()),
     };
   } catch {
     return undefined; // The date is an extra. Without it the rest still stands.

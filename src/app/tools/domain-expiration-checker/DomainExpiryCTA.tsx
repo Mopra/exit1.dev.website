@@ -1,5 +1,6 @@
 import { ToolResultCTA } from "@/components/tools/ToolResultCTA";
 import { buildSignupUrl } from "@/lib/cta";
+import type { DomainStatus } from "@/lib/domainRules";
 
 // The days before expiry the app emails on by default. Mirrors
 // DEFAULT_ALERT_THRESHOLDS in the app repo (functions/src/domain-intelligence.ts).
@@ -14,11 +15,13 @@ function alertDays(daysLeft: number): string {
 }
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 }
 
 interface DomainExpiryCTAProps {
   domain: string;
+  status: DomainStatus;
+  extendedTo?: string;
   expiryDate?: string;
   daysUntilExpiry?: number;
 }
@@ -30,9 +33,9 @@ interface DomainExpiryCTAProps {
  * checkout link sits in the page footer. The checked domain goes along as the
  * first monitor, but only when we could promise an email for it.
  */
-export function DomainExpiryCTA({ domain, expiryDate, daysUntilExpiry }: DomainExpiryCTAProps) {
-  const canWarn = expiryDate != null && daysUntilExpiry != null && daysUntilExpiry > 1;
-  const expired = daysUntilExpiry != null && daysUntilExpiry <= 0;
+export function DomainExpiryCTA({ domain, status, extendedTo, expiryDate, daysUntilExpiry }: DomainExpiryCTAProps) {
+  const healthy = status === "active" || status === "expiring_soon";
+  const canWarn = healthy && expiryDate != null && daysUntilExpiry != null && daysUntilExpiry > 1;
 
   const terms =
     "No card needed. A new account starts with 7 days of Nano, the plan that sends expiry emails. To keep them after that, Nano is $9 a month.";
@@ -45,13 +48,18 @@ export function DomainExpiryCTA({ domain, expiryDate, daysUntilExpiry }: DomainE
         note: `${terms} If you don't, the free plan keeps watching the website and its SSL certificate. You switch on the expiry emails under Domain Intelligence.`,
       }
     : {
-        headline: expired
-          ? `${domain} has expired`
-          : expiryDate
-            ? `${domain} is about to expire`
-            : `No expiry date found for ${domain}`,
+        headline:
+          status === "on_hold"
+            ? `${domain} is on hold`
+            : status === "unconfirmed" || extendedTo
+              ? `${domain} may not be renewed`
+              : status === "expired"
+                ? `${domain} has expired`
+                : expiryDate
+                  ? `${domain} is about to expire`
+                  : `No expiry date found for ${domain}`,
         subline: expiryDate
-          ? "If it is yours, renew it at your registrar first. For your other domains, exit1.dev can email you 30, 14, 7 and 1 day before they expire."
+          ? "If it is yours, check it at your registrar first. For your other domains, exit1.dev can email you 30, 14, 7 and 1 day before they expire."
           : "Without a public date, we cannot warn you about this one. For your other domains, exit1.dev can email you 30, 14, 7 and 1 day before they expire.",
         label: "Watch my domains free",
         note: `${terms} The free plan covers uptime and SSL certificates.`,
@@ -60,7 +68,7 @@ export function DomainExpiryCTA({ domain, expiryDate, daysUntilExpiry }: DomainE
   return (
     <ToolResultCTA
       campaign="domain_expiry_free"
-      tone={expiryDate && (daysUntilExpiry ?? 0) <= 30 ? "alert" : "positive"}
+      tone={!healthy && status !== "unknown" ? "alert" : expiryDate && (daysUntilExpiry ?? 0) <= 30 ? "alert" : "positive"}
       headline={copy.headline}
       subline={copy.subline}
       ctaLabel={copy.label}

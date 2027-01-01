@@ -52,8 +52,8 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-12-05";
-const LAST_UPDATED_DISPLAY = "December 5, 2026";
+const LAST_UPDATED_ISO = "2027-01-02";
+const LAST_UPDATED_DISPLAY = "January 2, 2027";
 
 const howToSteps = [
   {
@@ -91,7 +91,7 @@ const mxReveals = [
   },
   {
     title: "Whether the domain takes email at all",
-    body: "No MX records, or a null MX, means messages to that domain will not arrive.",
+    body: "A null MX says it takes none. With no MX records at all, messages rarely arrive.",
   },
 ];
 
@@ -99,7 +99,7 @@ const mxIssues = [
   {
     code: "No MX records",
     title: "The domain has nowhere to deliver mail",
-    body: "Without MX records a sender may try the domain's own A record as a last resort, but many do not, and the web server at that address rarely accepts mail anyway. If the domain should receive email, add the MX records your mail provider lists. If it should not, publish a null MX record so senders stop at once.",
+    body: "Without MX records senders fall back to the domain's own A record, and the web server at that address rarely accepts mail. If the domain should receive email, add the MX records your mail provider lists. If it should not, publish a null MX record so senders stop at once.",
   },
   {
     code: "MX does not resolve",
@@ -129,7 +129,7 @@ const mxIssues = [
   {
     code: "No DMARC",
     title: "Receivers have no policy to apply",
-    body: "DMARC tells receivers what to do when a message fails both SPF and DKIM, and where to send reports. Google and Yahoo require it from bulk senders. A policy of none only collects reports. Spoofed mail is blocked once the policy is quarantine or reject.",
+    body: "DMARC tells receivers what to do when a message fails both SPF and DKIM, and where to send reports. Google and Yahoo require it from bulk senders. A policy of none blocks nothing, it only collects reports if the record has a rua= address. Quarantine or reject asks receivers to stop forged mail.",
   },
 ];
 
@@ -194,7 +194,7 @@ const glossary = [
   },
   {
     term: "DMARC",
-    body: "A TXT record at _dmarc.yourdomain that tells receivers what to do with mail failing SPF and DKIM (none, quarantine or reject) and where to send reports. A subdomain without its own record uses its parent's.",
+    body: "A TXT record at _dmarc.yourdomain that tells receivers what to do with mail failing SPF and DKIM (none, quarantine or reject) and where to send reports. A subdomain without its own record uses its parent's, and there the sp= tag decides when it is set.",
   },
   {
     term: "TTL",
@@ -236,7 +236,7 @@ const faq = [
   {
     question: "Why does my domain have no MX records?",
     answer:
-      "Either email was never set up for it, or the records were removed, often during a move between DNS providers when only the website records were copied. Without MX records most mail to the domain bounces. Add the records your email provider lists in its setup guide, or publish a null MX record if the domain should not receive mail.",
+      "Either email was never set up for it, or the records were removed, often during a move between DNS providers when only the website records were copied. Without MX records senders try the domain's own address, and the web server there rarely accepts mail. Add the records your email provider lists in its setup guide, or publish a null MX record if the domain should not receive mail.",
   },
   {
     question: "Does this tool check SPF, DKIM and DMARC?",
@@ -256,7 +256,7 @@ const faq = [
   {
     question: "Can exit1.dev monitor my domain after the lookup?",
     answer:
-      "A lookup shows the state right now. exit1.dev checks continuously: website and API uptime, SSL certificate expiry and domain expiry, with alerts by email, Slack, Discord, Teams or webhook. You can also add your mail server's hostname as a ping check, so you hear about it when the server stops answering.",
+      "A lookup shows the state right now. exit1.dev checks continuously: website and API uptime, SSL certificate expiry and domain expiry (domain expiry on Nano and Pro), with alerts by email, Slack, Discord, Teams or webhook. You can also add your mail server's hostname as a ping check, so you hear about it when the server stops answering.",
   },
 ];
 
@@ -801,10 +801,7 @@ export default function MxLookupPage() {
                   Keep the Whole Domain Healthy
                 </h2>
                 <p className="text-muted-foreground max-w-xl mx-auto mb-8">
-                  A lookup shows the state right now. exit1.dev checks your
-                  websites, SSL certificates and domain registrations around the
-                  clock and alerts you the moment something breaks, so an expired
-                  domain never takes your email down with it.
+                  A lookup shows the state right now. exit1.dev checks your websites and SSL certificates around the clock for free, and alerts you when something breaks. Domain expiry alerts are on the Nano plan ($9 a month) and Pro.
                 </p>
                 <Button
                   asChild

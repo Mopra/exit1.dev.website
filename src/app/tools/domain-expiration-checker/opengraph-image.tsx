@@ -148,12 +148,12 @@ export default async function Image() {
               display: "flex",
             }}
           >
-            Expiry, registrar, nameservers, and EPP status codes for any domain, in seconds.
+            Expiry, registrar, nameservers, and EPP status codes for a domain, in seconds.
           </div>
         </div>
 
         <div style={{ display: "flex", gap: "12px", marginTop: "32px" }}>
-          {["No signup", "RDAP + WHOIS", "Status codes", "Days to expiry", "All TLDs"].map(
+          {["No signup", "RDAP + WHOIS", "Status codes", "Days to expiry", "Most TLDs"].map(
             (label) => (
               <div
                 key={label}

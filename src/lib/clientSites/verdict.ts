@@ -1,3 +1,4 @@
+import { daysLeft, isPendingDelete, isRedemption } from "../domainRules.ts";
 import type { PageSign } from "./pageSigns.ts";
 
 // Client site checker: from what we saw to what we say. Pure, and the only
@@ -66,6 +67,8 @@ export interface Observation {
     /** False when the registry says it has no such domain. */
     registered: boolean;
     expires?: string;
+    /** The registry's own date, when it moved it ahead by itself after `expires`. */
+    extendedTo?: string;
     /** The registry's status words, lowercase. */
     status: string[];
   };
@@ -286,7 +289,7 @@ function mainFindings(o: Observation): Finding[] {
   if (main.reason === "no-address" || main.reason === "dns-broken") {
     const d = o.domain;
     const lookUp = `Open ${host} ${PRIVATE_WINDOW}, and look the domain up on lookup.icann.org.`;
-    const lapsed = d && failedAt === host && (!d.registered || d.status.some((s) => /redemption|pending ?delete/.test(s)));
+    const lapsed = d && failedAt === host && (!d.registered || isRedemption(d.status) || isPendingDelete(d.status));
     if (lapsed) {
       return [
         {
@@ -295,7 +298,9 @@ function mainFindings(o: Observation): Finding[] {
           weight: 100,
           title: "The domain has lapsed",
           text: d.registered
-            ? `The registration of ${d.name} was not renewed. The owner can often still get it back through the registrar, for a fee.`
+            ? isRedemption(d.status)
+              ? `The registration of ${d.name} was not renewed. The owner can often still get it back through the registrar, for a fee.`
+              : `The registration of ${d.name} was not renewed, and the time to restore it has normally passed. It is about to be deleted, and then anyone can register it. Ask the registrar today.`
             : `${d.name} is not registered any more. If the client moved to another name, only your link needs a change.`,
           check: lookUp,
         },
@@ -311,7 +316,7 @@ function mainFindings(o: Observation): Finding[] {
         text:
           via +
           (held
-            ? `The domain ${d!.name} is on hold at the registrar, so no visitor finds the site. The owner has to ask the registrar why.`
+            ? `The domain ${d!.name} is on hold, so no visitor finds the site. The owner has to ask the registrar why.`
             : main.reason === "dns-broken"
               ? `The name servers for ${failedAt} do not give an answer, so no visitor finds the site.`
               : `The name ${failedAt} has no address on the internet, so no visitor finds the site.`),
@@ -495,7 +500,8 @@ function dateFindings(o: Observation, now: number): Finding[] {
   }
   const expires = o.domain?.registered ? o.domain.expires : undefined;
   if (expires) {
-    const days = daysUntil(expires, now);
+    const days = daysLeft(expires, now);
+    const extended = o.domain!.extendedTo;
     const lookUp = `Look ${o.domain!.name} up on lookup.icann.org.`;
     if (days < 0) {
       found.push({
@@ -503,7 +509,9 @@ function dateFindings(o: Observation, now: number): Finding[] {
         level: "look",
         weight: 57,
         title: `The domain ran out on ${formatDay(expires)}`,
-        text: "The registry's end date has passed. The site can keep working for some weeks before the name is taken away.",
+        text: extended
+          ? `That is the date at the registrar. The registry shows ${formatDay(extended)}, but it moves its date a year ahead by itself, also when nobody paid. Check with the client or the registrar that the renewal went through.`
+          : "The registry's end date has passed. The site can stop at any time, and some weeks later the name is taken away.",
         check: lookUp,
       });
     } else if (days <= 21) {

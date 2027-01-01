@@ -142,12 +142,12 @@ export default async function Image() {
               display: "flex",
             }}
           >
-            Every DNS record for any domain, plus SPF, DMARC, CAA, and a health grade.
+            The main DNS records for any domain, plus SPF, DMARC, CAA, and a health grade.
           </div>
         </div>
 
         <div style={{ display: "flex", gap: "12px", marginTop: "32px" }}>
-          {["No signup", "All record types", "Email security", "CAA check", "Health grade"].map(
+          {["No signup", "8 record types", "Email security", "CAA check", "Health grade"].map(
             (label) => (
               <div
                 key={label}

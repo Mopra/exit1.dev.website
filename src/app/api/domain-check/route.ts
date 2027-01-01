@@ -1,8 +1,11 @@
 import dns from "dns";
 import { domainToASCII } from "url";
 import { NextRequest, NextResponse } from "next/server";
+import { isSigned, judgeRegistration, extendsByItself, parseWhoisDate, type DomainStatus, type RegistrationFacts } from "@/lib/domainRules";
+import { isNullMx } from "@/lib/dnsRules";
+import { readHost, registeredName } from "@/lib/hostInput";
 import { rateLimit } from "@/lib/rateLimit";
-import { fetchRdap, type RdapResponse } from "@/lib/rdap";
+import { fetchRdap, registrationFacts, withRegistrarDate, type RdapResponse } from "@/lib/rdap";
 import { guardedTcpConnect } from "@/lib/ssrfGuard";
 
 export const maxDuration = 30;
@@ -19,8 +22,13 @@ interface DnsRecords {
 
 interface DomainResult {
   domain: string;
-  status: "active" | "expiring_soon" | "expired" | "unknown";
+  status: DomainStatus;
+  /** The end date that counts for the owner. */
   expiryDate?: string;
+  /** The later date at the registry, when it moved the date by itself. */
+  extendedTo?: string;
+  /** What the visitor has to know beyond the date. */
+  note?: string;
   createdDate?: string;
   updatedDate?: string;
   registrar?: string;
@@ -34,45 +42,29 @@ interface DomainResult {
   error?: string;
 }
 
+/** What one source says about the registration. */
+interface DomainRecord {
+  facts: RegistrationFacts;
+  registrar?: string;
+  registrarUrl?: string;
+  nameservers?: string[];
+  dnssec?: boolean;
+}
+
 // ── RDAP Query ───────────────────────────────────────────────────────
 
-async function queryRdap(domain: string): Promise<DomainResult | null> {
+async function queryRdap(domain: string): Promise<DomainRecord | null> {
   const answer = await fetchRdap(domain, 10000);
   try {
-    return answer?.record ? parseRdapResponse(answer.record, domain) : null;
+    if (!answer?.record) return null;
+    const parsed = parseRdapResponse(answer.record, domain);
+    return { ...parsed, facts: await withRegistrarDate(parsed.facts, answer.record, 5000) };
   } catch {
     return null; // A record in a shape we do not know.
   }
 }
 
-function parseRdapResponse(response: RdapResponse, domain: string): DomainResult {
-  const events = response.events || [];
-
-  let expiryDate: string | undefined;
-  let createdDate: string | undefined;
-  let updatedDate: string | undefined;
-
-  for (const event of events) {
-    const d = new Date(event.eventDate);
-    if (isNaN(d.getTime())) continue;
-    const iso = d.toISOString();
-
-    switch (event.eventAction.toLowerCase()) {
-      case "expiration":
-        expiryDate = iso;
-        break;
-      case "registration":
-        createdDate = iso;
-        break;
-      case "last changed":
-      case "last update of rdap database":
-        if (!updatedDate || event.eventAction.toLowerCase() === "last changed") {
-          updatedDate = iso;
-        }
-        break;
-    }
-  }
-
+function parseRdapResponse(response: RdapResponse, domain: string): DomainRecord {
   let registrar: string | undefined;
   let registrarUrl: string | undefined;
 
@@ -101,31 +93,15 @@ function parseRdapResponse(response: RdapResponse, domain: string): DomainResult
   const rawNs = response.nameservers?.map((ns) => ns.ldhName) || [];
   const nameservers = cleanNameservers(rawNs);
 
-  // DNSSEC
-  const dnssec = response.secureDNS?.delegationSigned === true ||
-    (response.secureDNS?.dsData && response.secureDNS.dsData.length > 0);
-
-  let daysUntilExpiry: number | undefined;
-  if (expiryDate) {
-    daysUntilExpiry = Math.floor(
-      (new Date(expiryDate).getTime() - Date.now()) / (24 * 60 * 60 * 1000)
-    );
-  }
-
-  const status = getStatus(daysUntilExpiry);
+  const signed = response.secureDNS?.delegationSigned;
+  const dnssec = signed === true || (response.secureDNS?.dsData?.length ?? 0) > 0 || (signed === false ? false : undefined);
 
   return {
-    domain,
-    status,
-    expiryDate,
-    createdDate,
-    updatedDate,
+    facts: registrationFacts(response, domain),
     registrar,
     registrarUrl,
     nameservers: nameservers.length > 0 ? nameservers : undefined,
-    registryStatus: response.status,
-    daysUntilExpiry,
-    dnssec: dnssec || undefined,
+    dnssec,
   };
 }
 
@@ -207,68 +183,6 @@ function rawWhoisQuery(server: string, query: string): Promise<string> {
   });
 }
 
-const MONTHS: Record<string, number> = {
-  jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
-  apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
-  aug: 7, august: 7, sep: 8, september: 8, oct: 9, october: 9,
-  nov: 10, november: 10, dec: 11, december: 11,
-};
-
-function parseWhoisDate(dateStr: string): string | undefined {
-  const trimmed = dateStr.trim();
-  if (!trimmed) return undefined;
-
-  // 1. ISO 8601 and standard formats, native Date handles these
-  const native = new Date(trimmed);
-  if (!isNaN(native.getTime()) && native.getFullYear() > 1990) {
-    return native.toISOString();
-  }
-
-  // 2. Nominet: "HH:MM:SS DD-Mon-YYYY" or "DD-Month-YYYY"
-  const nominetMatch = trimmed.match(/(?:\d{1,2}:\d{2}:\d{2}\s+)?(\d{1,2})-(\w+)-(\d{4})/);
-  if (nominetMatch) {
-    const month = MONTHS[nominetMatch[2].toLowerCase()];
-    if (month !== undefined) {
-      return new Date(parseInt(nominetMatch[3]), month, parseInt(nominetMatch[1])).toISOString();
-    }
-  }
-
-  // 3. DD/MM/YYYY (with optional time), .pt format
-  const slashDmy = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if (slashDmy) {
-    return new Date(parseInt(slashDmy[3]), parseInt(slashDmy[2]) - 1, parseInt(slashDmy[1])).toISOString();
-  }
-
-  // 4. DD.MM.YYYY (with optional time), Finnish format
-  const dotDmy = trimmed.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-  if (dotDmy) {
-    return new Date(parseInt(dotDmy[3]), parseInt(dotDmy[2]) - 1, parseInt(dotDmy[1])).toISOString();
-  }
-
-  // 5. YYYY.MM.DD
-  const dotYmd = trimmed.match(/^(\d{4})\.(\d{1,2})\.(\d{1,2})$/);
-  if (dotYmd) {
-    return new Date(parseInt(dotYmd[1]), parseInt(dotYmd[2]) - 1, parseInt(dotYmd[3])).toISOString();
-  }
-
-  // 6. YYYYMMDD compact, Brazilian format
-  const compact = trimmed.match(/^(\d{4})(\d{2})(\d{2})$/);
-  if (compact) {
-    return new Date(parseInt(compact[1]), parseInt(compact[2]) - 1, parseInt(compact[3])).toISOString();
-  }
-
-  // 7. "Thu Feb 22 1996", Belgian format
-  const dayMonthYear = trimmed.match(/\w+\s+(\w+)\s+(\d{1,2})\s+(\d{4})/);
-  if (dayMonthYear) {
-    const month = MONTHS[dayMonthYear[1].toLowerCase()];
-    if (month !== undefined) {
-      return new Date(parseInt(dayMonthYear[3]), month, parseInt(dayMonthYear[2])).toISOString();
-    }
-  }
-
-  return undefined;
-}
-
 function extractFirst(raw: string, patterns: RegExp[]): string | undefined {
   for (const p of patterns) {
     const m = raw.match(p);
@@ -299,6 +213,8 @@ const FIELD_PATTERNS = {
     /paid-till:\s*(.+)/i,
     /Renewal date:\s*\n?\s*(.+)/i,
     /\[Expires on\]\s*(.+)/i,        // JPRS
+    /^Expires on\.*:\s*(.+)/im,      // Turkish
+    /^validity:\s*(.+)/im,           // Israeli
   ],
   createdDate: [
     /Creation Date:\s*(.+)/i,
@@ -308,6 +224,8 @@ const FIELD_PATTERNS = {
     /^created\.*:\s*(.+)/im,         // Finnish dot-padded + standard
     /\[Created on\]\s*(.+)/i,        // JPRS
     /Original Created:\s*(.+)/i,     // NZ
+    /^Created on\.*:\s*(.+)/im,      // Turkish
+    /^assigned:\s*(.+)/im,           // Israeli
   ],
   updatedDate: [
     /Updated Date:\s*(.+)/i,
@@ -474,21 +392,8 @@ const TLD_POST_PROCESSORS: Record<string, (result: WhoisPartial, raw: string) =>
     }
   },
 
-  br: (result, raw) => {
-    // Registro.br: owner as registrant, no registrar field
-    if (!result.registrar) {
-      const m = raw.match(/^owner:\s*(.+)/im);
-      if (m) result.registrar = m[1].trim(); // Show owner as registrar for display
-    }
-  },
-
-  pt: (result, raw) => {
-    // DNS.pt: "Owner Name:" as registrant
-    if (!result.registrar) {
-      const m = raw.match(/^Owner Name:\s*(.+)/im);
-      if (m) result.registrar = m[1].trim();
-    }
-  },
+  // .br and .pt publish the owner and no registrar. The owner can be a private
+  // person, so the registrar stays empty.
 
   at: (result, raw) => {
     // NIC.at: registrar on same line, "changed: YYYYMMDD HH:MM:SS" format
@@ -499,7 +404,7 @@ const TLD_POST_PROCESSORS: Record<string, (result: WhoisPartial, raw: string) =>
   },
 };
 
-async function queryWhois(domain: string): Promise<DomainResult | null> {
+async function queryWhois(domain: string): Promise<DomainRecord | null> {
   const tld = domain.split(".").pop()!.toLowerCase();
 
   let server = WHOIS_SERVERS[tld];
@@ -547,7 +452,7 @@ async function queryWhois(domain: string): Promise<DomainResult | null> {
 
     // DNSSEC detection from WHOIS
     const dnssecStr = extractFirst(raw, [/DNSSEC:\s*(.+)/i, /dnssec\.*:\s*(.+)/i]);
-    const dnssec = dnssecStr ? /signed|yes|active/i.test(dnssecStr) : undefined;
+    const dnssec = dnssecStr ? isSigned(dnssecStr) : undefined;
 
     const expiryDate = expiryStr ? parseWhoisDate(expiryStr) : undefined;
     const createdDate = createdStr ? parseWhoisDate(createdStr) : undefined;
@@ -569,27 +474,20 @@ async function queryWhois(domain: string): Promise<DomainResult | null> {
     const postProcessor = TLD_POST_PROCESSORS[tld];
     if (postProcessor) postProcessor(partial, raw);
 
-    let daysUntilExpiry: number | undefined;
-    if (partial.expiryDate) {
-      daysUntilExpiry = Math.floor(
-        (new Date(partial.expiryDate).getTime() - Date.now()) / (24 * 60 * 60 * 1000)
-      );
-    }
-
     // If we got nothing useful, return null
     if (!partial.expiryDate && !partial.registrar && !partial.nameservers?.length) return null;
 
     return {
-      domain,
-      status: getStatus(daysUntilExpiry),
-      expiryDate: partial.expiryDate,
-      createdDate: partial.createdDate,
-      updatedDate: partial.updatedDate,
+      facts: {
+        registryExpiry: partial.expiryDate,
+        created: partial.createdDate,
+        updated: partial.updatedDate,
+        statuses: partial.registryStatus,
+        autoExtends: extendsByItself(domain),
+      },
       registrar: partial.registrar,
       registrarUrl: partial.registrarUrl,
       nameservers: partial.nameservers,
-      registryStatus: partial.registryStatus,
-      daysUntilExpiry,
       dnssec,
     };
   } catch {
@@ -597,44 +495,25 @@ async function queryWhois(domain: string): Promise<DomainResult | null> {
   }
 }
 
-// ── Helpers ──────────────────────────────────────────────────────────
+// ── Putting it together ──────────────────────────────────────────────
 
-function getStatus(daysUntilExpiry: number | undefined): DomainResult["status"] {
-  if (daysUntilExpiry === undefined) return "unknown";
-  if (daysUntilExpiry <= 0) return "expired";
-  if (daysUntilExpiry <= 30) return "expiring_soon";
-  return "active";
-}
-
-// Common two-level TLDs
-const TWO_LEVEL_TLDS = new Set([
-  "co.uk", "com.au", "co.nz", "co.jp", "com.br", "co.za",
-  "co.kr", "co.in", "com.mx", "com.cn", "net.au", "org.uk",
-  "ac.uk", "gov.uk", "org.au", "edu.au", "com.sg", "com.hk",
-]);
-
-function extractDomain(input: string): string | null {
-  try {
-    let hostname: string;
-    if (input.includes("://")) {
-      hostname = new URL(input).hostname;
-    } else {
-      hostname = input.split("/")[0].split(":")[0];
-    }
-    hostname = hostname.toLowerCase().replace(/^www\./, "");
-
-    const parts = hostname.split(".");
-    if (parts.length >= 3) {
-      const lastTwo = parts.slice(-2).join(".");
-      if (TWO_LEVEL_TLDS.has(lastTwo)) {
-        return parts.slice(-3).join(".");
-      }
-    }
-    if (parts.length >= 2) return parts.slice(-2).join(".");
-    return hostname;
-  } catch {
-    return null;
-  }
+/** The registry's RDAP record first, with WHOIS for what it leaves out. */
+function mergeRecords(rdap: DomainRecord, whois: DomainRecord | null): DomainRecord {
+  if (!whois) return rdap;
+  return {
+    facts: {
+      registryExpiry: rdap.facts.registryExpiry ?? whois.facts.registryExpiry,
+      registrarExpiry: rdap.facts.registrarExpiry,
+      created: rdap.facts.created ?? whois.facts.created,
+      updated: rdap.facts.updated ?? whois.facts.updated,
+      statuses: rdap.facts.statuses ?? whois.facts.statuses,
+      autoExtends: rdap.facts.autoExtends,
+    },
+    registrar: rdap.registrar ?? whois.registrar,
+    registrarUrl: rdap.registrarUrl ?? whois.registrarUrl,
+    nameservers: rdap.nameservers ?? whois.nameservers,
+    dnssec: rdap.dnssec ?? whois.dnssec,
+  };
 }
 
 // ── DNS Lookup ────────────────────────────────────────────────────────
@@ -663,7 +542,7 @@ async function lookupDns(domain: string): Promise<{ dnsRecords: DnsRecords; ipAd
     dnsRecords.aaaa = aaaaRecords;
     if (!ipAddress) ipAddress = aaaaRecords[0];
   }
-  if (mxRecords && mxRecords.length > 0) {
+  if (mxRecords && mxRecords.length > 0 && !isNullMx(mxRecords)) {
     dnsRecords.mx = mxRecords
       .sort((a, b) => a.priority - b.priority)
       .map((r) => ({ priority: r.priority, exchange: r.exchange }));
@@ -693,8 +572,9 @@ export async function POST(request: NextRequest) {
 
     // Punycode, then letters, digits, dots and hyphens only: the name goes
     // into a WHOIS query line and an RDAP URL path.
-    const extracted = extractDomain(url.trim());
-    const domain = extracted ? domainToASCII(extracted) : null;
+    const host = readHost(url);
+    const registered = host ? registeredName(host) : null;
+    const domain = registered ? domainToASCII(registered) : null;
     if (!domain || domain.length < 3 || !domain.includes(".") || !/^[a-z0-9.-]{3,253}$/.test(domain)) {
       return NextResponse.json({ error: "Invalid domain" }, { status: 400 });
     }
@@ -705,43 +585,32 @@ export async function POST(request: NextRequest) {
       lookupDns(domain),
     ]);
 
-    let result = rdapResult;
-
-    // If RDAP returned partial data (missing key fields), supplement from WHOIS
-    if (result && (!result.expiryDate || !result.registrar || !result.nameservers)) {
-      const whoisResult = await queryWhois(domain);
-      if (whoisResult) {
-        result = {
-          ...result,
-          expiryDate: result.expiryDate || whoisResult.expiryDate,
-          createdDate: result.createdDate || whoisResult.createdDate,
-          updatedDate: result.updatedDate || whoisResult.updatedDate,
-          registrar: result.registrar || whoisResult.registrar,
-          registrarUrl: result.registrarUrl || whoisResult.registrarUrl,
-          nameservers: result.nameservers || whoisResult.nameservers,
-          registryStatus: result.registryStatus || whoisResult.registryStatus,
-          daysUntilExpiry: result.daysUntilExpiry ?? whoisResult.daysUntilExpiry,
-          dnssec: result.dnssec ?? whoisResult.dnssec,
-          status: result.expiryDate ? result.status : whoisResult.status,
-        };
-      }
+    let record = rdapResult;
+    if (!record) {
+      record = await queryWhois(domain);
+    } else if (!record.facts.registryExpiry || !record.registrar || !record.nameservers) {
+      record = mergeRecords(record, await queryWhois(domain));
     }
 
-    // Fall back to WHOIS entirely if RDAP failed
-    if (!result) {
-      result = await queryWhois(domain);
-    }
-
-    if (!result) {
+    if (!record) {
       return NextResponse.json(
         { error: "Could not retrieve domain information. The domain may not exist or the registry is unavailable." },
         { status: 404 }
       );
     }
 
-    // Merge DNS data
-    result.dnsRecords = dnsResult.dnsRecords;
-    result.ipAddress = dnsResult.ipAddress;
+    const result: DomainResult = {
+      domain,
+      ...judgeRegistration(record.facts, Date.now()),
+      createdDate: record.facts.created,
+      updatedDate: record.facts.updated,
+      registryStatus: record.facts.statuses,
+      registrar: record.registrar,
+      registrarUrl: record.registrarUrl,
+      nameservers: record.nameservers ?? dnsResult.dnsRecords.ns,
+      dnssec: record.dnssec,
+      ...dnsResult,
+    };
 
     return NextResponse.json(result);
   } catch (error) {

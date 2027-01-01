@@ -18,6 +18,7 @@ import {
   Mail,
   Clock,
   Hash,
+  Info,
   Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -55,6 +56,7 @@ interface NameserverLookupResult {
   grade: string;
   goodPoints: string[];
   issues: string[];
+  notes: string[];
 }
 
 // ── Constants ────────────────────────────────────────────────────────
@@ -258,14 +260,14 @@ function GradeBadge({ result }: { result: NameserverLookupResult }) {
           <StatusPill ok={nsCount >= 2} label="Redundant" />
           <StatusPill
             ok={result.nameservers.every((ns) => ns.resolves)}
-            label="Glue resolves"
+            label="Names resolve"
           />
           <StatusPill
             ok={result.nameservers.some((ns) => ns.ipv6.length > 0)}
             label="IPv6"
           />
           <StatusPill ok={hasNetworkRedundancy(result)} label="Multi-network" />
-          <StatusPill ok={!!result.soa && result.soaMatchesNs} label="SOA match" />
+          {result.soaMatchesNs && <StatusPill ok label="SOA match" />}
         </div>
       </div>
     </div>
@@ -371,7 +373,7 @@ export default function NameserverLookupTool() {
       lines.push(`  Expire:      ${formatTtl(r.soa.expire)}`);
       lines.push(`  Min TTL:     ${formatTtl(r.soa.minttl)}`);
       lines.push(
-        `  Matches NS:  ${r.soaMatchesNs ? "Yes" : "No: primary is not in the NS set"}`
+        `  Matches NS:  ${r.soaMatchesNs ? "Yes" : "No, the primary is not in the NS records"}`
       );
       lines.push(``);
     }
@@ -390,6 +392,12 @@ export default function NameserverLookupTool() {
     if (r.issues.length > 0) {
       lines.push(`Issues:`);
       r.issues.forEach((p) => lines.push(`  - ${p}`));
+      lines.push(``);
+    }
+
+    if (r.notes.length > 0) {
+      lines.push(`Good to know:`);
+      r.notes.forEach((p) => lines.push(`  ${p}`));
       lines.push(``);
     }
 
@@ -574,7 +582,8 @@ export default function NameserverLookupTool() {
                   target={result.domain}
                   tone="alert"
                   headline={`${issues} nameserver issue${issues > 1 ? "s" : ""} found on ${result.domain}`}
-                  subline="A broken delegation takes the whole domain offline, email included. exit1 watches your domain around the clock and alerts you the moment it stops resolving."
+                  subline="exit1 monitors uptime and SSL for free, so you hear it when the website stops opening. Alerts when an NS record changes are on the paid plans, from Indie at $4 a month."
+                  ctaLabel="Start monitoring"
                 />
               );
             }
@@ -722,7 +731,7 @@ export default function NameserverLookupTool() {
                     ? `${result.distinctNetworks}, good separation`
                     : hasNetworkRedundancy(result)
                       ? `${result.distinctNetworks} prefix, anycast, announced from many locations`
-                      : `${result.distinctNetworks}, all nameservers share one network`
+                      : `${result.distinctNetworks}, the nameservers may share one network`
                 }
                 className={
                   hasNetworkRedundancy(result) ? "text-success" : "text-warning"
@@ -737,10 +746,11 @@ export default function NameserverLookupTool() {
               title="SOA Record"
               defaultOpen={false}
               badge={
-                <StatusPill
-                  ok={result.soaMatchesNs}
-                  label={result.soaMatchesNs ? "Consistent" : "Mismatch"}
-                />
+                result.soaMatchesNs ? (
+                  <StatusPill ok label="Consistent" />
+                ) : (
+                  <span className="text-xs text-muted-foreground">Primary not in the NS records</span>
+                )
               }
             >
               <div className="divide-y divide-foreground/5">
@@ -748,7 +758,7 @@ export default function NameserverLookupTool() {
                   icon={Server}
                   label="Primary Nameserver"
                   value={result.soa.nsname}
-                  className={result.soaMatchesNs ? "text-primary" : "text-warning"}
+                  className="text-primary"
                   mono
                 />
                 <ResultRow
@@ -805,6 +815,12 @@ export default function NameserverLookupTool() {
                 <div key={`issue-${i}`} className="flex items-start gap-2 text-sm">
                   <XCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
                   <span className="text-destructive">{issue}</span>
+                </div>
+              ))}
+              {result.notes.map((note, i) => (
+                <div key={`note-${i}`} className="flex items-start gap-2 text-sm">
+                  <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+                  <span className="text-muted-foreground">{note}</span>
                 </div>
               ))}
             </div>

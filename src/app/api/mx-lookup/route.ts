@@ -1,6 +1,17 @@
 import dns from "dns";
 import net from "net";
 import { NextRequest, NextResponse } from "next/server";
+import {
+  dmarcFindings,
+  isNullMx,
+  noMxText,
+  readDmarc,
+  readSpf,
+  spfFindings,
+  type DmarcReading,
+  type SpfReading,
+} from "@/lib/dnsRules";
+import { parentNames, readHost, withoutWebName } from "@/lib/hostInput";
 import { rateLimit } from "@/lib/rateLimit";
 
 export const maxDuration = 30;
@@ -29,8 +40,6 @@ interface MxEntry {
 
 type ProviderKind = "mailbox" | "gateway" | "forwarding" | "sending";
 
-type SpfAll = "fail" | "softfail" | "neutral" | "pass" | null;
-
 interface MxLookupResult {
   domain: string;
   responseTimeMs: number;
@@ -39,25 +48,10 @@ interface MxLookupResult {
   nullMx: boolean;
   /** Detected mail providers, in priority order. */
   providers: { name: string; kind: ProviderKind }[];
-  /** With no MX, senders may try the domain's own A or AAAA record instead. */
+  /** With no MX, mail goes to the domain's own A or AAAA record instead. */
   hasAddressFallback: boolean;
-  spf: {
-    found: boolean;
-    record?: string;
-    /** How the record ends: -all, ~all, ?all or +all. */
-    all: SpfAll;
-    /** More than one v=spf1 record is a permanent SPF error. */
-    multiple: boolean;
-  };
-  dmarc: {
-    found: boolean;
-    record?: string;
-    policy: string | null;
-    /** The name the record was found at, e.g. _dmarc.example.com. */
-    foundAt: string | null;
-    /** True when the record comes from a parent domain. */
-    inherited: boolean;
-  };
+  spf: SpfReading;
+  dmarc: DmarcReading;
   goodPoints: string[];
   issues: string[];
 }
@@ -77,7 +71,8 @@ const PROVIDERS: { name: string; kind: ProviderKind; suffixes: string[] }[] = [
   { name: "Yandex Mail", kind: "mailbox", suffixes: ["yandex.net", "yandex.ru"] },
   { name: "Mail.ru", kind: "mailbox", suffixes: ["mail.ru"] },
   { name: "Amazon WorkMail", kind: "mailbox", suffixes: ["awsapps.com"] },
-  { name: "Amazon SES", kind: "sending", suffixes: ["amazonaws.com"] },
+  // WorkMail takes mail at the same host names as SES.
+  { name: "Amazon SES or WorkMail", kind: "sending", suffixes: ["amazonaws.com"] },
   { name: "Rackspace Email", kind: "mailbox", suffixes: ["emailsrvr.com"] },
   { name: "GoDaddy Email", kind: "mailbox", suffixes: ["secureserver.net"] },
   { name: "Namecheap Private Email", kind: "mailbox", suffixes: ["privateemail.com"] },
@@ -119,30 +114,6 @@ function detectProvider(host: string): { name: string; kind: ProviderKind } | nu
 
 // Helpers
 
-function extractHostname(input: string): string | null {
-  let hostname = input.trim().toLowerCase();
-
-  // People paste email addresses into an MX lookup. Use the part after the @.
-  if (!hostname.includes("://") && hostname.includes("@")) {
-    hostname = hostname.slice(hostname.lastIndexOf("@") + 1);
-  }
-
-  if (hostname.includes("://")) {
-    try {
-      hostname = new URL(hostname).hostname;
-    } catch {
-      return null;
-    }
-  }
-
-  hostname = hostname.split("/")[0].split(":")[0].replace(/\.$/, "");
-
-  if (!hostname || !hostname.includes(".") || hostname.length > 253) return null;
-  if (!/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(hostname)) return null;
-
-  return hostname;
-}
-
 async function safeResolve<T>(fn: () => Promise<T>): Promise<T | null> {
   try {
     return await fn();
@@ -168,45 +139,6 @@ async function resolveWithin<T>(fn: () => Promise<T>, ms: number): Promise<T | n
   }
 }
 
-function parseSpfAll(record: string): SpfAll {
-  const match = record.toLowerCase().match(/(?:^|\s)([-~?+]?)all(?:\s|$)/);
-  if (!match) return null;
-  if (match[1] === "-") return "fail";
-  if (match[1] === "~") return "softfail";
-  if (match[1] === "?") return "neutral";
-  return "pass";
-}
-
-function parseDmarcPolicy(record: string): string | null {
-  const match = record.toLowerCase().match(/(?:^|;)\s*p\s*=\s*([a-z]+)/);
-  return match ? match[1] : null;
-}
-
-// Second-level labels that registries sell names under (co.uk, com.au, ac.jp).
-// A two-label parent starting with one of these is a public suffix, not an
-// organisation, so its DMARC record says nothing about the domain asked for.
-// Deliberately a short list rather than the Public Suffix List: a miss only
-// means a subdomain lookup reports no inherited policy.
-const SUFFIX_LIKE_LABELS = new Set([
-  "co", "com", "org", "net", "gov", "edu", "ac", "or", "ne", "go", "mil", "nom",
-  "gob", "ltd", "plc", "me", "sch", "gen", "govt", "id", "asn", "nhs", "info", "biz",
-]);
-
-/**
- * The names to try for a DMARC record: the domain itself, then up to two
- * parents, since a subdomain without its own record inherits its parent's.
- */
-function dmarcCandidates(domain: string): string[] {
-  const labels = domain.split(".");
-  const names = [`_dmarc.${domain}`];
-  for (let i = 1; i < labels.length - 1 && names.length < 3; i++) {
-    const parent = labels.slice(i);
-    if (parent.length === 2 && SUFFIX_LIKE_LABELS.has(parent[0])) break;
-    names.push(`_dmarc.${parent.join(".")}`);
-  }
-  return names;
-}
-
 function buildFindings(r: Omit<MxLookupResult, "goodPoints" | "issues">): {
   goodPoints: string[];
   issues: string[];
@@ -217,11 +149,7 @@ function buildFindings(r: Omit<MxLookupResult, "goodPoints" | "issues">): {
   if (r.nullMx) {
     good.push("Null MX record: the domain states that it accepts no email");
   } else if (r.mx.length === 0) {
-    issues.push(
-      r.hasAddressFallback
-        ? "No MX records. Some senders will try the domain's own address record, most will not deliver"
-        : "No MX records, the domain cannot receive email"
-    );
+    issues.push(noMxText(r.hasAddressFallback));
   } else {
     good.push(
       `${r.mx.length} MX record${r.mx.length === 1 ? "" : "s"} found${
@@ -259,30 +187,9 @@ function buildFindings(r: Omit<MxLookupResult, "goodPoints" | "issues">): {
   }
 
   // A domain with a null MX still needs SPF and DMARC to stop spoofing.
-  if (r.spf.multiple) {
-    issues.push("More than one SPF record. Receivers treat that as an SPF error, merge them into one");
-  } else if (!r.spf.found) {
-    issues.push("No SPF record, anyone can claim to send email from this domain");
-  } else if (r.spf.all === "pass") {
-    issues.push("SPF ends in +all, which authorises every server on the internet");
-  } else if (r.spf.all === "fail") {
-    good.push("SPF record found, ending in -all (hard fail)");
-  } else if (r.spf.all === "softfail") {
-    good.push("SPF record found, ending in ~all (soft fail)");
-  } else {
-    good.push("SPF record found");
-  }
-
-  if (!r.dmarc.found) {
-    issues.push("No DMARC record, receivers get no policy for mail that fails SPF and DKIM");
-  } else if (r.dmarc.policy === "reject" || r.dmarc.policy === "quarantine") {
-    good.push(
-      `DMARC policy is ${r.dmarc.policy}${r.dmarc.inherited ? `, inherited from ${r.dmarc.foundAt}` : ""}`
-    );
-  } else {
-    good.push(
-      `DMARC record found with policy ${r.dmarc.policy ?? "unknown"}, which reports but does not block spoofed mail`
-    );
+  for (const found of [spfFindings(r.spf), dmarcFindings(r.dmarc)]) {
+    good.push(...found.goodPoints);
+    issues.push(...found.issues);
   }
 
   return { goodPoints: good, issues };
@@ -305,13 +212,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Domain is required" }, { status: 400 });
     }
 
-    const domain = extractHostname(input);
-    if (!domain) {
+    const host = readHost(input);
+    if (!host) {
       return NextResponse.json({ error: "Invalid domain name" }, { status: 400 });
     }
+    // Mail belongs to example.com, also when somebody pastes www.example.com.
+    const domain = withoutWebName(host);
 
     const start = Date.now();
-    const dmarcNames = dmarcCandidates(domain);
+    // A subdomain without its own DMARC record inherits its parent's.
+    const dmarcNames = [domain, ...parentNames(domain)].map((name) => `_dmarc.${name}`);
 
     const [mxRes, txtRes, aRes, aaaaRes, nsRes, soaRes, ...dmarcResults] = await Promise.all([
       safeResolve(() => dns.promises.resolveMx(domain)),
@@ -328,8 +238,7 @@ export async function POST(request: NextRequest) {
       exchange: m.exchange.toLowerCase().replace(/\.$/, ""),
     }));
 
-    // RFC 7505: a single MX of "." (Node returns an empty exchange) means no mail.
-    const nullMx = rawMx.length > 0 && rawMx.every((m) => m.exchange === "");
+    const nullMx = isNullMx(rawMx);
 
     const txtRecords = (txtRes || []).map((r) => r.join(""));
     const hasAddressFallback = (aRes?.length ?? 0) > 0 || (aaaaRes?.length ?? 0) > 0;
@@ -397,30 +306,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const spfRecords = txtRecords.filter((r) => /^v=spf1(\s|$)/i.test(r));
-    const spfRecord = spfRecords[0];
-
-    let dmarc: MxLookupResult["dmarc"] = {
-      found: false,
-      policy: null,
-      foundAt: null,
-      inherited: false,
-    };
-    for (let i = 0; i < dmarcNames.length; i++) {
-      const record = (dmarcResults[i] || [])
-        .map((r) => r.join(""))
-        .find((r) => /^v=dmarc1(\s|;|$)/i.test(r));
-      if (record) {
-        dmarc = {
-          found: true,
-          record,
-          policy: parseDmarcPolicy(record),
-          foundAt: dmarcNames[i],
-          inherited: i > 0,
-        };
-        break;
-      }
-    }
+    const dmarc = readDmarc(
+      dmarcNames.map((name, i) => ({ name, txt: (dmarcResults[i] || []).map((r) => r.join("")) }))
+    );
 
     const partial = {
       domain,
@@ -429,12 +317,7 @@ export async function POST(request: NextRequest) {
       nullMx,
       providers,
       hasAddressFallback,
-      spf: {
-        found: !!spfRecord,
-        record: spfRecord,
-        all: spfRecord ? parseSpfAll(spfRecord) : null,
-        multiple: spfRecords.length > 1,
-      },
+      spf: readSpf(txtRecords),
       dmarc,
     };
 

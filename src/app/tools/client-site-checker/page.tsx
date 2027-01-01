@@ -25,8 +25,8 @@ export const metadata: Metadata = {
   alternates: { canonical: URL_HERE },
 };
 
-const LAST_UPDATED_ISO = "2026-12-24";
-const LAST_UPDATED_DISPLAY = "December 24, 2026";
+const LAST_UPDATED_ISO = "2027-01-02";
+const LAST_UPDATED_DISPLAY = "January 2, 2027";
 
 const steps = [
   {
@@ -46,7 +46,7 @@ const steps = [
 const checks = [
   {
     title: "Does it open?",
-    text: "One ordinary visit, like a browser makes. If it fails we try once more, because many failures are gone a moment later.",
+    text: "One ordinary visit, like a browser makes. A site that does not answer or gives a server error gets a second try, because many failures are gone a moment later.",
   },
   {
     title: "Is the certificate good?",
@@ -62,7 +62,7 @@ const checks = [
   },
   {
     title: "When does the domain end?",
-    text: "For most endings we can read the date from the registry. Some countries do not publish it, and then we show nothing.",
+    text: "For most endings we can read the date from the registry. In the weeks after the expiry day of a .com we also ask the registrar, because the registry moves its date by itself. Some countries do not publish a date, and then we show nothing.",
   },
 ];
 
@@ -75,7 +75,7 @@ const faq = [
   {
     question: "How sure are you about a problem?",
     answer:
-      "When we say problem, we have seen what a visitor sees: an error page, a certificate that browsers refuse, or a name without an address. Failures get a second try first. It is still one look from one place, so open the site yourself before you call the client.",
+      "When we say problem, we have seen what a visitor sees: an error page, a certificate that browsers refuse, or a name without an address. A site that does not answer or gives a server error gets a second try first. It is still one look from one place, so open the site yourself before you call the client.",
   },
   {
     question: "Why does it find no sites on my portfolio page?",
@@ -85,7 +85,7 @@ const faq = [
   {
     question: "Do you keep my list?",
     answer:
-      "No. The list and the results are not stored, there is no public result page, and we do not ask for your mail address. We only count how many checks are started, so nobody can use the tool to bother a website. Copy the result as text if you want to keep it.",
+      "No. The list and the results are not stored, there is no public result page, and we do not ask for your mail address. We only count checks and how many problems they find, never which sites. The count per visitor is there so nobody can use the tool to bother a website. Copy the result as text if you want to keep it.",
   },
   {
     question: "How many sites can I check?",
@@ -156,7 +156,7 @@ export default function ClientSiteCheckerPage() {
                   <strong className="text-foreground">28 of them had a site with a real problem.</strong> A certificate
                   that ended months ago, a domain nobody renewed, an address that only works with www. These are sites
                   the agencies show off as their best work. A site you handed over two years ago does not tell you when
-                  it breaks.
+                  it breaks. (28 in 100 is true for these 100. It is no proof for every agency.)
                 </p>
                 <p className="text-muted-foreground leading-relaxed mt-4">
                   <Link

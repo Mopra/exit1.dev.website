@@ -157,8 +157,20 @@ test("a domain that is gone says so", () => {
   assert.equal(verdict({ main, domain: { name: "a.com", registered: false, status: [] } }).findings[0].code, "domain-lapsed");
   assert.equal(verdict({ main, domain: { name: "a.com", registered: true, status: ["redemption period"] } }).findings[0].code, "domain-lapsed");
   assert.match(verdict({ main, domain: { name: "a.com", registered: true, status: ["client hold"] } }).findings[0].text, /on hold/);
+  const deleted = verdict({ main, domain: { name: "a.com", registered: true, status: ["pending delete"] } }).findings[0];
+  assert.equal(deleted.code, "domain-lapsed");
+  assert.doesNotMatch(deleted.text, /still get it back/);
   // The registry lacking a record is no proof while the site opens.
   assert.equal(verdict({ main: page("a.com"), domain: { name: "a.com", registered: false, status: [] } }).level, "ok");
+});
+
+test("a date the registry moved by itself is not trusted", () => {
+  const domain = { name: "a.com", registered: true, expires: inDays(-15), extendedTo: inDays(350), status: [] };
+  const found = verdict({ main: page("a.com"), domain }).findings[0];
+  assert.equal(found.code, "domain-ended");
+  assert.match(found.text, /also when nobody paid/);
+  // The last day is not over yet.
+  assert.equal(verdict({ main: page("a.com"), domain: { name: "a.com", registered: true, expires: inDays(0.5), status: [] } }).findings[0].code, "domain-soon");
 });
 
 test("with and without www", () => {

@@ -48,17 +48,17 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-12-05";
-const LAST_UPDATED_DISPLAY = "December 5, 2026";
+const LAST_UPDATED_ISO = "2027-01-02";
+const LAST_UPDATED_DISPLAY = "January 2, 2027";
 
 const howToSteps = [
   {
     name: "Enter a domain",
-    text: "Type any domain or full URL: example.com or https://example.com/path. The tool extracts the registrable hostname for you.",
+    text: "Type any domain or full URL: example.com or https://example.com/path. The tool looks up exactly the name you enter, so leave out www if you want the records of the domain itself.",
   },
   {
     name: "Run the lookup",
-    text: "Our server queries authoritative nameservers for every standard record type in parallel: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, plus the _dmarc subdomain.",
+    text: "Our server asks a DNS resolver for eight record types in parallel: A, AAAA, CNAME, MX, NS, TXT, SOA and CAA, and then for the _dmarc record. DMARC and CAA rules on a parent domain count too.",
   },
   {
     name: "Inspect the report",
@@ -70,7 +70,7 @@ const dnsIssues = [
   {
     code: "NXDOMAIN",
     title: "Non-existent domain",
-    body: "The DNS resolver returned NXDOMAIN: the domain has no record at all. Either the domain is unregistered, the nameservers do not know it, or the apex record is missing. Confirm the domain is spelled correctly and the registrar's nameservers match what is configured at the registry.",
+    body: "The DNS resolver returned NXDOMAIN: this name does not exist. Either the domain is not registered, or the subdomain was never created. Check the spelling first. A name that exists but has no record of the type you asked for gives an empty answer, not NXDOMAIN.",
   },
   {
     code: "SERVFAIL",
@@ -79,23 +79,23 @@ const dnsIssues = [
   },
   {
     code: "No MX record",
-    title: "Domain cannot receive email",
-    body: "Without MX records, mail servers fall back to the A record (or refuse delivery entirely). If the domain should receive email, add MX records pointing at your mail provider with appropriate priorities (10, 20, ...).",
+    title: "Mail has no server of its own",
+    body: "Without MX records, senders fall back to the domain's own A record, and the web server at that address rarely accepts mail. If the domain should receive email, add MX records pointing at your mail provider with appropriate priorities (10, 20, ...).",
   },
   {
     code: "Missing SPF",
     title: "Anyone can spoof email from your domain",
-    body: "An SPF TXT record (v=spf1 ...) tells receivers which servers are allowed to send mail as you. Without it, your domain is trivial to spoof in phishing campaigns and your legitimate mail is more likely to land in spam.",
+    body: "An SPF TXT record (v=spf1 ...) tells receivers which servers are allowed to send mail as you. Without it, receivers have no list to check a forged sender against and your legitimate mail is more likely to land in spam.",
   },
   {
     code: "Missing DMARC",
     title: "No policy for failed authentication",
-    body: "DMARC tells receiving servers what to do with email that fails SPF or DKIM checks (reject, quarantine, or none). A _dmarc TXT record with at least p=none gives you reporting; p=quarantine or p=reject actually stops spoofing.",
+    body: "DMARC tells receiving servers what to do with mail that passes neither SPF nor DKIM for your domain (reject, quarantine, or none). A _dmarc record with p=none and a rua= address gives you reports. p=quarantine or p=reject asks receivers to stop forged mail.",
   },
   {
     code: "Missing CAA",
     title: "Any CA can issue a certificate for your domain",
-    body: "CAA records restrict which certificate authorities can issue SSL/TLS certificates for your domain. Without CAA, a misissuance attack against any trusted CA can produce a valid cert for your domain. Adding 'CAA 0 issue \"letsencrypt.org\"' (or your CA of choice) closes that gap.",
+    body: "CAA records restrict which certificate authorities can issue SSL/TLS certificates for your domain. Without CAA, any public CA may issue one. Adding 'CAA 0 issue \"letsencrypt.org\"' (or your CA of choice) tells every other CA to refuse, which narrows that gap.",
   },
   {
     code: "Single nameserver",
@@ -107,7 +107,7 @@ const dnsIssues = [
 const glossary = [
   {
     term: "A vs AAAA",
-    body: "A records map a hostname to an IPv4 address (4 bytes, e.g. 93.184.216.34). AAAA records map to IPv6 (16 bytes). Modern domains should publish both: IPv6 traffic is now significant on every major network.",
+    body: "A records map a hostname to an IPv4 address (4 bytes, e.g. 192.0.2.10). AAAA records map to IPv6 (16 bytes). Modern domains should publish both: IPv6 traffic is now significant on every major network.",
   },
   {
     term: "CNAME",
@@ -119,7 +119,7 @@ const glossary = [
   },
   {
     term: "TXT, SPF, DKIM, DMARC",
-    body: "TXT records hold arbitrary text. Email authentication uses three of them: SPF (v=spf1 ...) lists allowed sending servers, DKIM publishes a public key for signing outgoing mail, and DMARC (_dmarc subdomain) tells receivers what to do when SPF or DKIM fails.",
+    body: "TXT records hold arbitrary text. Email authentication uses three of them: SPF (v=spf1 ...) lists allowed sending servers, DKIM publishes a public key for signing outgoing mail, and DMARC (_dmarc subdomain) tells receivers what to do when both SPF and DKIM fail.",
   },
   {
     term: "NS and SOA",
@@ -127,7 +127,7 @@ const glossary = [
   },
   {
     term: "CAA",
-    body: "Certificate Authority Authorization. Restricts which CAs are allowed to issue certificates for the domain. Without a CAA record, any public CA can issue. With one, only the listed CAs can: a cheap and effective defense against misissuance.",
+    body: "Certificate Authority Authorization. Restricts which CAs are allowed to issue certificates for the domain. Without a CAA record, any public CA can issue. With one, every other CA has to refuse. It is a rule that CAs follow, so it stops honest mistakes and not a CA that was broken into.",
   },
   {
     term: "TTL (Time To Live)",
@@ -145,7 +145,7 @@ const recordGuides = [
     heading: "A Record Lookup",
     intro:
       "An A record maps a hostname to an IPv4 address. It is the record a browser needs before it can connect, so with no A record (and no AAAA record for IPv6) there is no website. A domain may publish several A records. Resolvers return all of them and rotate the order, which spreads visitors across servers but does not notice when one of them is down.",
-    example: "example.com.    300    IN    A    93.184.216.34",
+    example: "example.com.    300    IN    A    192.0.2.10",
     command: "dig example.com A +short",
     where:
       "In the result above, A and AAAA records are listed under Address Records, each with its TTL.",
@@ -254,7 +254,7 @@ const faq = [
   {
     question: "What does this DNS lookup tool do?",
     answer:
-      "This tool queries DNS servers to retrieve all DNS records for a domain. It shows A (IPv4), AAAA (IPv6), CNAME, MX (mail), NS (nameservers), TXT, SOA (start of authority), and CAA records. It also analyzes your email security configuration (SPF and DMARC) and gives your DNS setup a health grade.",
+      "This tool queries DNS servers to retrieve the eight main DNS record types for a domain. It shows A (IPv4), AAAA (IPv6), CNAME, MX (mail), NS (nameservers), TXT, SOA (start of authority), and CAA records. It also analyzes your email security configuration (SPF and DMARC) and gives your DNS setup a health grade.",
   },
   {
     question: "Is this DNS checker free?",
@@ -269,7 +269,7 @@ const faq = [
   {
     question: "What is the DNS health grade based on?",
     answer:
-      "The grade evaluates your DNS configuration across several criteria: whether you have A/AAAA records for availability, multiple nameservers for redundancy, MX records for email delivery, SPF and DMARC records for email security, CAA records for certificate security, and a proper SOA record. An A+ grade means your DNS is well-configured across all categories.",
+      "The grade evaluates your DNS configuration across several criteria: whether you have A/AAAA records for availability, multiple nameservers for redundancy, MX records for email delivery, SPF and DMARC records for email security, CAA records for certificate security, and a proper SOA record. An A+ grade means at least 90 percent of the points, so one smaller thing, such as CAA or DMARC, can still be missing. For a subdomain such as www, nameservers, SOA and mail records do not count, since those belong to the domain.",
   },
   {
     question: "What are SPF and DMARC?",
@@ -289,7 +289,7 @@ const faq = [
   {
     question: "Can I monitor my DNS continuously?",
     answer:
-      "Yes! exit1.dev is rolling out continuous DNS monitoring. You can track DNS record changes, get alerts when records change unexpectedly, and monitor DNS resolution health around the clock, catching misconfigurations and hijacking attempts before they affect your users.",
+      "Yes, on the paid plans, from Indie at $4 a month. exit1.dev checks the record types you choose every 5 minutes on Indie and Nano and every minute on Pro, and alerts you when a record changes. The free plan covers uptime and SSL. A new account starts with 7 days of Nano, so you can try it without a card.",
   },
 ];
 
@@ -301,7 +301,7 @@ export default function DnsCheckerPage() {
         data={{
           name: "Free DNS Lookup Tool",
           description:
-            "Free DNS lookup tool to check all DNS records for any domain (A, AAAA, MX, NS, TXT, SOA, CAA, CNAME), with email security analysis and DNS health grading.",
+            "Free DNS lookup tool to check the main DNS records for any domain (A, AAAA, MX, NS, TXT, SOA, CAA, CNAME), with email security analysis and DNS health grading.",
           url: "https://exit1.dev/tools/dns-checker",
           dateModified: LAST_UPDATED_ISO,
           publisher: {
@@ -366,7 +366,7 @@ export default function DnsCheckerPage() {
             toolName="DNS Checker"
             href="/tools/dns-checker"
             title="DNS Lookup Tool"
-            description="Look up all DNS records for any domain - A, AAAA, MX, NS, TXT, SOA, CAA, and CNAME. Analyze email security and get a DNS health grade. Free, no signup required."
+            description="Look up the main DNS records for any domain: A, AAAA, MX, NS, TXT, SOA, CAA, and CNAME. Analyze email security and get a DNS health grade. Free, no signup required."
           />
 
           {/* Tool Section: directly under the title, so the form shows without scrolling */}
@@ -392,8 +392,7 @@ export default function DnsCheckerPage() {
                 What You Get
               </h2>
               <p className="text-center text-muted-foreground mb-12 max-w-xl mx-auto">
-                Here&apos;s an example of the DNS records this tool reveals. Try
-                it above with any domain.
+                Here&apos;s an example of the DNS records this tool reveals, with sample data. Try it above with any domain.
               </p>
               <div
                 className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6 sm:p-8"
@@ -408,7 +407,7 @@ export default function DnsCheckerPage() {
                       DNS Health: A
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      example.com · 14 records found in 42ms
+                      yourdomain.com · 14 records found in 42ms
                     </p>
                   </div>
                 </div>
@@ -418,7 +417,7 @@ export default function DnsCheckerPage() {
                       A Record
                     </span>
                     <span className="text-sm font-medium font-mono">
-                      93.184.216.34
+                      192.0.2.10
                     </span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
@@ -426,7 +425,7 @@ export default function DnsCheckerPage() {
                       AAAA Record
                     </span>
                     <span className="text-sm font-medium font-mono">
-                      2606:2800:21f:...
+                      2001:db8::10
                     </span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
@@ -434,7 +433,7 @@ export default function DnsCheckerPage() {
                       Nameservers
                     </span>
                     <span className="text-sm font-medium">
-                      a.iana-servers.net
+                      ns1.yourprovider.com
                     </span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
@@ -442,7 +441,7 @@ export default function DnsCheckerPage() {
                       MX Records
                     </span>
                     <span className="text-sm font-medium">
-                      10 mail.example.com
+                      10 mail.yourdomain.com
                     </span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
@@ -463,8 +462,7 @@ export default function DnsCheckerPage() {
               </div>
               <div className="mt-8 space-y-4 text-sm text-muted-foreground leading-relaxed max-w-3xl mx-auto">
                 <p>
-                  The DNS lookup queries authoritative nameservers to retrieve
-                  every record type configured for your domain. You&apos;ll see{" "}
+                  The lookup asks a DNS resolver for the eight most used record types of your domain. Right after a change, it can still show the old answer until the TTL runs out. You&apos;ll see{" "}
                   <strong className="text-foreground">A and AAAA records</strong>{" "}
                   (your domain&apos;s IP addresses with TTL values),{" "}
                   <strong className="text-foreground">
@@ -479,11 +477,9 @@ export default function DnsCheckerPage() {
                   <strong className="text-foreground">
                     email security analysis
                   </strong>
-                  , checking for SPF and DMARC records that protect your domain
-                  from email spoofing and impersonation. Combined with{" "}
+                  : it looks for SPF and DMARC records, and whether they are strict enough to help against forged email. Combined with{" "}
                   <strong className="text-foreground">CAA record checks</strong>{" "}
-                  (which restrict certificate issuance), this gives you a
-                  comprehensive picture of your domain&apos;s DNS health.
+                  (which restrict certificate issuance), this gives you a good picture of your domain&apos;s DNS health.
                 </p>
                 <p>
                   Only interested in the delegation? The{" "}
@@ -537,7 +533,7 @@ export default function DnsCheckerPage() {
                     We Query DNS Servers
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    Our server resolves all record types in parallel: A, AAAA,
+                    Our server asks for eight record types in parallel: A, AAAA,
                     MX, NS, TXT, SOA, CAA, and CNAME, plus DMARC.
                   </p>
                 </div>
@@ -549,7 +545,7 @@ export default function DnsCheckerPage() {
                     Get Your DNS Report
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    View every record, email security analysis, and an overall
+                    View the records, an email security analysis, and an overall
                     health grade. Copy, download, or share results instantly.
                   </p>
                 </div>
@@ -564,7 +560,7 @@ export default function DnsCheckerPage() {
                 Look Up a Specific DNS Record Type
               </h2>
               <p className="text-center text-muted-foreground mb-8 max-w-xl mx-auto">
-                One lookup returns every record type. These guides explain the
+                One lookup returns eight record types. These guides explain the
                 four that people most often come to check on their own.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
@@ -805,10 +801,7 @@ export default function DnsCheckerPage() {
                   Need Continuous DNS Monitoring?
                 </h2>
                 <p className="text-muted-foreground max-w-xl mx-auto mb-8">
-                  Stop checking manually. exit1.dev monitors your DNS records
-                  around the clock and alerts you when something changes. Catch
-                  misconfigurations and hijacking attempts before they affect
-                  your users.
+                  exit1.dev can check your DNS records every 5 minutes and alert you when one changes. DNS checks are on the paid plans, from Indie at $4 a month. A new account starts with 7 days of Nano, so you can try them without a card. The free plan covers uptime and SSL.
                 </p>
                 <Button
                   asChild
@@ -818,7 +811,7 @@ export default function DnsCheckerPage() {
                   <a
                     href={buildSignupUrl({ campaign: "tool_dns", medium: "tool_footer" })}
                   >
-                    Start Free Monitoring
+                    Start Monitoring
                   </a>
                 </Button>
               </div>

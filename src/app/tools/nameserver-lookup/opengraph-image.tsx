@@ -118,7 +118,7 @@ export default async function Image() {
                 display: "flex",
               }}
             >
-              NS · GLUE · SOA · PROVIDER
+              NS · ADDRESSES · SOA · PROVIDER
             </div>
           </div>
           <div
@@ -152,7 +152,7 @@ export default async function Image() {
           {[
             "No signup",
             "NS records",
-            "Glue check",
+            "Address check",
             "Provider detection",
             "Health grade",
           ].map((label) => (
