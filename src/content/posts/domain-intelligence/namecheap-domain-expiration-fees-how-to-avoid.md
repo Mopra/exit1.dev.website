@@ -1,18 +1,18 @@
 ---
-title: "Namecheap Grace Period: 30 Days, Then a $88.48 Redemption Fee"
+title: "Namecheap Grace Period: 30 Days, Then a $90 Redemption Fee"
 author: "Morten Pradsgaard"
 date: "2026-02-09"
-updated: "2026-10-12"
+updated: "2027-01-02"
 category: "domain-intelligence"
-excerpt: "Namecheap gives you about 30 days to renew at the normal price, then a 30-day redemption period that costs $88.48 for a .com. Here's the timeline and how to make sure you never reach it."
-metaDescription: "Namecheap's grace period is about 30 days, then the redemption period costs $88.48 for a .com. See the full expiration timeline, what each phase costs, and how to avoid it."
+excerpt: "Namecheap gives you about 30 days to renew at the normal price, then a 30-day redemption period where getting a .com back costs about $90. Here's the timeline and how to make sure you never reach it."
+metaDescription: "Namecheap's grace period is about 30 days, then getting a .com back costs about $90. See the full expiration timeline, what each phase costs, and how to avoid it."
 ---
 
-# Namecheap Grace Period: 30 Days, Then a $88.48 Redemption Fee
+# Namecheap Grace Period: 30 Days, Then a $90 Redemption Fee
 
-Your Namecheap domain costs around $10-15 per year to renew. Miss the window, and Namecheap gives you about 30 days to renew at the normal price. After that, getting it back costs an extra $88.48 for a .com. For some TLDs, that fee climbs even higher.
+Your Namecheap domain costs around $10-15 per year to renew. Miss the window, and Namecheap gives you about 30 days to renew at the normal price. After that, getting it back costs about $90 in total for a .com. For some TLDs, the price climbs much higher.
 
-This isn't a scare tactic. It's Namecheap's published redemption pricing, and it catches thousands of domain owners off guard every year. The frustrating part is that it's completely avoidable - if you know how the timeline works and set up the right safeguards.
+This isn't a scare tactic. It's Namecheap's published redemption pricing, and it often catches domain owners off guard. The frustrating part is that it's avoidable, if you know how the timeline works and set up the right safeguards.
 
 ## How Namecheap's Expiration Timeline Works
 
@@ -24,13 +24,13 @@ Your domain stops resolving. Your website goes down, email stops working, and an
 
 But here's the catch: Namecheap's own renewal reminder emails are easy to miss. They land in your inbox alongside dozens of other promotional emails from Namecheap, and many people have filters or separate email addresses that bury them. If you're on vacation, switching jobs, or simply busy, thirty days goes by fast.
 
-### Days 30-60: Redemption Period ($88.48 Fee for .com)
+### Days 30-60: Redemption Period (About $90 for .com)
 
-This is where it gets expensive. Once the grace period ends, your domain enters what's called the Redemption Grace Period (RGP). You can still recover your domain, but now you'll pay the redemption fee on top of the renewal cost.
+This is where it gets expensive. Once the grace period ends, your domain enters what's called the Redemption Grace Period (RGP). You can still recover your domain, but now you'll pay a redemption fee as well as the renewal.
 
-The redemption period lasts 30 days. For a .com, Namecheap's [redemption price table](https://www.namecheap.com/domains/redemption-pricing/) lists **$88.48**. Other TLDs differ: .net is $78.58, .org $78.98, .dev $90.98, .app $92.98, .io $135.98. Add the standard renewal price and ICANN's $0.20 fee, and you're looking at roughly $100 to renew what should have been a $12 transaction.
+The redemption period lasts 30 days. Namecheap's [redemption price table](https://www.namecheap.com/domains/redemption-pricing/) lists **$89.98** for a .com (January 2027). That price includes the renewal. Only ICANN's $0.20 is added. So you pay about $90 for what should have been a $12 transaction. Other TLDs differ: .net is $78.58, .org $78.98, .dev $90.98, .app $92.98, .io $135.98.
 
-For certain TLDs, the redemption fee is even steeper. Premium and country-code domains can carry redemption fees of $150 to $250+. Namecheap is transparent about this - they note the fee is set by the upstream registry and they cannot waive it.
+Some cost far more: .ai is $419.96, and .inc and .security are around $3,000. Namecheap is transparent about this. They note that the fee is set by the registry or their upstream provider, and that they have no control over it.
 
 ### Days 60-65: Pending Delete (No Recovery Possible)
 
@@ -42,13 +42,13 @@ Namecheap says domains are normally released 70 to 85 days after expiration, and
 
 ## Why Auto-Renewal Isn't Enough
 
-The obvious response is "just enable auto-renewal." And yes, you absolutely should. But auto-renewal fails more often than people realize.
+The obvious response is "just enable auto-renewal." And yes, you absolutely should. But auto-renewal can fail without you noticing.
 
-**Expired payment methods** are the number one cause. Your credit card expires, gets replaced due to fraud, or hits its limit. Namecheap tries to charge the card, it fails, and the domain begins its expiration countdown. Namecheap sends a notification, but if you miss it - and many people do - the grace period clock is already ticking.
+**Expired payment methods** are a common cause. Your credit card expires, gets replaced due to fraud, or hits its limit. Namecheap tries to charge the card, it fails, and the domain begins its expiration countdown. Namecheap sends a notification, but if you miss it - and many people do - the grace period clock is already ticking.
 
 **Account issues** are another common trigger. Changed email addresses mean renewal notices go to an inbox you never check. Organizational changes mean the person who set up the domain has left the company. Shared accounts with unclear ownership mean nobody feels responsible for checking.
 
-**Intentional non-renewal that becomes accidental** is surprisingly common too. You think about whether to keep a domain, decide to think about it later, and "later" arrives as an $88.48 redemption fee.
+**Intentional non-renewal that becomes accidental** is surprisingly common too. You think about whether to keep a domain, decide to think about it later, and "later" arrives as a $90 bill.
 
 ## The Real Cost Beyond the Fee
 
@@ -71,15 +71,15 @@ Log into Namecheap, go to your domain list, and confirm auto-renewal is turned o
 
 ### 2. Set Up Independent Domain Monitoring
 
-This is the piece most people miss. Registrar reminders come from the registrar - the same company that profits from your redemption fee. Independent monitoring gives you a separate, reliable alert system that doesn't depend on Namecheap's emails reaching you.
+This is the piece many people miss. Registrar reminders all come from one sender, to one address. Independent monitoring gives you a separate alert that doesn't depend on Namecheap's emails reaching you.
 
-Domain monitoring tools check your domain's actual WHOIS/RDAP records and alert you based on the real expiration date, not the registrar's email schedule. You can also use a [free domain expiration checker](/tools/domain-expiration-checker) to instantly look up any domain's current expiry date. You get alerts at 30, 14, 7, and 1 day before expiry - through channels you actually check, like SMS, Slack, or webhook notifications.
+Domain monitoring tools check your domain's actual WHOIS/RDAP records and alert you based on the real expiration date, not the registrar's email schedule. You can also use a [free domain expiration checker](/tools/domain-expiration-checker) to instantly look up any domain's current expiry date. You get alerts at 30, 14, 7, and 1 day before expiry - through channels you actually check, like Slack, SMS, or webhook notifications.
 
-[Exit1's Domain Intelligence](/domain-intelligence) does exactly this. It monitors your domain expiration dates using modern RDAP protocol, sends multi-channel alerts on a smart schedule, and automatically detects when a domain has been renewed. It's included in the Nano plan alongside uptime monitoring, so if you're already monitoring your site's availability, domain expiry alerts are a natural addition.
+[Exit1's Domain Intelligence](/domain-intelligence) does exactly this. It monitors your domain expiration dates using modern RDAP protocol, sends alerts at each of those thresholds, and tells you when a domain has been renewed. It's included in the Nano plan alongside uptime monitoring. Email, Slack, Discord, Teams and webhook alerts work on Nano. SMS needs Pro. So if you're already monitoring your site's availability, domain expiry alerts are a natural addition.
 
 ### 3. Use a Dedicated Payment Method
 
-Create a virtual card or designate a specific credit card for domain renewals. Choose one with the longest possible expiration date. This eliminates the most common auto-renewal failure: an expired or replaced card.
+Create a virtual card or designate a specific credit card for domain renewals. Choose one with the longest possible expiration date. This makes a common auto-renewal failure less likely: an expired or replaced card.
 
 ### 4. Document Your Domain Portfolio
 
@@ -87,13 +87,13 @@ Keep a simple spreadsheet or document listing every domain you own, which regist
 
 ### 5. Set Up Multiple Alert Channels
 
-Don't rely on a single notification method. If your primary alert is email, add SMS as a backup for the final week before expiration. If you use Slack for team communication, add a webhook that posts domain expiry warnings to a shared channel. Redundancy is cheap compared to a redemption fee.
+Don't rely on a single notification method. If your primary alert is email, add SMS as a backup (in exit1, SMS is part of the Pro plan). If you use Slack for team communication, add a webhook that posts domain expiry warnings to a shared channel. Redundancy is cheap compared to a redemption fee.
 
 ## What to Do If You're Already in the Redemption Period
 
 If you're reading this because your domain has already expired and you're staring at the redemption fee, here's the honest advice: **pay it immediately.**
 
-The redemption fee is painful, but it's a fraction of what the domain will cost you on the aftermarket. It's also a fraction of the revenue, SEO value, and brand equity you'll lose if you wait. Every day you delay, the situation gets worse and more expensive.
+The redemption fee is painful, but it's usually a fraction of what the domain will cost you on the aftermarket. It's also a fraction of the revenue, SEO value, and brand equity you'll lose if you wait. Every day you delay, the situation gets worse and more expensive.
 
 After you've recovered the domain:
 
@@ -108,13 +108,13 @@ The redemption lesson only needs to happen once.
 | Scenario | Cost |
 |----------|------|
 | Normal renewal (.com) | ~$12/year |
-| Redemption recovery | ~$100+ (fee + renewal) |
-| Aftermarket purchase | $500 - $50,000+ |
-| Independent domain monitoring | $3-4/month |
+| Redemption recovery (.com) | ~$90 (fee and renewal) |
+| Aftermarket purchase (rough estimate) | $500 - $50,000+ |
+| Domain monitoring with exit1 Nano | $7/month billed yearly ($84), or $9 monthly |
 
-Domain monitoring costs roughly the same per year as a single domain renewal. It protects every domain in your portfolio simultaneously. Compared to even one redemption fee, it pays for itself immediately - and compared to losing a domain to the aftermarket, it's essentially free.
+The Nano plan costs about the same per year as one redemption fee, and it covers every domain you add, up to the plan's limits, plus your uptime checks. Compared to losing a domain to the aftermarket, it's a small price.
 
-## Don't Let a Missed Email Cost You $88.48
+## Don't Let a Missed Email Cost You $90
 
 Namecheap's redemption fee exists because registries charge it, and registrars pass it through. It's not going away, and it's not negotiable. The only variable is whether you pay it.
 

@@ -2,6 +2,7 @@
 title: "Understanding Registry Status Codes: What serverHold, clientTransferProhibited, and pendingDelete Mean for Your Business"
 author: "Exit1 Team"
 date: "2026-01-10"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "Your domain has 'serverHold' status. Is that bad? Here's what every status code means and when to worry."
 readTime: "9 min read"
@@ -18,7 +19,7 @@ Registry status codes look cryptic, but they're critical indicators of your doma
 
 Every domain has one or more status codes assigned by either the registrar (codes starting with `client`) or the registry (codes starting with `server`). This distinction matters because registrar-set codes can be modified through your normal account access, while registry-set codes are controlled by entities like Verisign for .com or PIR for .org and typically require special procedures or legal processes to change.
 
-A domain can have multiple status codes simultaneously. Seeing several codes at once is normal - in fact, a healthy domain should have multiple protection codes enabled.
+A domain can have multiple status codes simultaneously. Seeing several codes at once is normal. In fact, a healthy domain often has more than one protection code enabled.
 
 ## Protection Status Codes
 
@@ -52,9 +53,9 @@ The trade-off is between security and convenience. With update prohibition enabl
 
 These codes indicate normal operational states that don't require any action.
 
-When you see `ok` or `active`, your domain is functioning normally with no restrictions. This is the standard healthy state for a domain that resolves correctly. However, if you see only "ok" with no protection codes, consider enabling clientTransferProhibited at minimum.
+When you see `ok` (or `active`, the name RDAP uses for the same code), your domain is functioning normally with no restrictions. It never appears together with other codes, so it also means that no locks are set. Consider enabling clientTransferProhibited at minimum. Once you do, `ok` disappears, and that is a good sign.
 
-The `autoRenewPeriod` and `renewPeriod` codes appear after a domain renews, indicating a grace period during which your registrar might offer a refund if you cancel. Similarly, `transferPeriod` appears after completing a registrar transfer, and `addPeriod` appears on newly registered domains. These are all transitional states that resolve automatically.
+`renewPeriod` appears after your registrar has renewed the domain. `autoRenewPeriod` is different: it appears when the domain has passed its expiry date and the registry has extended it automatically. It does not prove that you have paid, so check your registrar account. `transferPeriod` appears after completing a registrar transfer, and `addPeriod` appears on newly registered domains. These are all transitional states that go away by themselves.
 
 ## Warning Status Codes
 
@@ -88,7 +89,7 @@ If you see this status unexpectedly, treat it as an emergency. Contact your regi
 
 ### redemptionPeriod
 
-When a domain expires and isn't renewed during the grace period, it enters redemption. The domain is still recoverable, but your registrar will charge a redemption fee ranging from $100 to $300 or more depending on the registrar and TLD. This period typically lasts 30 days.
+When a domain expires and isn't renewed during the grace period, it enters redemption. The domain is still recoverable, but your registrar will charge a redemption fee, often $80 to $300 or more depending on the registrar and TLD. This period typically lasts 30 days.
 
 If you want to keep the domain, pay the redemption fee immediately. Waiting accomplishes nothing except potentially losing the domain entirely when redemption expires and the domain moves to pendingDelete.
 
@@ -112,13 +113,13 @@ When domains become subject to legal proceedings or disputes, special status cod
 
 Real domains typically display multiple status codes simultaneously. Learning to read combinations helps you understand your domain's complete security posture.
 
-A healthy protected domain typically shows clientTransferProhibited, clientDeleteProhibited, and active. This combination indicates the domain resolves normally and has standard protections against unauthorized transfer and deletion.
+A healthy protected domain typically shows clientTransferProhibited, often with clientDeleteProhibited and clientUpdateProhibited. It does not also show ok or active: that code only appears when there are no locks at all.
 
 A domain locked for legal dispute might show serverTransferProhibited, serverUpdateProhibited, serverDeleteProhibited, and serverHold. This domain is completely frozen, likely due to ongoing legal proceedings. Nothing can be changed until the dispute resolves.
 
 Domains showing only redemptionPeriod or pendingDelete require urgent action. These statuses indicate the domain is expired or about to be released.
 
-After completing a transfer, you might see clientTransferProhibited, transferPeriod, and ok. This is normal and the transferPeriod status will disappear after the grace period ends.
+After completing a transfer, you might see clientTransferProhibited and transferPeriod. This is normal and the transferPeriod status will disappear after the grace period ends.
 
 ## Monitoring Status Changes
 
@@ -126,9 +127,9 @@ Your domain monitoring should distinguish between status changes that require im
 
 Red-level alerts requiring immediate action include serverHold (registry suspended your domain), clientHold (registrar suspended your domain), pendingDelete (you're about to lose the domain), redemptionPeriod (domain has expired), and unexpected pendingTransfer status (possible hijacking attempt).
 
-Yellow-level warnings include inactive status (domain isn't resolving), unexpected removal of protection codes, addition of serverTransferProhibited (may indicate dispute), and pendingUpdate lasting longer than expected.
+Yellow-level warnings include autoRenewPeriod (the domain has passed its expiry date, so check that the renewal is paid), inactive status (domain isn't resolving), unexpected removal of protection codes, addition of serverTransferProhibited (may indicate dispute), and pendingUpdate lasting longer than expected.
 
-Green-level informational changes include autoRenewPeriod (confirming renewal succeeded), transferPeriod after an expected transfer, and addition of protection codes.
+Green-level informational changes include renewPeriod (your registrar renewed the domain), transferPeriod after an expected transfer, and addition of protection codes.
 
 ## Responding to Status Changes
 
@@ -146,7 +147,9 @@ Status codes are your domain's vital signs. Learning to read them, monitoring fo
 
 The key takeaways: clientTransferProhibited should always be enabled on any domain you care about. serverHold is serious and may require professional help. pendingDelete and redemptionPeriod are emergencies requiring immediate action. Unexpected removal of protection codes may indicate an attack in progress.
 
-Set up monitoring that tracks status changes and alerts you immediately when anything concerning happens. Start by using a [free domain expiration checker](/tools/domain-expiration-checker) to review your domain's current status and expiry date. The few minutes it takes to respond can be the difference between keeping and losing your domain.
+Set up a routine for checking status codes, and act quickly when anything concerning appears. Start by using a [free domain expiration checker](/tools/domain-expiration-checker) to review your domain's current status and expiry date. The few minutes it takes to respond can be the difference between keeping and losing your domain.
+
+exit1's Domain Intelligence warns you before a domain expires. It shows the status codes but does not alert on changes to them.
 
 ---
 
@@ -155,4 +158,4 @@ Set up monitoring that tracks status changes and alerts you immediately when any
 - [Domain Hijacking Detection](/blog/domain-hijacking-detection-unauthorized-changes) - Catch attacks early
 - [Is Your Domain Really Secure?](/blog/domain-transfer-lock-security) - Complete security guide
 - [Free Domain Expiration Checker](/tools/domain-expiration-checker) - Look up any domain's status and expiry
-- [Domain Intelligence Feature](/domain-intelligence) - Automated status monitoring
+- [Domain Intelligence Feature](/domain-intelligence) - Expiry alerts, with status codes shown for each domain

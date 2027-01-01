@@ -2,6 +2,7 @@
 title: "SSL Certificate Expiration: The Other Expiry Date You're Probably Forgetting"
 author: "Exit1 Team"
 date: "2026-01-15"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "Your domain renews automatically. But does your SSL certificate? Here's why certificate expiration deserves the same attention as domain expiration."
 readTime: "6 min read"
@@ -42,9 +43,9 @@ For any site handling payments, certificate expiration creates immediate complia
 
 ### Shorter Certificate Lifespans
 
-The industry has progressively shortened maximum certificate validity. In 2015, you could get certificates valid for five years. By 2018, the maximum dropped to two years. Since 2020, the maximum is just thirteen months. Let's Encrypt certificates, now the most common type, are valid for only ninety days.
+The industry has progressively shortened maximum certificate validity. In early 2015, you could still get certificates valid for five years. By 2018, the maximum had dropped to about two years. From 2020 the maximum was 398 days. Since March 15, 2026 it is 200 days. It falls to 100 days on March 15, 2027 and to 47 days on March 15, 2029. Let's Encrypt certificates are valid for 90 days by default, moving to 64 days on February 10, 2027 and 45 days in February 2028.
 
-More frequent expiration means more opportunities to miss renewal. What used to be an annual event is now a quarterly one for many organizations.
+More frequent expiration means more opportunities to miss renewal. What used to be an annual event now happens at least twice a year, and soon every few weeks.
 
 ### Auto-Renewal Isn't Universal
 
@@ -66,9 +67,9 @@ Ownership ambiguity kills certificate management. DevOps thinks the infrastructu
 
 ## SSL vs Domain Expiration: Key Differences
 
-The two expiration types behave differently in ways that make SSL more dangerous. Domain expiration typically gives you sixty or more days of warning, while SSL warnings may never arrive if renewal automation is supposed to handle it. Domain expiration comes with a grace period of thirty to forty-five days where you can still recover; SSL certificates have zero grace period - one day they're valid, the next they're expired.
+The two expiration types behave differently in ways that make SSL more dangerous. Domain expiration typically gives you sixty or more days of warning, while SSL warnings may never arrive if renewal automation is supposed to handle it. Domain expiration usually comes with a grace period where you can still recover, often around thirty days depending on the registrar; SSL certificates have zero grace period - one day they're valid, the next they're expired.
 
-When a domain expires, users see "site not found" messages. When SSL expires, they see frightening security warnings. Domain recovery takes hours to days; SSL certificate replacement takes minutes to hours once you realize the problem. But the biggest difference is frequency: domains typically expire annually while SSL certificates can expire every ninety days.
+When a domain expires, users see "site not found" messages. When SSL expires, they see frightening security warnings. Domain recovery takes hours to days; SSL certificate replacement takes minutes to hours once you realize the problem. But the biggest difference is frequency: domains typically expire once a year or less often, while SSL certificates last 200 days at most and often 90 or less.
 
 SSL expiration happens more often and has no grace period. That's why it catches more organizations off guard.
 
@@ -106,7 +107,7 @@ Internal certificates are often forgotten because they're not publicly accessibl
 
 ### Certificate Pinning
 
-If you've implemented certificate pinning - where applications reject any certificate that doesn't match a specific fingerprint - expired certificates cause complete breakage with no browser override possible. Emergency certificate rotation becomes complex because clients pinned to the old certificate reject the new one. If you use pinning, pin to an intermediate certificate authority rather than your leaf certificate, and have a rotation process ready before you need it.
+If you've implemented certificate pinning - where applications reject any certificate that doesn't match a specific fingerprint - expired certificates cause complete breakage with no browser override possible. Emergency certificate rotation becomes complex because clients pinned to the old certificate reject the new one. Avoid pinning if you can. If you must, pin your own public key plus a backup key, not the certificate authority's intermediate, which can change without notice. Have a rotation process ready before you need it.
 
 ### Load Balancer Certificates
 
@@ -138,7 +139,7 @@ SSL expiration is the silent sibling of domain expiration. Both cause outages. B
 
 If you're monitoring domain expiration, add [SSL certificate monitoring](/ssl-monitoring). Same philosophy, same urgency, same automation. The few minutes to set up monitoring saves hours of emergency response.
 
-Your certificate expires in ninety days. Do you know when? Find out in seconds with our [free SSL checker tool](/tools/ssl-checker).
+Do you know the day your certificate expires? Find out in seconds with our [free SSL checker tool](/tools/ssl-checker).
 
 ---
 

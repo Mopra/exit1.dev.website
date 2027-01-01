@@ -2,7 +2,7 @@
 title: "The Case for Registrar Consolidation: Simplify Your Domain Portfolio"
 author: "Exit1 Team"
 date: "2026-01-14"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "You have domains at five different registrars. That's not organization - it's a security risk waiting to happen."
 readTime: "6 min read"
@@ -67,7 +67,7 @@ Easier auditing means compliance questions get answered quickly. Export your com
 
 Bulk management enables efficiency at scale. When you need to update nameservers across fifty domains, or change contact information for all your properties, or enable security features organization-wide, you do it once instead of repeating the process at multiple registrars.
 
-Volume pricing rewards consolidation. Most registrars offer discounts based on the number of domains, annual billing commitments, or enterprise agreements. Scattered domains miss out on these economies of scale.
+Volume pricing rewards consolidation. Some registrars offer discounts based on the number of domains, annual billing commitments, or enterprise agreements. Scattered domains miss out on these economies of scale.
 
 ## How to Consolidate
 
@@ -79,7 +79,7 @@ Finding every domain you own is harder than it sounds. Start with a [free domain
 
 Select based on security features like 2FA options, registry lock availability, and audit logging. Consider management tools including bulk operations capability and API access for automation. Look at pricing transparency to avoid hidden fees and surprise renewal costs. Research reliability through uptime history and support quality reputation. Check integration capabilities with your DNS provider, monitoring tools, and other infrastructure.
 
-Cloudflare Registrar offers at-cost pricing with no markup over wholesale rates, excellent security features, and tight integration with their DNS and CDN services. AWS Route 53 integrates with broader AWS infrastructure, offers good API automation capabilities, and works well for organizations heavily invested in the AWS ecosystem. Google Domains provides a clean interface with good security defaults and integrates naturally with Google Workspace. Namecheap offers competitive pricing with a reasonable feature set, suitable for cost-conscious organizations.
+Cloudflare Registrar offers at-cost pricing with no markup over wholesale rates, excellent security features, and tight integration with their DNS and CDN services. It does require you to use Cloudflare's DNS. AWS Route 53 integrates with broader AWS infrastructure, offers good API automation capabilities, and works well for organizations heavily invested in the AWS ecosystem. Namecheap offers competitive pricing with a reasonable feature set, suitable for cost-conscious organizations.
 
 ### Step 3: Plan the Migration
 
@@ -97,9 +97,9 @@ After each transfer completes, verify all settings at the new registrar includin
 
 ## Migration Gotchas
 
-Some domains resist transfer due to timing restrictions. Most registrars won't transfer domains renewed within the last sixty days, and ICANN requires a sixty-day wait between transfers, so you can't immediately re-transfer a domain that just moved.
+Some domains resist transfer due to timing restrictions. A registrar may refuse to transfer a domain within sixty days of its registration or its last transfer. Changing the registrant's name, organization or email can also lock it for sixty days, so move the domain first and update the contact details afterwards.
 
-UK domains and some other country-code TLDs use different transfer mechanisms. Rather than EPP authorization codes, they use IPS tag changes or other registry-specific processes. Research the requirements for each TLD before planning transfers.
+UK domains and some other country-code TLDs use different transfer mechanisms. Rather than EPP authorization codes, they use IPS tag changes (.uk moves to authorization codes in May 2027) or other registry-specific processes. Research the requirements for each TLD before planning transfers.
 
 Premium domains may have different renewal pricing at different registrars. Verify what you'll pay for renewals at the new registrar before transferring to avoid unpleasant surprises.
 
@@ -113,7 +113,7 @@ Once consolidated, policies prevent drift. All new domains must be registered at
 
 Access control keeps the primary registrar account secure. Limit access to named administrators. Review access regularly and remove anyone who no longer needs it. Use hardware 2FA for all administrative accounts.
 
-Continuous monitoring catches violations. Track all domains in a unified monitoring system. Alert when any domain appears at a non-primary registrar. Audit quarterly for drift.
+Continuous monitoring catches violations. Track all domains in a unified monitoring system. Check the registrar listed for each domain, and audit quarterly for drift.
 
 Sometimes exceptions are genuinely necessary. Some ccTLDs have residency restrictions that limit registrar choices. Acquired companies need time to complete transitions. Document every exception and review them quarterly to determine whether they're still justified.
 

@@ -2,6 +2,7 @@
 title: "WHOIS Lookup Guide: What Domain Registration Data Reveals"
 author: "Exit1 Team"
 date: "2026-03-10"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "Learn what WHOIS data reveals about any domain: ownership clues, registration history, expiration dates, and security signals. Practical guide with free tools."
 readTime: "7 min read"
@@ -10,13 +11,13 @@ metaDescription: "WHOIS lookup guide: what domain registration data reveals abou
 
 # WHOIS Lookup Guide: What Domain Registration Data Reveals
 
-WHOIS is the public registry of domain registration information. Every domain registered on the internet has a WHOIS record containing details about when it was registered, when it expires, which registrar manages it, and what nameservers it uses.
+WHOIS is the public registry of domain registration information. Almost every domain has a WHOIS or RDAP record containing details about when it was registered, when it expires, which registrar manages it, and what nameservers it uses.
 
 Understanding how to read WHOIS data is essential for domain management, security research, brand protection, and competitive intelligence.
 
 ## Running a Quick WHOIS Lookup
 
-The easiest way to look up any domain's registration data is with our [free domain expiration checker](/tools/domain-expiration-checker). It queries RDAP and WHOIS databases and presents the results in a clean, readable format — no command-line knowledge needed.
+The easiest way to look up any domain's registration data is with our [free domain expiration checker](/tools/domain-expiration-checker). It queries RDAP and WHOIS databases and presents the results in a clean, readable format, with no command-line knowledge needed.
 
 For command-line users:
 
@@ -34,7 +35,7 @@ curl -s https://rdap.verisign.com/com/v1/domain/example.com | jq .
 
 ### Registration Dates
 
-Every WHOIS record includes three key dates:
+Most WHOIS records include three key dates (some registries, such as .de, .nl and .eu, do not publish the expiry date):
 
 - **Creation Date**: When the domain was first registered. This is permanently set and never changes, even when the domain transfers between registrars.
 - **Updated Date**: When the WHOIS record was last modified. This changes with renewals, transfers, contact updates, or nameserver changes.
@@ -54,9 +55,9 @@ This information helps you identify where to go for renewals, transfers, or secu
 
 Nameservers tell you where the domain's DNS is hosted. Common patterns:
 
-- `ns1.cloudflare.com` / `ns2.cloudflare.com` — DNS hosted at Cloudflare
-- `ns-123.awsdns-45.com` — DNS hosted at AWS Route53
-- `dns1.registrar-servers.com` — DNS hosted at the registrar
+- `ada.ns.cloudflare.com` / `bob.ns.cloudflare.com`: DNS hosted at Cloudflare
+- `ns-123.awsdns-45.com`: DNS hosted at AWS Route53
+- `dns1.registrar-servers.com`: DNS hosted at the registrar
 
 Unexpected nameserver entries can indicate domain hijacking or unauthorized transfers.
 
@@ -64,8 +65,8 @@ Unexpected nameserver entries can indicate domain hijacking or unauthorized tran
 
 Status codes reveal the security posture of a domain:
 
-- **clientTransferProhibited**: Transfer lock is enabled — the domain can't be transferred without explicit unlock
-- **clientDeleteProhibited**: Delete protection is on — prevents accidental deletion
+- **clientTransferProhibited**: Transfer lock is enabled, so the domain can't be transferred without explicit unlock
+- **clientDeleteProhibited**: Delete protection is on, which prevents accidental deletion
 - **clientUpdateProhibited**: Update lock prevents unauthorized contact or nameserver changes
 - **serverTransferProhibited**: Registry-level transfer lock (strongest protection)
 
@@ -76,7 +77,7 @@ A domain without these protections is vulnerable. The [domain expiration checker
 Due to GDPR and privacy regulations, many WHOIS records now redact registrant contact information. Before GDPR (pre-2018), WHOIS records showed the full name, email, phone number, and physical address of the domain registrant.
 
 Today you'll typically see:
-- Redacted for privacy (GDPR-compliant registrars)
+- Redacted for privacy (common since GDPR)
 - Privacy/proxy service contact info
 - Organization name (sometimes still visible)
 
@@ -87,12 +88,12 @@ WHOIS dates back to the 1980s. It returns unstructured text with inconsistent fo
 | Feature | WHOIS | RDAP |
 |---------|-------|------|
 | Data format | Free-form text | Structured JSON |
-| Privacy | Inconsistent | GDPR-compliant by design |
+| Privacy | Inconsistent | Standard ways to mark redacted data |
 | Authentication | None | Supports differentiated access |
 | Internationalization | Limited | Full Unicode support |
 | Reliability | Variable | Standardized responses |
 
-Most modern domain lookup tools, including our [domain checker](/tools/domain-expiration-checker), use RDAP when available. The transition is ongoing — some TLDs still only support traditional WHOIS.
+Most modern domain lookup tools, including our [domain checker](/tools/domain-expiration-checker), use RDAP when available. The transition is ongoing, and some TLDs still only support traditional WHOIS.
 
 ## Practical Uses for WHOIS Data
 
@@ -133,20 +134,17 @@ WHOIS data on competitor domains reveals their registrar choices, DNS infrastruc
 
 A WHOIS lookup gives you a snapshot. Domain monitoring gives you continuous protection.
 
-Start by checking your domains with the [free domain expiration checker](/tools/domain-expiration-checker) to get the current state. Then set up monitoring through exit1.dev to receive automatic alerts when:
+Start by checking your domains with the [free domain expiration checker](/tools/domain-expiration-checker) to get the current state. Then set up monitoring through exit1.dev. Domain Intelligence (Nano and Pro) warns you before a domain expires and tells you when it has been renewed.
 
-- A domain approaches expiration
-- Status codes change unexpectedly
-- Nameservers are modified
-- Registration details are updated
+It also shows the registrar, nameservers and status codes from the latest lookup, but it does not alert on changes to them. To be alerted when nameserver (NS) records change, add a DNS check (Indie, Nano and Pro).
 
-The transition from manual lookups to automated monitoring is the difference between hoping you'll remember to check and knowing you'll be alerted.
+The transition from manual lookups to automated monitoring is the difference between hoping you'll remember to check and getting a reminder in time.
 
 ---
 
 ## Recommended Reading
 
-- [Free Domain Expiration Checker](/tools/domain-expiration-checker) – Look up any domain's registration data instantly
-- [WHOIS to RDAP: Modern Domain Monitoring](/blog/whois-to-rdap-modern-domain-monitoring) – How the transition affects your monitoring
-- [Registry Status Codes: Business Guide](/blog/registry-status-codes-business-guide) – Understanding domain protection status
-- [Domain Expiration: The Silent Killer](/blog/domain-expiration-silent-killer-websites) – Why expiration monitoring matters
+- [Free Domain Expiration Checker](/tools/domain-expiration-checker): Look up any domain's registration data instantly
+- [WHOIS to RDAP: Modern Domain Monitoring](/blog/whois-to-rdap-modern-domain-monitoring): How the transition affects your monitoring
+- [Registry Status Codes: Business Guide](/blog/registry-status-codes-business-guide): Understanding domain protection status
+- [Domain Expiration: The Silent Killer](/blog/domain-expiration-silent-killer-websites): Why expiration monitoring matters

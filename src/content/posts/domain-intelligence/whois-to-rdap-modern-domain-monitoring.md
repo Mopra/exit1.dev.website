@@ -2,7 +2,7 @@
 title: "From WHOIS to RDAP: How Modern Domain Monitoring Works"
 author: "Exit1 Team"
 date: "2026-01-05"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "WHOIS is dying. RDAP is the future. Here's what changed and why it matters for monitoring your domains."
 readTime: "7 min read"
@@ -26,13 +26,13 @@ WHOIS was never designed to be a protocol. It was a quick hack that became a sta
 Every registrar formats WHOIS data differently. Some use `Expiration Date:`, others use `Registry Expiry Date:`, others use `expires:`. Parsing WHOIS responses is a nightmare of regex and edge cases.
 
 ```
-# GoDaddy format
+# One registrar
 Expiration Date: 2025-03-15T04:00:00Z
 
-# Namecheap format  
+# Another registrar
 Registry Expiry Date: 2025-03-15T04:00:00.000Z
 
-# Some ccTLD format
+# A country code registry
 expires: 15-Mar-2025
 ```
 
@@ -63,7 +63,7 @@ Anyone can query WHOIS. Bots, spammers, scrapers. There's no way to prove you're
 
 ## Enter RDAP
 
-RDAP was designed by ICANN specifically to fix WHOIS. It's an actual specification, not an accident of history.
+RDAP was designed at the IETF to replace WHOIS, and ICANN requires it for all gTLDs. It's an actual specification, not an accident of history.
 
 ### Structured JSON Responses
 
@@ -89,7 +89,7 @@ RDAP returns proper JSON with consistent field names:
 }
 ```
 
-Same format, every time, from every server. Parsing is trivial.
+Same JSON structure from every server. Registries can leave fields out, but what they do send is easy to parse.
 
 ### Proper Error Codes
 
@@ -102,23 +102,15 @@ RDAP uses HTTP status codes like a civilized API:
 
 You know exactly what happened and can handle it appropriately.
 
-### Standardized Rate Limiting
+### A Clear Signal When You Ask Too Often
 
-Rate limit information comes in HTTP headers:
-
-```
-X-Rate-Limit-Limit: 100
-X-Rate-Limit-Remaining: 95
-X-Rate-Limit-Reset: 1706300400
-```
-
-Your code can respect limits without getting blocked.
+When you ask too often, the server answers 429, sometimes with a `Retry-After` header that says how long to wait. Your code can back off instead of guessing why the answers stopped.
 
 ### IANA Bootstrap
 
-Here's the clever part: RDAP uses a bootstrap system maintained by IANA. When you want to query a `.io` domain, you ask IANA's bootstrap service which RDAP server handles `.io`, then query that server.
+Here's the clever part: RDAP uses a bootstrap file maintained by IANA. When you want to query a `.dev` domain, you look up `.dev` in that file to find its RDAP server, then query that server.
 
-This means you don't need to maintain a database of which server handles which TLD. The system self-organizes.
+This means you don't need to maintain a database of which server handles which TLD. IANA keeps the list up to date.
 
 ### Better Privacy Controls
 
@@ -132,7 +124,7 @@ The transition to RDAP makes domain monitoring significantly more reliable. Here
 
 With WHOIS, monitoring tools had to maintain regex patterns for hundreds of different formats. Miss one pattern and you miss an expiration date.
 
-With RDAP, expiration is always in the same place: `events[].eventAction === "expiration"`. One line of code, works everywhere.
+With RDAP, when the registry publishes it, expiration is always in the same place: the entry in `events` where `eventAction` is `expiration`. Some registries, such as .de, .nl and .eu, do not publish expiry dates. No outside tool can warn you for those, so keep the date in your registrar account or a calendar.
 
 ### Reliable Status Tracking
 
@@ -140,31 +132,29 @@ RDAP returns standardized status codes:
 
 - `active` - Domain is registered and working
 - `inactive` - Registered but not resolving
-- `pendingDelete` - About to be released
-- `redemptionPeriod` - Expired, can still be recovered
-- `serverTransferProhibited` - Locked against transfers
+- `pending delete` - About to be released
+- `redemption period` - Expired, can still be recovered
+- `server transfer prohibited` - Locked against transfers
+
+WHOIS shows the same codes without spaces, for example `pendingDelete`.
 
 These mean the same thing regardless of registrar. Your monitoring tool can tell you exactly what state your domain is in.
 
 ### Better Historical Data
 
-RDAP includes creation dates, last update dates, and transfer dates in a consistent format. You can track the full lifecycle of a domain.
-
-### Proper Caching
-
-RDAP responses include cache headers. Your monitoring tool knows when data is fresh vs. stale, reducing unnecessary queries while keeping data current.
+RDAP has a consistent format for creation dates, last update dates, and transfer dates, when the registry publishes them. You can track the full lifecycle of a domain.
 
 ## The Transition Period
 
 Not everything supports RDAP yet. Here's the current state:
 
 ### Full RDAP Support
-- All gTLDs (.com, .net, .org, .io, .dev, etc.)
-- Major ccTLDs (.uk, .de, .nl, .au)
-- New TLDs (.app, .page, .cloud)
+- All gTLDs (.com, .net, .org, .dev, .app)
+- Several major ccTLDs (.uk, .nl, .au, .fr)
+- New TLDs (.page, .cloud)
 
 ### Partial or No RDAP Support
-- Some smaller ccTLDs
+- Some ccTLDs, including .io, .de and .eu (not in IANA's list)
 - Legacy TLDs with outdated infrastructure
 - Private/internal TLDs
 
@@ -180,7 +170,7 @@ Tools that default to RDAP will give you more accurate data with fewer errors. A
 
 ### Expect Better Reliability
 
-RDAP-based monitoring has fewer false positives and false negatives. The data is consistent, so edge cases are rare.
+RDAP-based monitoring has fewer parsing errors to trip over, because the data is consistent.
 
 ### Understand the Limits
 
@@ -196,14 +186,14 @@ If you want to understand how RDAP works under the hood:
 
 ### Bootstrap Resolution
 
-1. Query IANA bootstrap: `https://data.iana.org/rdap/dns.json`
+1. Download IANA's bootstrap file: `https://data.iana.org/rdap/dns.json`
 2. Find the entry for your TLD (e.g., "com")
 3. Get the RDAP base URL (e.g., `https://rdap.verisign.com/com/v1/`)
 4. Query the domain: `https://rdap.verisign.com/com/v1/domain/example.com`
 
 ### Response Structure
 
-Every RDAP response includes:
+Most RDAP domain responses include:
 
 - `objectClassName` - What type of object (domain, nameserver, entity)
 - `handle` - Unique identifier
@@ -221,8 +211,8 @@ RDAP servers can advertise what extensions they support:
 {
   "rdapConformance": [
     "rdap_level_0",
-    "icann_rdap_response_profile_0",
-    "icann_rdap_technical_implementation_guide_0"
+    "icann_rdap_response_profile_1",
+    "icann_rdap_technical_implementation_guide_1"
   ]
 }
 ```

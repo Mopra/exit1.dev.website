@@ -2,7 +2,7 @@
 title: "Monitoring DNSSEC: Why Set-and-Forget Doesn't Work"
 author: "Exit1 Team"
 date: "2026-01-26"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "You enabled DNSSEC six months ago. Is it still working? Here's why ongoing monitoring is essential."
 readTime: "7 min read"
@@ -195,7 +195,7 @@ dig +dnssec example.com @8.8.8.8 | grep -q "RRSIG" && echo "OK" || echo "FAIL"
 delv example.com @8.8.8.8
 
 # Full chain analysis
-# Use DNSViz API or similar
+# Use DNSViz (dnsviz.net, or the free dnsviz command line tool)
 ```
 
 ### Signature Expiration Tracking
@@ -204,7 +204,7 @@ Monitor days until signature expiration:
 
 ```bash
 # Extract expiration from RRSIG
-dig +short RRSIG example.com | head -1 | awk '{print $5}'
+dig +dnssec +noall +answer example.com A | awk '$4=="RRSIG"{print $9}'
 
 # Parse and calculate days remaining
 # Alert if < threshold
@@ -218,11 +218,11 @@ Check that DS at parent matches your DNSKEY:
 # Get DS from parent
 dig DS example.com @a.gtld-servers.net +short
 
-# Get DNSKEY
+# Get the key signing key (flag 257)
 dig DNSKEY example.com +short | grep "^257"
 
-# Generate DS from DNSKEY
-dnssec-dsfromkey -2 <(echo "$DNSKEY")
+# Generate DS from DNSKEY (needs the BIND tools)
+dig DNSKEY example.com +noall +answer | dnssec-dsfromkey -2 -f - example.com
 
 # Compare
 ```
@@ -283,20 +283,17 @@ If you have DNS monitoring:
 - Monitor RRSIG validity
 - Test validation periodically
 
-**Tools with DNSSEC support:**
-- Pingdom
-- Datadog
-- Exit1 Domain Intelligence
-- Custom scripts
+Few general uptime tools validate DNSSEC, and exit1 does not. Use a DNSSEC tool (DNSViz, Zonemaster) or a script like the one below.
 
 ### Option 2: Dedicated DNSSEC Monitoring
 
-**Commercial options:**
-- DNSViz API
+**Commercial options** (ask the vendor exactly what their DNSSEC test covers):
 - ThousandEyes
 - Catchpoint
 
 **Open source:**
+- DNSViz (website, or the free `dnsviz` command line tool)
+- Zonemaster
 - dnsdiag tools
 - OARC tools
 - Custom Nagios/Zabbix plugins
@@ -307,34 +304,29 @@ Minimum viable monitoring:
 
 ```python
 #!/usr/bin/env python3
-"""Basic DNSSEC health check"""
+"""Basic DNSSEC health check (pip install dnspython)"""
 
-import dns.resolver
-import dns.dnssec
-from datetime import datetime, timedelta
+import time
+import dns.flags, dns.message, dns.query, dns.rcode, dns.rdatatype
 
-def check_dnssec(domain):
+def check_dnssec(domain, resolver="8.8.8.8"):
     issues = []
-    
-    # Check for RRSIG
-    try:
-        answers = dns.resolver.resolve(domain, 'A', want_dnssec=True)
-        # Check if RRSIG present in response
-    except Exception as e:
-        issues.append(f"Resolution failed: {e}")
-    
-    # Check signature expiration
-    try:
-        rrsig = dns.resolver.resolve(domain, 'RRSIG')
-        for rr in rrsig:
-            exp = rr.expiration
-            remaining = exp - datetime.utcnow().timestamp()
-            if remaining < 86400:  # Less than 1 day
-                issues.append(f"Signature expires in {remaining/3600:.1f} hours")
-    except Exception as e:
-        issues.append(f"RRSIG check failed: {e}")
-    
+    query = dns.message.make_query(domain, "A", want_dnssec=True)
+    response = dns.query.udp_with_fallback(query, resolver, timeout=5)[0]
+    if response.rcode() != dns.rcode.NOERROR:
+        return [f"Lookup failed: {dns.rcode.to_text(response.rcode())}"]
+    if not response.flags & dns.flags.AD:
+        issues.append("Answer was not validated (no AD flag)")
+    for rrset in response.answer:
+        if rrset.rdtype == dns.rdatatype.RRSIG:
+            for sig in rrset:
+                hours = (sig.expiration - time.time()) / 3600
+                if hours < 24:
+                    issues.append(f"Signature expires in {hours:.1f} hours")
     return issues
+
+# An empty list means the domain passed
+print(check_dnssec("example.com"))
 
 # Run periodically, alert on issues
 ```

@@ -2,6 +2,7 @@
 title: "How to Check When a Domain Expires: 3 Free Methods"
 author: "Exit1 Team"
 date: "2026-03-11"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "Find out when any domain expires using free tools. Three methods to check domain expiration dates, registrar info, and nameservers, with no signup required."
 readTime: "6 min read"
@@ -17,12 +18,12 @@ Whether you're managing your own domains, vetting a domain for purchase, or audi
 The quickest way to check any domain's expiration is with our [free domain expiration checker](/tools/domain-expiration-checker). Enter any domain and get instant results:
 
 - **Expiration date** with a countdown in days
-- **Registrar** name and IANA ID
+- **Registrar** name and link
 - **Nameservers** currently configured
 - **Creation date** and last update date
 - **Registry status codes** showing transfer locks and other protections
 
-No signup. No rate limits. Results in seconds.
+No signup. Up to 10 lookups a minute. Results in seconds.
 
 This is particularly useful when you need to check multiple domains quickly or when you want to verify information from other sources.
 
@@ -44,11 +45,11 @@ Look for these fields in the output:
 
 ### Understanding the output
 
-WHOIS output is notoriously inconsistent. Different registrars format their responses differently, date formats vary, and the output mixes technical data with legal text. That's one reason web-based tools like the [domain expiration checker](/tools/domain-expiration-checker) are more practical — they parse the raw data into a clean, readable format.
+WHOIS output is notoriously inconsistent. Different registrars format their responses differently, date formats vary, and the output mixes technical data with legal text. That's one reason web-based tools like the [domain expiration checker](/tools/domain-expiration-checker) are more practical: they parse the raw data into a clean, readable format.
 
 ### RDAP vs WHOIS
 
-RDAP returns structured JSON instead of free-form text. It's more reliable, more privacy-aware (respects GDPR), and is gradually replacing WHOIS. Most modern domain lookup tools, including ours, use RDAP when available and fall back to WHOIS for older TLDs that haven't adopted the new protocol.
+RDAP returns structured JSON instead of free-form text. It's more reliable, better at handling redacted contact data, and is gradually replacing WHOIS. Most modern domain lookup tools, including ours, use RDAP when available and fall back to WHOIS for older TLDs that haven't adopted the new protocol.
 
 ## Method 3: Check at the Registrar
 
@@ -59,13 +60,13 @@ If you own the domain, logging into your registrar dashboard shows the most auth
 - **Namecheap**: Dashboard → Domain List → click domain → see Expiry Date
 - **Cloudflare**: Domain Registration → select domain → see Expiration
 - **GoDaddy**: My Products → Domains → see Renewal Date
-- **Google Domains**: My domains → click domain → see Expiry date
+- **Squarespace Domains** (formerly Google Domains): Domains → select domain → see the expiry date
 
 ### Why registrar data alone isn't enough
 
-Registrar dashboards only show domains you own at that registrar. If your organization has domains spread across multiple registrars — and most do — you'll need to check each one separately. You also can't check competitor domains, prospective purchases, or client domains this way.
+Registrar dashboards only show domains you own at that registrar. If your organization has domains spread across multiple registrars, as many do, you'll need to check each one separately. You also can't check competitor domains, prospective purchases, or client domains this way.
 
-The [domain expiration checker](/tools/domain-expiration-checker) works for any domain regardless of registrar.
+The [domain expiration checker](/tools/domain-expiration-checker) works across registrars. The limit is the registry: some, such as .de, .nl and .eu, do not publish expiry dates. No outside tool can show or track the date for those, so look it up in your registrar account and keep it in a calendar.
 
 ## What the Expiration Date Actually Means
 
@@ -75,17 +76,19 @@ A domain's expiration date doesn't mean instant death. There are several phases:
 
 The domain works normally. All DNS records resolve. Emails deliver. Your website loads.
 
-### Grace Period (0-30 days after expiration)
+### Grace Period (roughly the first 30 days after expiration)
 
-Most registrars give you a grace period to renew at the normal price. During this time, your domain may still resolve, or it may show a parking page. The exact behavior depends on the registrar.
+Many registrars give you a grace period to renew at the normal price. During this time, your domain may still resolve, or it may show a parking page.
 
-### Redemption Period (30-60 days after expiration)
+The length varies. GoDaddy charges the redemption fee from day 18, while Cloudflare gives 40 days. Check yours, and do not count on 30.
 
-The domain is deactivated. You can still recover it, but registrars charge a redemption fee — typically $100-$300 on top of the renewal cost. This is non-negotiable.
+### Redemption Period (about 30 days)
 
-### Pending Delete (60-75 days after expiration)
+The domain is deactivated. You can still recover it, but you pay a redemption fee, often somewhere between $80 and $300 depending on the registrar and TLD. It usually can't be waived.
 
-The domain enters a 5-day pending delete phase. After this, it's released to the public and anyone can register it. Domain squatters monitor expiring domains and snap up valuable ones within seconds of release.
+### Pending Delete (about 5 days)
+
+The domain enters a pending delete phase of about 5 days and can no longer be recovered. After this, it's released to the public and anyone can register it, usually 65 to 85 days after expiry. Domain squatters monitor expiring domains and can snap up valuable ones within seconds of release.
 
 ### The Bottom Line
 
@@ -102,12 +105,12 @@ Start by running each domain through the [domain expiration checker](/tools/doma
 | Domain | Expiry Date | Registrar | Auto-Renew | Owner |
 |--------|-------------|-----------|------------|-------|
 | example.com | 2026-08-15 | Cloudflare | Yes | IT Team |
-| api.example.com | 2026-11-22 | Route53 | Yes | DevOps |
+| example.net | 2026-11-22 | Route53 | Yes | DevOps |
 | old-brand.com | 2026-04-01 | GoDaddy | No | Marketing |
 
 ### Set up automatic monitoring
 
-Manual checks don't scale. Set up domain monitoring through exit1.dev to get automatic alerts at 30, 14, 7, and 1 day before expiration. Domain monitoring is included from the Nano plan upward, with multi-channel alerts.
+Manual checks don't scale. Set up domain monitoring through exit1.dev to get automatic alerts at 30, 14, 7, and 1 day before expiration. Domain monitoring is included from the Nano plan upward, with multi-channel alerts. It needs an expiry date from the registry, so it can't warn you about domains such as .de, .nl and .eu.
 
 ## What Else to Check Beyond Expiration
 
@@ -125,20 +128,20 @@ When you check a domain's expiration, also look at:
 
 Checking domain expiration manually is a good starting point, but it doesn't protect you long-term. Memory fails. Calendars get ignored. People leave companies and take their domain knowledge with them.
 
-Exit1.dev's Domain Intelligence feature monitors all your domains automatically:
+Exit1.dev's Domain Intelligence feature (Nano and Pro plans) checks your domains automatically:
 
-1. Add your uptime checks — domains are extracted automatically
+1. Add your uptime checks and turn on domain monitoring for them. The domain is taken from the check's URL
 2. Receive alerts through email, Slack, Discord, or webhooks
 3. View all domains in a single dashboard sorted by urgency
-4. Get escalating alerts as expiration approaches
+4. Get a reminder at 30, 14, 7 and 1 day before expiration
 
-Set it up once and never worry about domain expiration again. Start with a quick check using the [domain expiration checker](/tools/domain-expiration-checker), then enable monitoring at [exit1.dev](https://app.exit1.dev).
+Once it's set up, you no longer depend on someone remembering the date. You still have to renew, so make sure the alerts reach someone who can. Start with a quick check using the [domain expiration checker](/tools/domain-expiration-checker), then enable monitoring at [exit1.dev](https://app.exit1.dev).
 
 ---
 
 ## Recommended Reading
 
-- [Free Domain Expiration Checker](/tools/domain-expiration-checker) – Check any domain's expiry date instantly
-- [Why Domain Expiration is the Silent Killer](/blog/domain-expiration-silent-killer-websites) – The real cost of missed renewals
-- [How to Never Lose a Domain Again](/blog/never-lose-domain-again-complete-guide) – The definitive domain protection guide
-- [Domain Monitoring vs. Registrar Reminders](/blog/domain-monitoring-vs-registrar-reminders) – Why you need both
+- [Free Domain Expiration Checker](/tools/domain-expiration-checker): Check any domain's expiry date instantly
+- [Why Domain Expiration is the Silent Killer](/blog/domain-expiration-silent-killer-websites): The real cost of missed renewals
+- [How to Never Lose a Domain Again](/blog/never-lose-domain-again-complete-guide): The definitive domain protection guide
+- [Domain Monitoring vs. Registrar Reminders](/blog/domain-monitoring-vs-registrar-reminders): Why you need both
