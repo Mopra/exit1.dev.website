@@ -79,6 +79,10 @@ const VSCODE_JSON = `{
   }
 }`;
 
+// `codex mcp add` with a URL saves the server and then starts the browser sign-in
+// by itself when the server offers OAuth, which ours does.
+const CODEX_COMMAND = `codex mcp add exit1 --url ${MCP_REMOTE_URL}`;
+
 export const CONNECT_CLIENTS: ConnectClient[] = [
   {
     id: 'claude-code',
@@ -87,7 +91,7 @@ export const CONNECT_CLIENTS: ConnectClient[] = [
     snippet: MCP_CONNECT_COMMANDS,
     copyText: MCP_CONNECT_COMMANDS_COPY,
     copyLabel: 'Copy command',
-    hint: 'Run in your terminal before starting claude. The login opens your browser to sign in.',
+    hint: 'Run in your terminal, in your project folder, before starting claude. Your browser opens to sign in. For all projects, add --scope user after mcp add.',
   },
   {
     id: 'cursor',
@@ -98,6 +102,16 @@ export const CONNECT_CLIENTS: ConnectClient[] = [
 `,
     copyLabel: 'Copy JSON',
     hint: 'Add to .cursor/mcp.json in your project (or ~/.cursor/mcp.json), then approve the sign-in Cursor prompts for.',
+  },
+  {
+    id: 'codex',
+    label: 'Codex',
+    displayLine: CODEX_COMMAND,
+    snippet: CODEX_COMMAND,
+    copyText: `${CODEX_COMMAND}
+`,
+    copyLabel: 'Copy command',
+    hint: 'Run in your terminal before starting codex. Your browser opens to sign in. If it does not, run codex mcp login exit1.',
   },
   {
     id: 'vscode',
@@ -112,11 +126,11 @@ export const CONNECT_CLIENTS: ConnectClient[] = [
   {
     id: 'claude-desktop',
     label: 'Claude Desktop',
-    displayLine: `Copy the URL into Settings > Connectors, then sign in`,
+    displayLine: 'Copy the URL, add it as a custom connector, then sign in',
     snippet: MCP_REMOTE_URL,
     copyText: MCP_REMOTE_URL,
     copyLabel: 'Copy URL',
-    hint: 'Settings > Connectors > Add custom connector, paste this URL, and sign in when prompted.',
+    hint: 'Open claude.ai/customize/connectors, choose Add, then Add custom connector, paste this URL, and sign in.',
   },
 ];
 
@@ -131,7 +145,8 @@ export const SETUP_PROMPT = `Set up uptime monitoring for this project with Exit
    to https://app.exit1.dev/oauth/agent-signup. Use the access_token it
    returns as a Bearer token on the api_base it returns (POST requests need
    an Idempotency-Key header) and carry on with the REST endpoints. If you
-   have exit1-mcp's create_account tool, use that instead. Docs:
+   have exit1-mcp's create_account tool, use that instead. Until I claim the
+   account it holds 5 checks, each at most every 15 minutes. Docs:
    https://docs.exit1.dev/integrations/agent-signup
 
    If I already have an account (the signup returns 409 account_exists), do
@@ -145,6 +160,9 @@ export const SETUP_PROMPT = `Set up uptime monitoring for this project with Exit
        browser opens to sign in or sign up), and resume you with
        \`claude --continue\`. If my version has no \`mcp login\`, I
        authenticate via /mcp after restarting instead.
+     - In Codex: tell me to quit, run
+         ${CODEX_COMMAND}
+       in my terminal (my browser opens to sign in), and start you again.
      - In other tools: tell me to add the HTTP MCP server
        https://app.exit1.dev/mcp/v1 the way my tool does it, restart it, and
        paste this prompt again.
@@ -164,8 +182,9 @@ export const SETUP_PROMPT = `Set up uptime monitoring for this project with Exit
        response body, not just a 200, since a 200 with a dead database is
        still a 200)
      - public APIs and webhook receivers other systems depend on
-     - scheduled jobs and workers (monitor these as heartbeats)
-     - the apex domain, for SSL and registration expiry
+     - scheduled jobs and workers (monitor these as heartbeats, and add a call
+       to the ping URL you get back to the end of the job)
+     - the apex domain, for SSL (registration expiry needs Nano or Pro)
    If this project has no deployed URL you can find, ask me for it.
 
 4. Ask me two things in one go: which email address should receive alerts,

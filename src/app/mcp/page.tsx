@@ -2,6 +2,7 @@ import React from 'react';
 import { Metadata } from 'next';
 import ProductPage from '@/components/ProductPage';
 import StructuredData from '@/components/StructuredData';
+import { CONNECT_CLIENTS, MCP_CONNECT_COMMANDS } from '@/lib/setupPrompt';
 import {
   Bot,
   MessageSquare,
@@ -16,7 +17,7 @@ import {
   Wrench,
 } from 'lucide-react';
 
-const HOSTED_COMMAND = 'claude mcp add --transport http exit1 https://app.exit1.dev/mcp/v1';
+const OTHER_CLIENTS = CONNECT_CLIENTS.filter((client) => client.id !== 'claude-code');
 
 const AGENT_SIGNUP_EXAMPLE = `POST https://app.exit1.dev/oauth/agent-signup
 {"email": "you@example.com", "agent_name": "Claude Code"}`;
@@ -50,7 +51,7 @@ const MCPPage = () => {
     },
     {
       title: "One Command, No API Key",
-      description: "The hosted server uses OAuth. Run one command, approve in the browser, done. Sign-up happens inline if you don't have an account yet. No dashboard visit, no key to paste, no config file to edit.",
+      description: "The hosted server uses OAuth. Run one line in your terminal, approve in the browser, done. Sign-up happens inline if you don't have an account yet. No dashboard visit and no key to paste.",
       icon: <Zap className="w-6 h-6 text-foreground" />,
     },
     {
@@ -70,18 +71,18 @@ const MCPPage = () => {
     },
     {
       title: "Then Ask It Anything",
-      description: "\"Is anything down?\" \"What's the uptime on my API this month?\" \"Show me the last ten failures.\" \"Compare response times this week vs last.\" No dashboard, no context switch.",
+      description: "\"Is anything down?\" \"What's the uptime on my API this month?\" \"Show me the last ten failures.\" \"Compare response times for the last 7 and 30 days.\" No dashboard, no context switch.",
       icon: <MessageSquare className="w-6 h-6 text-foreground" />,
     },
   ];
 
   // Competitor facts below were checked against each vendor's own docs on
-  // 2026-11-14. Re-check before editing: this page used to claim nobody else
+  // 2026-11-14, UptimeRobot's plans and Uptime Kuma again on 2027-01-01. Re-check before editing: this page used to claim nobody else
   // had an MCP server, and that stopped being true.
   const faq = [
     {
       question: "Which uptime monitors have an MCP server?",
-      answer: "As of November 2026, exit1.dev, UptimeRobot, Better Stack, Hyperping and Checkly run hosted MCP servers. HetrixTools has one too, checked in December 2026. StatusCake ships a local, read-only one. Pingdom, Uptime Kuma and Gatus do not publish an official server. exit1.dev includes MCP on every plan, Free included. It also lets your agent create the account, and its setup playbook ends by firing a real test alert.",
+      answer: "As of January 2027, exit1.dev, UptimeRobot, Better Stack, Hyperping, HetrixTools and Checkly have one. StatusCake ships a local, read-only one. Uptime Kuma has an early one in its 3.0 beta: read only, off by default and marked alpha. We found no official server for Pingdom or Gatus. exit1.dev includes MCP on every plan, Free included, and so does UptimeRobot. exit1.dev also lets your agent create the account, and its setup playbook ends by firing a real test alert.",
     },
     {
       question: "What does uptime monitoring with MCP cost on exit1.dev?",
@@ -93,27 +94,27 @@ const MCPPage = () => {
     },
     {
       question: "How do I set it up?",
-      answer: `Run one command: ${HOSTED_COMMAND}. Your assistant opens a browser, you sign in (or sign up, which happens inline), approve the permissions, and you're connected. No API key, no config file, no Node.js install.`,
+      answer: `For Claude Code, run one line in your terminal, in your project folder: ${MCP_CONNECT_COMMANDS}. Your browser opens, you sign in (or sign up, which happens inline), approve the permissions, and you're connected. Then start Claude Code. No API key and no Node.js install. Cursor, Codex, VS Code and Claude Desktop have their own short step, listed on this page.`,
     },
     {
       question: "Can my agent create the account for me?",
-      answer: "Yes. An agent can sign you up with one call to POST https://app.exit1.dev/oauth/agent-signup, passing your email. It gets a token back and can create checks straight away, over the REST API or this MCP server. The exit1-mcp npm package does the same through its create_account tool. Checks run immediately, but no alerts are sent until you open the email exit1 sends you and claim the account. That is also where you decide whether the agent keeps access. Unclaimed accounts are paused after 7 days and deleted after 30.",
+      answer: "Yes. An agent can sign you up with one call to POST https://app.exit1.dev/oauth/agent-signup, passing your email. It gets a token back and can create checks straight away, over the REST API or this MCP server. The exit1-mcp npm package does the same through its create_account tool. Checks run immediately, up to 5 of them and each at most every 15 minutes until you claim the account, but no alerts are sent until you open the email exit1 sends you and claim the account. That is also where you decide whether the agent keeps access. Unclaimed accounts are paused after 7 days and deleted after 30.",
     },
     {
       question: "Which AI assistants are supported?",
-      answer: "Claude Code and Claude Desktop, Cursor, and VS Code with Copilot support the hosted OAuth server today. Windsurf, Codex CLI, Gemini CLI, Goose and ChatGPT work via the local npm package (exit1-mcp), which exposes exactly the same tools using an API key instead of OAuth. Remote MCP with OAuth is still rolling out across clients.",
+      answer: "Any client that supports remote MCP servers with OAuth can use the hosted server. By their own docs, that includes Claude Code, Claude Desktop, Cursor, VS Code with Copilot, Codex, Gemini CLI, Windsurf (now Devin Desktop) and ChatGPT. For a client without it, the npm package exit1-mcp gives the same tools on your own machine with an API key.",
     },
     {
       question: "Can it change or delete my monitors?",
-      answer: "It can create, update and pause monitors, and configure alert channels. That is the point, and it is what lets an agent set monitoring up for you. Deleting is separate: the checks:delete scope is never granted unless a client explicitly asks for it, and the consent screen shows you every permission before you approve. You can revoke any connection at app.exit1.dev/mcp, which kills every token issued to that client immediately.",
+      answer: "It can create, update and pause monitors, and configure alert channels. That is the point, and it is what lets an agent set monitoring up for you. Deleting is separate: the checks:delete scope is never granted unless a client explicitly asks for it, and the consent screen shows you every permission before you approve. You can revoke any connection at app.exit1.dev/mcp, which kills every token issued to that client within a minute.",
     },
     {
       question: "What can I ask my AI assistant?",
-      answer: "\"Set up monitoring for this project.\" \"Is anything down right now?\" \"What's the uptime for my API over 30 days?\" \"Show the last 10 failures for production.\" \"Add a check on staging and send alerts to #ops in Slack.\" \"Monitor my nightly billing cron as a heartbeat.\"",
+      answer: "\"Set up monitoring for this project.\" \"Is anything down right now?\" \"What's the uptime for my API over 30 days?\" \"Show the last 10 failures for production.\" \"Add a check on staging and send alerts to #ops in Slack.\" \"Monitor my nightly billing cron as a heartbeat, and add the ping to the script.\"",
     },
     {
       question: "Is MCP available on the free plan?",
-      answer: "Yes. The hosted server has no plan requirement at all, and the local npm package needs an API key that every plan can mint, Free included. Normal plan limits still apply either way. Free covers 50 monitors at 5-minute intervals, with DNS and domain checks reserved for paid plans. Your assistant calls get_account first so it plans within whatever your plan allows.",
+      answer: "Yes. The hosted server has no plan requirement at all, and the local npm package needs an API key that every plan can mint, Free included. Normal plan limits still apply either way. Free covers 50 monitors at 5-minute intervals, DNS checks start on Indie, and domain expiry checks on Nano. Your assistant calls get_account first so it plans within whatever your plan allows.",
     },
     {
       question: "Do I need to install anything?",
@@ -121,7 +122,7 @@ const MCPPage = () => {
     },
     {
       question: "What are the rate limits?",
-      answer: "The MCP server runs on the same public API rate limits as everything else, applied per key and per user. A typical assistant conversation uses a handful of tool calls, so you are unlikely to notice them. Current numbers are in the API reference in our docs.",
+      answer: "The hosted server allows at least 30 requests and 15 writes a minute per connection, and more requests on Pro. The npm package with an API key follows your plan's API limits. Those are lower, above all on Free, so use the hosted server to set up many checks at once. All numbers are in the API reference in our docs.",
     },
   ];
 
@@ -129,7 +130,7 @@ const MCPPage = () => {
     architecture:
       "Two transports, one identical tool surface. The hosted server is a stateless streamable-HTTP endpoint at app.exit1.dev/mcp/v1, authenticated with OAuth 2.1 (PKCE, dynamic client registration). Your client registers itself, so there is nothing to configure. The local option is the exit1-mcp npm package running on your machine over stdio with an API key. Every tool in both is a thin wrapper over the public REST API, so tier caps, scope checks, rate limits and URL validation are enforced server-side and cannot be bypassed through the MCP surface.",
     performance:
-      "Most tool calls return in well under a second. The hosted server needs no install and no warm-up; the local package starts instantly via npx and carries a single runtime dependency, the official MCP SDK. Nothing is stored on your machine beyond your client's own config.",
+      "The hosted server needs no install. The first call after a quiet spell can take a little longer. The local package runs via npx and has a single runtime dependency, the official MCP SDK. If you let it create your account, it saves the login on your machine in ~/.exit1/credentials.json.",
     api:
       "15 tools. Read: get_account, list_checks, get_check, get_check_history, get_check_stats, get_status_page, get_sla_report (SLA reports are part of Pro), get_alert_settings. Write: create_check, update_check, toggle_check, delete_check, set_email_alerts, add_webhook_alert, send_test_alert. Plus a setup_monitoring prompt carrying the full playbook. The npm package has the same 15 from version 0.5.0, and one more, create_account, which only shows when you start it without a login or API key. Every tool is annotated with readOnlyHint, and delete_check with destructiveHint, so your client can warn you before it acts. Published as exit1-mcp on npm and as dev.exit1/exit1-mcp on the official MCP registry.",
   };
@@ -149,7 +150,7 @@ const MCPPage = () => {
     },
     {
       title: "Smart Alerting",
-      description: "Email, SMS and webhooks. Your assistant can configure these for you, and prove they work.",
+      description: "Email, SMS and webhooks. Your assistant can set up email and webhook alerts for you, and send a test to each.",
       href: "/alerting",
       icon: <Bell className="w-6 h-6 text-foreground" />,
     },
@@ -230,19 +231,37 @@ const MCPPage = () => {
           <section className="mx-auto w-full max-w-3xl px-4 pb-12 sm:px-6">
             <div className="rounded-xl border border-border/60 bg-card/50 p-4 sm:p-6">
               <p className="mb-3 text-sm text-muted-foreground">
-                Paste this into Claude Code, then ask it to set up monitoring for your project:
+                Claude Code: run this in your terminal, in your project folder, before you start it.
+                Your browser opens to sign in. Then start Claude Code and ask it to set up monitoring.
               </p>
-              <pre className="overflow-x-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-left text-xs leading-relaxed sm:text-sm">
-                <code>{HOSTED_COMMAND}</code>
+              <pre className="whitespace-pre-wrap break-words rounded-lg border border-border/60 bg-muted/40 p-3 text-left text-xs leading-relaxed sm:text-sm">
+                <code>{MCP_CONNECT_COMMANDS}</code>
               </pre>
               <p className="mt-3 text-xs text-muted-foreground">
                 OAuth in the browser, no API key. Sign-up happens inline if you don&rsquo;t have an
-                account.{' '}
+                account. This connects one project. To connect all of them, add{' '}
+                <code className="font-mono">--scope user</code> after{' '}
+                <code className="font-mono">mcp add</code>.
+              </p>
+
+              <div id="clients" className="mt-5 scroll-mt-24 space-y-2 text-left">
+                {OTHER_CLIENTS.map((client) => (
+                  <details key={client.id} className="rounded-lg border border-border/60 px-3 py-2">
+                    <summary className="cursor-pointer text-sm font-medium text-foreground">{client.label}</summary>
+                    <p className="mt-2 text-xs text-muted-foreground">{client.hint}</p>
+                    <pre className="mt-2 mb-1 overflow-x-auto rounded-lg border border-border/60 bg-muted/40 p-3 text-xs leading-relaxed sm:text-sm">
+                      <code>{client.snippet}</code>
+                    </pre>
+                  </details>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Another client? Add https://app.exit1.dev/mcp/v1 as an HTTP MCP server with OAuth, or see{' '}
                 <a
                   href="https://docs.exit1.dev/integrations/mcp"
                   className="underline underline-offset-4 hover:text-foreground"
                 >
-                  Other clients and the npm package
+                  the docs, also for the npm package
                 </a>
                 .
               </p>
@@ -268,7 +287,8 @@ const MCPPage = () => {
               </p>
               <p className="mt-3 text-xs text-muted-foreground">
                 Alerts start once you claim the account from the email exit1 sends you. That&rsquo;s
-                also where you decide whether the agent keeps access.{' '}
+                also where you decide whether the agent keeps access. Until then the account holds 5
+                checks and runs each at most every 15 minutes.{' '}
                 <a
                   href="https://docs.exit1.dev/integrations/agent-signup"
                   className="underline underline-offset-4 hover:text-foreground"

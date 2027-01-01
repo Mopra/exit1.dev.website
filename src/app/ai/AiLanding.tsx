@@ -67,7 +67,7 @@ const CAN = [
 const CANNOT = [
   "Delete anything. checks:delete isn't granted unless a client asks for it.",
   "Get around your plan limits. Every tool hits the same REST API, checked server-side.",
-  "Keep working after you revoke it. That kills every token for that client.",
+  "Keep working after you revoke it. That kills every token for that client within a minute.",
   "Act without your editor getting a chance to warn you. delete_check is flagged destructive.",
 ];
 
@@ -243,7 +243,8 @@ export function AiLanding() {
               run and history builds right away, but no alert goes out until you open the claim
               email from exit1 and claim the account. That&rsquo;s also where you decide whether
               the agent keeps access. An agent can&rsquo;t point alerts at an address nobody has
-              proven they own. Unclaimed accounts pause after 7 days and are deleted after 30.
+              proven they own. Until you claim it, the account holds 5 checks and runs each at
+              most every 15 minutes. Unclaimed accounts pause after 7 days and are deleted after 30.
             </p>
           </Reveal>
 

@@ -148,7 +148,7 @@ const connect = [
   {
     name: 'Cursor, Claude Code, Codex',
     steps: 'One command or a few lines of settings. They are on our page for AI tools.',
-    href: '/mcp',
+    href: '/mcp#clients',
   },
 ];
 
@@ -424,9 +424,9 @@ export default function AiAppsPage() {
               <div className={card}>
                 <h3 className="text-lg font-semibold mb-2">What it costs</h3>
                 <p className="text-foreground/70 leading-relaxed">
-                  Nothing for up to 50 addresses, looked at every 5 minutes, with email. New accounts
-                  start with 7 days of a bigger plan, no card, and then go to Free by themselves. Text
-                  messages are on Pro.{' '}
+                  Nothing for up to 50 addresses, looked at every 5 minutes, with email. An account you
+                  make yourself starts with 7 days of a bigger plan, no card, and then goes to Free by
+                  itself. Text messages are on Pro.{' '}
                   <Link href="/pricing" className={inlineLink}>
                     See the plans
                   </Link>

@@ -8,14 +8,15 @@ import { cn } from "@/lib/utils";
  *
  * Everything else on the page *asserts* that an agent will read your repo and
  * build the right checks. A developer reads that and thinks "sure it will." This
- * shows it — named files it inspected, and the specific, varied checks that fall
- * out of them (body assertion, TCP, SSL, heartbeat). The concreteness is the
+ * shows it: named files it inspected, and the specific, varied checks that fall
+ * out of them (body assertion, TCP, SSL, heartbeat). Five checks is also what an
+ * account the agent created can hold until it is claimed. The concreteness is the
  * persuasion; keep the filenames and check types plausible for a real project.
  *
  * Built on plain state + CSS transitions rather than motion/react on purpose:
  * this sits above the fold on a page where every visitor is a click we paid for,
  * and framer-motion is ~50KB gz. The homepage's AIChat (lazy, below the fold)
- * is the right place for that cost — see LazyAIChat.
+ * is the right place for that cost, see LazyAIChat.
  */
 
 type DemoLine =
@@ -33,14 +34,13 @@ const LINES: DemoLine[] = [
   { kind: "found", text: "app/api/health/route.ts", detail: "health endpoint" },
   { kind: "found", text: ".env.example", detail: "API base URL" },
   { kind: "found", text: ".github/workflows/nightly.yml", detail: "scheduled job" },
-  { kind: "label", text: "6 checks to create:" },
-  { kind: "check", text: "acme.com", detail: "HTTP" },
+  { kind: "label", text: "5 checks to create:" },
+  { kind: "check", text: "acme.com", detail: "HTTP + SSL" },
   { kind: "check", text: "api.acme.com/health", detail: 'JSONPath $.status = "ok"' },
   { kind: "check", text: "staging.acme.com", detail: "HTTP" },
-  { kind: "check", text: "db.acme.com:5432", detail: "TCP" },
-  { kind: "check", text: "acme.com", detail: "SSL + domain expiry" },
+  { kind: "check", text: "tcp://db.acme.com:5432", detail: "TCP" },
   { kind: "check", text: "nightly-billing", detail: "heartbeat" },
-  { kind: "done", text: "Created 6 checks · alerts to you@acme.com and #ops" },
+  { kind: "done", text: "Created 5 checks · alerts to you@acme.com and #ops" },
   { kind: "done", text: "Test alert sent. Confirm it arrived." },
 ];
 
@@ -51,7 +51,7 @@ const HOLD_MS = 4600;
 
 export function AgentSetupDemo() {
   // Starts empty and fills in on mount, matching AIChat. The panel is decorative
-  // proof — the page's prose carries the same claims — so a no-JS visitor losing
+  // proof (the page's prose carries the same claims), so a no-JS visitor losing
   // it costs nothing.
   const [visible, setVisible] = useState(0);
 
@@ -64,7 +64,7 @@ export function AgentSetupDemo() {
     let timer: number | undefined;
 
     // The hold belongs on the *finished* transcript. Holding after the reset
-    // instead — which is what this did first — left the panel blank for most of
+    // instead, which is what this did first, left the panel blank for most of
     // the cycle and flashed the completed log for a single step before wiping it.
     const schedule = (shown: number) => {
       const complete = shown >= LINES.length;
@@ -87,7 +87,7 @@ export function AgentSetupDemo() {
       aria-hidden="true"
       className="flex h-[420px] flex-col overflow-hidden rounded-2xl bg-white/[0.03] p-4 sm:h-[440px] sm:p-5"
     >
-      {/* Window header — same grammar as the homepage's MCP chat panel. */}
+      {/* Window header, same grammar as the homepage's MCP chat panel. */}
       <div className="flex items-center gap-2 pb-4">
         <span className="relative flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full rounded-full bg-primary-fill opacity-60 motion-safe:animate-ping" />
@@ -103,7 +103,7 @@ export function AgentSetupDemo() {
       </div>
 
       {/* Every line is rendered from the start and only faded in, so the panel
-          never reflows as the sequence plays — no layout shift, no scroll jump.
+          never reflows as the sequence plays: no layout shift, no scroll jump.
           Opacity only, and quicker than LINE_MS: animating a transform here made
           the text look like it was being redrawn mid-paint. */}
       <div className="flex min-h-0 flex-1 flex-col justify-start gap-[7px] font-mono text-xs leading-relaxed">

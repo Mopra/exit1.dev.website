@@ -20,7 +20,7 @@ export const AI_APPS_PROMPT = `Set up monitoring for my published app with exit1
 
 1. Look for the exit1 tools: get_account, list_checks, create_check, get_alert_settings, set_email_alerts, send_test_alert.
 If you don't have them, stop and tell me, click by click, how to add a custom MCP server in this tool. Name: exit1. Address: ${EXIT1_MCP_URL}. Sign-in: OAuth. No key is needed. A new user clicks "Create a free account" on the page that opens.
-Only if this tool cannot add MCP servers, and you can send web requests yourself: read https://docs.exit1.dev/integrations/agent-signup, ask me for my email address, never make one up, and create the account that way. Never save the token in my project.
+Only if this tool cannot add MCP servers, and you can send web requests yourself: read https://docs.exit1.dev/integrations/agent-signup, ask me for my email address, never make one up, and create the account that way. Never save the token in my project. Until I claim an account made this way, it holds 5 checks and runs each at most every 15 minutes, so tell me that.
 
 2. Call get_account and list_checks. Do not add a check that is already there.
 
