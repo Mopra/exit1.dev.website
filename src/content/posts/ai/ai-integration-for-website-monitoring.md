@@ -2,7 +2,7 @@
 title: "Integrate AI and Ditch Monitoring Drudgery"
 author: "Morten Pradsgaard"
 date: "2025-01-05"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "ai"
 excerpt: "Manual monitoring wastes time. AI automates. Hook it up easy, code included."
 readTime: "6 min read"
@@ -11,7 +11,7 @@ metaDescription: "Plug AI into your monitoring stack to kill busywork. Get code 
 
 # AI for Monitoring: End the Manual Hell
 
-Monitoring by hand is inefficient. AI fixes it: automates, predicts, responds. Basics in our [101 guide](/blog/intro-to-website-monitoring). Want to see what AI does once the data flows? Pair this setup with the [anomaly detection blueprint](/blog/ai-anomaly-detection-monitoring) so you’re training models on real signal instead of noise.
+Monitoring by hand is inefficient. AI can take over the sorting and the first look. Basics in our [101 guide](/blog/intro-to-website-monitoring). Want to see what AI does once the data flows? Pair this setup with the [anomaly detection blueprint](/blog/ai-anomaly-detection-monitoring) so you’re training models on real signal instead of noise.
 
 ## Why Bother
 
@@ -25,12 +25,12 @@ Monitoring by hand is inefficient. AI fixes it: automates, predicts, responds. B
 
 N8N/Zapier for quick, custom for control. Before wiring automations, audit your stack with the [free website monitoring tools rundown](/blog/best-free-uptime-monitoring-tools) so you know which signals the AI will touch.
 
-Start with a simple webhook that fires when your site hiccups. Pipe that into a low-code tool if you're lazy or wire up a small Node service if you're picky. The AI piece slots in after the trigger: feed the payload to a model that classifies the mess, then hand the result to whatever runbook or auto-remediation script you trust. Keep the loop tight—trigger, analyze, act—so you're not building another bloated platform that dies under its own weight. Need humans looped in when the model screams? Route the verdict into our [Slack incident workflow](/blog/free-uptime-monitor-slack-integration) or the [email-first playbook](/blog/free-uptime-monitor-email-alerts) so the right team sees it instantly.
+Start with a simple webhook that fires when your site hiccups. Pipe that into a low-code tool if you're lazy or wire up a small Node service if you're picky. The AI piece slots in after the trigger: feed the payload to a model that classifies the mess, then hand the result to whatever runbook or auto-remediation script you trust. Keep the loop tight (trigger, analyze, act) so you're not building another bloated platform that dies under its own weight. Need humans looped in when the model screams? Route the verdict into our [Slack incident workflow](/blog/free-uptime-monitor-slack-integration) or the [email-first playbook](/blog/free-uptime-monitor-email-alerts) so the right team sees it instantly.
 
 ## Sources
 
-- Wikipedia: Anomaly detection — https://en.wikipedia.org/wiki/Anomaly_detection
-- scikit-learn: Outlier and novelty detection — https://scikit-learn.org/stable/modules/outlier_detection.html
+- [Wikipedia: Anomaly detection](https://en.wikipedia.org/wiki/Anomaly_detection)
+- [scikit-learn: Outlier and novelty detection](https://scikit-learn.org/stable/modules/outlier_detection.html)
 
 ### Triggers
 
@@ -52,19 +52,20 @@ const trigger = {
 const aiNode = {
   type: 'function',
   code: `
-    const openai = require('openai');
+    const OpenAI = require('openai');
+    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
     
     async function analyze(alert) {
       const prompt = \`
-        Alert: ${alert.website.url} is ${alert.website.status} (time: ${alert.website.responseTime}ms)
-        Error: ${alert.website.error}
-        Before: ${alert.previousStatus}
+        Alert: \${alert.website.url} is \${alert.website.status} (time: \${alert.website.responseTime}ms)
+        Error: \${alert.website.error}
+        Before: \${alert.previousStatus}
         
         Give: cause, severity (1-5), fixes, ETA
       \`;
       
       const resp = await openai.chat.completions.create({
-        model: 'gpt-4',
+        model: 'gpt-5.6-sol', // any current chat model
         messages: [{ role: 'user', content: prompt }]
       });
       
@@ -112,7 +113,7 @@ class Alerter:
         """
         
         resp = self.client.chat.completions.create(
-            model="gpt-4",
+            model="gpt-5.6-sol",
             messages=[{"role": "user", "content": prompt}],
             response_format={"type": "json_object"}
         )
@@ -135,7 +136,7 @@ class Alerter:
         """
         
         resp = self.client.chat.completions.create(
-            model="gpt-4",
+            model="gpt-5.6-sol",
             messages=[{"role": "user", "content": prompt}]
         )
         
@@ -355,7 +356,7 @@ class AIPerfMonitor:
 
 ## Pitfalls and Real Fixes
 
-API keys expire—check them in code. Over-reliance on AI? Keep human overrides. Data privacy: Anonymize before sending to models. Test in staging first.
+API keys expire, so check them in code. Over-reliance on AI? Keep human overrides. Data privacy: Anonymize before sending to models. Test in staging first.
 
 ## FAQs
 
@@ -363,7 +364,7 @@ API keys expire—check them in code. Over-reliance on AI? Keep human overrides.
 No. Most of this runs fine on commodity servers or the cloud credits you forgot about.
 
 ### How fast can AI classify an alert?
-Milliseconds if you keep the payload lean and model hosted close to your stack.
+Usually a few seconds with a hosted model. So send the plain alert first and let the AI add its note after.
 
 ### What if AI suggests the wrong fix?
 Keep humans in the loop for now. Let AI tee up actions but require a manual swing until you trust it.
@@ -372,12 +373,12 @@ Keep humans in the loop for now. Let AI tee up actions but require a manual swin
 
 AI integration trims the fat from monitoring by automating the boring parts and surfacing only what matters. Set it up once and spend your time building features instead of babysitting dashboards.
 
-*Try exit1.dev's AI-ready platform [here](https://exit1.dev). Build workflows that work.*
+*[Try exit1.dev](https://exit1.dev) for the webhooks and the API, or let an assistant read your checks through [MCP](/mcp).*
 
 ## Recommended Free Monitoring Resources
 
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools) – Evaluate which free website monitor fits your stack and alerting needs.
-- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) – See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
+- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist): Step-by-step actions to configure a free uptime monitor that catches incidents fast.
+- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools): Compare the strongest free uptime monitor platforms and when to upgrade.
+- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools): Evaluate which free website monitor fits your stack and alerting needs.
+- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers): See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
 

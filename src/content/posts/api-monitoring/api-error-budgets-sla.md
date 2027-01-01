@@ -4,13 +4,13 @@ author: "Morten Pradsgaard"
 category: "api-monitoring"
 excerpt: "Define uptime targets for APIs that don’t blow up engineering velocity. Convert error budgets into monitors, alerts, and honest dashboards."
 date: "2025-09-12"
-updated: "2026-12-30"
+updated: "2027-01-02"
 metaDescription: "Set API error budgets, SLAs, and SLOs using exit1.dev. Learn how to map budgets to monitors, alerts, and executive reporting that proves reliability."
 ---
 
 # API Error Budgets and SLA Math That Actually Works
 
-Executives love promising "five nines" while your APIs still bleed 500s. This guide shows you how to set real error budgets, wire them into exit1.dev, and enforce SLAs without hand-wavy spreadsheets.
+Executives love promising "five nines" while your APIs still bleed 500s. This guide shows you how to set real error budgets, turn them into exit1.dev checks, and enforce SLAs without hand-wavy spreadsheets.
 
 ## Nail the reliability targets first
 
@@ -40,13 +40,15 @@ Alert fatigue murders SLAs. Tie alerts directly to budget burn:
 - Trigger PagerDuty when downtime exceeds 25% of the monthly budget.
 - Email product and customer success weekly with uptime stats so they don’t promise nonsense on sales calls.
 
+exit1.dev alerts when a check goes down or comes back. It does not track a budget for you. Work out the burn from the [stats API](https://docs.exit1.dev/api-reference/check-stats) in a small daily job. On Pro, an [SLA report](https://docs.exit1.dev/analytics/sla-reports) with the error budget can be mailed to people each month.
+
 If an incident blows past the budget, run a postmortem instantly. Use the templates in [Incident Postmortem Templates with exit1.dev](/blog/incident-postmortem-templates-with-exit1) and link the final doc to your SLA tracker.
 
 ## Report with brutal transparency
 
 Executives sign SLAs to close deals. Make them own the reliability reality too.
 
-- Publish a dashboard with uptime per API, latency percentiles, and remaining budget.
+- Publish a dashboard with uptime per API, latency, and remaining budget. exit1.dev gives you the uptime and the average response time. Percentiles have to come from your own request logs.
 - Pull monitor results into your warehouse with the [history API](https://docs.exit1.dev/api-reference/check-history). Webhooks only tell you when something changes. Combine with [Exit1 Logs to Warehouse CSV/Excel](/blog/exit1-logs-to-warehouse-csv-excel) so finance sees the same truth.
 - Include customer-impact annotations from support tickets or status page posts.
 
@@ -69,6 +71,6 @@ Error budgets aren’t theory. They’re the contract between velocity and relia
 
 ## Recommended Tools & Reading
 
-- [Free API Status Checker](/tools/api-status-checker) – Instantly check any API endpoint’s health and response time
-- [API Endpoint Monitoring Playbook 2025](/blog/api-endpoint-monitoring-playbook-2025) – Full coverage setup guide
-- [WebSocket vs HTTP Monitoring](/blog/websocket-vs-http-monitoring-real-time-services) – Real-time services need both
+- [Free API Status Checker](/tools/api-status-checker): Instantly check any API endpoint’s health and response time
+- [API Endpoint Monitoring Playbook 2025](/blog/api-endpoint-monitoring-playbook-2025): Full coverage setup guide
+- [WebSocket vs HTTP Monitoring](/blog/websocket-vs-http-monitoring-real-time-services): Real-time services need both

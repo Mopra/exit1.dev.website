@@ -3,7 +3,7 @@ title: "Free SLA Monitoring Reporting Playbook: Ship Audit-Ready Evidence On Dem
 seoTitle: "Free SLA Monitoring Reporting Playbook"
 author: "Morten Pradsgaard"
 date: "2025-10-05"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "sla"
 excerpt: "The complete free SLA reporting playbook: group monitors by contract, pull availability and incident logs, automate exports, and ship audit-ready evidence."
 readTime: "14 min read"
@@ -29,10 +29,10 @@ Write the deliverables for each before you touch a tool.
 
 ## Step 2: Know What You're Measuring
 
-SLA math is simple — the discipline is documenting it:
+SLA math is simple. The discipline is documenting it:
 
 - Define your window (monthly, quarterly).
-- Track total downtime and response-time percentiles.
+- Track total downtime and average response time.
 - Document incidents with context, not just a status code.
 
 Exit1.dev handles the measurements. You decide what story to tell. Map each number back to an SLA clause from the [Free SLA Monitoring Strategy](/blog/free-sla-monitoring-strategy) so every chart traces to a promise.
@@ -45,21 +45,21 @@ The single highest-leverage move for clean reports: group monitors by client or 
 - That lets you pick just the monitors tied to one SLA.
 - It also keeps multi-client reporting from turning into a copy-paste nightmare.
 
-Do this once at setup and every export afterward stays scoped and honest. On Pro, an SLA report scoped to a folder picks up new monitors automatically.
+Do this once at setup. On Pro, an SLA report scoped to a folder picks up new monitors automatically. Through the API you can list just that folder.
 
 ## Step 4: Build Real-Time Dashboards For Operators And Execs
 
 Exit1.dev status pages and internal dashboards cover both speed and clarity:
 
-- **Operational view** – latency, uptime, incident counts. Share it with leadership. Add annotations when you ship fixes.
-- **Executive view** – rolling 30-day and 90-day uptime, error budget burn, top risks. Layer commentary so they understand context, not just numbers.
+- **Operational view**: latency, uptime, incident counts. Share it with leadership. Write what you fixed in an incident on the status page.
+- **Executive view**: rolling 30-day and 90-day uptime. The error budget is in SLA reports on Pro; on other plans, work it out from the downtime. Layer commentary so they understand context, not just numbers.
 
 ## Step 5: Pull Availability Numbers And Incident Logs
 
 This is the mechanical core of every SLA report:
 
-1. **Availability:** Open the Reports page in Exit1.dev, select the checks in your folder, and note the uptime percentage and response times. You can also pull them from the API, on every plan.
-2. **Incident logs:** Pull the logs for the period from the API on any plan, or use the bulk CSV export on Pro (up to 90 days). They include start/stop times, status codes, and locations. Drop them into Google Sheets, Excel, or your BI tool.
+1. **Availability:** Open the Reports page in Exit1.dev, look up the checks in your folder, and note the uptime percentage and response times. You can also pull them from the API, on every plan.
+2. **Incident logs:** Pull the logs for the period from the API on any plan, or use the bulk CSV export on Pro (up to 90 days). They hold one line per result: time, status, status code, response time and error. Work out start and end from the first failed and the next good result, or read them on the Reports page. Healthy results are stored about once an hour, failures and changes always. Drop them into Google Sheets, Excel, or your BI tool.
 3. **Context:** Add notes from your incident runbooks. You already get instant alerts via email or webhook; translate those into the report with root cause and remediation.
 
 Exit1.dev keeps 60 days of history on Free, 90 days on Indie, a year on Nano and three years on Pro. Pull the numbers each month and they never roll off before you have them.
@@ -76,7 +76,7 @@ No one wants to copy-paste charts at month-end. Automate it:
 
 When downtime hits, your story matters as much as the fix:
 
-- Post updates to your status page within minutes — factual, zero fluff.
+- Post updates to your status page within minutes: factual, zero fluff.
 - Follow up with a postmortem using the [incident template library](/blog/incident-postmortem-templates-with-exit1). Include impact, root cause, and remediation.
 - Link to the [Free SLA Monitoring Strategy](/blog/free-sla-monitoring-strategy) so customers see the broader process.
 
@@ -98,7 +98,7 @@ Reporting isn't finished when you send the report. Follow up:
 
 ## Extra Polish Clients Love
 
-You're already pulling the data — add the details that signal you watch everything:
+You're already pulling the data. Add the details that signal you watch everything:
 
 - Include SSL expiry dates so clients know you're tracking the boring stuff.
 - Say which region the checks run from (Frankfurt or Boston), so clients know what was measured.
@@ -124,22 +124,22 @@ Yes. On Pro, [SLA reports](https://docs.exit1.dev/analytics/sla-reports) email a
 
 ### How do I report per client or per contract?
 
-Group each client's monitors in a folder, then filter analytics and exports by that folder. On Pro, point an SLA report at the folder and it reports on exactly those monitors. One setup step keeps multi-client reports clean.
+Group each client's monitors in a folder, then use the `folder` filter in the API. The bulk CSV holds all your monitors, so filter it in your spreadsheet. On Pro, point an SLA report at the folder and it reports on exactly those monitors. One setup step keeps multi-client reports clean.
 
 ### How do I include incident notes in a report?
 
-Store them wherever you like — Notion, Confluence, Git — and link to them. Exit1.dev gives you the timestamps to tie everything together.
+Store them wherever you like (Notion, Confluence, Git) and link to them. Exit1.dev gives you the timestamps to tie everything together.
 
 ### What if I need management-friendly charts?
 
-Use the Analytics UI for at-a-glance charts, or load a CSV export or API data into your BI tool of choice. The data is portable by design.
+Use the Reports page for at-a-glance charts, or load a CSV export or API data into your BI tool of choice. The data is portable by design.
 
 ### Does this work for MSPs reporting across many clients?
 
-Yes. One folder per contract plus scheduled API exports is exactly the model MSPs use. See [Free SLA Monitoring for MSPs](/blog/free-sla-monitoring-for-msps) for the fleet-wide version.
+Yes. One folder per contract plus scheduled API exports is a good model for MSPs. See [Free SLA Monitoring for MSPs](/blog/free-sla-monitoring-for-msps) for the fleet-wide version.
 
 ## Free SLA Monitoring Reporting That Actually Impresses
 
-When reporting is automated, audience-aware, and transparent, you become the vendor everyone trusts. Free SLA monitoring gives you the data. This playbook gives you the discipline. Stop renting visibility — competitors sell "SLA dashboards" as add-ons you don't need.
+When reporting is automated, audience-aware, and transparent, you become the vendor everyone trusts. Free SLA monitoring gives you the data. This playbook gives you the discipline. Start with the free route, and pay for ready-made reports when the manual work costs you more than the plan.
 
 Execute this and every audit, QBR, and renewal becomes a victory lap. To tighten the upstream side, revisit the [Free SLA Monitoring Strategy](/blog/free-sla-monitoring-strategy) and the [Free SLA Monitoring Tools comparison](/blog/free-sla-monitoring-tools).

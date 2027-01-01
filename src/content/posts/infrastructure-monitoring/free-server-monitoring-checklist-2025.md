@@ -2,7 +2,7 @@
 title: "Free Server Monitoring Checklist 2025: No-Compromise Infrastructure Visibility"
 author: "Morten Pradsgaard"
 date: "2025-09-06"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "infrastructure-monitoring"
 excerpt: "A complete free infrastructure monitoring program: the checklist, the open-source stack around it, and how to run it across hybrid cloud."
 readTime: "9 min read"
@@ -19,27 +19,27 @@ Stop paying for features you do not use. This checklist shows exactly how to wir
 You cannot monitor what you never list. Start with the workloads that make money or keep customers from churning. Inventory:
 
 - Public API endpoints, health checks, cron jobs.
-- Internal services that trigger cascading failures when they fall over.
+- Internal services (not reachable from outside) that trigger cascading failures when they fall over.
 - Certificate renewal workflows and DNS records.
 
 Use the same folder names as in [Free Uptime Monitor for SaaS](/blog/free-uptime-monitor-for-saas) so the story stays consistent between website and infrastructure monitoring. If you run client environments, mirror the folders from the [agency and MSP playbook](/blog/agency-msp-free-uptime-monitor-playbook) to keep them apart.
 
 ## 2. Wire Infrastructure Heartbeats
 
-Instrument every server with simple HTTP checks, webhooks, and custom payloads:
+Cover every server with simple HTTP checks, and heartbeats for what sits on a private network. Exit1.dev checks from outside and cannot reach private addresses.
 
-- Expose a `/healthz` endpoint on each service and check it every minute.
+- Expose a `/healthz` endpoint on each service and check it every 5 minutes on Free, or every minute on Indie.
 - Use cron monitors to confirm background workers actually fire on time.
-- Add TCP checks for databases and queues.
+- Add TCP checks for services with a public address. Do not open a database to the internet for this. Let an internal job check it and ping a [heartbeat](https://docs.exit1.dev/monitoring/heartbeats).
 - Ship structured logs using the [logs-to-warehouse guide](/blog/exit1-logs-to-warehouse-csv-excel) so anomalies surface fast.
 
-**Point checks at the real path customers hit.** For Kubernetes, target the ingress rather than the pod — readiness probes tell you the pod is alive, not that traffic reaches it. Wrap legacy VMs in a lightweight HTTP health endpoint so they can be judged by the same standard as everything else.
+**Point checks at the real path customers hit.** For Kubernetes, target the ingress rather than the pod: readiness probes tell you the pod is alive, not that traffic reaches it. Wrap legacy VMs in a lightweight HTTP health endpoint so they can be judged by the same standard as everything else.
 
 ## 3. Pair It With Open-Source Metrics
 
 External uptime checks tell you *whether* something is down. System metrics tell you *why*. You do not need a Datadog invoice for that:
 
-1. **Uptime monitors** hit every server-facing endpoint every minute — that is your heartbeat and your source of truth for availability.
+1. **Uptime monitors** hit every public endpoint, every 5 minutes on Free and every minute from Indie. That is your heartbeat and your source of truth for availability.
 2. **Prometheus node exporters** feed CPU, memory, disk, and network metrics into a local store. Send webhooks out on threshold breaches so the alert path stays unified.
 3. **Grafana dashboards** stitch it together for humans, with status widgets embedded alongside the internal metrics.
 
@@ -49,12 +49,12 @@ The division of labour matters: keep one external system as the arbiter of "is i
 
 Email alone is a dead end. Route alerts to the rooms that trigger action:
 
-- **Slack** for the daily response loop — see the [Slack integration playbook](/blog/free-uptime-monitor-slack-integration).
-- **PagerDuty or Opsgenie** via webhooks for true after-hours escalation, per the [automation guide](/blog/pagerduty-opsgenie-webhook-automation-exit1).
+- **Slack** for the daily response loop, see the [Slack integration playbook](/blog/free-uptime-monitor-slack-integration).
+- **PagerDuty** via webhooks for true after-hours escalation, per the [automation guide](/blog/pagerduty-opsgenie-webhook-automation-exit1).
 - **Discord** for community or open-source projects that live there.
-- **SMS or phone** when a whole region drops and your primary comms tool is part of the outage.
+- **SMS** (on Pro) when a whole region drops and your primary comms tool is part of the outage.
 
-Hybrid infrastructure means time zones, so tier the routing to match who is actually awake. And set alert-fatigue boundaries — infrastructure monitoring is worthless once everyone mutes the channel. The [alert fatigue guide](/blog/alert-fatigue-starts-with-maintenance-process) covers where the noise usually originates.
+Hybrid infrastructure means time zones, so tier the routing to match who is actually awake. And set alert-fatigue boundaries: infrastructure monitoring is worthless once everyone mutes the channel. The [alert fatigue guide](/blog/alert-fatigue-starts-with-maintenance-process) covers where the noise usually originates.
 
 ## 5. Automate Onboarding of New Infrastructure
 
@@ -71,7 +71,7 @@ Send `folder` in the API call, for example `Production/Web`, so each new check l
 Business stakeholders care about reliability trends, not excuses:
 
 - Use the [SLA monitoring strategy guide](/blog/free-sla-monitoring-strategy) to translate availability into commitments.
-- Generate monthly reports so finance and sales see proof rather than hopes.
+- Build monthly reports (on Pro they are mailed for you) so finance and sales see proof rather than hopes.
 - Export to CSV and attach context from post-incident reviews.
 
 ## 7. Close the Loop with Incident Reviews
@@ -89,11 +89,11 @@ Nothing to start: the free tier covers 50 monitors at 5-minute intervals with no
 
 ## The Result: Infrastructure Monitoring That Holds Up
 
-This gives you real server visibility without signing an enterprise contract, and it works the same whether your workloads sit in one cloud, several, or a colo rack. The only secret is staying disciplined about signal-to-noise — unify the external checks, automate the onboarding, and keep the cash for things that actually differentiate your product.
+This gives you real server visibility without signing an enterprise contract, and it works the same whether your workloads sit in one cloud, several, or a colo rack. The only secret is staying disciplined about signal-to-noise: unify the external checks, automate the onboarding, and keep the cash for things that actually differentiate your product.
 
 ## Recommended Reading
 
-- [Free infrastructure monitoring tools comparison](/blog/free-infrastructure-monitoring-tools-comparison-2025) — how the free options actually stack up
-- [ICMP vs HTTP monitoring](/blog/icmp-vs-http-monitoring-when-to-use-each) — which check type to use where
+- [Free infrastructure monitoring tools comparison](/blog/free-infrastructure-monitoring-tools-comparison-2025): how the free options actually stack up
+- [ICMP vs HTTP monitoring](/blog/icmp-vs-http-monitoring-when-to-use-each): which check type to use where
 - [Monitor routers, switches, and network devices for free](/blog/monitor-network-devices-routers-switches-free)
-- [Free uptime monitor checklist](/blog/free-uptime-monitor-checklist) — the website-side equivalent
+- [Free uptime monitor checklist](/blog/free-uptime-monitor-checklist): the website-side equivalent

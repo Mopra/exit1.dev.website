@@ -2,6 +2,7 @@
 title: "Free SLA Monitoring For MSPs: Protect Margins And Keep Clients Loyal"
 author: "Morten Pradsgaard"
 date: "2025-09-28"
+updated: "2027-01-02"
 category: "sla"
 excerpt: "How managed service providers deliver free SLA monitoring across client fleets without burning margins or headcount."
 readTime: "11 min read"
@@ -16,9 +17,9 @@ Managed service providers live and die by SLAs. Miss them and you’re writing c
 
 MSPs can’t babysit bespoke tooling for each client. Build a baseline:
 
-- **Exit1.dev monitors** across HTTP, API, and synthetic journeys. The free tier covers 50 monitors with 5-minute checks. The Nano tier ($9/month) unlocks 250 monitors with 30-second checks — scale across clients without a pricing migraine.
-- **Shared alert routing** via centralized Slack, Teams, or email channels. Clone the [Slack integration workflow](/blog/free-uptime-monitor-slack-integration) per client workspace.
-- **Status pages** branded for each customer. Use the same automation to publish updates across the fleet.
+- **Exit1.dev monitors** across HTTP, APIs, TCP, ping and heartbeats. The free tier covers 50 monitors with 5-minute checks. The Nano tier ($9/month) unlocks 250 monitors with 30-second checks, so you can scale across clients without a pricing migraine.
+- **Shared alert routing** via centralized Slack, Teams, or email channels. Repeat the [Slack integration workflow](/blog/free-uptime-monitor-slack-integration) per client workspace. Each channel uses one webhook: Free has 1, Nano 10 and Pro 100.
+- **Status pages** for each customer. Nano has 5 and Pro has 50, with your logo and colors. Up and down shows by itself; you write incident updates in the app.
 
 This keeps the free SLA monitoring experience consistent while still delivering the white-glove feel clients expect.
 
@@ -28,10 +29,10 @@ Stop rolling installs by hand. Create a playbook:
 
 1. Import the client’s SLA clauses into your template.
 2. Run the [Free SLA Monitoring Checklist](/blog/free-sla-monitoring-strategy) during kickoff.
-3. Clone monitor groups, alert policies, and reporting exports inside Exit1.dev.
+3. Import the client's monitors with bulk import or the API, and put them in the client's folder.
 4. Schedule quarterly reviews and plug them into your PSA or ticketing tool.
 
-The result? Every new client hits compliance in under a day, and the ops team isn’t context switching between ten dashboards.
+The result? Every new client gets the same setup, and the ops team isn’t context switching between ten dashboards.
 
 ## Deliver Reporting Clients Actually Read
 
@@ -45,17 +46,17 @@ Clients don’t want raw logs. They want proof you met the SLA:
 
 Offer add-ons without ditching free SLA monitoring:
 
-- **Advanced analytics** – Bundle log correlation or RUM as premium tiers.
-- **Compliance reporting** – Package SOC 2 or HIPAA evidence collection as an upgrade.
-- **24/7 response** – Use free tooling to handle detection, then price the human escalation separately.
+- **Advanced analytics**: Bundle log correlation or RUM as premium tiers.
+- **Compliance reporting**: Package SOC 2 or HIPAA evidence collection as an upgrade.
+- **24/7 response**: Use free tooling to handle detection, then price the human escalation separately.
 
 This keeps your margins intact while clients feel like they’re getting bespoke care.
 
 ## Operational Guardrails To Protect Margins
 
-- **Templatize everything** – From alert copy to maintenance notices. Reuse or die.
-- **Centralize on-call** – One rotation covering multiple clients beats ten micro-teams burning out.
-- **Review profitability** – Compare SLA effort to revenue monthly. If a client drags down the average, renegotiate or fire them.
+- **Templatize everything**: From alert copy to maintenance notices. Reuse or die.
+- **Centralize on-call**: One rotation covering multiple clients beats ten micro-teams burning out.
+- **Review profitability**: Compare SLA effort to revenue monthly. If a client drags down the average, renegotiate or fire them.
 
 ## Free SLA Monitoring Is Your Competitive Edge
 

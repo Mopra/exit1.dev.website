@@ -92,12 +92,16 @@ export default async function BlogPostPage({
     "@type": "Article",
     "headline": post.title,
     "description": post.excerpt,
-    "author": {
-      "@type": "Person",
-      "@id": FOUNDER_ID,
-      "name": post.author,
-      "url": "https://exit1.dev/about"
-    },
+    // Posts signed by the team point at the Organization, so the founder's
+    // Person entity is never given another name.
+    "author": post.author === 'Exit1 Team'
+      ? { "@type": "Organization", "@id": ORG_ID, "name": "exit1.dev", "url": SITE_URL }
+      : {
+          "@type": "Person",
+          "@id": FOUNDER_ID,
+          "name": post.author,
+          "url": "https://exit1.dev/about"
+        },
     // Reference the site Organization declared on `/` rather than redeclaring
     // a second, competing brand entity here. The old inline logo also pointed
     // at an SVG, which Google rejects for publisher.logo.
@@ -121,7 +125,8 @@ export default async function BlogPostPage({
     },
     "articleSection": post.categoryName,
     "wordCount": post.content.split(/\s+/).length,
-    "timeRequired": post.readTime
+    // schema.org wants an ISO 8601 duration, not "5 min read".
+    "timeRequired": `PT${parseInt(post.readTime, 10) || 1}M`
   };
 
   // FAQ structured data — ONLY emitted when a post has an explicit
@@ -256,7 +261,7 @@ export default async function BlogPostPage({
                             <ArrowRight className="w-4 h-4 text-foreground/60 group-hover:text-foreground transition-colors duration-200" />
                           </div>
                           <p className="text-sm text-foreground/60 leading-relaxed">
-                            50 free monitors with 5-minute checks. Paid plans start at $4/mo for 1-minute checks and scale to 1,000 monitors at 15 seconds. See the feature deep dive and migration checklist.
+                            50 free monitors with 5-minute checks. Paid plans start at $4/mo for 1-minute checks and scale to 1,000 monitors at 15 seconds. See what the free plan covers.
                           </p>
                         </CardContent>
                       </InsetCard>

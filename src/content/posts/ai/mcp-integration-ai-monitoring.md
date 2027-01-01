@@ -2,7 +2,7 @@
 title: "MCP Is Here: Query Your Monitors from Claude, Cursor, VS Code & More"
 author: "Morten Pradsgaard"
 date: "2026-03-31"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "ai"
 excerpt: "Connect exit1.dev to your AI assistant via the Model Context Protocol. Let it create monitors and set up alerts, then ask about uptime, failures, and response times in plain English."
 readTime: "4 min read"
@@ -48,17 +48,17 @@ Some real prompts you can try:
 
 ## Setup in 2 Minutes
 
-The hosted server lives at `https://app.exit1.dev/mcp/v1` and uses OAuth 2.1. There is no API key. In Claude Code, run one command:
+The hosted server lives at `https://app.exit1.dev/mcp/v1` and uses OAuth 2.1. There is no API key. In Claude Code, paste this line:
 
 ```bash
-claude mcp add --transport http exit1 https://app.exit1.dev/mcp/v1
+claude mcp add --transport http exit1 https://app.exit1.dev/mcp/v1 && claude mcp login exit1
 ```
 
-Your browser opens, you sign in or sign up, approve the permissions, and you're connected.
+The first half adds the server, the second half signs you in. Your browser opens, you sign in or sign up, approve the permissions, and you're connected.
 
 If your client doesn't support the hosted server yet, run the `exit1-mcp` npm package locally with an API key. It has the same 15 tools from version 0.5.0. Start it without a key, and it also has `create_account`, so your assistant can sign you up.
 
-1. **Create an API key** in your exit1.dev dashboard (Settings > API Keys)
+1. **Create an API key** in the [exit1.dev app](https://app.exit1.dev/api-keys) (**API** in the sidebar)
 2. **Add the MCP config** to your AI assistant:
 
 ```json

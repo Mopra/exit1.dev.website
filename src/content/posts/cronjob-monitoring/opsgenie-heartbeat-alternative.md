@@ -4,6 +4,7 @@ author: "Morten Pradsgaard"
 category: "cronjob-monitoring"
 excerpt: "exit1.dev can take over your Opsgenie heartbeats and simple alerts from site checks. It does not replace on-call schedules, rotations or escalations."
 date: "2026-12-30"
+updated: "2027-01-02"
 seoTitle: "Opsgenie Heartbeat Alternative and How to Move"
 metaDescription: "Opsgenie shuts down on 15 December 2027, and Jira Service Management has heartbeats only in Premium and Enterprise. Who should move where, and how to do it."
 ---
@@ -28,7 +29,7 @@ Atlassian wants you to move to Jira Service Management. There, heartbeats are [o
 
 Premium was [listed at $55.28 per agent a month](https://www.atlassian.com/collections/service/pricing) on 30 December 2026, and Standard at $21.50.
 
-Do you take Premium anyway? Then stay there. Atlassian moves your heartbeats over, and [your old ping addresses keep working](https://support.atlassian.com/opsgenie/docs/what-happens-when-opsgenie-is-turned-off/).
+Do you take Premium anyway? Then stay there. Atlassian moves your heartbeats over, and [your old ping addresses keep working](https://support.atlassian.com/opsgenie/docs/what-happens-when-opsgenie-is-turned-off/). Two exceptions: [old v1 heartbeats must be made again](https://support.atlassian.com/opsgenie/docs/feature-changes-and-deprecations-in-jira-service-management/), and Atlassian advises you to update scripts that use heartbeat names on opsgenie.net.
 
 ## Which tool fits you?
 

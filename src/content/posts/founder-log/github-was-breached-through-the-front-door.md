@@ -4,6 +4,7 @@ author: "Morten Pradsgaard"
 category: "founder-log"
 excerpt: "The GitHub internal repository breach was not a freak accident. It was the obvious result of treating developer machines, editor extensions, and marketplace badges as trusted infrastructure."
 date: "2026-05-22"
+updated: "2027-01-02"
 metaDescription: "GitHub lost roughly 3,800 internal repositories after an employee installed a poisoned VS Code extension. The real lesson is that developer workstations are production infrastructure."
 ---
 
@@ -33,11 +34,13 @@ GitHub also said it currently has no evidence that customer enterprises, organiz
 
 The uncomfortable footnote is that GitHub also said some internal repositories contain customer information, such as excerpts of support interactions. So even the reassuring version still includes a little trapdoor: internal repos are not always just code. They are often where companies accidentally store operational context, logs, support snippets, screenshots, test fixtures, secrets, and all the other things people swear they never commit until somebody proves otherwise.
 
-The extension now widely discussed is Nx Console, the VS Code extension for the Nx monorepo toolchain. The official Nx advisory says malicious version 18.95.0 was published to the Visual Studio Marketplace at 12:30 UTC on May 18 and removed at 12:48 UTC. Eighteen minutes.
+*Update, 26 May: GitHub is changing the key that signs GitHub Enterprise Server. If you run it yourself, [follow GitHub's steps](https://github.blog/security/investigating-unauthorized-access-to-githubs-internal-repositories/).*
+
+The extension now widely discussed is Nx Console, the VS Code extension for the Nx monorepo toolchain. The official Nx advisory says malicious version 18.95.0 was published to the Visual Studio Marketplace at 12:30 UTC on May 18 and removed at 12:48 UTC. Eighteen minutes. On OpenVSX, the marketplace many other editors use, it was live for about 36 minutes.
 
 Eighteen minutes was enough.
 
-The same advisory says the compromised extension harvested credentials from places developers actually keep their working life: GitHub tokens, npm tokens, AWS credentials, Vault tokens, Kubernetes credentials, 1Password CLI sessions, private keys, connection strings, Docker credentials, and more. It exfiltrated data over HTTPS, the GitHub API, and DNS. On Linux it also attempted persistence.
+The same advisory says the compromised extension harvested credentials from places developers actually keep their working life: GitHub tokens, npm tokens, AWS credentials, Vault tokens, Kubernetes credentials, 1Password CLI sessions, private keys, connection strings, Docker credentials, and more. It exfiltrated data over HTTPS, the GitHub API, and DNS. It also tried to stay on the machine: with a LaunchAgent on macOS, and through sudoers on Linux. So check your Macs too.
 
 That is not a prank extension. That is a burglary kit wearing a trusted badge.
 
@@ -147,7 +150,7 @@ Some practical changes I would make if I were running a team that depends heavil
 6. Rotate GitHub, npm, cloud, SSH, and password-manager-derived credentials after any suspected workstation compromise.
 7. Audit what secrets are actually reachable from a normal developer laptop.
 8. Keep customer data, support excerpts, logs, and screenshots out of internal repos by default.
-9. Monitor your critical vendors and internal systems externally, because official green lights are always late and always political — it's the same reason we publish a [live, independent status page for github.com](/status/github.com), measured from outside.
+9. Monitor your critical vendors and internal systems externally, because official green lights are often late and always political. It's the same reason we publish a [live, independent status page for github.com](/status/github.com), measured from outside.
 10. Build muscle for boring incident response before the interesting incident arrives.
 
 None of this is glamorous. That is the point.
@@ -228,7 +231,7 @@ Treat them that way.
 
 ## Sources
 
-- GitHub: [Investigating unauthorized access to GitHub-owned repositories](https://github.blog/security/investigating-unauthorized-access-to-githubs-internal-repositories/)
+- GitHub: [Investigation update: GitHub Enterprise Server signing key rotation](https://github.blog/security/investigating-unauthorized-access-to-githubs-internal-repositories/)
 - Nx Console advisory: [Compromised Nx Console version 18.95.0](https://github.com/nrwl/nx-console/security/advisories/GHSA-c9j4-9m59-847w)
 - BleepingComputer: [GitHub investigates internal repositories breach claimed by TeamPCP](https://www.bleepingcomputer.com/news/security/github-investigates-internal-repositories-breach-claimed-by-teampcp/)
 - TechCrunch: [GitHub says hackers stole data from thousands of internal repositories](https://techcrunch.com/2026/05/20/github-says-hackers-stole-data-from-thousands-of-internal-repositories/)
