@@ -413,7 +413,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
             <SectionContent size="lg">
               <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-5 sm:p-6 text-sm text-foreground/70">
                 <strong className="text-foreground">{c.name} has no free plan.</strong> exit1.dev&apos;s
-                free plan covers 50 monitors, every protocol, SSL monitoring and API access, with no credit card.
+                free plan covers 50 monitors, HTTP, TCP, UDP, ICMP and WebSocket checks, SSL monitoring and API access, with no credit card.
               </div>
             </SectionContent>
           </PageSection>
@@ -559,7 +559,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
                   </h3>
                   <p className="text-foreground/70 text-sm sm:text-base">
                     {c.planCta?.note ??
-                      "50 monitors, every protocol, SSL monitoring, and instant alerts on the free plan. Scale to 1,000 monitors and 15-second checks on Pro whenever you're ready."}
+                      "50 monitors, HTTP, TCP, UDP, ICMP and WebSocket checks, SSL monitoring and email alerts on the free plan. Scale to 1,000 monitors and 15-second checks on Pro whenever you're ready."}
                   </p>
                   {c.relatedPost && (
                     <p className="mt-3 text-sm">

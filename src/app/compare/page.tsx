@@ -46,7 +46,7 @@ const freeRows: Row[] = [
   { feature: 'HTTP / TCP / UDP / ICMP / WebSocket', values: [true, 'HTTP, port, ping', 'See their site', 'HTTP, port, ping'] },
   { feature: 'Public status page', values: ['1', '1', '1', '1'] },
   { feature: 'Slack / Discord / Teams', values: ['One of them', 'Discord only', 'Slack only', 'All three'] },
-  { feature: 'MCP server', values: [true, 'Yes, plans not stated', 'Yes, plans not stated', 'Paid plans only'] },
+  { feature: 'MCP server', values: [true, true, 'Yes, plans not stated', 'Paid plans only'] },
 ];
 
 const paidColumns: Column[] = [
@@ -86,7 +86,7 @@ const duelRows: Row[] = [
   { feature: 'API on Free', values: [false, true, true] },
   { feature: 'Paid plan with 50 monitors', values: ['$29/mo', '$28/mo', '$4/mo, with 100'] },
   { feature: 'Check interval on that plan', values: ['30 sec', '1 min', '1 min'] },
-  { feature: 'Phone call alerts', values: ['From $29/mo', 'Team, $46/mo', false] },
+  { feature: 'Phone call alerts', values: ['From $29/mo', 'With credits, 10 or 20 on Solo', false] },
 ];
 
 const duelPicks = [
@@ -312,7 +312,8 @@ export default function ComparePage() {
               prices are the euro amounts its pricing page shows to EU visitors. Hyperping Essentials
               includes 20 SMS, phone call alerts and an on-call schedule. exit1.dev has no calls and
               no on-call. exit1.dev Pro bundles 50 SMS and 1,000 monitors at $24/mo. All four have
-              an MCP server. UptimeRobot and Better Stack do not say which plans include theirs.
+              an MCP server. UptimeRobot&apos;s is on every plan, Free included. Better Stack does not
+              say which plans include its own.
             </div>
           </SectionContent>
         </PageSection>
@@ -368,8 +369,8 @@ export default function ComparePage() {
                   <p className="text-foreground/70 text-sm">
                     exit1.dev Pro is $24/month (or $20 billed annually) for 1,000 monitors,
                     15-second checks, and 3-year retention, and it starts with a 7-day
-                    free trial. For comparison: Hyperping Pro is $89/month ($74 billed annually) for
-                    250 monitors, and Checkly Team is $64/month billed annually for 75.
+                    free trial. For comparison: Hyperping Business is $299/month ($249 billed annually)
+                    for 1,000 monitors, and UptimeRobot Scale is €179/month for 500.
                   </p>
                 </div>
                 <Button
@@ -458,7 +459,7 @@ export default function ComparePage() {
                   <span>
                     <strong className="text-foreground">MCP on every plan</strong>, Free included. Claude,
                     Cursor or Windsurf can create your checks and alerts, then fire a test alert
-                    to prove delivery works.
+                    to prove delivery works. UptimeRobot also has MCP on its free plan.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">

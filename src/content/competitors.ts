@@ -8,7 +8,7 @@
 // link here instead of competing for the same query.
 //
 // exit1.dev tier facts are the source of truth from /pricing:
-//   Free:  50 monitors, 5-min checks, all protocols, SSL, 1 webhook in total
+//   Free:  50 monitors, 5-min checks, every check type but DNS, SSL, 1 webhook in total
 //          (Slack, Discord or Teams uses it up), 1 status page, 1 API key + MCP, 60-day retention.
 //          $0, no card.
 //   Indie: 100 monitors, 1-min checks, 3 API keys + MCP, 3 webhooks,
@@ -24,7 +24,8 @@
 //
 // Competitor facts were checked against each competitor's own pricing page or
 // README on 2026-12-05 (UptimeRobot, Pingdom and Cronhub on 2026-12-23; Better
-// Stack, Freshping, StatusCake, Hyperping and HetrixTools on 2026-12-29). Every
+// Stack, Freshping, StatusCake, Hyperping and HetrixTools on 2026-12-29). A
+// second round on 2027-01-01 corrected single facts on most pages. Every
 // entry's pricingNote names the source. A claim
 // that could not be confirmed that day was removed, not guessed. Re-check
 // before major edits, and keep the date in the note current.
@@ -195,6 +196,7 @@ export const competitors: Competitor[] = [
         { feature: "Discord", exit1: "Uses the 1 webhook", competitor: true },
         { feature: "Heartbeat (cron) checks", exit1: true, competitor: "Solo and up" },
         { feature: "API access", exit1: true, competitor: true },
+        { feature: "MCP server", exit1: true, competitor: true },
         { feature: "Public status page", exit1: "1", competitor: "1" },
         { feature: "Log retention", exit1: "60 days", competitor: "3 months" },
       ],
@@ -260,7 +262,7 @@ export const competitors: Competitor[] = [
       title: "UptimeRobot to exit1.dev: the migration checklist",
     },
     pricingNote:
-      "UptimeRobot figures from uptimerobot.com/pricing, checked 2026-12-23. Euro prices are the ones shown to EU visitors that day. US prices are from archived copies of the same page, 12 February and 7 December 2026. UptimeRobot has an MCP server but does not say which plans include it.",
+      "UptimeRobot figures from uptimerobot.com/pricing, checked 2026-12-23. Euro prices are the ones shown to EU visitors that day. US prices are from archived copies of the same page, 12 February and 7 December 2026. UptimeRobot's MCP server is on every plan, Free included, as read on uptimerobot.com/mcp on 2027-01-02.",
     sources: [
       { label: "UptimeRobot pricing", href: "https://uptimerobot.com/pricing/" },
       { label: "12 Feb 2026 copy", href: "https://web.archive.org/web/20260212121332/https://uptimerobot.com/pricing/" },
@@ -283,7 +285,7 @@ export const competitors: Competitor[] = [
       intro:
         "You don't have to type your monitors in again. Paste your read-only API key, see your monitors in a list, choose the ones you want and import them. Website, keyword, API, ping, port and UDP monitors come over with their name, address and check interval, or the fastest interval your plan allows. Your key goes from your browser straight to UptimeRobot, and we never store it.",
       steps: [
-        "In UptimeRobot, open Integrations and create the read-only API key.",
+        "In UptimeRobot, open Integrations & API and create the read-only API key.",
         "In exit1.dev, open Checks, then Bulk Import, then From UptimeRobot, and paste the key.",
         "Choose which monitors to bring. The Free plan has room for 50 checks and Indie for 100.",
         "Open Emails, add your address and send a test email. Add Slack, Teams or Discord under Webhooks.",
@@ -422,7 +424,7 @@ export const competitors: Competitor[] = [
       heading: "Free plans compared",
       subheading: "What each gives you for $0.",
       rows: [
-        { feature: "Monitors", exit1: "50", competitor: "10 monitors and heartbeats" },
+        { feature: "Monitors", exit1: "50", competitor: "10, plus 10 heartbeats" },
         { feature: "Check interval", exit1: "5 min", competitor: "3 min" },
         { feature: "Alerts", exit1: "Email, plus 1 webhook for Slack, Discord, Teams or your own", competitor: "Email and Slack" },
         { feature: "Public status page", exit1: "1", competitor: "1" },
@@ -444,7 +446,8 @@ export const competitors: Competitor[] = [
         { feature: "Incident management", exit1: false, competitor: true },
         { feature: "Playwright checks in a real browser", exit1: false, competitor: true },
         { feature: "Status pages", exit1: "50", competitor: "1, then $15/mo each" },
-        { feature: "White-label status page", exit1: "Own domain included", competitor: "$250/mo ($208 annual)" },
+        { feature: "Status page on your own domain", exit1: true, competitor: true },
+        { feature: "Remove the vendor's name from the page", exit1: "Included", competitor: "$250/mo per page ($208 annual)" },
         { feature: "Hosted MCP server", exit1: true, competitor: true },
       ],
     },
@@ -482,7 +485,7 @@ export const competitors: Competitor[] = [
       {
         question: "How do the free plans compare?",
         answer:
-          "Better Stack Free covers 10 monitors and heartbeats at 3-minute checks with email and Slack alerts and one status page. exit1.dev Free covers 50 monitors at 5-minute checks with email alerts and one webhook that can go to Slack, Discord or Teams, plus SSL monitoring, a status page and API access.",
+          "Better Stack Free covers 10 monitors and 10 heartbeats at 3-minute checks with email and Slack alerts and one status page. exit1.dev Free covers 50 monitors at 5-minute checks with email alerts and one webhook that can go to Slack, Discord or Teams, plus SSL monitoring, a status page and API access.",
       },
       {
         question: "Does exit1.dev have on-call scheduling like Better Stack?",
@@ -554,8 +557,8 @@ export const competitors: Competitor[] = [
       subheading: "exit1.dev Free next to the Freshping free plan as it was.",
       rows: [
         { feature: "Status", exit1: "Running", competitor: "Closed 6 March 2026" },
-        { feature: "Monitors", exit1: "50", competitor: "50, not confirmed" },
-        { feature: "Check interval", exit1: "5 min (1 min on Indie, $4/mo)", competitor: "1 min, not confirmed" },
+        { feature: "Monitors", exit1: "50", competitor: "50" },
+        { feature: "Check interval", exit1: "5 min (1 min on Indie, $4/mo)", competitor: "1 min" },
         { feature: "Check types", exit1: `${EXIT1_FREE_PROTOCOLS} (DNS from Indie)`, competitor: "HTTP, TCP, UDP, ICMP, WebSocket, DNS" },
         { feature: "Public status pages", exit1: "1", competitor: "Up to 5" },
         { feature: "Status page on your own domain", exit1: "Pro only", competitor: true },
@@ -572,7 +575,7 @@ export const competitors: Competitor[] = [
     lossesTitle: "What you lose with exit1.dev",
     competitorWins: [
       "Free status pages. Freshping gave up to five, also on your own domain. exit1.dev Free has one, and your own domain needs Pro.",
-      "Speed on the free plan, if yours checked every minute. exit1.dev Free checks every 5 minutes.",
+      "Speed on the free plan. Freshping checked every minute, and exit1.dev Free checks every 5 minutes.",
       "DNS checks on the free plan. Ours start on Indie.",
       "The integrations with other Freshworks products.",
       "Your history. It does not come along to exit1.dev.",
@@ -584,7 +587,7 @@ export const competitors: Competitor[] = [
         { label: "Free 1-minute checks", tool: "HetrixTools", slug: "hetrixtools", text: "15 free monitors, checked every minute from 4 locations. You must log in every 90 days." },
         { label: "50 free monitors and a mobile app", tool: "UptimeRobot", slug: "uptimerobot", text: "Checks every 5 minutes and keeps free logs for 3 months. SSL checks need a paid plan." },
         { label: "Several free status pages", tool: "Pulsetic", slug: "pulsetic", text: "3 status pages on your own domain, but only 10 monitors." },
-        { label: "Your own server", tool: "Uptime Kuma", slug: "uptime-kuma", text: "Free and open source, with no monitor limit and checks as often as every 20 seconds. You keep the server running." },
+        { label: "Your own server", tool: "Uptime Kuma", slug: "uptime-kuma", text: "Free and open source, with no monitor limit and very fast checks if your server can keep up. You keep the server running." },
       ],
     },
     faq: [
@@ -609,10 +612,11 @@ export const competitors: Competitor[] = [
       title: "Freshping migration: the 60-minute checklist",
     },
     pricingNote:
-      "Dates and export rules from Freshworks' own Freshping FAQ, checked 2026-12-29. The status page count is from a Freshping help page of 2021. The old free plan is often described as 50 monitors at 1 minute, but we found no page from Freshworks that confirms it.",
+      "Dates and export rules from Freshworks' own Freshping FAQ, checked 2026-12-29. The status page count is from a Freshping help page of 2021. The old free plan of 50 monitors checked every minute is from Freshping's page in the Freshworks marketplace, read 2027-01-02.",
     sources: [
       { label: "Freshping FAQ", href: "https://support.freshping.io/support/solutions/articles/50000011808" },
       { label: "Freshping status page help", href: "https://support.freshping.io/support/solutions/articles/237632" },
+      { label: "Freshping in the Freshworks marketplace", href: "https://www.freshworks.com/apps/freshping_-free_website_monitoring/" },
     ],
   },
 
@@ -642,7 +646,7 @@ export const competitors: Competitor[] = [
         { feature: "SSL certificate monitoring", exit1: "On every HTTPS monitor", competitor: "1 SSL monitor" },
         { feature: "Domain monitoring", exit1: "Nano and up", competitor: "1 domain, checked every 7 days" },
         { feature: "Page speed monitoring", exit1: false, competitor: "1 page speed monitor" },
-        { feature: "Status page", exit1: "1", competitor: "Sold as a separate product" },
+        { feature: "Status page", exit1: "1", competitor: "Public reporting page, last 7 days" },
       ],
     },
     paid: {
@@ -657,7 +661,7 @@ export const competitors: Competitor[] = [
         { feature: "Domain monitoring", exit1: true, competitor: "50 domains, checked every 7 days" },
         { feature: "Page speed monitoring", exit1: false, competitor: "15 page speed monitors" },
         { feature: "SMS alerts", exit1: "50 / month", competitor: "75 credits" },
-        { feature: "Status pages", exit1: "50", competitor: "Sold as a separate product" },
+        { feature: "Status pages", exit1: "50", competitor: "Public reporting pages, last 7 days. Full status pages are a separate product" },
         { feature: "MCP server", exit1: "Hosted, read and write", competitor: "Self-run, read-only" },
       ],
     },
@@ -666,7 +670,7 @@ export const competitors: Competitor[] = [
       "1,000 monitors on Pro against 100 on Superior, at about the same price.",
       "15-second checks on Pro. Superior checks every minute, and StatusCake Business reaches 30 seconds.",
       "SSL monitoring on every HTTPS monitor, not a separate count of SSL monitors.",
-      "A status page on every plan. StatusCake sells status pages as a separate paid product.",
+      "A full status page on every plan. StatusCake has simple public reporting pages with the last 7 days, and sells its full status pages as a separate product.",
       "A hosted MCP server that can create and change checks. StatusCake's official MCP server is read-only and you run it yourself.",
     ],
     competitorWins: [
@@ -682,7 +686,7 @@ export const competitors: Competitor[] = [
       rows: [
         { label: "Uptime and SSL for many sites", tool: "exit1.dev", text: "50 monitors free, 100 checked every minute for $4/mo, 1,000 for $24/mo. No page speed and no server monitoring." },
         { label: "Server monitoring next to uptime", tool: "HetrixTools", slug: "hetrixtools", text: "15 uptime and 15 server monitors free, with uptime checked every minute." },
-        { label: "Page speed and real visitors", tool: "Pingdom", slug: "pingdom", text: "Page speed analysis, scripted checks and real user monitoring. No free plan, and 10 uptime checks cost $18/mo." },
+        { label: "Page speed and real visitors", tool: "Pingdom", slug: "pingdom", text: "Page speed analysis and scripted checks, from $18/mo with 10 uptime checks. Real user monitoring is sold separately. No free plan." },
         { label: "A mobile app and phone calls", tool: "UptimeRobot", slug: "uptimerobot", text: "50 monitors free and an app on every plan. Its Team plan includes 30 SMS or voice credits." },
         { label: "On-call and incidents", tool: "Better Stack", slug: "better-stack", text: "Schedules, unlimited SMS and phone calls for $34/mo per responder, with 10 monitors included." },
       ],
@@ -709,23 +713,25 @@ export const competitors: Competitor[] = [
       title: "StatusCake vs free monitoring: is it worth paying?",
     },
     pricingNote:
-      "StatusCake plan limits from statuscake.com/pricing, checked 2026-12-29. The page showed Danish kroner that day, so the US dollar prices are the ones it listed on 2026-12-05. MCP details from github.com/StatusCakeDev/statuscake-mcp.",
+      "StatusCake plan limits from statuscake.com/pricing, checked 2026-12-29. The page showed Danish kroner that day, so the US dollar prices are the ones it listed on 2026-12-05. MCP details from github.com/StatusCakeDev/statuscake-mcp. Reporting pages checked 2027-01-02.",
     sources: [
       { label: "StatusCake pricing", href: "https://www.statuscake.com/pricing/" },
       { label: "StatusCake status pages", href: "https://www.statuscake.com/status-page/" },
-      { label: "How to export tests", href: "https://www.statuscake.com/kb/knowledge-base/exporting-uptime-test-settings/" },
+      { label: "StatusCake public reporting pages", href: "https://www.statuscake.com/public-status-page/" },
+      { label: "StatusCake API", href: "https://developers.statuscake.com/api/" },
     ],
     move: {
       heading: "How to move from StatusCake",
+      intro: "Only a few tests? Copy the addresses by hand and start at step 3.",
       steps: [
-        "In StatusCake, open the overview of your uptime tests and press Export Settings. You get a CSV file.",
-        "Open it in a spreadsheet with the semicolon as the only separator. Make two columns: the address first, then the name.",
-        "In exit1.dev, open Checks, then Bulk Import, and paste the two columns. Start a ping test with ping:// and a port test with tcp://, like tcp://db.example.com:5432.",
+        "Get your tests from the StatusCake API with your API token as a bearer token: GET https://api.statuscake.com/v1/uptime?limit=100&page=1. It lists 100 at a time. More than 100? Ask for page 2 too.",
+        "Take website_url and name from each test.",
+        MOVE_PASTE,
         MOVE_INTERVAL,
         MOVE_ALERTS,
         "Run both tools for a few days. Then cancel StatusCake.",
       ],
-      note: "Prefer the API? GET https://api.statuscake.com/v1/uptime?limit=100&page=1 lists your tests, 100 at a time. History, contact groups, page speed and server monitoring do not come along.",
+      note: "StatusCake can also export its test settings to a CSV file, but its guide lists no column with the tested address. History, contact groups, page speed and server monitoring do not come along.",
     },
   },
 
@@ -829,7 +835,7 @@ export const competitors: Competitor[] = [
       intro: "On the free plan there is no API, so copy your addresses by hand and start at step 3.",
       steps: [
         "In Hyperping, open Project settings, then the Developers tab, and create a read-only API key.",
-        "Get your monitors with the key as a bearer token: GET https://api.hyperping.io/v1/monitors.",
+        "Get your monitors with the key as a bearer token: GET https://api.hyperping.io/v1/monitors. If you log in at eu.hyperping.io, try api.eu.hyperping.io instead.",
         MOVE_PASTE,
         MOVE_INTERVAL,
         MOVE_ALERTS,
@@ -853,7 +859,7 @@ export const competitors: Competitor[] = [
     heroSubtitle:
       "The hosted option: 50 monitors free, with no server or Docker container to keep alive.",
     intro:
-      "Looking for an Uptime Kuma alternative you do not have to host? Uptime Kuma is free, MIT licensed, and checks as often as every 20 seconds, but you pay with a server and the time to keep it running. exit1.dev is the hosted version of the same idea: 50 monitors free, a REST API, and an MCP server so Claude or Cursor can set the checks up for you. Kuma is still the better pick for services behind your firewall.",
+      "Looking for an Uptime Kuma alternative you do not have to host? Uptime Kuma is free, MIT licensed, and can check as often as every second (it warns below 20 seconds), but you pay with a server and the time to keep it running. exit1.dev is the hosted version of the same idea: 50 monitors free, a REST API, and an MCP server so Claude or Cursor can set the checks up for you. Kuma is still the better pick for services behind your firewall.",
     bestKnownFor: "Uptime Kuma is best known for open-source, self-hosted uptime monitoring with a friendly UI.",
     verdict:
       "Run Uptime Kuma if you want everything on your own box, need to watch services behind your firewall, or enjoy running your own tools. Pick exit1.dev if you want the monitor to live outside the infrastructure it watches, with nothing to patch or back up. A monitor on the same VPS as your app goes down with it. exit1.dev Free covers 50 monitors at 5-minute checks, Nano gets you 30-second checks for $9/mo, and Pro gets 15-second checks for $24/mo.",
@@ -866,13 +872,13 @@ export const competitors: Competitor[] = [
         { feature: "Price", exit1: "$0", competitor: "$0 plus your server" },
         { feature: "Hosting", exit1: "Hosted for you", competitor: "You run it" },
         { feature: "Monitors", exit1: "50", competitor: "No limit" },
-        { feature: "Check interval", exit1: "5 min (15 sec on Pro)", competitor: "20 sec" },
+        { feature: "Check interval", exit1: "5 min (15 sec on Pro)", competitor: "Down to 1 sec (20 sec or more advised)" },
         { feature: "Check types", exit1: EXIT1_FREE_PROTOCOLS, competitor: "HTTP, TCP, ping, DNS, WebSocket, Docker, push" },
         { feature: "Monitors private services", exit1: false, competitor: true },
         { feature: "Runs outside your infrastructure", exit1: true, competitor: "Only if you host it elsewhere" },
         { feature: "Notification channels", exit1: "Email, plus 1 webhook for Slack, Discord, Teams or your own", competitor: "90+ services" },
         { feature: "Status pages", exit1: "1", competitor: "Multiple, with custom domains" },
-        { feature: "MCP server", exit1: "Hosted, official", competitor: "Community projects" },
+        { feature: "MCP server", exit1: "Hosted, official", competitor: "Alpha, in the 3.0 beta" },
         { feature: "Updates and backups", exit1: "Handled for you", competitor: "Yours to do" },
       ],
     },
@@ -882,11 +888,11 @@ export const competitors: Competitor[] = [
       "The monitor runs outside your infrastructure, so it still alerts when your server or your whole provider is down.",
       "A documented REST API on every plan.",
       "A hosted MCP server on every plan: your agent creates the checks and alerts, then fires a test alert.",
-      "15-second checks on Pro, and a choice of US or EU check region from Nano.",
+      "A choice of US or EU check region from Nano.",
     ],
     competitorWins: [
       "Free with no monitor limit. You only pay for the server.",
-      "20-second checks at no cost. exit1.dev needs Nano ($9/mo) for 30 seconds and Pro ($24/mo) for 15.",
+      "Checks every 20 seconds or faster at no cost. exit1.dev needs Nano ($9/mo) for 30 seconds and Pro ($24/mo) for 15.",
       "It can reach services behind your firewall. exit1.dev only checks public endpoints.",
       "90+ notification services out of the box, and your monitoring history stays on your own server.",
     ],
@@ -904,7 +910,7 @@ export const competitors: Competitor[] = [
       {
         question: "Does Uptime Kuma have an MCP server?",
         answer:
-          "Not an official one that we could find. Community projects wrap Uptime Kuma for AI assistants. exit1.dev ships an official hosted MCP server at app.exit1.dev/mcp/v1 on every plan, Free included, plus the exit1-mcp npm package.",
+          "Not in the stable version yet. The 3.0 beta has an early one: read-only, off by default and marked alpha. Community projects also wrap Uptime Kuma for AI assistants. exit1.dev ships an official hosted MCP server at app.exit1.dev/mcp/v1 on every plan, Free included, plus the exit1-mcp npm package.",
       },
       {
         question: "Should I host my uptime monitor on the same server as my app?",
@@ -914,7 +920,7 @@ export const competitors: Competitor[] = [
     ],
     relatedPost: undefined,
     pricingNote:
-      "Uptime Kuma facts from the project README at github.com/louislam/uptime-kuma, checked 2026-12-05. MCP status last checked 2026-11-14.",
+      "Uptime Kuma facts from the project README at github.com/louislam/uptime-kuma, checked 2026-12-05. The shortest interval is from the source code of version 2.5.14, and the MCP status from the 3.0 beta releases, both checked 2027-01-01.",
   },
 
   {
@@ -966,12 +972,12 @@ export const competitors: Competitor[] = [
       "Nothing to host or upgrade, and the checks run from outside your infrastructure.",
       "250 monitors at 30-second checks for $9/mo. Gatus.io Standard gives 30 endpoints at 2 minutes for $10/mo.",
       "A REST API and a hosted MCP server on every plan, so an agent can create checks and alerts for you.",
-      "A dashboard for the people on your team who will never open a YAML file.",
+      "A dashboard instead of a YAML file. Pro has 10 team seats.",
     ],
     competitorWins: [
       "Monitoring as a YAML file in Git, reviewed and deployed like the rest of your config.",
       "Free and open source with no monitor limit when you host it yourself.",
-      "Test suites that chain several endpoints and pass values between them.",
+      "Test suites (alpha) that chain several endpoints and pass values between them. On gatus.io they start on Premium.",
       "It can reach services behind your firewall. exit1.dev only checks public endpoints.",
     ],
     faq: [
@@ -988,7 +994,7 @@ export const competitors: Competitor[] = [
       {
         question: "When is Gatus the better choice?",
         answer:
-          "When you want your monitoring config in Git, need to check services inside a private network, or want multi-step test suites. Gatus is free to self-host with no monitor limit.",
+          "When you want your monitoring config in Git, need to check services inside a private network, or want multi-step test suites, which Gatus has in alpha. Gatus is free to self-host with no monitor limit.",
       },
     ],
     relatedPost: undefined,
@@ -1007,7 +1013,7 @@ export const competitors: Competitor[] = [
     heroSubtitle:
       "Flat-priced uptime monitoring, where Checkly meters check runs and adds Playwright.",
     intro:
-      "Looking for a Checkly alternative? Checkly is a synthetic monitoring platform built around Playwright: you write browser and API checks as code and pay by the number of check runs. exit1.dev does one job, uptime, SSL and API monitoring, at a flat price per plan. If you only need to know that your site and API are up, you get five times the free monitors here. If you need browser checks, stay with Checkly.",
+      "Looking for a Checkly alternative? Checkly is a synthetic monitoring platform built around Playwright: you write browser and API checks as code and pay for those by the number of runs. Uptime monitors are sold by count. exit1.dev does one job, uptime, SSL and API monitoring, at a flat price per plan. If you only need to know that your site and API are up, you get five times the free monitors here. If you need browser checks, stay with Checkly.",
     bestKnownFor: "Checkly is best known for Playwright-based synthetic monitoring as code.",
     verdict:
       "Checkly is the right tool when you need to script real user flows, like logging in and checking out, in a headless browser. For uptime and API checks, exit1.dev gives you more monitors for less money: 50 monitors free against Checkly's 10, and 1,000 monitors at 15-second checks on Pro for $20 a month against 50 uptime monitors at 1-minute checks on Checkly Starter for $24, both paid yearly.",
@@ -1043,7 +1049,7 @@ export const competitors: Competitor[] = [
     exit1Wins: [
       "50 uptime monitors on the free plan against Checkly's 10.",
       "1,000 monitors at 15-second checks on Pro for $20/mo paid yearly. Checkly Starter gives 50 at 1 minute for $24.",
-      "Flat pricing. A check that runs every 15 seconds costs the same as one that runs every 5 minutes.",
+      "API checks are not metered. On Checkly, API checks use up a monthly number of runs, so checking more often uses them up faster.",
       "10 team seats on Pro against 3 users on Starter.",
     ],
     competitorWins: [
@@ -1065,7 +1071,7 @@ export const competitors: Competitor[] = [
       {
         question: "How do the free plans compare?",
         answer:
-          "Checkly Hobby gives 10 uptime monitors at 2-minute checks, 10,000 API check runs and 1,000 browser check runs a month. exit1.dev Free gives 50 monitors at 5-minute checks with no run metering, plus SSL monitoring, a status page, the REST API and MCP access.",
+          "Checkly Hobby gives 10 uptime monitors at 2-minute checks, 10,000 API check runs and 1,000 browser check runs a month. exit1.dev Free gives 50 monitors at 5-minute checks with no run metering. Both free plans include SSL monitoring, one status page and MCP access.",
       },
     ],
     relatedPost: undefined,
@@ -1078,7 +1084,7 @@ export const competitors: Competitor[] = [
     name: "Site24x7",
     seoTitle: "Site24x7 Alternative: Simple Flat Pricing | exit1.dev",
     seoDescription:
-      "A Site24x7 alternative for teams that only need uptime: 50 free monitors with email or Slack alerts and every protocol, then 250 for $9/mo. No add-on packs.",
+      "A Site24x7 alternative for teams that only need uptime: 50 free monitors with email or Slack alerts, then 250 for $9/mo. No add-on packs.",
     keywords:
       "site24x7 alternative, site24x7 alternatives, free site24x7 alternative, site24x7 pricing, site24x7 vs exit1",
     heroSubtitle:
@@ -1112,7 +1118,7 @@ export const competitors: Competitor[] = [
         { feature: "Extra monitors", exit1: "1,000 on Pro, $24/mo", competitor: "$18/mo per 50" },
         { feature: "Minimum check interval", exit1: "30 sec", competitor: "1 min" },
         { feature: "Status pages", exit1: "5", competitor: "3" },
-        { feature: "SMS alerts", exit1: "Pro only (50 / month)", competitor: true },
+        { feature: "SMS alerts", exit1: "Pro only (50 / month)", competitor: "Its own pages disagree" },
         { feature: "Data retention", exit1: "1 year (3 years on Pro)", competitor: "2 years" },
         { feature: "Users", exit1: "1 (10 on Pro)", competitor: "Up to 10" },
         { feature: "Server, network and app monitoring", exit1: false, competitor: "Other plans" },
@@ -1127,9 +1133,9 @@ export const competitors: Competitor[] = [
     ],
     competitorWins: [
       "Far broader coverage: servers, networks, cloud, applications and real user monitoring in one suite.",
-      "SMS alerts and up to 10 users on the $10 Web Uptime plan. exit1.dev has SMS and team seats on Pro only.",
+      "Up to 10 users on the $10 Web Uptime plan, and maybe SMS: one Site24x7 page lists it, another says email only. exit1.dev has SMS and team seats on Pro only.",
       "2 years of data on Web Uptime against 1 year on Nano.",
-      "More than 130 monitoring locations.",
+      "More than 130 monitoring locations to choose from. Web Uptime checks every minute from one of them.",
     ],
     faq: [
       {
@@ -1150,7 +1156,7 @@ export const competitors: Competitor[] = [
     ],
     relatedPost: undefined,
     pricingNote:
-      "Site24x7 figures from site24x7.com/site24x7-pricing.html and site24x7.com/free-website-monitoring-tool.html, checked 2026-12-05.",
+      "Site24x7 figures from site24x7.com/site24x7-pricing.html and site24x7.com/free-website-monitoring-tool.html, checked 2026-12-05. SMS and locations checked again 2027-01-01.",
   },
 
   {
@@ -1158,19 +1164,19 @@ export const competitors: Competitor[] = [
     name: "Cronitor",
     seoTitle: "Cronitor Alternative: 50 Free Monitors | exit1.dev",
     seoDescription:
-      "A Cronitor alternative with flat pricing: 50 free monitors against 5, heartbeat and uptime checks included, 250 monitors for $9/mo. Cronitor bills $2 each.",
+      "A Cronitor (now Monitor.io) alternative with flat pricing: 50 free monitors against 5, heartbeats included, and 250 monitors for $9/mo, not $2 each.",
     keywords:
       "cronitor alternative, cronitor alternatives, free cronitor alternative, cronitor pricing, cronitor vs exit1",
     heroSubtitle:
-      "Flat plans with 50 free monitors, where Cronitor gives 5 free and bills $2 per monitor.",
+      "Flat plans with 50 free monitors. Monitor.io (formerly Cronitor) has 5 on its free plan and bills $2 per monitor on the paid one.",
     intro:
-      "Looking for a Cronitor alternative? Cronitor monitors cron jobs, heartbeats, websites and APIs, with 5 monitors free and $2 a month for each monitor after that. exit1.dev covers uptime, API and heartbeat checks on flat plans: 50 monitors free, 250 for $9/mo. Past a handful of monitors the flat price is much lower. Cronitor is still the deeper tool for cron jobs, and it is cheaper if you only need a few fast monitors.",
-    bestKnownFor: "Cronitor is best known for cron job and heartbeat monitoring.",
+      "Looking for a Cronitor alternative? Cronitor changed its name to Monitor.io in December 2026. It monitors cron jobs, heartbeats, websites and APIs, with a free plan for 5 monitors and a paid plan at $2 a month for each monitor. exit1.dev covers uptime, API and heartbeat checks on flat plans: 50 monitors free, 250 for $9/mo. Past a handful of monitors the flat price is much lower. Monitor.io is still the deeper tool for cron jobs, and it is cheaper if you only need a few fast monitors.",
+    bestKnownFor: "Monitor.io (formerly Cronitor) is best known for cron job and heartbeat monitoring.",
     verdict:
-      "Cronitor is the stronger pick if cron jobs are your main worry, or if you only need a handful of monitors with 30-second checks. exit1.dev is the better deal once you have more than a few: 50 free monitors against 5, and flat plans where 250 monitors cost $9/mo. At Cronitor's list price of $2 per monitor, 250 monitors would be $500/mo.",
+      "Monitor.io (formerly Cronitor) is the stronger pick if cron jobs are your main worry, or if you only need a handful of monitors with 30-second checks. exit1.dev is the better deal once you have more than a few: 50 free monitors against 5, and flat plans where 250 monitors cost $9/mo. At Monitor.io's list price of $2 per monitor, 250 monitors would be $500/mo.",
     free: {
       exit1Plan: "exit1.dev Free",
-      competitorPlan: "Cronitor Hacker",
+      competitorPlan: "Monitor.io Hacker",
       heading: "Free plans compared",
       subheading: "What each gives you for $0.",
       rows: [
@@ -1185,9 +1191,9 @@ export const competitors: Competitor[] = [
     },
     paid: {
       exit1Plan: "exit1.dev Nano, $9/mo",
-      competitorPlan: "Cronitor Business, $2 per monitor",
+      competitorPlan: "Monitor.io Business, $2 per monitor",
       heading: "Paid plans compared",
-      subheading: "exit1.dev Nano ($9/mo flat, $7 annual) vs Cronitor Business ($2/mo for each monitor).",
+      subheading: "exit1.dev Nano ($9/mo flat, $7 annual) vs Monitor.io Business ($2/mo for each monitor).",
       rows: [
         { feature: "Pricing model", exit1: "Flat price per plan", competitor: "$2/mo per monitor" },
         { feature: "Price for 50 monitors", exit1: "$9/mo", competitor: "$100/mo" },
@@ -1196,36 +1202,37 @@ export const competitors: Competitor[] = [
         { feature: "SMS alerts", exit1: "Pro only (50 / month)", competitor: true },
         { feature: "Status pages", exit1: "5", competitor: "1, branded page $25/mo" },
         { feature: "Browser checks", exit1: false, competitor: "$1 per 1,000 runs" },
+        { feature: "MCP server", exit1: true, competitor: true },
       ],
     },
     exit1Wins: [
       "50 free monitors against 5.",
-      "Flat pricing. 250 monitors cost $9/mo on Nano. At $2 a monitor that is $500/mo on Cronitor Business.",
-      "15-second checks on Pro. Cronitor's fastest listed interval is 30 seconds.",
-      "5 status pages on Nano and 50 on Pro. Cronitor includes 1 and charges $25/mo for a branded page.",
-      "An MCP server on every plan, so your agent can add a heartbeat for a new cron job.",
+      "Flat pricing. 250 monitors cost $9/mo on Nano. At $2 a monitor that is $500/mo on Monitor.io Business.",
+      "15-second checks on Pro. Monitor.io's fastest listed interval is 30 seconds.",
+      "5 status pages on Nano and 50 on Pro. Monitor.io includes 1 and charges $25/mo for a branded page.",
     ],
+    lossesTitle: "Where Monitor.io (formerly Cronitor) wins",
     competitorWins: [
-      "Cron jobs are Cronitor's home turf, with more job-level detail than a plain heartbeat check.",
+      "Cron jobs are its home turf, with more job-level detail than a plain heartbeat check.",
       "Cheaper for a few fast monitors: at $2 each, a handful with 30-second checks costs less than our $9 Nano plan.",
-      "SMS alerts on the Business plan. exit1.dev has SMS on Pro only.",
-      "Synthetic browser checks and web analytics as add-ons. exit1.dev has neither.",
+      "SMS alerts and unlimited users on the Business plan. exit1.dev has SMS and team seats on Pro only.",
+      "Web analytics and error tracking, with 100,000 events free, and browser checks as an add-on. exit1.dev has none of them.",
     ],
     faq: [
       {
         question: "What is a cheaper Cronitor alternative?",
         answer:
-          "exit1.dev, once you have more than a handful of monitors. Cronitor Business is $2/mo per monitor, so 50 monitors cost $100/mo. exit1.dev covers 50 monitors free, 100 for $4/mo, 250 for $9/mo and 1,000 for $24/mo. For a handful of monitors at 30-second checks, Cronitor can be cheaper.",
+          "exit1.dev, once you have more than a handful of monitors. The Business plan of Monitor.io (formerly Cronitor) is $2/mo per monitor, so 50 monitors cost $100/mo. exit1.dev covers 50 monitors free, 100 for $4/mo, 250 for $9/mo and 1,000 for $24/mo. For a handful of monitors at 30-second checks, Monitor.io can be cheaper.",
       },
       {
         question: "Does exit1.dev monitor cron jobs?",
         answer:
-          "Yes, with heartbeat checks. exit1.dev gives each job a ping URL, and if the ping is more than 20% late the check goes down and you get an alert. Heartbeat checks are on every plan. Cronitor goes deeper on cron jobs specifically.",
+          "Yes, with heartbeat checks. exit1.dev gives each job a ping URL, and if the ping is more than 20% late the check goes down and you get an alert. Heartbeat checks are on every plan. Monitor.io (formerly Cronitor) goes deeper on cron jobs specifically.",
       },
       {
         question: "How do the free plans compare?",
         answer:
-          "Cronitor Hacker gives 5 monitors for one user, with 5-minute checks at the fastest, email and chat alerts and one status page. exit1.dev Free gives 50 monitors at 5-minute checks, with email alerts, one webhook for Slack, Discord or Teams, SSL monitoring, a status page, a REST API and MCP access.",
+          "The free Hacker plan of Monitor.io (formerly Cronitor) gives 5 monitors for one user, with 5-minute checks at the fastest, email and chat alerts and one status page. exit1.dev Free gives 50 monitors at 5-minute checks, with email alerts, one webhook for Slack, Discord or Teams, SSL monitoring, a status page, a REST API and MCP access.",
       },
     ],
     relatedPost: {
@@ -1233,7 +1240,11 @@ export const competitors: Competitor[] = [
       title: "The cron job monitoring playbook",
     },
     pricingNote:
-      "Cronitor figures from cronitor.io/pricing, checked 2026-12-05. exit1.dev heartbeat checks are documented at docs.exit1.dev/monitoring/heartbeats.",
+      "Figures from monitor.io/pricing, checked 2027-01-02. Cronitor changed its name to Monitor.io in December 2026, with the same company and plans. exit1.dev heartbeat checks are documented at docs.exit1.dev/monitoring/heartbeats.",
+    sources: [
+      { label: "Monitor.io pricing", href: "https://monitor.io/pricing" },
+      { label: "About the new name", href: "https://monitor.io/docs/monitor-io" },
+    ],
   },
 
   {
@@ -1283,7 +1294,7 @@ export const competitors: Competitor[] = [
       "50 free monitors against 20 jobs.",
       "1,000 monitors on Pro for $24/mo. Healthchecks.io Business Plus is $80/mo for 1,000 jobs.",
       "Cheap steps in between: $4/mo for 100 monitors and $9/mo for 250.",
-      "A hosted MCP server and REST API on every plan.",
+      "A hosted MCP server on every plan.",
     ],
     competitorWins: [
       "Open source under the BSD 3-clause license, and you can self-host it. exit1.dev is hosted only.",
@@ -1333,7 +1344,7 @@ export const competitors: Competitor[] = [
     discontinuedNote:
       "Cronhub closed on 30 June 2026 and said all data would be deleted after that date. If a script still calls a cronhub.io address, nobody is listening. If Cronhub started the job, the job no longer runs.",
     verdict:
-      "Move to exit1.dev if you want to know when a job goes silent, and want your websites watched in the same place. If Cronhub also started your jobs, you need a scheduler too, for example cron on your own server. If you need cron expressions, a grace period of your own choice or an alert when a job runs too long, a tool built only for cron jobs fits better. Look at Cronitor or Healthchecks.io.",
+      "Move to exit1.dev if you want to know when a job goes silent, and want your websites watched in the same place. If Cronhub also started your jobs, you need a scheduler too, for example cron on your own server. If you need cron expressions, a grace period of your own choice or an alert when a job runs too long, a tool built only for cron jobs fits better. Look at Monitor.io (formerly Cronitor) or Healthchecks.io.",
     free: null,
     paid: {
       exit1Plan: "exit1.dev Indie, $4/mo",
@@ -1359,7 +1370,7 @@ export const competitors: Competitor[] = [
       "Heartbeat checks on the Free plan, up to 50 monitors with no card.",
       "100 monitors for $4/mo, where Cronhub listed 10 for $19.",
       "Your websites, APIs, ports and SSL certificates are checked in the same place.",
-      "Your job can send a status, a run time and a message with each call. You see them in the history.",
+      "Your job can send a status, a run time and a message with each call. The check's card shows the ones from the last call.",
     ],
     competitorWins: [
       "It started jobs on a schedule. We do not.",
@@ -1391,7 +1402,7 @@ export const competitors: Competitor[] = [
       {
         question: "When does another tool fit better?",
         answer:
-          "When you need cron expressions, a grace period of your own choice or alerts on slow runs. Cronitor and Healthchecks.io are built for cron jobs. We have a page on each, with prices.",
+          "When you need cron expressions, a grace period of your own choice or alerts on slow runs. Monitor.io (formerly Cronitor) and Healthchecks.io started with cron jobs and go deeper on them. We have a page on each, with prices.",
       },
     ],
     relatedPost: {
@@ -1442,7 +1453,7 @@ export const competitors: Competitor[] = [
       rows: [
         { feature: "Monitors", exit1: "50", competitor: "15" },
         { feature: "Check interval", exit1: "5 min", competitor: "2 min" },
-        { feature: "Alerts", exit1: "Email, plus 1 webhook for Slack, Discord, Teams or your own", competitor: "Email" },
+        { feature: "Alerts", exit1: "Email, plus 1 webhook for Slack, Discord, Teams or your own", competitor: "Email, push, webhooks, Slack, Teams, Discord, Google Chat" },
         { feature: "Public status page", exit1: "1", competitor: true },
         { feature: "Team members", exit1: "1", competitor: "5" },
         { feature: "On-call members", exit1: false, competitor: "2" },
@@ -1456,7 +1467,8 @@ export const competitors: Competitor[] = [
       rows: [
         { feature: "Monitors included", exit1: "1,000", competitor: "50" },
         { feature: "Minimum check interval", exit1: "15 sec", competitor: "30 sec" },
-        { feature: "SMS alerts", exit1: "50 / month", competitor: true },
+        { feature: "SMS alerts", exit1: "50 / month", competitor: "Through your own provider, such as Twilio" },
+        { feature: "Browser checks", exit1: false, competitor: "10" },
         { feature: "Custom status page domain", exit1: true, competitor: true },
         { feature: "Team members", exit1: "10", competitor: "50" },
         { feature: "On-call members", exit1: false, competitor: "20" },
@@ -1467,7 +1479,6 @@ export const competitors: Competitor[] = [
       "50 free monitors against 15.",
       "1,000 monitors on Pro for $24/mo. Instatus Pro covers 50, and 1,000 monitors needs Business at $300/mo.",
       "15-second checks on Pro against 30 seconds.",
-      "One webhook on the free plan, for Slack, Discord, Teams or your own endpoint. Instatus Starter alerts by email.",
       "Small paid steps: $4/mo for 100 monitors and $9/mo for 250.",
     ],
     competitorWins: [
@@ -1475,6 +1486,8 @@ export const competitors: Competitor[] = [
       "On-call schedules on every plan. exit1.dev has no on-call.",
       "Bigger teams: 5 members on free and 50 on Pro, against 10 seats on exit1.dev Pro.",
       "A faster free interval: 2 minutes against our 5.",
+      "More alert channels for free: Slack, Teams, Discord, Google Chat, push and webhooks. exit1.dev Free has email and one webhook.",
+      "Browser checks: 1 on the free plan and 10 on Pro. exit1.dev does not run a browser.",
       "A custom status page domain for $20/mo, a little less than exit1.dev Pro.",
     ],
     faq: [
@@ -1486,7 +1499,7 @@ export const competitors: Competitor[] = [
       {
         question: "Does exit1.dev have status pages like Instatus?",
         answer:
-          "Yes. Every plan includes a public status page fed by your checks: 1 on Free and Indie, 5 on Nano, 50 on Pro. Branding starts on Indie and custom domains on Pro. Instatus goes further on the status page itself, with larger subscriber lists and on-call.",
+          "Yes. Every plan includes a public status page fed by your checks: 1 on Free and Indie, 5 on Nano, 50 on Pro. Branding starts on Indie and custom domains on Pro. Instatus goes further on the status page itself, with on-call and with subscriber lists, which exit1.dev does not have.",
       },
       {
         question: "When is Instatus the better choice?",
@@ -1496,7 +1509,7 @@ export const competitors: Competitor[] = [
     ],
     relatedPost: undefined,
     pricingNote:
-      "Instatus figures from instatus.com/pricing, checked 2026-12-05. Pro is listed at $20/mo, or $15/mo on yearly billing.",
+      "Instatus figures from instatus.com/pricing, checked 2026-12-05. Alert channels, SMS and browser checks checked 2027-01-02. Pro is listed at $20/mo, or $15/mo on yearly billing.",
   },
 
   {
