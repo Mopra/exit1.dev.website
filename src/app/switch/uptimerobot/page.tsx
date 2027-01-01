@@ -64,7 +64,8 @@ const comesAlong = [
 
 const staysBehind = [
   'Keyword rules, rules for JSON answers and slow response alerts. Set them again on each check.',
-  'Heartbeat and DNS monitors. We have both, but you add them by hand. A heartbeat gets a new address for your script.',
+  'Heartbeat monitors. Add them by hand, each gets a new address for your script.',
+  'DNS monitors. Add them by hand, on a paid plan. Free does not have them.',
   'Website change and third party monitors. We do not have those.',
   'Who gets the alerts, and your Slack or other channels.',
   'History and uptime numbers. Save what you need first.',

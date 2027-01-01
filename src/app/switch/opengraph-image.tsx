@@ -8,7 +8,7 @@ export const contentType = "image/png";
 export default async function Image() {
   return ogCard({
     tag: "Switch tools",
-    title: "Send me your sites. I set them up.",
+    title: "We move your monitors for you",
     text: "Mail your list, or paste it yourself when you sign up.",
     points: ["Free, on any plan", "Any tool you leave", "50 monitors free"],
   });
