@@ -40,7 +40,7 @@ const Alerting = () => {
   const features = [
     {
       title: "Instant Notifications",
-      description: "Get alerted immediately when issues occur. No delays, no missed problems.",
+      description: "An alert goes out within seconds of a confirmed outage.",
       icon: <Zap className="w-6 h-6 text-foreground" />
     },
     {
@@ -60,73 +60,59 @@ const Alerting = () => {
     },
     {
       title: "Custom Rules",
-      description: "Configure alert conditions, recipients, and timing to match your needs.",
+      description: "Choose which events alert you, and how many failures in a row it takes for each check.",
       icon: <Settings className="w-6 h-6 text-foreground" />
     },
     {
       title: "Multiple Channels",
-      description: "Send alerts via webhooks, email, or both. Integrate with any system.",
+      description: "Send alerts by email and webhooks, plus SMS and WhatsApp on Pro.",
       icon: <Bell className="w-6 h-6 text-foreground" />
     }
   ];
 
-  const comparisonTable = [
+  const included = [
     {
-      feature: "Instant alert delivery",
-      exit1: true,
-      competitors: "Delayed notifications"
+      feature: "Alerts within seconds of a confirmed outage",
+      exit1: true
     },
     {
       feature: "Webhook support",
-      exit1: true,
-      competitors: "Limited or paid"
+      exit1: true
     },
     {
       feature: "HMAC signatures",
-      exit1: true,
-      competitors: false
+      exit1: true
     },
     {
-      feature: "Alert suppression",
-      exit1: true,
-      competitors: "Basic rate limiting"
+      feature: "Alert settings per check",
+      exit1: true
     },
     {
-      feature: "Custom alert rules",
-      exit1: true,
-      competitors: "Fixed templates"
-    },
-    {
-      feature: "Multiple notification channels",
-      exit1: true,
-      competitors: "Email only"
+      feature: "Channels",
+      exit1: "Email and webhooks (Slack, Discord, Teams), plus SMS and WhatsApp on Pro"
     },
     {
       feature: "Test alert functionality",
-      exit1: true,
-      competitors: false
+      exit1: true
     },
     {
-      feature: "API access to alerts",
-      exit1: true,
-      competitors: "Paid only"
+      feature: "Email settings and webhooks in the API",
+      exit1: true
     },
     {
-      feature: "Free tier alerting",
-      exit1: "Email and 1 webhook, SMS on Pro",
-      competitors: "Limited alerts"
+      feature: "On the free plan",
+      exit1: "Email and 1 webhook"
     },
     {
       feature: "Email alerts included",
-      exit1: "300 a month on Free, up to 10,000 on Pro",
-      competitors: "Daily limits"
+      exit1: "300 a month on Free, up to 10,000 on Pro"
     }
   ];
 
   const faq = [
     {
       question: "How quickly do I get notified when my website goes down?",
-      answer: "You'll receive alerts within seconds of detecting an issue. Our system performs real-time monitoring checks and immediately triggers notifications via webhooks and email when problems are detected. No delays, no missed alerts."
+      answer: "It depends on your check interval: 5 minutes on Free, down to 15 seconds on Pro. After the first failed check we check again every 30 seconds. By default we alert after 4 failures in a row (3 for checks made through the API), which takes a minute or two. Then the alert goes out within seconds."
     },
     {
       question: "What's the difference between webhooks and email alerts?",
@@ -134,11 +120,11 @@ const Alerting = () => {
     },
     {
       question: "How do you prevent alert spam and fatigue?",
-      answer: "We use intelligent alert suppression that requires multiple consecutive failures before sending the first alert. We also limit alerts to one per check per event per hour to prevent spam. You can customize these settings based on your preferences and monitoring needs."
+      answer: "A check must fail several times in a row before we alert: 4 by default in the app, and you can change it per check. The other region tests the address too. Repeats of the same down or up alert for the same check are held back for 1 minute by email and SMS, and for 5 minutes on webhooks. You choose which events alert you."
     },
     {
       question: "Can I customize the alert messages and payloads?",
-      answer: "Yes, webhook alerts include detailed JSON payloads with website information, status codes, response times, and error details. You can also add custom headers to webhooks for authentication. Email alerts include comprehensive issue information and recovery suggestions."
+      answer: "The content is fixed. Webhooks send JSON with the check, status code, response time and error, and you can add your own headers, for example for authentication. Emails can be HTML or plain text."
     },
     {
       question: "Do you support HMAC signatures for webhook security?",
@@ -150,18 +136,18 @@ const Alerting = () => {
     },
     {
       question: "What happens when my website comes back online?",
-      answer: "You'll receive recovery notifications when your website comes back online. These alerts include information about the downtime duration and help you track your service reliability. You can configure whether to receive recovery notifications separately from downtime alerts."
+      answer: "You'll receive recovery notifications when your website comes back online. The recovery email says how long the site was down. You can configure whether to receive recovery notifications separately from downtime alerts."
     },
     {
       question: "Can I set different alert rules for different websites?",
-      answer: "Yes, you can configure different alert settings for each website you monitor. Set different recipients, notification channels, or suppression rules based on the importance and characteristics of each service."
+      answer: "Yes. For each check you can choose the channels and how many failures in a row it takes before we alert. On Pro you can also add extra recipients to a check."
     }
   ];
 
   const technicalDetails = {
-    architecture: "Alert system built on serverless functions for instant delivery. Webhooks use HTTP POST with retry logic and timeout handling. Email alerts sent via reliable email service with delivery tracking. All alert configurations stored securely.",
-    performance: "Alert delivery typically completes in under 2 seconds. Webhook retries with exponential backoff for failed deliveries. Email alerts processed within 30 seconds. System handles thousands of concurrent alerts with intelligent queuing.",
-    api: "Alerting API allows programmatic management of webhooks and email settings. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Webhook delivery includes detailed payloads with retry logic."
+    architecture: "Alerts are sent straight from our check servers in Frankfurt and Boston. Webhooks use HTTP POST with a 10 second timeout. A failed delivery is queued and tried again.",
+    performance: "Alerts leave within seconds of a confirmed outage. Failed webhooks are retried with growing pauses. If your endpoint answers 401, 403, 404 or 410, we stop that webhook and email you. Save it again to restart it.",
+    api: "Alerting API allows programmatic management of webhooks and email settings. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Each endpoint has its own lower limit too. SMS and WhatsApp are set up in the app."
   };
 
   const relatedFeatures = [
@@ -173,13 +159,13 @@ const Alerting = () => {
     },
     {
       title: "Analytics & Reports",
-      description: "Track uptime trends, response times, and performance metrics with detailed analytics and custom reports.",
+      description: "Uptime, outages and downtime for any period of up to 90 days. SLA and client reports on Pro.",
       href: "/analytics",
       icon: <BarChart3 className="w-6 h-6 text-foreground" />
     },
     {
       title: "Comprehensive Logs",
-      description: "View detailed monitoring history with advanced search, filtering, and export capabilities for debugging.",
+      description: "Every failure and status change, plus an hourly sample, with error search, filters and export.",
       href: "/logs",
       icon: <FileText className="w-6 h-6 text-foreground" />
     },
@@ -243,19 +229,19 @@ const Alerting = () => {
       <ProductPage
         title="Alerts That Actually Work"
         subtitle="Instant notifications, smart suppression"
-        description="Get notified immediately when things break. Webhooks, email, custom rules: configure alerts that wake you up without driving you crazy. Free and intelligent."
+        description="Get notified when things really break. Webhooks, email and your own rules: alerts that wake you up without driving you crazy. Included on the free plan."
         features={features}
         ctaText="Set Up Alerts"
         ctaHref="https://app.exit1.dev/"
         seoTitle="Website Monitoring Alerts & Notifications - Smart Alerting | exit1.dev"
         seoDescription="Smart website monitoring alerts with webhooks, email notifications, and custom rules. Prevent alert fatigue with intelligent suppression and instant notifications. Free alerting for developers."
-        comparisonTable={comparisonTable}
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
 relatedFeatures={relatedFeatures}
         nanoUpgrade={{
           title: "Want SMS alerts and team notifications?",
-          description: "Get texted when your site goes down, not hours later via email. API + MCP access is on every plan including Free; Slack, Discord and Microsoft Teams work on every plan through webhooks (1 in total on Free), and Pro adds SMS alerts for $24/month."
+          description: "Get a text when your site goes down, even when you are away from your inbox. API + MCP access is on every plan including Free; Slack, Discord and Microsoft Teams work on every plan through webhooks (1 in total on Free), and Pro adds SMS alerts for $24/month."
         }}
       />
     </>

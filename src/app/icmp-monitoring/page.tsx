@@ -56,12 +56,12 @@ const ICMPMonitoring = () => {
     },
     {
       title: "Geographic Enrichment",
-      description: "Every check enriches results with target geolocation, ASN, ISP, and organization data for full network context.",
+      description: "Results show the target's location, ASN and network provider when we can look them up.",
       icon: <MapPin className="w-6 h-6 text-foreground" />
     },
     {
       title: "Smart Failure Detection",
-      description: "Automatic 30-second re-checks on first failure. Alerts only fire after 4 consecutive failures to eliminate false positives.",
+      description: "Automatic 30-second re-checks on first failure. An alert goes out after several failures in a row: 4 by default in the app, and you can change it.",
       icon: <Shield className="w-6 h-6 text-foreground" />
     },
     {
@@ -71,63 +71,49 @@ const ICMPMonitoring = () => {
     }
   ];
 
-  const comparisonTable = [
+  const included = [
     {
       feature: "Free ICMP ping monitoring",
-      exit1: true,
-      competitors: "Paid only"
+      exit1: true
     },
     {
       feature: "Round-trip latency tracking",
-      exit1: true,
-      competitors: "Basic"
+      exit1: true
     },
     {
-      feature: "TTL monitoring",
-      exit1: true,
-      competitors: false
+      feature: "TTL in the log details",
+      exit1: true
     },
     {
-      feature: "Geographic target enrichment",
-      exit1: true,
-      competitors: false
+      feature: "Target location and network",
+      exit1: "When we can look them up"
     },
     {
-      feature: "European ping checks",
-      exit1: true,
-      competitors: "Limited availability"
-    },
-    {
-      feature: "Smart false-positive prevention",
-      exit1: true,
-      competitors: "Basic retry"
+      feature: "Failures confirmed before we alert",
+      exit1: true
     },
     {
       feature: "Sub-minute check intervals",
-      exit1: "1-min from Indie ($4/mo), 15-sec on Pro",
-      competitors: "5+ minutes"
+      exit1: "30-sec on Nano ($9/mo), 15-sec on Pro"
     },
     {
-      feature: "Instant alerts (email, SMS, webhooks)",
-      exit1: "Every plan, SMS on Pro",
-      competitors: "Email only on free"
+      feature: "Alerts by email and webhook",
+      exit1: "Every plan, SMS on Pro"
     },
     {
       feature: "No credit card required",
-      exit1: true,
-      competitors: "Card required"
+      exit1: true
     },
     {
       feature: "Combine with HTTP/TCP/UDP checks",
-      exit1: true,
-      competitors: "Separate tools"
+      exit1: true
     }
   ];
 
   const faq = [
     {
       question: "What is ICMP ping monitoring?",
-      answer: "ICMP ping monitoring sends Internet Control Message Protocol Echo Request packets to a target host and waits for an Echo Reply. It's the simplest and most reliable way to check if a network host is reachable and measure the round-trip latency between your monitoring location and the target."
+      answer: "ICMP ping monitoring sends Internet Control Message Protocol Echo Request packets to a target host and waits for an Echo Reply. It's a simple way to check if a network host is reachable and measure the round-trip latency between your monitoring location and the target."
     },
     {
       question: "Is ICMP monitoring included in the free tier?",
@@ -139,15 +125,15 @@ const ICMPMonitoring = () => {
     },
     {
       question: "Can some hosts block ICMP ping?",
-      answer: "Yes, some firewalls and network configurations block ICMP traffic. If a host blocks ping requests, ICMP checks will report it as down even though the host may be running. In those cases, use TCP or HTTP checks instead. Most infrastructure devices and servers allow ICMP by default."
+      answer: "Yes, some firewalls and network configurations block ICMP traffic. If a host blocks ping requests, ICMP checks will report it as down even though the host may be running. In those cases, use TCP or HTTP checks instead. Cloud servers often block ping until you allow it in the firewall."
     },
     {
       question: "What metrics do ICMP checks provide?",
-      answer: "Each ICMP check records the round-trip time (RTT) in milliseconds, the TTL (Time To Live) value from the ICMP reply, the resolved IP address, and geographic metadata including the target's country, region, city, ASN, and ISP. All metrics are stored in your monitoring history."
+      answer: "Each ICMP check records the round-trip time (RTT) in milliseconds, the TTL (Time To Live) value from the ICMP reply, the resolved IP address, and the target's location, ASN and network provider when we can look them up. History keeps every failure and status change, plus about one sample an hour."
     },
     {
       question: "How does exit1.dev prevent false ping alerts?",
-      answer: "When a ping check fails, exit1.dev automatically performs a 30-second re-check. An alert is only triggered after 4 consecutive failures within 5 minutes. This eliminates false positives from transient network blips and ensures you only get notified about real outages."
+      answer: "When a ping check fails, exit1.dev automatically checks again every 30 seconds. The other region pings the host too. An alert goes out after several failures in a row: 4 by default in the app, 3 for checks made through the API, and you can change it. That filters out most short network blips."
     },
     {
       question: "Can I monitor the same host with both ICMP and HTTP checks?",
@@ -160,9 +146,9 @@ const ICMPMonitoring = () => {
   ];
 
   const technicalDetails = {
-    architecture: "ICMP monitoring runs on the same infrastructure as all exit1.dev checks. Each ping sends a single ICMP Echo Request packet with an adaptive timeout based on historical response times. Results are enriched with IP geolocation, ASN, and ISP data. All check history is stored in BigQuery for long-term analytics.",
-    performance: "Ping checks execute in milliseconds with minimal overhead. Strict hostname validation prevents command injection. Process-level timeouts ensure hung checks are terminated cleanly. The system handles thousands of concurrent ICMP checks across both monitoring regions.",
-    api: "ICMP checks are fully supported through the exit1.dev REST API. Create, update, delete, and query ping monitors programmatically. Access check history, response times, and TTL data via API endpoints. Requests authenticate with an API key in the X-Api-Key header, with rate limits from 5 requests/minute and 500/day per key on Free to 60/minute and 5,000/day on Pro."
+    architecture: "ICMP monitoring runs on the same infrastructure as all exit1.dev checks. Each check sends 3 ICMP Echo Requests by default (you can choose 1 to 5) and fails only if none is answered. The response time is the average. Failures, status changes and hourly samples are kept for as long as your plan stores history.",
+    performance: "A ping is a few small packets, so it puts almost no load on your host. Every check has a fixed time limit, so a host that never answers does not hold anything up.",
+    api: "ICMP checks are fully supported through the exit1.dev REST API. Create, update, delete, and query ping monitors programmatically. Access check history and response times via API endpoints. TTL is shown in the log details in the app. Requests authenticate with an API key in the X-Api-Key header, with rate limits from 5 requests/minute and 500/day per key on Free to 60/minute and 5,000/day on Pro."
   };
 
   const relatedFeatures = [
@@ -186,13 +172,13 @@ const ICMPMonitoring = () => {
     },
     {
       title: "Analytics & Reports",
-      description: "Track uptime trends, response times, and performance metrics with detailed analytics.",
+      description: "Uptime, outages and downtime for any period of up to 90 days. SLA and client reports on Pro.",
       href: "/analytics",
       icon: <BarChart3 className="w-6 h-6 text-foreground" />
     },
     {
       title: "Comprehensive Logs",
-      description: "View detailed monitoring history with advanced search, filtering, and export capabilities.",
+      description: "Every failure and status change, plus an hourly sample, with error search, filters and export.",
       href: "/logs",
       icon: <FileText className="w-6 h-6 text-foreground" />
     },
@@ -250,7 +236,7 @@ const ICMPMonitoring = () => {
         ctaHref="https://app.exit1.dev/"
         seoTitle="Free ICMP Ping Monitoring | Network Uptime & Latency Checks | exit1.dev"
         seoDescription="Monitor network hosts with free ICMP ping checks. Track uptime, round-trip latency, and TTL for servers, routers, and infrastructure. Instant alerts when hosts go down."
-        comparisonTable={comparisonTable}
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}

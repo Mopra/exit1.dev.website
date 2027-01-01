@@ -40,7 +40,7 @@ const APIWebhooks = () => {
   const features = [
     {
       title: "RESTful API",
-      description: "Comprehensive REST API with full CRUD operations for managing your monitoring setup.",
+      description: "Create, read, update and delete monitors over a plain REST API.",
       icon: <Code className="w-6 h-6 text-foreground" />
     },
     {
@@ -55,12 +55,12 @@ const APIWebhooks = () => {
     },
     {
       title: "Real-Time Data",
-      description: "Access live monitoring data, status updates, and performance metrics via API.",
+      description: "Read live status, check history and statistics via the API.",
       icon: <Zap className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Comprehensive Endpoints",
-      description: "Manage monitors, retrieve logs, get analytics, and configure alerts programmatically.",
+      title: "The Endpoints You Need",
+      description: "Monitors, status, history, stats, email alerts, webhooks and SLA reports.",
       icon: <Database className="w-6 h-6 text-foreground" />
     },
     {
@@ -70,58 +70,41 @@ const APIWebhooks = () => {
     }
   ];
 
-  const comparisonTable = [
+  const included = [
     {
       feature: "RESTful API access",
-      exit1: true,
-      competitors: "Limited or paid"
+      exit1: true
     },
     {
       feature: "Webhook support",
-      exit1: true,
-      competitors: "Basic only"
+      exit1: true
     },
     {
-      feature: "Real-time data access",
-      exit1: true,
-      competitors: "Delayed data"
+      feature: "Live status in the API",
+      exit1: true
     },
     {
-      feature: "Full CRUD operations",
-      exit1: true,
-      competitors: "Read-only"
+      feature: "Create, read, update and delete monitors",
+      exit1: true
     },
     {
-      feature: "Comprehensive endpoints",
-      exit1: true,
-      competitors: "Limited endpoints"
+      feature: "API on the free plan",
+      exit1: "1 key"
     },
     {
-      feature: "Free API access",
-      exit1: true,
-      competitors: "Paid tiers"
+      feature: "Webhook signatures (HMAC-SHA256)",
+      exit1: true
     },
     {
-      feature: "Webhook signatures",
-      exit1: true,
-      competitors: false
-    },
-    {
-      feature: "OpenAPI documentation",
-      exit1: true,
-      competitors: "Limited docs"
-    },
-    {
-      feature: "No API rate limits",
-      exit1: "Generous limits",
-      competitors: "Strict limits"
+      feature: "OpenAPI file",
+      exit1: "Read endpoints"
     }
   ];
 
   const faq = [
     {
       question: "What can I do with the API?",
-      answer: "Our REST API provides full programmatic access to all monitoring features. You can create, update, and delete monitors, retrieve real-time status and historical data, configure alerts and webhooks, export logs and analytics, and manage your entire monitoring setup programmatically."
+      answer: "You can create, update and delete monitors, read live status, history and stats, set email alerts, add and remove webhooks, and read SLA reports. Status pages and SMS are set up in the app."
     },
     {
       question: "How do I authenticate API requests?",
@@ -137,26 +120,26 @@ const APIWebhooks = () => {
     },
     {
       question: "What data is included in webhook payloads?",
-      answer: "Webhook payloads include comprehensive information about the monitoring event: website details, status codes, response times, error messages, timestamp, and event type. This gives you all the context needed to handle the alert appropriately."
+      answer: "The event type and time, the check with its URL and status, and the status code, response time and error message."
     },
     {
       question: "Can I customize webhook payloads?",
-      answer: "While the core webhook structure is standardized for consistency, you can add custom headers to webhooks for authentication or routing purposes. The payload includes all relevant monitoring data to help you build robust integrations."
+      answer: "No, the payload is fixed. In the app you can add your own headers to a webhook, for authentication or routing."
     },
     {
       question: "What are the API rate limits?",
-      answer: "Read limits depend on your plan. Per API key it is 5 requests per minute and 500 per day on Free, 20 and 2,000 on Indie, 30 and 3,000 on Nano, and 60 and 5,000 on Pro. Writes are tighter on every plan: 2 per minute and 100 per day per key. Agent sessions over MCP get a higher burst allowance because they are interactive. The limits exist to stop runaway scripts, not normal polling."
+      answer: "Read limits depend on your plan. Per API key it is 5 requests per minute and 500 per day on Free, 20 and 2,000 on Indie, 30 and 3,000 on Nano, and 60 and 5,000 on Pro. Writes are tighter on every plan: 2 per minute and 100 per day per key. Agent sessions over MCP get a higher burst allowance because they are interactive. One endpoint can be called 1 time a minute on Free, 5 on Indie, 10 on Nano and 20 on Pro. History has its own daily quota. To poll live status, use /checks/status: 6 requests a minute on every plan."
     },
     {
       question: "Do you provide API documentation?",
-      answer: "Yes. docs.exit1.dev/api-reference describes every endpoint, with examples in cURL, JavaScript and Python. There is also an OpenAPI file at docs.exit1.dev/openapi.yaml, which you can load in tools like Postman."
+      answer: "Yes. docs.exit1.dev/api-reference describes every endpoint, with examples in cURL, JavaScript and Python. There is also an OpenAPI file for the read endpoints at docs.exit1.dev/openapi.yaml, which you can load in tools like Postman."
     }
   ];
 
   const technicalDetails = {
     architecture: "RESTful API built on Firebase Functions with automatic scaling. Webhook delivery system with retry logic and timeout handling. API requests authenticate with an API key, and webhooks can be signed with HMAC-SHA256. All endpoints follow REST conventions.",
-    performance: "API responses typically complete in under 200ms. Webhook delivery happens within 2 seconds with automatic retries for failed deliveries. System handles thousands of concurrent API requests and webhook deliveries efficiently.",
-    api: "RESTful API with API key authentication (X-Api-Key header), comprehensive endpoints for all monitoring features. Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Full OpenAPI documentation available at docs.exit1.dev/api-reference. Webhook delivery includes detailed payloads with signature verification."
+    performance: "Webhooks go out within seconds of a confirmed event, with a 10 second timeout. Deliveries that fail are queued and retried with growing pauses. If your endpoint answers 401, 403, 404 or 410, we stop that webhook and email you. Save it again in the app to restart it.",
+    api: "RESTful API with API key authentication (X-Api-Key header), for monitors, status, history, stats, alerts and SLA reports. Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Each endpoint has its own lower limit too. Every endpoint is described at docs.exit1.dev/api-reference."
   };
 
   const relatedFeatures = [
@@ -168,13 +151,13 @@ const APIWebhooks = () => {
     },
     {
       title: "Analytics & Reports",
-      description: "Track uptime trends, response times, and performance metrics with detailed analytics and custom reports.",
+      description: "Uptime, outages and downtime for any period of up to 90 days. SLA and client reports on Pro.",
       href: "/analytics",
       icon: <BarChart3 className="w-6 h-6 text-foreground" />
     },
     {
       title: "Comprehensive Logs",
-      description: "View detailed monitoring history with advanced search, filtering, and export capabilities for debugging.",
+      description: "Every failure and status change, plus an hourly sample, with error search, filters and export.",
       href: "/logs",
       icon: <FileText className="w-6 h-6 text-foreground" />
     },
@@ -238,13 +221,13 @@ const APIWebhooks = () => {
       <ProductPage
         title="API & Webhooks That Integrate Seamlessly"
         subtitle="REST API, webhooks, secure authentication"
-        description="Integrate monitoring into your workflows with our comprehensive API and webhooks. Get real-time data, manage monitors programmatically, and build custom integrations. Free API access with generous limits."
+        description="Integrate monitoring into your workflows with our comprehensive API and webhooks. Get real-time data, manage monitors programmatically, and build custom integrations. API access is on every plan, Free too."
         features={features}
         ctaText="Explore API"
         ctaHref="https://app.exit1.dev/"
         seoTitle="Website Monitoring API & Webhooks - REST API Integration | exit1.dev"
         seoDescription="Integrate website monitoring into your workflows with our comprehensive REST API and webhooks. Get real-time data, manage monitors programmatically, and build custom integrations. Free API access for developers."
-        comparisonTable={comparisonTable}
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}

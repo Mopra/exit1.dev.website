@@ -56,7 +56,7 @@ const WebSocketMonitoring = () => {
     },
     {
       title: "Smart Failure Detection",
-      description: "Automatic 30-second re-checks on first failure. Alerts only fire after consecutive failures to eliminate false positives from transient issues.",
+      description: "Automatic 30-second re-checks on first failure. Alerts only fire after several failures in a row, which filters out most short blips.",
       icon: <Shield className="w-6 h-6 text-foreground" />
     },
     {
@@ -71,41 +71,34 @@ const WebSocketMonitoring = () => {
     }
   ];
 
-  const comparisonTable = [
+  const included = [
     {
       feature: "Free WebSocket monitoring",
-      exit1: true,
-      competitors: "Paid only"
+      exit1: true
     },
     {
       feature: "WS and WSS support",
-      exit1: true,
-      competitors: "WSS only"
+      exit1: true
     },
     {
       feature: "Full handshake verification",
-      exit1: true,
-      competitors: "Basic HTTP check"
+      exit1: true
     },
     {
       feature: "Sub-minute check intervals",
-      exit1: "1-min from Indie ($4/mo), 15-sec on Pro",
-      competitors: "5+ minutes"
+      exit1: "30-sec on Nano ($9/mo), 15-sec on Pro"
     },
     {
-      feature: "Smart false-positive prevention",
-      exit1: true,
-      competitors: "Basic retry"
+      feature: "Failures confirmed before we alert",
+      exit1: true
     },
     {
-      feature: "Instant alerts (email, SMS, webhooks)",
-      exit1: "Every plan, SMS on Pro",
-      competitors: "Email only on free"
+      feature: "Alerts by email and webhook",
+      exit1: "Every plan, SMS on Pro"
     },
     {
       feature: "No credit card required",
-      exit1: true,
-      competitors: "Card required"
+      exit1: true
     }
   ];
 
@@ -140,7 +133,7 @@ const WebSocketMonitoring = () => {
     },
     {
       question: "How does exit1.dev prevent false WebSocket alerts?",
-      answer: "When a WebSocket check fails, exit1.dev performs an automatic 30-second re-check. An alert is only triggered after consecutive failures. This eliminates false positives from brief network blips or server restarts, while still catching real outages quickly."
+      answer: "When a WebSocket check fails, exit1.dev checks again every 30 seconds, and the other region tests it too. An alert goes out after several failures in a row: 4 by default in the app, 3 for checks made through the API, and you can change it. That filters out most brief blips and server restarts."
     },
     {
       question: "What alert channels are supported for WebSocket checks?",
@@ -175,7 +168,7 @@ const WebSocketMonitoring = () => {
     },
     {
       title: "Analytics & Reports",
-      description: "Track uptime trends, response times, and performance metrics with detailed analytics.",
+      description: "Uptime, outages and downtime for any period of up to 90 days. SLA and client reports on Pro.",
       href: "/analytics",
       icon: <BarChart3 className="w-6 h-6 text-foreground" />
     },
@@ -239,7 +232,7 @@ const WebSocketMonitoring = () => {
         ctaHref="https://app.exit1.dev/"
         seoTitle="Free WebSocket Monitoring | WS & WSS Uptime Checks | exit1.dev"
         seoDescription="Monitor WebSocket endpoints with free WS and WSS health checks. Verify handshake connections, track latency, and get instant alerts when real-time services go down."
-        comparisonTable={comparisonTable}
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}

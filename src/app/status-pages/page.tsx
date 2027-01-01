@@ -23,17 +23,17 @@ import {
 
 export const metadata: Metadata = {
   title: "Public Status Pages",
-  description: "Create beautiful public status pages to share your service health with customers. Real-time updates, 30-day history, and drag & drop builder.",
+  description: "Create beautiful public status pages to share your service health with customers. Live updates, 60-day history, and drag & drop builder on paid plans.",
   keywords: "public status page, uptime status page, service status page, status page builder, status page hosting, uptime monitoring status page, customer status page, SaaS status page, website status page",
   openGraph: {
     title: "Public Status Pages | exit1.dev",
-    description: "Create beautiful public status pages to share your service health with customers. Real-time updates, 30-day history, and drag & drop builder.",
+    description: "Create beautiful public status pages to share your service health with customers. Live updates, 60-day history, and drag & drop builder on paid plans.",
     type: "website",
     url: "https://exit1.dev/status-pages",
   },
   twitter: {
     title: "Public Status Pages | exit1.dev",
-    description: "Create beautiful public status pages to share your service health with customers. Real-time updates, 30-day history, and drag & drop builder.",
+    description: "Create beautiful public status pages to share your service health with customers. Live updates, 60-day history, and drag & drop builder on paid plans.",
     card: "summary_large_image",
   },
   alternates: {
@@ -44,13 +44,13 @@ export const metadata: Metadata = {
 const StatusPages = () => {
   const features = [
     {
-      title: "Real-Time Status Updates",
+      title: "Live Status Updates",
       description: "Your status page automatically refreshes every 60 seconds, showing live status for all your monitored services. No manual updates needed.",
       icon: <Globe className="w-6 h-6 text-foreground" />
     },
     {
-      title: "30-Day Heartbeat History",
-      description: "Every check displays a visual 30-day history showing daily status. Your customers can see at a glance how reliable your services have been.",
+      title: "60-Day Heartbeat History",
+      description: "Every check can show a bar per day for up to 60 days. Your customers can see at a glance how reliable your services have been.",
       icon: <Calendar className="w-6 h-6 text-foreground" />
     },
     {
@@ -65,7 +65,7 @@ const StatusPages = () => {
     },
     {
       title: "Drag & Drop Builder",
-      description: "Arrange your monitors exactly how you want them. Drag and drop to reorder, group by service, and create the perfect layout for your audience (Indie and above).",
+      description: "Arrange the page exactly how you want it. Drag and drop widgets to create the right layout for your audience (Indie and above).",
       icon: <GripVertical className="w-6 h-6 text-foreground" />
     },
     {
@@ -80,7 +80,7 @@ const StatusPages = () => {
     },
     {
       title: "Browser Tab Alerts",
-      description: "When a service goes down, the page title changes and the favicon pulses with a red indicator. Notice issues even when the tab is in the background.",
+      description: "When a service goes down, the page title changes, and the default favicon pulses red. Notice issues even when the tab is in the background.",
       icon: <Bell className="w-6 h-6 text-foreground" />
     },
     {
@@ -105,73 +105,57 @@ const StatusPages = () => {
     }
   ];
 
-  const comparisonTable = [
+  const included = [
     {
-      feature: "Real-time updates",
-      exit1: true,
-      competitors: "Manual refresh"
+      feature: "Updates by itself",
+      exit1: "Every 60 seconds"
     },
     {
-      feature: "30-day history visualization",
-      exit1: true,
-      competitors: "Limited history"
+      feature: "Daily history",
+      exit1: "60 days"
     },
     {
       feature: "Multiple layout options",
-      exit1: true,
-      competitors: "Single layout"
+      exit1: true
     },
     {
       feature: "Group by folder",
-      exit1: true,
-      competitors: false
+      exit1: true
     },
     {
       feature: "Fullscreen mode",
-      exit1: true,
-      competitors: false
+      exit1: true
     },
     {
       feature: "Sound alerts",
-      exit1: true,
-      competitors: false
+      exit1: true
     },
     {
       feature: "Browser tab alerts",
-      exit1: true,
-      competitors: false
+      exit1: true
     },
     {
       feature: "Drag & drop builder",
-      exit1: "Indie and above",
-      competitors: false
+      exit1: "Indie and above"
     },
     {
       feature: "Custom domain with HTTPS",
-      exit1: "Pro, up to 10",
-      competitors: "Extra cost"
+      exit1: "Pro, up to 10"
     },
     {
-      feature: "SSL included",
-      exit1: true,
-      competitors: "Extra cost"
-    },
-    {
-      feature: "Free tier",
-      exit1: "1 status page",
-      competitors: "No free tier"
+      feature: "On the free plan",
+      exit1: "1 status page"
     },
     {
       feature: "Multiple status pages",
-      exit1: "5 on Nano, 50 on Pro",
-      competitors: "Per-page pricing"
+      exit1: "5 on Nano, 50 on Pro"
     }
   ];
 
   const faq = [
     {
       question: "How often does the status page update?",
-      answer: "The status page automatically refreshes every 60 seconds, showing the latest status from your monitors. No manual refresh needed: your customers always see current data."
+      answer: "The status page automatically refreshes every 60 seconds, showing the latest status from your monitors. Your customers see the latest status without reloading."
     },
     {
       question: "Can I use my own domain for the status page?",
@@ -187,7 +171,7 @@ const StatusPages = () => {
     },
     {
       question: "What happens if a check goes down?",
-      answer: "The status page immediately reflects the current status with a clear visual indicator. Online services show green, degraded services show amber, and offline services show red. If you have alerts configured, you'll also receive notifications via your preferred channels."
+      answer: "The status page shows the change within about 2 minutes of a confirmed outage, with a clear visual indicator. Online services show green, degraded services show amber, and offline services show red. If you have alerts configured, you'll also receive notifications via your preferred channels."
     },
     {
       question: "Can I embed the status page on my website?",
@@ -195,18 +179,18 @@ const StatusPages = () => {
     },
     {
       question: "What are the status indicators?",
-      answer: "We show five status states: Online (green) for normal operation, Degraded (amber) for slow or partial availability, Offline (red) for not responding, Redirect (blue) for URL redirects, and Paused (yellow) for paused monitoring."
+      answer: "We show these states: Online (green) for normal operation, Degraded (amber) for slow or partial availability, Offline (red) for not responding, Redirect for URL redirects, Under maintenance (amber) for planned work, Paused (light amber) for paused monitoring, and Unknown (gray) when there is no data."
     },
     {
       question: "How do I set up a status page?",
-      answer: "Create a status page in minutes: give it a name, select which monitors to display, and use the drag & drop builder to customize your layout. Then share the link with your customers."
+      answer: "Create a status page in minutes: give it a name, select which monitors to display, and pick a layout. On Indie and above you can also design your own with the drag & drop builder. Then share the link with your customers."
     }
   ];
 
   const technicalDetails = {
-    architecture: "Status pages are served from our global edge network for fast loading worldwide. Real-time data is pulled from our monitoring infrastructure with intelligent caching.",
-    performance: "Status pages load in under 1 second globally. Auto-refresh every 60 seconds with minimal bandwidth usage. Snapshot data cached for 1 minute, uptime history cached for 5 minutes for optimal performance.",
-    api: "You create and edit status pages in the app. The REST API does not manage them yet. An AI assistant can read a public status page through the MCP server, with the get_status_page tool."
+    architecture: "Status pages are served from our global edge network for fast loading worldwide. Status comes straight from our check servers, with a short cache in front.",
+    performance: "The page refreshes every 60 seconds. Status is cached for just over a minute, and uptime history for an hour. A page shows up to 50 checks.",
+    api: "You create and edit status pages in the app. The REST API does not manage them yet."
   };
 
   const relatedFeatures = [
@@ -218,13 +202,13 @@ const StatusPages = () => {
     },
     {
       title: "Analytics & Reports",
-      description: "Track uptime trends, response times, and performance metrics with detailed analytics.",
+      description: "Uptime, outages and downtime for any period of up to 90 days. SLA and client reports on Pro.",
       href: "/analytics",
       icon: <BarChart3 className="w-6 h-6 text-foreground" />
     },
     {
       title: "Comprehensive Logs",
-      description: "View detailed monitoring history with advanced search, filtering, and export capabilities.",
+      description: "Every failure and status change, plus an hourly sample, with error search, filters and export.",
       href: "/logs",
       icon: <FileText className="w-6 h-6 text-foreground" />
     },
@@ -242,7 +226,7 @@ const StatusPages = () => {
     },
     {
       title: "API Integration",
-      description: "Integrate monitoring and status pages into your workflows with our comprehensive REST API.",
+      description: "Integrate monitoring into your workflows with our REST API and webhooks.",
       href: "/api-webhooks",
       icon: <Code className="w-6 h-6 text-foreground" />
     }
@@ -254,7 +238,7 @@ const StatusPages = () => {
         type="Product"
         data={{
           name: "Public Status Pages",
-          description: "Create beautiful public status pages to share your service health with customers. Real-time updates, 30-day history, and drag & drop builder.",
+          description: "Create beautiful public status pages to share your service health with customers. Live updates, 60-day history, and drag & drop builder on paid plans.",
           url: "https://exit1.dev/status-pages",
           brand: {
             "@type": "Brand",
@@ -288,7 +272,7 @@ const StatusPages = () => {
       <ProductPage
         title="Keep Your Customers Informed"
         subtitle="Beautiful public status pages"
-        description="Create real-time status pages that show your customers exactly what's up and what's down. Build trust through transparency with 30-day history and a drag & drop builder."
+        description="Create status pages that show your customers what's up and what's down. Build trust through transparency with 60 days of history, and a drag & drop builder on paid plans."
         heroExtra={
           <PageSection id="custom-domain" className="py-16 scroll-mt-20">
             <SectionContent size="lg">
@@ -298,7 +282,7 @@ const StatusPages = () => {
                   Your status page, on your domain
                 </h2>
                 <p className="text-lg text-foreground/70 max-w-2xl mx-auto">
-                  Serve any status page from status.yourcompany.com. Your customers stay on your brand,
+                  Serve any public status page from status.yourcompany.com. Your customers stay on your brand,
                   and HTTPS is handled for you.
                 </p>
               </div>
@@ -333,8 +317,8 @@ const StatusPages = () => {
         ctaText="Create Your Status Page"
         ctaHref={buildSignupUrl({ campaign: "feature_status_pages", medium: "feature_hero" })}
         seoTitle="Public Status Pages | exit1.dev"
-        seoDescription="Create beautiful public status pages to share your service health with customers. Real-time updates, 30-day history, and drag & drop builder."
-        comparisonTable={comparisonTable}
+        seoDescription="Create beautiful public status pages to share your service health with customers. Live updates, 60-day history, and drag & drop builder on paid plans."
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}

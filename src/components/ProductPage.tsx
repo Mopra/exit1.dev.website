@@ -18,10 +18,11 @@ interface Feature {
   icon?: React.ReactNode;
 }
 
-interface ComparisonRow {
+// What exit1.dev has, and nothing about other tools: a claim about unnamed
+// "others" can't be proven. Named comparisons live under /compare.
+interface IncludedRow {
   feature: string;
   exit1: string | boolean;
-  competitors: string | boolean;
 }
 
 interface FAQItem {
@@ -44,7 +45,7 @@ interface ProductPageProps {
   ctaHref: string;
   seoTitle?: string;
   seoDescription?: string;
-  comparisonTable?: ComparisonRow[];
+  included?: IncludedRow[];
   faq?: FAQItem[];
   technicalDetails?: {
     architecture?: string;
@@ -63,7 +64,7 @@ const ProductPage: React.FC<ProductPageProps> = ({
   features,
   ctaText,
   ctaHref,
-  comparisonTable,
+  included,
   faq,
   technicalDetails,
   relatedFeatures,
@@ -117,7 +118,7 @@ const ProductPage: React.FC<ProductPageProps> = ({
                 </Button>
               </div>
               <p className="mt-6 text-sm text-foreground/60">
-                Free forever · No credit card · Sign up with GitHub or Google
+                Free plan · No credit card · Sign up with GitHub or Google
               </p>
           </PageHero>
 
@@ -148,15 +149,19 @@ const ProductPage: React.FC<ProductPageProps> = ({
             </SectionContent>
           </PageSection>
 
-          {comparisonTable && (
+          {included && (
             <PageSection id="comparison" className="py-16 scroll-mt-20">
               <SectionContent size="lg">
                 <div className="text-center mb-12 sm:mb-16">
                   <h2 className="text-3xl sm:text-4xl font-bold mb-4 tracking-tight">
-                    Why Choose exit1.dev?
+                    What You Get
                   </h2>
                   <p className="text-lg text-foreground/70 max-w-2xl mx-auto">
-                    See how we stack up against the competition
+                    The short version. Looking at other tools too? See our{" "}
+                    <Link href="/compare" className="underline underline-offset-2">
+                      comparisons
+                    </Link>
+                    .
                   </p>
                 </div>
 
@@ -166,11 +171,10 @@ const ProductPage: React.FC<ProductPageProps> = ({
                       <TableRow>
                         <TableHead className="w-[40%]">Feature</TableHead>
                         <TableHead className="text-center">exit1.dev</TableHead>
-                        <TableHead className="text-center">Others</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {comparisonTable.map((row, index) => (
+                      {included.map((row, index) => (
                         <TableRow key={index}>
                           <TableCell className="font-medium">{row.feature}</TableCell>
                           <TableCell className="text-center">
@@ -182,17 +186,6 @@ const ProductPage: React.FC<ProductPageProps> = ({
                               )
                             ) : (
                               <span className="text-sm text-foreground/70">{row.exit1}</span>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {typeof row.competitors === "boolean" ? (
-                              row.competitors ? (
-                                <Check className="w-5 h-5 text-success mx-auto" />
-                              ) : (
-                                <X className="w-5 h-5 text-destructive mx-auto" />
-                              )
-                            ) : (
-                              <span className="text-sm text-foreground/70">{row.competitors}</span>
                             )}
                           </TableCell>
                         </TableRow>

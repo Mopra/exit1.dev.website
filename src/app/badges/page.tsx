@@ -22,17 +22,17 @@ import {
 
 export const metadata: Metadata = {
   title: "Embeddable Status Badges",
-  description: "Add real-time status, uptime percentage, and response time badges to your README, docs, or website. SVG badges that update automatically every 5 minutes.",
+  description: "Add status, uptime percentage, and response time badges to your README, docs, or website. SVG badges that update automatically every 5 minutes.",
   keywords: "status badge, uptime badge, response time badge, embeddable badge, readme badge, uptime monitor badge, service status badge, svg status badge, website uptime badge",
   openGraph: {
     title: "Embeddable Status Badges | exit1.dev",
-    description: "Add real-time status, uptime percentage, and response time badges to your README, docs, or website. SVG badges that update automatically every 5 minutes.",
+    description: "Add status, uptime percentage, and response time badges to your README, docs, or website. SVG badges that update automatically every 5 minutes.",
     type: "website",
     url: "https://exit1.dev/badges",
   },
   twitter: {
     title: "Embeddable Status Badges | exit1.dev",
-    description: "Add real-time status, uptime percentage, and response time badges to your README, docs, or website. SVG badges that update automatically every 5 minutes.",
+    description: "Add status, uptime percentage, and response time badges to your README, docs, or website. SVG badges that update automatically every 5 minutes.",
     card: "summary_large_image",
   },
   alternates: {
@@ -44,7 +44,7 @@ const Badges = () => {
   const features = [
     {
       title: "Status Badges",
-      description: "Show real-time up/down status for any monitored service. Green for online, red for offline, amber for maintenance. It updates automatically.",
+      description: "Show up/down status for any monitored service. Green for online, red for offline, amber for maintenance. It updates automatically.",
       icon: <BadgeCheck className="w-6 h-6 text-foreground" />
     },
     {
@@ -54,7 +54,7 @@ const Badges = () => {
     },
     {
       title: "Response Time Badges",
-      description: "Show average response time for any check. Give visitors and contributors confidence in your service performance at a glance.",
+      description: "Show the latest response time for any check. Give visitors and contributors confidence in your service performance at a glance.",
       icon: <Activity className="w-6 h-6 text-foreground" />
     },
     {
@@ -64,7 +64,7 @@ const Badges = () => {
     },
     {
       title: "Removable Branding",
-      description: "Free badges include a small exit1.dev footer. Users on any paid plan can remove branding for a clean, white-label look.",
+      description: "Free badges include a small exit1.dev footer. Users on any paid plan can remove it for a clean look.",
       icon: <Palette className="w-6 h-6 text-foreground" />
     },
     {
@@ -84,75 +84,65 @@ const Badges = () => {
     }
   ];
 
-  const comparisonTable = [
+  const included = [
     {
-      feature: "Real-time status badges",
-      exit1: true,
-      competitors: "Limited"
+      feature: "Status badges",
+      exit1: true
     },
     {
       feature: "Uptime percentage badges",
-      exit1: true,
-      competitors: false
+      exit1: true
     },
     {
       feature: "Response time badges",
-      exit1: true,
-      competitors: false
+      exit1: true
     },
     {
       feature: "Script, HTML & Markdown embed",
-      exit1: true,
-      competitors: "HTML only"
+      exit1: true
     },
     {
       feature: "SVG rendering",
-      exit1: true,
-      competitors: "PNG/raster"
+      exit1: true
     },
     {
       feature: "Removable branding",
-      exit1: "Any paid plan",
-      competitors: "Enterprise only"
+      exit1: "Any paid plan"
     },
     {
       feature: "Live preview in dashboard",
-      exit1: true,
-      competitors: false
+      exit1: true
     },
     {
-      feature: "Free tier",
-      exit1: true,
-      competitors: "No free tier"
+      feature: "On the free plan",
+      exit1: "All three types, with a small footer"
     },
     {
-      feature: "Auto-refresh caching",
-      exit1: "5-minute TTL",
-      competitors: "Manual refresh"
+      feature: "Updates by itself",
+      exit1: "Every 5 minutes"
     },
     {
       feature: "One-click copy",
-      exit1: true,
-      competitors: false
+      exit1: true
     }
   ];
 
   const faq = [
     {
       question: "What badge types are available?",
-      answer: "Three types: Status (shows online/offline/maintenance state), Uptime (shows 30-day uptime percentage), and Response Time (shows average response time in milliseconds). Each badge auto-updates every 5 minutes."
+      answer: "Three types: Status (shows online/offline/maintenance state), Uptime (shows 30-day uptime percentage), and Response Time (shows the latest response time in milliseconds). Each badge auto-updates every 5 minutes."
     },
     {
       question: "How do I embed a badge?",
-      answer: "Open any check in your dashboard and find the Badge Embed section. Choose your badge type and format (Script, HTML, or Markdown), then copy the snippet. Paste it into your README, docs, or website."
+      answer: "Edit a check in the app and press Embed. Choose your badge type and format (Script, HTML, or Markdown), then copy the snippet. Paste it into your README, docs, or website."
     },
     {
       question: "Can I use badges in a GitHub README?",
-      answer: "Yes. Use the Markdown format to embed badges directly in any GitHub README, wiki, or documentation file. The badge renders as an image that links back to your monitoring."
+      answer: "Yes. Use the Markdown format to embed badges directly in any GitHub README, wiki, or documentation file. The badge is an image that links to exit1.dev. In the HTML and Markdown snippets you can change the link to your own status page."
     },
     {
       question: "How often do badges update?",
-      answer: "Badge data is cached for 5 minutes. After the cache expires, the next request fetches fresh data from your monitors. This balances real-time accuracy with fast delivery."
+      answer: "Badge data is cached for 5 minutes. After the cache expires, the next request fetches fresh data from your monitors. This keeps badges fast and still fresh."
     },
     {
       question: "Can I remove the exit1.dev branding?",
@@ -160,7 +150,7 @@ const Badges = () => {
     },
     {
       question: "What happens if my check is paused or deleted?",
-      answer: "Paused checks show a gray badge. If a check is deleted, the badge displays an 'unknown' state with a gray color. The badge endpoint never returns an error. It always renders a valid SVG."
+      answer: "A paused check shows a gray status badge. A deleted check shows a gray 'unknown' badge. An unknown id never breaks the image: you still get a valid SVG."
     }
   ];
 
@@ -173,13 +163,13 @@ const Badges = () => {
   const relatedFeatures = [
     {
       title: "Status Pages",
-      description: "Full public status pages with real-time updates, 30-day history, and drag & drop builder.",
+      description: "Public status pages with live updates and 60 days of history. Drag & drop builder on paid plans.",
       href: "/status-pages",
       icon: <Globe className="w-6 h-6 text-foreground" />
     },
     {
       title: "Analytics & Reports",
-      description: "Track uptime trends, response times, and performance metrics with detailed analytics.",
+      description: "Uptime, outages and downtime for any period of up to 90 days. SLA and client reports on Pro.",
       href: "/analytics",
       icon: <BarChart3 className="w-6 h-6 text-foreground" />
     },
@@ -191,7 +181,7 @@ const Badges = () => {
     },
     {
       title: "Smart Alerting",
-      description: "Get notified via email, SMS, Slack, Discord, Teams, and webhooks when issues occur.",
+      description: "Get notified via email, Slack, Discord, Teams, and webhooks when issues occur. SMS on Pro.",
       href: "/alerting",
       icon: <Bell className="w-6 h-6 text-foreground" />
     },
@@ -203,7 +193,7 @@ const Badges = () => {
     },
     {
       title: "Comprehensive Logs",
-      description: "View detailed monitoring history with advanced search, filtering, and export capabilities.",
+      description: "Every failure and status change, plus an hourly sample, with error search, filters and export.",
       href: "/logs",
       icon: <FileText className="w-6 h-6 text-foreground" />
     }
@@ -215,7 +205,7 @@ const Badges = () => {
         type="Product"
         data={{
           name: "Embeddable Status Badges",
-          description: "Add real-time status, uptime percentage, and response time badges to your README, docs, or website. SVG badges that update automatically every 5 minutes.",
+          description: "Add status, uptime percentage, and response time badges to your README, docs, or website. SVG badges that update automatically every 5 minutes.",
           url: "https://exit1.dev/badges",
           brand: {
             "@type": "Brand",
@@ -249,7 +239,7 @@ const Badges = () => {
       <ProductPage
         title="Show Your Uptime Everywhere"
         subtitle="Embeddable status badges"
-        description="Drop real-time status, uptime percentage, and response time badges into your README, docs, or website. SVG badges that update automatically, with no maintenance required."
+        description="Drop status, uptime percentage, and response time badges into your README, docs, or website. SVG badges that update automatically, with no maintenance required."
         heroExtra={
           <PageSection className="py-16">
             <SectionContent size="md">
@@ -282,14 +272,14 @@ const Badges = () => {
         ctaText="Get Your Badge"
         ctaHref={buildSignupUrl({ campaign: "feature_badges", medium: "feature_hero" })}
         seoTitle="Embeddable Status Badges | exit1.dev"
-        seoDescription="Add real-time status, uptime percentage, and response time badges to your README, docs, or website. SVG badges that update automatically every 5 minutes."
-        comparisonTable={comparisonTable}
+        seoDescription="Add status, uptime percentage, and response time badges to your README, docs, or website. SVG badges that update automatically every 5 minutes."
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}
         nanoUpgrade={{
           title: "Want clean, unbranded badges?",
-          description: "Remove the exit1.dev footer from your badges on any paid plan. White-label status badges for your README and docs, starting at $4/month with Indie."
+          description: "Remove the exit1.dev footer from your badges on any paid plan. Clean status badges for your README and docs, starting at $4/month with Indie. The badge still links to exit1.dev until you change the link."
         }}
       />
     </>

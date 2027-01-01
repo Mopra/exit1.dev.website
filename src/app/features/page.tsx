@@ -31,7 +31,7 @@ const sections = [
       {
         name: "Live Checks",
         href: "/live-checks",
-        description: "Streamed probes over WebSocket: sub-second paint, drag-to-zoom chart, per-stage DNS / Connect / TLS / TTFB phases, CSV + JSON export.",
+        description: "Streamed probes over WebSocket: new results appear as they finish, drag-to-zoom chart, per-stage DNS / Connect / TLS / TTFB phases, CSV + JSON export.",
         icon: <Radio className="w-6 h-6 text-foreground" />,
       },
       {
@@ -43,13 +43,13 @@ const sections = [
       {
         name: "Domain Intelligence",
         href: "/domain-intelligence",
-        description: "Automatic domain and SSL expiration alerts so nothing lapses unnoticed.",
+        description: "Alerts before a domain registration expires, and when it is renewed. On Nano and Pro.",
         icon: <Search className="w-6 h-6 text-foreground" />,
       },
       {
         name: "Smart Alerting",
         href: "/alerting",
-        description: "Configurable notifications via email, SMS, Slack, Discord, Teams, and webhooks.",
+        description: "Configurable notifications via email, Slack, Discord, Teams, and webhooks. SMS and WhatsApp on Pro.",
         icon: <Bell className="w-6 h-6 text-foreground" />,
       },
     ],
@@ -89,19 +89,19 @@ const sections = [
       {
         name: "Analytics & Reports",
         href: "/analytics",
-        description: "Statistics dashboard with response time trends and availability insights.",
+        description: "Uptime, outages and downtime for any period of up to 90 days. SLA and client reports on Pro.",
         icon: <BarChart3 className="w-6 h-6 text-foreground" />,
       },
       {
         name: "Logs",
         href: "/logs",
-        description: "60 days to 3 years of log retention with full-text search and filtering.",
+        description: "60 days to 3 years of logs, with error search and filters.",
         icon: <FileText className="w-6 h-6 text-foreground" />,
       },
       {
         name: "API & Webhooks",
         href: "/api-webhooks",
-        description: "Full REST API and webhook integrations for automation.",
+        description: "REST API and webhooks for automation, on every plan.",
         icon: <Webhook className="w-6 h-6 text-foreground" />,
       },
       {
@@ -113,7 +113,7 @@ const sections = [
       {
         name: "Status Badges",
         href: "/badges",
-        description: "Embeddable SVG badges showing real-time status, uptime, and response time.",
+        description: "Embeddable SVG badges showing status, uptime, and response time.",
         icon: <BadgeCheck className="w-6 h-6 text-foreground" />,
       },
     ],

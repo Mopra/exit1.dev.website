@@ -41,7 +41,7 @@ const MaintenanceModePage = () => {
   const features = [
     {
       title: "Immediate Maintenance",
-      description: "Enter maintenance right now with a single click. Pick a duration (5 minutes, 15 minutes, 30 minutes, or 1 hour) and get to work without worrying about alerts.",
+      description: "Enter maintenance right now. Pick a duration (5 minutes, 15 minutes, 30 minutes, or 1 hour) and get to work without worrying about alerts.",
       icon: <Wrench className="w-6 h-6 text-foreground" />,
     },
     {
@@ -61,7 +61,7 @@ const MaintenanceModePage = () => {
     },
     {
       title: "Alert Suppression",
-      description: "All alerts are suppressed during maintenance: email, webhook, SMS, SSL, and domain expiry. No false alarms. No 3 AM wake-up calls for planned work.",
+      description: "Down, recovery and SSL alerts are held back during maintenance, on email, webhook and SMS. Domain expiry warnings still go out, because planned work does not change that date.",
       icon: <BellOff className="w-6 h-6 text-foreground" />,
     },
     {
@@ -71,67 +71,53 @@ const MaintenanceModePage = () => {
     },
   ];
 
-  const comparisonTable = [
+  const included = [
     {
       feature: "Immediate maintenance mode",
       exit1: true,
-      competitors: "Manual pause/unpause",
     },
     {
       feature: "Scheduled maintenance windows",
       exit1: true,
-      competitors: "Enterprise plans only",
     },
     {
       feature: "Recurring maintenance schedules",
       exit1: true,
-      competitors: false,
     },
     {
       feature: "Data collection during maintenance",
       exit1: true,
-      competitors: "Check paused entirely",
     },
     {
-      feature: "Uptime stats protected",
+      feature: "Not counted as downtime",
       exit1: true,
-      competitors: "Counts as downtime",
     },
     {
       feature: "Verification check on exit",
       exit1: true,
-      competitors: false,
     },
     {
       feature: "Bulk maintenance for multiple checks",
       exit1: true,
-      competitors: "One at a time",
     },
     {
       feature: "Maintenance reason logging",
       exit1: true,
-      competitors: false,
     },
     {
-      feature: "BigQuery maintenance tagging",
-      exit1: true,
-      competitors: false,
-    },
-    {
-      feature: "Available from $9/mo (Nano)",
-      exit1: true,
-      competitors: "$29+/mo plans",
-    },
+      feature: "Plans",
+      exit1: "Nano ($9/mo) and Pro ($24/mo)",
+    }
   ];
 
   const faq = [
     {
       question: "What happens to my checks during maintenance?",
-      answer: "Checks keep running normally: response times and status codes are still recorded. The difference is that alerts are suppressed, status transitions are frozen, and planned downtime doesn't count against your uptime percentage. You get full data for debugging without the noise.",
+      answer: "Checks keep running normally: response times and status codes are still recorded. The difference is that down, recovery and SSL alerts are held back, status transitions are frozen, and planned downtime doesn't count against your uptime percentage. You get full data for debugging without the noise.",
     },
     {
       question: "How do I enter maintenance mode?",
-      answer: "Open the actions menu (three-dot menu) on any check and click \"Enter Maintenance\". Choose Immediate, Scheduled, or Recurring. Set your duration, optionally add a reason, and confirm. You can also enter maintenance on multiple checks at once using bulk actions.",
+      answer: "Open the actions menu (three-dot menu) on any check and click \"Enter Maintenance\". Choose Now, Scheduled, or Recurring. Set your duration, optionally add a reason, and confirm. You can also enter maintenance on multiple checks at once using bulk actions.",
     },
     {
       question: "Can I exit maintenance early?",
@@ -143,7 +129,7 @@ const MaintenanceModePage = () => {
     },
     {
       question: "What happens when a maintenance window ends?",
-      answer: "An immediate verification check runs to establish the real status. If the service didn't come back up, alerts fire as normal. This ensures you know right away if something went wrong during maintenance.",
+      answer: "A check runs within about a minute of the end, to find the real status. If you exit by hand, it runs right away. If the service didn't come back up, alerts fire as normal. This ensures you know right away if something went wrong during maintenance.",
     },
     {
       question: "How do recurring windows handle timezone changes?",
@@ -155,23 +141,23 @@ const MaintenanceModePage = () => {
     },
     {
       question: "Can I use maintenance mode via the API?",
-      answer: "The maintenanceMode field is included in check API responses as a read-only field. API-triggered maintenance toggling is planned for a future release.",
+      answer: "You can read it, not change it. Every check in the API shows whether it is in maintenance, and its scheduled and recurring windows. You start and stop maintenance in the app.",
     },
   ];
 
   const technicalDetails = {
     architecture:
-      "Maintenance mode integrates with the core check scheduler. When active, checks execute normally but alert evaluation and status transitions are bypassed. Status is frozen at the pre-maintenance state. All check results are tagged with a maintenance flag in storage and BigQuery exports.",
+      "Maintenance mode integrates with the core check scheduler. When active, checks execute normally but alert evaluation and status transitions are bypassed. Status is frozen at the pre-maintenance state. All check results are stored with a maintenance flag.",
     performance:
-      "Maintenance state is evaluated in the hot path of every check cycle with zero additional latency. Scheduled and recurring windows are managed by the scheduler with ~2-minute precision per region. Verification checks on exit run immediately with no queue delay.",
+      "Windows open and close within about a minute of the set time, and a check runs then. If you exit by hand, it runs right away.",
     api:
-      "The maintenanceMode boolean is included in all check API responses. Maintenance events (start, end, scheduled, cancelled) appear in the logs endpoint. BigQuery exports include a maintenance flag for filtering. Full API control of maintenance windows is on the roadmap.",
+      "Every check in the API carries maintenanceMode, when the current window ends, and any scheduled or recurring window. Start, end, scheduled and cancelled events show in the Logs page in the app. There is no API call to start or stop maintenance.",
   };
 
   const relatedFeatures = [
     {
       title: "Smart Alerting",
-      description: "Configure webhooks, email, and SMS alerts. Maintenance mode suppresses all of them during planned work.",
+      description: "Configure webhooks, email, and SMS alerts. Maintenance mode holds back down, recovery and SSL alerts during planned work.",
       href: "/alerting",
       icon: <Bell className="w-6 h-6 text-foreground" />,
     },
@@ -222,7 +208,7 @@ const MaintenanceModePage = () => {
           },
           offers: {
             "@type": "Offer",
-            price: "7",
+            price: "9",
             priceCurrency: "USD",
             availability: "https://schema.org/InStock",
           },
@@ -254,7 +240,7 @@ const MaintenanceModePage = () => {
         ctaHref="https://app.exit1.dev/"
         seoTitle="Maintenance Mode: Suppress Alerts During Planned Downtime | exit1.dev"
         seoDescription="Schedule maintenance windows to suppress alerts and protect uptime stats during planned deployments. No false alarms, no polluted uptime data."
-        comparisonTable={comparisonTable}
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}

@@ -50,7 +50,7 @@ const Analytics = () => {
     },
     {
       title: "Live Numbers",
-      description: "Response times, uptime now, not yesterday's news.",
+      description: "See each check as it runs on its live page, on every plan.",
       icon: <Activity className="w-6 h-6 text-foreground" />
     },
     {
@@ -64,73 +64,51 @@ const Analytics = () => {
       icon: <Download className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Reports You Build",
-      description: "Custom views for what you care about. No preset nonsense.",
+      title: "Reports by Period",
+      description: "Pick a period of up to 90 days: uptime, outages and downtime. Pro adds SLA and client reports across many checks.",
       icon: <Eye className="w-6 h-6 text-foreground" />
     }
   ];
 
-  const comparisonTable = [
+  const included = [
     {
       feature: "Historical data",
-      exit1: "60 days free, up to 3 years",
-      competitors: "30-90 days"
+      exit1: "60 days free, up to 3 years"
     },
     {
-      feature: "Real-time analytics",
-      exit1: true,
-      competitors: "Delayed updates"
-    },
-    {
-      feature: "Custom report builder",
-      exit1: true,
-      competitors: "Limited templates"
+      feature: "Live results on every plan",
+      exit1: true
     },
     {
       feature: "Export all data",
-      exit1: "API on every plan, bulk CSV on Pro",
-      competitors: "Limited exports"
+      exit1: "API on every plan, bulk CSV on Pro"
     },
     {
-      feature: "Performance insights",
-      exit1: true,
-      competitors: "Basic metrics only"
+      feature: "Reports across many checks",
+      exit1: "SLA and client reports on Pro"
     },
     {
-      feature: "Trend analysis",
-      exit1: true,
-      competitors: "Limited"
+      feature: "History and statistics in the API",
+      exit1: true
     },
     {
-      feature: "Multi-site aggregation",
-      exit1: true,
-      competitors: "Paid feature"
+      feature: "On the free plan",
+      exit1: "Reports and the API"
     },
     {
-      feature: "API access to analytics",
-      exit1: true,
-      competitors: "Paid only"
-    },
-    {
-      feature: "Free tier analytics",
-      exit1: "All dashboards and the API",
-      competitors: "Limited metrics"
-    },
-    {
-      feature: "Retention on the free plan",
-      exit1: "60 days",
-      competitors: false
+      feature: "Longest report period",
+      exit1: "90 days at a time"
     }
   ];
 
   const faq = [
     {
       question: "What metrics do you track in analytics?",
-      answer: "We track uptime percentage, response times (average, min, max), incident counts, total downtime, Mean Time Between Incidents (MTBI), and Overall Reliability Score (ORS). All metrics are calculated in real-time. History is kept for 60 days on Free and up to three years on Pro."
+      answer: "Reports show uptime percentage, outages and total downtime. Response time is shown on each check's live page and in the logs, and the API gives the average, lowest and highest. History is kept for 60 days on Free and up to three years on Pro."
     },
     {
       question: "How accurate are your analytics compared to Google Analytics?",
-      answer: "Our analytics focus on infrastructure monitoring, not user behavior. We track server-side metrics like uptime and response times, while Google Analytics tracks user interactions. Both are valuable but serve different purposes. Our data is more accurate for monitoring website availability and performance."
+      answer: "Our analytics focus on infrastructure monitoring, not user behavior. We track server-side metrics like uptime and response times, while Google Analytics tracks user interactions. Both are valuable but serve different purposes. For the question whether your site is up, ours is the right one to ask."
     },
     {
       question: "Can I export my analytics data?",
@@ -142,26 +120,26 @@ const Analytics = () => {
     },
     {
       question: "Do you provide custom reports?",
-      answer: "Yes, you can build custom reports focusing on the metrics that matter to you. Filter by time periods, specific websites, or performance thresholds. Create dashboards that show exactly what you need without the clutter of irrelevant metrics."
+      answer: "Reports have a fixed layout. You choose the check and the period, up to 90 days at a time. Pro adds SLA reports and client reports that cover many checks or folders, with a monthly email. If you want your own dashboard, the API has the data."
     },
     {
       question: "How do you calculate uptime percentage?",
-      answer: "Uptime is calculated as (successful checks / total checks) × 100 for any given time period. We perform real HTTP requests, not just ping tests, so our uptime calculations reflect actual website availability to users."
+      answer: "Uptime is the time your site was up divided by the time we measured. Maintenance and time without data are left out. Website checks are real HTTP requests, not just pings."
     },
     {
-      question: "What's the difference between your analytics and other monitoring tools?",
-      answer: "Unlike generic analytics tools, we focus specifically on infrastructure monitoring: real-time data, retention measured in months and years rather than days, and developer-friendly features. We don't track user behavior - we track whether your services are working and how fast they respond."
+      question: "What's the difference between your analytics and general analytics tools?",
+      answer: "Unlike generic analytics tools, we focus on infrastructure monitoring: live data, 60 days to three years of history, and an API on every plan. We don't measure what your visitors do. We measure whether your services are working and how fast they respond."
     },
     {
       question: "Can I integrate analytics with other tools?",
-      answer: "Yes, our REST API allows you to integrate analytics data with other tools and dashboards. You can also set up webhooks to receive real-time analytics updates in your own systems."
+      answer: "Yes, our REST API allows you to integrate analytics data with other tools and dashboards. You can also set up webhooks to get down, recovery, SSL and domain events in your own systems."
     }
   ];
 
   const technicalDetails = {
-    architecture: "Real-time analytics powered by BigQuery for durable storage and fast queries. Live updates flow instantly while BigQuery processes historical analysis and complex aggregations.",
-    performance: "Analytics queries return results in under 500ms even for years of data. Real-time dashboards update instantly with new monitoring data. Aggregated metrics are pre-calculated for optimal performance.",
-    api: "Analytics API provides programmatic access to all metrics, trends, and reports. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Full OpenAPI documentation available."
+    architecture: "Check history is stored in BigQuery. Live results come straight from our check servers in Frankfurt and Boston.",
+    performance: "Reports load in a few seconds. Daily figures are calculated ahead of time, so a long period does not mean a long wait.",
+    api: "The API gives check history and statistics on every plan, and SLA reports on Pro. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Each endpoint has its own lower limit too. Every endpoint is described at docs.exit1.dev/api-reference."
   };
 
   const relatedFeatures = [
@@ -173,7 +151,7 @@ const Analytics = () => {
     },
     {
       title: "Comprehensive Logs",
-      description: "View detailed monitoring history with advanced search, filtering, and export capabilities.",
+      description: "Every failure and status change, plus an hourly sample, with error search, filters and export.",
       href: "/logs",
       icon: <FileText className="w-6 h-6 text-foreground" />
     },
@@ -243,13 +221,13 @@ const Analytics = () => {
       <ProductPage
         title="Analytics That Cut Through Noise"
         subtitle="Real insights, no fluff metrics"
-        description="Most analytics drown you in data. Ours shows what breaks your site, and why. Track trends, spot issues, fix faster. Included on every plan, Free among them."
+        description="Most analytics drown you in data. Ours shows when your site broke, for how long, and what error we got. Track trends, spot issues, fix faster. Included on every plan, Free among them."
         features={features}
         ctaText="See Your Real Stats"
         ctaHref="https://app.exit1.dev/"
         seoTitle="Website Monitoring Analytics & Performance Reports | exit1.dev"
         seoDescription="Comprehensive website monitoring analytics with detailed reports, performance insights, and historical data. Free analytics for developers."
-        comparisonTable={comparisonTable}
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}

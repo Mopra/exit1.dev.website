@@ -18,7 +18,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Domain Intelligence - Automatic Domain Expiration Monitoring",
-  description: "Never lose a domain to an expired registration again. Automatic domain expiration monitoring with smart alerts at 30, 14, 7, and 1 day before expiry. No spreadsheets, no missed emails - just protection.",
+  description: "Never lose a domain to an expired registration again. Automatic domain expiration monitoring with smart alerts at 30, 14, 7, and 1 day before expiry. No spreadsheets, and no renewal mail lost in spam.",
   keywords: "domain expiration monitoring, domain expiry alerts, domain renewal reminders, RDAP monitoring, domain tracking, domain management, domain expiration checker, domain expiry notification",
   openGraph: {
     title: "Domain Intelligence - Automatic Domain Expiration Monitoring | exit1.dev",
@@ -50,7 +50,7 @@ const DomainIntelligence = () => {
     },
     {
       title: "Intelligent Check Frequency",
-      description: "Monthly checks for far-off expirations, twice daily as deadlines approach. No wasted resources.",
+      description: "Weekly checks for far-off dates, several times a day as the deadline comes close.",
       icon: <Clock className="w-6 h-6 text-foreground" />
     },
     {
@@ -70,71 +70,61 @@ const DomainIntelligence = () => {
     }
   ];
 
-  const comparisonTable = [
+  const included = [
     {
       feature: "Integrated with uptime monitoring",
-      exit1: true,
-      competitors: "Separate tool"
+      exit1: true
     },
     {
       feature: "Auto-detect domains from checks",
-      exit1: true,
-      competitors: "Manual entry"
+      exit1: true
     },
     {
       feature: "Smart check frequency scaling",
-      exit1: true,
-      competitors: "Fixed intervals"
+      exit1: true
     },
     {
-      feature: "RDAP protocol (modern)",
-      exit1: true,
-      competitors: "Legacy WHOIS"
+      feature: "RDAP, with WHOIS as backup",
+      exit1: true
     },
     {
       feature: "Multi-channel alerts",
-      exit1: "Email, webhooks, SMS on Pro",
-      competitors: "Email only"
+      exit1: "Email, webhooks, SMS on Pro"
     },
     {
       feature: "Automatic renewal detection",
-      exit1: true,
-      competitors: false
+      exit1: true
     },
     {
-      feature: "Single dashboard for all monitoring",
-      exit1: true,
-      competitors: "Separate tools"
+      feature: "Same app as your other monitoring",
+      exit1: true
     },
     {
       feature: "Rich domain information (registrar, nameservers, status)",
-      exit1: true,
-      competitors: "Limited details"
+      exit1: true
     },
     {
-      feature: "Bulk enable across all checks",
-      exit1: true,
-      competitors: "One at a time"
+      feature: "Bulk enable",
+      exit1: "Up to 200 checks at a time"
     },
     {
-      feature: "Global TLD support",
-      exit1: true,
-      competitors: "Major TLDs only"
+      feature: "Wide TLD support",
+      exit1: "Where the registry publishes expiry dates"
     }
   ];
 
   const faq = [
     {
       question: "What TLDs are supported?",
-      answer: "Domain Intelligence supports most major TLDs including .com, .net, .org, .io, .dev, .co, .ai, and many country-code TLDs like .co.uk and .com.au. We use the RDAP protocol via IANA bootstrap, which covers the vast majority of registered domains worldwide."
+      answer: "Domain Intelligence supports .com, .net, .org, .io, .dev, .co, .ai, .co.uk and many more. Some country registries, such as .au, do not publish expiry dates. For those, .com.au included, we can't warn you, and the app shows the date as N/A."
     },
     {
       question: "How often are domains checked?",
-      answer: "Check frequency scales with urgency. Domains expiring in 90+ days are checked monthly. 30-90 days out: bi-weekly. 7-30 days: every 3 days. Under 7 days: daily. Final 24 hours: twice daily. This means you get more frequent updates as expiration approaches."
+      answer: "Check frequency scales with urgency. More than 90 days out: weekly. 31 to 90 days: every 3 days. 8 to 30 days: daily. 2 to 7 days: about twice a day. Last day: up to four times."
     },
     {
       question: "Can I customize when I receive alerts?",
-      answer: "Yes. Default alerts are sent at 30, 14, 7, and 1 day before expiry, but you can customize these thresholds for each domain to match your renewal workflow."
+      answer: "Yes. By default we alert at 30, 14, 7, and 1 day before expiry, and again if the domain expires. You can customize these thresholds for each domain to match your renewal workflow."
     },
     {
       question: "What notification channels are available?",
@@ -142,11 +132,11 @@ const DomainIntelligence = () => {
     },
     {
       question: "Do I need to manually enter my domains?",
-      answer: "No. Domain Intelligence automatically extracts domains from the URLs you're already monitoring. Just enable it on your existing checks - no manual entry required."
+      answer: "No. Domain Intelligence automatically extracts domains from the URLs you're already monitoring. Just enable it on your existing checks."
     },
     {
       question: "What happens if I renew my domain?",
-      answer: "We automatically detect renewals when the expiry date extends by 30+ days and send you a confirmation notification. This gives you peace of mind that the renewal was processed correctly."
+      answer: "When the expiry date moves forward by more than 30 days, we send you a confirmation and your warnings start over for the new date. Many registries move the date by themselves right after a domain expires. We do not count that grace period as a renewal."
     },
     {
       question: "What domain information do you provide?",
@@ -154,14 +144,14 @@ const DomainIntelligence = () => {
     },
     {
       question: "Is this included in the free plan?",
-      answer: "Domain Intelligence is available from the Nano plan as a premium feature. It's designed for professionals who need proactive domain management across multiple properties."
+      answer: "No. Domain Intelligence is on Nano ($9/month) and Pro ($24/month)."
     }
   ];
 
   const technicalDetails = {
-    architecture: "Domain Intelligence uses the modern RDAP protocol (not legacy WHOIS) for accurate, structured data. IANA bootstrap automatically routes queries to the correct authoritative RDAP server for any TLD. Subdomains are automatically resolved to root domains for accurate tracking.",
-    performance: "Intelligent caching with 24-hour bootstrap data retention. Check frequency automatically scales based on expiry urgency - from monthly for far-off dates to twice daily in the final 24 hours. Real-time updates appear instantly across all devices.",
-    api: "Full API access to domain expiration data and alert configurations. RESTful endpoints with API key authentication (X-Api-Key header). Integrate domain monitoring into your existing workflows and automation pipelines."
+    architecture: "We use the modern RDAP protocol where the registry offers it, and WHOIS where it does not. Subdomains are automatically resolved to root domains for accurate tracking.",
+    performance: "The closer the expiry date, the more often we check: from weekly for far-off dates to several times in the last day.",
+    api: "The REST API returns the domain, registrar, expiry date and days left for each check, and can create domain checks. Alert days are set in the app. Requests use an API key in the X-Api-Key header."
   };
 
   const relatedFeatures = [
@@ -179,19 +169,19 @@ const DomainIntelligence = () => {
     },
     {
       title: "Smart Alerting",
-      description: "Configure webhooks, email alerts, SMS, and custom notification rules.",
+      description: "Email, webhooks and your own rules for when to alert. SMS on Pro.",
       href: "/alerting",
       icon: <Bell className="w-6 h-6 text-foreground" />
     },
     {
       title: "Analytics & Reports",
-      description: "Track uptime trends, response times, and performance metrics with detailed analytics.",
+      description: "Uptime, outages and downtime for any period of up to 90 days. SLA and client reports on Pro.",
       href: "/analytics",
       icon: <BarChart3 className="w-6 h-6 text-foreground" />
     },
     {
       title: "Comprehensive Logs",
-      description: "View detailed monitoring history with advanced search and filtering capabilities.",
+      description: "Every failure and status change, plus an hourly sample, with error search and filters.",
       href: "/logs",
       icon: <FileText className="w-6 h-6 text-foreground" />
     },
@@ -217,10 +207,9 @@ const DomainIntelligence = () => {
           },
           offers: {
             "@type": "Offer",
-            price: "7",
+            price: "9",
             priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-            priceValidUntil: "2026-12-31"
+            availability: "https://schema.org/InStock"
           },
           category: "Domain Monitoring",
           features: features.map(f => f.title),
@@ -244,19 +233,19 @@ const DomainIntelligence = () => {
       <ProductPage
         title="Never Lose a Domain Again"
         subtitle="Automatic expiration monitoring, smart alerts, zero setup"
-        description="Every year, businesses lose domains they've built their entire brand around - simply because a renewal email got buried in spam. Domain Intelligence eliminates this risk by tracking when your domains expire and alerting you before disaster strikes."
+        description="A business can lose the domain its whole brand is built on because one renewal email got buried in spam. Domain Intelligence tracks when your domains expire and warns you in good time."
         features={features}
         ctaText="Start Monitoring Domains"
         ctaHref="https://app.exit1.dev/"
         seoTitle="Domain Intelligence - Automatic Domain Expiration Monitoring | exit1.dev"
         seoDescription="Never lose a domain to an expired registration again. Automatic domain expiration monitoring with smart alerts at 30, 14, 7, and 1 day before expiry."
-        comparisonTable={comparisonTable}
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}
         nanoUpgrade={{
           title: "Domain Intelligence is a Nano Feature",
-          description: "Get automatic domain expiration monitoring, smart alerts, and renewal detection starting with Nano: $7/month (annual) or $9/month (monthly). Included on Pro too."
+          description: "Get automatic domain expiration monitoring, smart alerts, and renewal detection starting with Nano: $9 a month, or $84 a year. Included on Pro too."
         }}
       />
     </>

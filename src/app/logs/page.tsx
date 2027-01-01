@@ -18,17 +18,17 @@ import {
 
 export const metadata: Metadata = {
   title: "Website Monitoring Logs & History - Comprehensive Logging",
-  description: "Detailed monitoring logs with advanced search, filtering, and export capabilities. Track your website performance history with comprehensive logging and analytics. Free logging for developers.",
+  description: "Detailed monitoring logs with error search, filters, and exports. Track your website performance history with comprehensive logging and analytics. Free logging for developers.",
   keywords: "monitoring logs, website logs, uptime history, monitoring history, log search, log filtering, log export, free logging, monitoring data",
   openGraph: {
     title: "Website Monitoring Logs & History - Comprehensive Logging | exit1.dev",
-    description: "Detailed monitoring logs with advanced search, filtering, and export capabilities. Track your website performance history with comprehensive logging and analytics. Free logging for developers.",
+    description: "Detailed monitoring logs with error search, filters, and exports. Track your website performance history with comprehensive logging and analytics. Free logging for developers.",
     type: "website",
     url: "https://exit1.dev/logs",
   },
   twitter: {
     title: "Website Monitoring Logs & History - Comprehensive Logging | exit1.dev",
-    description: "Detailed monitoring logs with advanced search, filtering, and export capabilities. Track your website performance history with comprehensive logging and analytics. Free logging for developers.",
+    description: "Detailed monitoring logs with error search, filters, and exports. Track your website performance history with comprehensive logging and analytics. Free logging for developers.",
     card: "summary_large_image",
   },
   alternates: {
@@ -40,17 +40,17 @@ const Logs = () => {
   const features = [
     {
       title: "Comprehensive History",
-      description: "Track all monitoring events with detailed logs and performance data.",
+      description: "Every failure and status change is logged, plus one sample an hour while a check is up.",
       icon: <Database className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Advanced Search",
-      description: "Find specific events quickly with powerful search and filtering tools.",
+      title: "Error Search",
+      description: "Search the error messages of a check to find the event you are after.",
       icon: <Search className="w-6 h-6 text-foreground" />
     },
     {
       title: "Smart Filtering",
-      description: "Filter by time, status, website, and more to focus on what matters.",
+      description: "Filter by check, status and time to focus on what matters.",
       icon: <Filter className="w-6 h-6 text-foreground" />
     },
     {
@@ -59,8 +59,8 @@ const Logs = () => {
       icon: <Download className="w-6 h-6 text-foreground" />
     },
     {
-      title: "Real-Time Updates",
-      description: "Watch logs as they happen with live streaming updates.",
+      title: "Live View Next Door",
+      description: "Watch results arrive on the live page of a check. Logs hold the record: press Refresh for the latest.",
       icon: <Zap className="w-6 h-6 text-foreground" />
     },
     {
@@ -70,71 +70,45 @@ const Logs = () => {
     }
   ];
 
-  const comparisonTable = [
+  const included = [
     {
       feature: "Log retention",
-      exit1: "60 days free, up to 3 years",
-      competitors: "30-90 days"
+      exit1: "60 days free, up to 3 years"
     },
     {
-      feature: "Advanced search & filtering",
-      exit1: true,
-      competitors: "Basic search only"
+      feature: "Error search and filters",
+      exit1: true
     },
     {
-      feature: "Real-time log streaming",
-      exit1: true,
-      competitors: "Delayed updates"
+      feature: "Export",
+      exit1: "CSV or Excel per page, JSON API, bulk CSV on Pro"
     },
     {
-      feature: "Export all data formats",
-      exit1: "JSON API on every plan, bulk CSV on Pro",
-      competitors: "Limited formats"
-    },
-    {
-      feature: "Detailed log entries",
-      exit1: true,
-      competitors: "Basic status only"
-    },
-    {
-      feature: "Performance metrics in logs",
-      exit1: true,
-      competitors: "Status only"
+      feature: "Response time and timing per stage",
+      exit1: true
     },
     {
       feature: "API access to logs",
-      exit1: true,
-      competitors: "Paid only"
+      exit1: true
     },
     {
-      feature: "Custom log views",
-      exit1: true,
-      competitors: "Fixed views"
-    },
-    {
-      feature: "Free tier logging",
-      exit1: "Everything except bulk CSV and comments",
-      competitors: "Limited logs"
-    },
-    {
-      feature: "No log volume limits",
-      exit1: true,
-      competitors: "Daily limits"
+      feature: "On the free plan",
+      exit1: "Everything except bulk CSV and comments"
     }
   ];
 
   const faq = [
     {
       question: "How long do you keep my monitoring logs?",
-      answer: "60 days on the Free plan, 90 days on Indie, a year on Nano, and three years on Pro. Most competitors cap their free tier at a week or less, so even Free gives you a real window for debugging and trend analysis, and Pro outlasts the audit cycle."
+      answer: "60 days on the Free plan, 90 days on Indie, a year on Nano, and three years on Pro."
     },
     {
       question: "What information is included in each log entry?",
-      answer: "Each log entry includes timestamp, website/API URL, HTTP status code, response time, error details (if any), SSL certificate information, and any custom validation results. We capture the full context of each monitoring check for comprehensive debugging."
+      answer: "Each log entry includes timestamp, website/API URL, HTTP status code, response time, error details (if any), DNS, connect, TLS and first byte timing, and the server's IP and location. We log every failure and status change, and about one sample an hour while the check is up."
     },
     {
       question: "Can I search and filter my logs?",
-      answer: "Yes, you can search logs by website name, URL, status codes, error messages, or time ranges. Filter by specific time periods (24h, 7d, 30d, 90d, 1y, all), status types, or individual websites. Our search is fast and works across years of data."
+      answer: "Yes. Pick a check, then search its error messages, filter by status, and choose a period: 1h, 24h, 7d, 30d, 60d, 90d, 1y or your own dates, as far back as your plan keeps."
     },
     {
       question: "How do I export my logs?",
@@ -142,26 +116,26 @@ const Logs = () => {
     },
     {
       question: "Are logs updated in real-time?",
-      answer: "Yes, logs are updated in real-time as monitoring checks complete. You can watch new log entries appear live, making it easy to debug issues as they happen. The interface automatically refreshes to show the latest data."
+      answer: "The Logs page loads the latest entries when you open it or press Refresh. It does not stream. To watch checks as they happen, open the check's live page."
     },
     {
       question: "Can I view logs for specific time periods?",
-      answer: "Absolutely. You can view logs for any time period - from the last hour to years of historical data. Use our time presets (24h, 7d, 30d, 90d, 1y, all) or set custom date ranges with our calendar picker."
+      answer: "Yes. Use the presets (1h, 24h, 7d, 30d, 60d, 90d, 1y) or pick your own dates in the calendar, as far back as your plan keeps logs."
     },
     {
       question: "Do you store sensitive data in logs?",
-      answer: "We only store the information necessary for monitoring - URLs, status codes, response times, and error messages. We don't store request bodies, passwords, or other sensitive data. Your data privacy is protected."
+      answer: "Logs hold the URL, status, status code, response time, error, server IP and location, and timing. If a content rule fails, we also save the start of the response so you can see why. Request headers and bodies you set up are stored with the check, not in the logs. Do not point a check at a page that shows personal data."
     },
     {
       question: "How do logs help with debugging?",
-      answer: "Logs show you exactly when issues occurred, how long they lasted, and what the specific problems were. You can trace performance degradation, identify patterns in failures, and correlate issues across multiple services. This makes debugging much faster and more accurate."
+      answer: "Logs show you exactly when issues occurred, how long they lasted, and what the specific problems were. You can see where a response got slow, spot patterns in failures, and compare times between services."
     }
   ];
 
   const technicalDetails = {
-    architecture: "Logs are stored in BigQuery for durable, fast querying across your full retention window. Real-time updates flow instantly for immediate UI updates. Search and filtering use optimized BigQuery queries for sub-second response times.",
-    performance: "Log queries return results in under 1 second even for years of data. Real-time streaming updates have sub-100ms latency. Export operations handle millions of log entries efficiently with progress indicators.",
-    api: "Logs API provides programmatic access to all historical data with powerful filtering. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Supports pagination for large datasets."
+    architecture: "Logs are stored in BigQuery for as long as your plan keeps them. Search and filters run on the full period you choose.",
+    performance: "Logs are paged, 25 at a time. The Pro export holds up to 500,000 rows in one file.",
+    api: "The API gives the history of each check, with filters for status and time. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Each endpoint has its own lower limit too. Results come in pages."
   };
 
   const relatedFeatures = [
@@ -173,7 +147,7 @@ const Logs = () => {
     },
     {
       title: "Analytics & Reports",
-      description: "Track uptime trends, response times, and performance metrics with detailed analytics and custom reports.",
+      description: "Uptime, outages and downtime for any period of up to 90 days. SLA and client reports on Pro.",
       href: "/analytics",
       icon: <BarChart3 className="w-6 h-6 text-foreground" />
     },
@@ -209,7 +183,7 @@ const Logs = () => {
         type="Product"
         data={{
           name: "Website Monitoring Logs",
-          description: "Detailed monitoring logs with advanced search, filtering, and export capabilities. Track your website performance history with comprehensive logging and analytics. Free logging for developers.",
+          description: "Detailed monitoring logs with error search, filters, and exports. Track your website performance history with comprehensive logging and analytics. Free logging for developers.",
           url: "https://exit1.dev/logs",
           brand: {
             "@type": "Brand",
@@ -243,13 +217,13 @@ const Logs = () => {
       <ProductPage
         title="Logs That Tell the Full Story"
         subtitle="Comprehensive history, smart search"
-        description="Track every monitoring event with detailed logs, advanced search, and easy exports. Understand your site's performance history and debug issues effectively. Free and comprehensive."
+        description="See every failure and status change with its details, search the errors, and export what you need. Included on the free plan."
         features={features}
         ctaText="View Your Logs"
         ctaHref="https://app.exit1.dev/"
         seoTitle="Website Monitoring Logs & History - Comprehensive Logging | exit1.dev"
-        seoDescription="Detailed monitoring logs with advanced search, filtering, and export capabilities. Track your website performance history with comprehensive logging and analytics. Free logging for developers."
-        comparisonTable={comparisonTable}
+        seoDescription="Detailed monitoring logs with error search, filters, and exports. Track your website performance history with comprehensive logging and analytics. Free logging for developers."
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}

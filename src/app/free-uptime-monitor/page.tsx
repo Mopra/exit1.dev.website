@@ -51,7 +51,7 @@ const FreeUptimeMonitorPage = () => {
     },
     {
       title: 'Webhook + email alerts free forever',
-      description: 'Plug straight into Slack, PagerDuty, Opsgenie, or your own webhook automation without hitting a paywall.',
+      description: 'Plug straight into Slack, PagerDuty, Opsgenie, or your own automation. Free has one webhook, and email on top.',
       icon: <Bell className="w-6 h-6 text-foreground" />,
     },
     {
@@ -60,58 +60,50 @@ const FreeUptimeMonitorPage = () => {
       icon: <Shield className="w-6 h-6 text-foreground" />,
     },
     {
-      title: 'Instant data exports',
+      title: 'Your data, readable',
       description: '60 days of history on Free and up to 3 years on Pro. API access is on every plan, and Pro adds a bulk CSV export for audits and SLAs.',
       icon: <Database className="w-6 h-6 text-foreground" />,
     },
     {
-      title: 'Privacy-first by default',
-      description: 'No trackers, no ad pixels, no reselling. We care about uptime, not your audience data.',
+      title: 'No agents to install',
+      description: 'We check your site from outside. Nothing is added to your pages, and our checks do not track your visitors.',
       icon: <Shield className="w-6 h-6 text-foreground" />,
     },
   ];
 
-  const comparisonTable = [
+  const included = [
     {
       feature: 'Free monitors',
       exit1: '50 (up to 1,000 on paid)',
-      competitors: 'Capped unless you pay',
     },
     {
       feature: 'Sub-minute intervals',
-      exit1: '1-min from Indie ($4/mo), 15-sec on Pro',
-      competitors: 'Locked behind premium',
+      exit1: '30-sec on Nano ($9/mo), 15-sec on Pro',
     },
     {
       feature: 'Webhook + email alerts',
-      exit1: 'Included',
-      competitors: 'Upgrade required',
+      exit1: 'Included, 1 webhook on Free',
     },
     {
       feature: 'Log retention',
       exit1: '60 days free, 3 years on Pro',
-      competitors: '30-90 days max',
     },
     {
       feature: 'JSON/content validation',
       exit1: true,
-      competitors: false,
     },
     {
       feature: 'SSL monitoring',
       exit1: true,
-      competitors: 'Premium only',
     },
     {
       feature: 'API access',
       exit1: true,
-      competitors: 'Enterprise add-on',
     },
     {
-      feature: 'Transparent pricing',
-      exit1: 'Free core, optional support',
-      competitors: 'Freemium maze',
-    },
+      feature: 'Price',
+      exit1: 'Free, $4, $9 or $24 a month',
+    }
   ];
 
   const faq = [
@@ -128,39 +120,39 @@ const FreeUptimeMonitorPage = () => {
     {
       question: 'Do I need to pay extra for alerts or integrations?',
       answer:
-        'No. Email and webhook alerts are included. Send payloads to Slack, Discord, PagerDuty, Opsgenie, or your own automation without hitting a paywall.',
+        'No. Email and webhook alerts are included. Send them to Slack, Discord, PagerDuty, Opsgenie, or your own automation. Free has one webhook, Indie 3, Nano 10 and Pro 100.',
     },
     {
       question: 'What about SSL certificate expiry checks?',
       answer:
-        'They are baked in. We watch SSL validity alongside uptime, so you do not lose traffic to an expired certificate.',
+        'They are baked in. Every HTTPS check also watches its certificate, so you do not lose traffic to an expired certificate.',
     },
     {
       question: 'Can I migrate from UptimeRobot or Pingdom easily?',
       answer:
-        'Absolutely. Import your URLs, keep your existing alert endpoints, and you are done. Check out the migration checklist below for a step-by-step plan.',
+        'Yes. Paste or upload your list with Bulk Import, then add your alert address or webhook.',
     },
   ];
 
   const technicalDetails = {
     architecture:
-      'Serverless checks with redundant storage. Built on boring tech we control so uptime monitoring stays fast and predictable.',
+      'Dedicated servers in Frankfurt and Boston run the checks. Boring tech we control, so uptime monitoring stays predictable.',
     performance:
-      'Sub-200ms HTTP checks, instant webhook dispatch, and aggressive retry logic to confirm outages without spamming you.',
+      'A failed check is repeated after 30 seconds and tested from a second region before you are alerted.',
     api:
-      'REST API with API key auth for creating monitors, fetching historical data, and exporting logs in bulk. Free mints one API key; rate limits are 5 requests/minute and 500/day per key.',
+      'REST API with API key auth for creating monitors and reading status, history and statistics. Free has one API key; rate limits are 5 requests/minute and 500/day per key.',
   };
 
   const relatedFeatures = [
     {
       title: 'Analytics & Reports',
-      description: 'Turn uptime history into SLA-ready charts without buying another dashboard.',
+      description: 'See uptime, outages and downtime for any period. SLA and client reports are on Pro.',
       href: '/analytics',
       icon: <BarChart3 className="w-6 h-6 text-foreground" />,
     },
     {
       title: 'Comprehensive Logs',
-      description: 'Search every request, export CSVs, and build honest postmortems fast.',
+      description: 'Search failures, status changes and hourly samples. Bulk CSV export is on Pro.',
       href: '/logs',
       icon: <FileText className="w-6 h-6 text-foreground" />,
     },
@@ -213,11 +205,11 @@ const FreeUptimeMonitorPage = () => {
       <ProductPage
         title="Free Uptime Monitor"
         subtitle="50 free monitors. 5-minute checks. No strings."
-        description="The incumbents sell rationed uptime as a freebie. We give you the whole stack, alerts and SSL monitoring and analytics, without a paywall."
+        description="Alerts, SSL monitoring and uptime history are all on the free plan. You pay when you need more monitors, faster checks or extras like SMS."
         features={features}
         ctaText="Start monitoring for free"
         ctaHref="https://app.exit1.dev/"
-        comparisonTable={comparisonTable}
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}

@@ -42,7 +42,7 @@ const FreeWebsiteMonitorPage = () => {
   const features = [
     {
       title: 'Built for storefront uptime',
-      description: 'Shopify, WooCommerce, custom carts. Watch product pages, checkout flows, and promo landing pages without limits.',
+      description: 'Shopify, WooCommerce, custom carts. Watch product pages, checkout pages and promo landing pages, up to 50 on Free.',
       icon: <ShoppingBag className="w-6 h-6 text-foreground" />,
     },
     {
@@ -52,17 +52,17 @@ const FreeWebsiteMonitorPage = () => {
     },
     {
       title: 'Content validation baked in',
-      description: 'Confirm hero copy, pricing snippets, and CTA buttons render correctly by asserting keywords or JSON payloads.',
+      description: 'Confirm that hero copy, pricing snippets and JSON values are in the page we get back. We read the HTML the server sends and do not run JavaScript.',
       icon: <Sparkle className="w-6 h-6 text-foreground" />,
     },
     {
-      title: 'SSL and DNS checks',
-      description: 'Never lose sales to an expired certificate. We track the boring stuff so you do not have to.',
+      title: 'SSL expiry alerts',
+      description: 'Never lose sales to an expired certificate. Every HTTPS check watches its certificate. DNS checks start on Indie.',
       icon: <Shield className="w-6 h-6 text-foreground" />,
     },
     {
       title: 'Real alerts, not vanity emails',
-      description: 'Instant webhooks and emails that only fire after we confirm the issue. Tie directly into PagerDuty, Opsgenie, or Slack.',
+      description: 'Instant webhooks and emails that only fire after we confirm the issue. Tie directly into PagerDuty, Opsgenie, or Slack with the one webhook on Free.',
       icon: <Bell className="w-6 h-6 text-foreground" />,
     },
     {
@@ -72,49 +72,42 @@ const FreeWebsiteMonitorPage = () => {
     },
   ];
 
-  const comparisonTable = [
+  const included = [
     {
-      feature: 'Ecommerce monitoring coverage',
+      feature: 'Pages you can watch',
       exit1: '50 free, up to 1,000 on Pro',
-      competitors: 'Single homepage unless you upgrade',
     },
     {
       feature: 'Content keyword validation',
       exit1: true,
-      competitors: 'Premium feature',
     },
     {
-      feature: 'Jamstack-friendly checks',
-      exit1: 'Agentless',
-      competitors: 'Agent installs or manual scripts',
+      feature: 'Works with static sites',
+      exit1: 'No agent to install',
     },
     {
       feature: 'SSL expiry',
       exit1: true,
-      competitors: 'Locked behind paid plans',
     },
     {
       feature: 'Failures confirmed from a second region',
       exit1: 'Every plan',
-      competitors: 'Varies by plan',
     },
     {
       feature: 'Webhook + email alerts',
-      exit1: 'Included',
-      competitors: 'Upgrade required',
+      exit1: 'Included, 1 webhook on Free',
     },
     {
       feature: 'Log retention',
       exit1: '60 days free, 3 years on Pro',
-      competitors: '30-60 day retention',
-    },
+    }
   ];
 
   const faq = [
     {
       question: 'Can I monitor specific Shopify or WooCommerce pages?',
       answer:
-        'Yes. Add every product URL, checkout endpoint, and marketing landing page. We run headless-friendly HTTP checks and validate the exact text or JSON you expect.',
+        'Yes. Add every product URL, checkout endpoint, and marketing landing page. Each monitor requests one page and looks for the exact text or JSON you expect in the answer. It does not click through a checkout.',
     },
     {
       question: 'Does it work with static Jamstack deployments?',
@@ -124,12 +117,12 @@ const FreeWebsiteMonitorPage = () => {
     {
       question: 'How do alerts work for marketing teams?',
       answer:
-        'Route alerts to email, Slack, Discord, PagerDuty, Opsgenie, or any webhook. Configure different channels per site or campaign so the right crew hears about trouble first.',
+        'Route alerts to email, Slack, Discord, PagerDuty, Opsgenie, or any webhook. Free has one webhook. On paid plans you get more, and each can follow its own sites, so the right crew hears about trouble first.',
     },
     {
       question: 'Do you track SSL certificates and domains for my sites?',
       answer:
-        'Yes. Every monitor automatically watches SSL validity. You get notified before customers see the warning screens.',
+        'SSL, yes: every HTTPS check watches its certificate on every plan, and you hear about it before it expires. Domain expiry is on Nano and Pro.',
     },
     {
       question: 'Is there a limit to the number of pages I can watch?',
@@ -140,23 +133,23 @@ const FreeWebsiteMonitorPage = () => {
 
   const technicalDetails = {
     architecture:
-      'Serverless monitors with redundant storage. Each check hits the real HTTP endpoints and validates content signatures.',
+      'Dedicated servers in Frankfurt and Boston run the checks. Each check requests the real page and looks for the text or JSON you set.',
     performance:
-      '5-minute polling on free tier, down to 1-minute on Indie, 30-second on Nano, and 15-second on Pro. Multi-step verification before alerts fire. Response data stored for analytics and export.',
+      '5-minute polling on free tier, down to 1-minute on Indie, 30-second on Nano, and 15-second on Pro. A failed check is repeated after 30 seconds and tested from a second region before an alert goes out.',
     api:
-      'REST API and webhooks for managing monitors, syncing with CMS workflows, and exporting uptime data into your warehouse.',
+      'REST API for managing monitors and reading uptime data, and webhooks for alerts. Free has one API key.',
   };
 
   const relatedFeatures = [
     {
       title: 'Analytics & Reports',
-      description: 'Slice uptime, response times, and campaign performance without another BI license.',
+      description: 'See uptime, outages and downtime for any period of up to 90 days.',
       href: '/analytics',
       icon: <BarChart3 className="w-6 h-6 text-foreground" />,
     },
     {
       title: 'Comprehensive Logs',
-      description: 'Pull request-by-request history to debug CDN rules, caching issues, and DNS hiccups.',
+      description: 'Look back at failures, status changes and hourly samples to debug CDN rules, caching issues and DNS hiccups.',
       href: '/logs',
       icon: <FileText className="w-6 h-6 text-foreground" />,
     },
@@ -209,11 +202,11 @@ const FreeWebsiteMonitorPage = () => {
       <ProductPage
         title="Free Website Monitor"
         subtitle="Keep storefronts, landing pages, and Jamstack builds honest, without spending a cent."
-        description="Your website is a revenue engine, not a brochure. exit1.dev watches every pixel that matters, fires real alerts, and gives you the data to prove reliability."
+        description="Your website is a revenue engine, not a brochure. exit1.dev checks that your pages answer and say what they should, sends real alerts, and gives you the data to prove reliability."
         features={features}
         ctaText="Monitor my sites for free"
         ctaHref="https://app.exit1.dev/"
-        comparisonTable={comparisonTable}
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}

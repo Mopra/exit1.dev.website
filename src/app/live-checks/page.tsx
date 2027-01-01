@@ -41,7 +41,7 @@ const LiveChecks = () => {
   const features = [
     {
       title: "Streamed, Not Polled",
-      description: "Probes flow from our VPS workers into your browser over a dedicated WebSocket. New points paint in well under a second: no dashboard auto-refresh, no Firestore round-trip, no 30-second lag.",
+      description: "Probes flow from our VPS workers into your browser over a dedicated WebSocket. New points usually appear in well under a second: no page refresh and no 30-second wait.",
       icon: <Radio className="w-6 h-6 text-foreground" />,
     },
     {
@@ -56,7 +56,7 @@ const LiveChecks = () => {
     },
     {
       title: "Per-Stage Phase Breakdown",
-      description: "Toggle Total ↔ Phases to see DNS → Connect → TLS → TTFB rendered as a stacked area on every single probe. Diagnose latency where it actually lives instead of staring at an aggregate number.",
+      description: "Toggle Total ↔ Phases to see DNS → Connect → TLS → TTFB rendered as a stacked area. HTTPS checks show all four stages when the request completes. Diagnose latency where it actually lives instead of staring at an aggregate number.",
       icon: <Layers className="w-6 h-6 text-foreground" />,
     },
     {
@@ -71,7 +71,7 @@ const LiveChecks = () => {
     },
     {
       title: "CSV & JSON Probe Export",
-      description: "Download visible-window or full-buffer probes as CSV or JSON, with range presets from 5 minutes to 24 hours. Per-stage phase timings, status codes, and state segments are all included in the payload.",
+      description: "Download the loaded probes as CSV or JSON, with presets from the last 5 minutes to the last 24 hours. Both carry phase timings and status codes. JSON also lists maintenance and disabled periods.",
       icon: <Download className="w-6 h-6 text-foreground" />,
     },
     {
@@ -81,7 +81,7 @@ const LiveChecks = () => {
     },
     {
       title: "Replay-Buffer Resilience",
-      description: "Lose your connection on a flaky train Wi-Fi? Reconnects deliver a fresh snapshot plus any state transitions missed during the gap, from a 5-minute server-side replay ring buffer. Falls back to Firestore on outage, never an error.",
+      description: "Lose your connection on a flaky train Wi-Fi? Reconnects deliver a fresh snapshot plus any state transitions missed during the gap, from a 5-minute server-side replay ring buffer. If the stream stays down, up/down status keeps updating, but response times pause and a banner says so.",
       icon: <Wifi className="w-6 h-6 text-foreground" />,
     },
     {
@@ -90,8 +90,8 @@ const LiveChecks = () => {
       icon: <Shield className="w-6 h-6 text-foreground" />,
     },
     {
-      title: "30-Byte Wire Format",
-      description: "Compact per-probe payload (~30 bytes on the wire, ~100 in heap) makes the stream cheap enough to leave open all day. 30-second app-level keepalive plus protocol-level ping/pong keep the socket honest.",
+      title: "Small Messages",
+      description: "Each probe is a few hundred bytes at most, cheap enough to leave open all day. A keepalive every 30 seconds keeps the connection honest.",
       icon: <Zap className="w-6 h-6 text-foreground" />,
     },
     {
@@ -101,97 +101,81 @@ const LiveChecks = () => {
     },
   ];
 
-  type ComparisonRow = {
-    feature: string;
-    exit1: string | boolean;
-    competitors: string | boolean;
-  };
-
-  const comparisonTable: ComparisonRow[] = [
+  const included = [
     {
       feature: "Probes streamed over WebSocket (no polling)",
       exit1: true,
-      competitors: false,
     },
     {
-      feature: "Sub-second paint from probe → browser",
-      exit1: "Under 1s p50",
-      competitors: "30 to 60s dashboard refresh",
+      feature: "From finished probe to your chart",
+      exit1: "Usually under a second",
     },
     {
-      feature: "Per-stage DNS / Connect / TLS / TTFB on every probe",
-      exit1: true,
-      competitors: "Aggregate or sampled only",
+      feature: "Per-stage DNS / Connect / TLS / TTFB",
+      exit1: "HTTPS checks",
     },
     {
       feature: "Drag-to-zoom chart with brush navigator",
       exit1: true,
-      competitors: false,
     },
     {
       feature: "Tier-classified probe markers (elevated / spike)",
       exit1: true,
-      competitors: false,
     },
     {
       feature: "Bidirectional chart ↔ table selection",
       exit1: true,
-      competitors: false,
     },
     {
       feature: "CSV + JSON probe export with phase timings",
       exit1: true,
-      competitors: "Aggregate CSV only",
     },
     {
       feature: "5-minute replay ring buffer on reconnect",
       exit1: true,
-      competitors: false,
     },
     {
       feature: "Multi-region streaming (EU + opt-in US)",
       exit1: true,
-      competitors: "Single dashboard refresh",
     },
     {
-      feature: "Graceful fallback if the socket drops",
-      exit1: "Firestore onSnapshot",
-      competitors: "Error / blank state",
-    },
+      feature: "If the connection drops",
+      exit1: "Status keeps updating, with a banner",
+    }
   ];
 
   const faq = [
     {
       question: "What does \"live\" actually mean here?",
-      answer: "Every other uptime tool we audited (Pingdom, UptimeRobot, Better Stack, Checkly, Hyperping, StatusCake) calls itself real-time, but the dashboard refreshes on a 30 to 60 second timer and re-renders from a polled API. Exit1's Live Checks stream individual probes from the VPS worker into your browser over a dedicated WebSocket transport. A probe finishing on the wire shows up on your chart in p50 well under a second. There is no polling layer.",
+      answer: "Many dashboards refresh on a timer. Live Checks streams each probe from the server that ran it to your browser over a WebSocket. A finished probe usually shows up on your chart in well under a second.",
     },
     {
       question: "Which check types does the Live page work for?",
-      answer: "All eight: HTTP/HTTPS, heartbeat, DNS, ICMP, TCP, UDP, WebSocket, and redirect. The per-stage phase view (DNS → Connect → TLS → TTFB) is most useful for HTTP-family checks where every probe captures all four stages; other check types fall back to total response time.",
+      answer: "All eight: HTTP/HTTPS, heartbeat, DNS, ICMP, TCP, UDP, WebSocket, and redirect. The per-stage phase view (DNS → Connect → TLS → TTFB) is for HTTPS checks, which show all four stages when the request completes. Plain HTTP has no TLS stage, and other check types show the total response time.",
     },
     {
       question: "How does the chart handle a spike I want to investigate later?",
-      answer: "The visible window keeps filling live, but the brush navigator below the main chart shows the entire buffer. You can drag it back to a 24-hour view, drag-zoom into a specific minute, and click the spike to highlight the corresponding row in the raw probe table. Or just export the visible window as CSV/JSON.",
+      answer: "The visible window keeps filling live, but the brush navigator below the main chart shows the entire buffer. You can drag it back to a 24-hour view, drag-zoom into a specific minute, and click the spike to highlight the corresponding row in the raw probe table. Or export the last minutes or hours as CSV or JSON.",
     },
     {
       question: "What happens if my Wi-Fi drops while the Live page is open?",
-      answer: "The server holds a 5-minute replay ring buffer per region. When the socket reconnects, you get a fresh state snapshot plus any state transitions you missed during the gap, filtered to your verified user. If the WebSocket stays down longer, the UI silently falls back to Firestore onSnapshot with an 8-second debounce to prevent flicker, and a banner names the affected region so you know you're in fallback mode.",
+      answer: "The server holds a 5-minute replay ring buffer per region. When the socket reconnects, you get a fresh state snapshot plus any state transitions you missed during the gap, filtered to your verified user. If the WebSocket stays down longer, up/down status keeps updating from our database, but the chart gets no new points and response times can be old. A banner names the affected region so you know.",
     },
     {
       question: "Can I export the raw probe data for an incident report?",
-      answer: "Yes. Download visible-window or full-buffer probes as CSV or JSON, with presets from 5 minutes to 24 hours. The exported payload includes per-stage phase timings (DNS / Connect / TLS / TTFB), status codes, response times, and any state-segment events (maintenance start/end, disabled start/end) that fell inside the range.",
+      answer: "Yes. Download the loaded probes as CSV or JSON, with presets from the last 5 minutes to the last 24 hours. Both include phase timings (DNS / Connect / TLS / TTFB), status codes and response times. JSON also lists maintenance and disabled periods. The range always counts back from now, so export soon after the incident.",
     },
     {
       question: "How is this different from real-time monitoring as everyone else describes it?",
-      answer: "Most \"real-time\" features run a 30-second polled check and then auto-refresh a dashboard every 30 to 60 seconds. That's still 30 to 60 seconds of UI lag on top of detection lag. Exit1's Live page streams the probe payload itself (about 30 bytes on the wire), so the only lag is the network hop from Frankfurt or Boston to your browser. The chart, the phase breakdown, and the table all update in the same frame.",
+      answer: "A dashboard that refreshes on a timer adds that wait on top of the check interval. The Live page streams the probe itself, so the only extra wait is the network hop from Frankfurt or Boston to your browser. The chart, the phase breakdown, and the table all update in the same frame.",
     },
     {
       question: "Does the Live page work on the Free tier?",
-      answer: "Yes. The live probe stream is on every plan, including Free, with no rate limit on the WebSocket transport. What changes as you move up is how often probes arrive: every 5 minutes on Free, every minute on Indie, every 30 seconds on Nano and every 15 seconds on Pro.",
+      answer: "Yes. The live probe stream is on every plan, including Free. What changes as you move up is how often probes arrive: every 5 minutes on Free, every minute on Indie, every 30 seconds on Nano and every 15 seconds on Pro.",
     },
     {
       question: "Will leaving the Live page open all day burn my data plan?",
-      answer: "No. The wire format is roughly 30 bytes per probe. A check running every 15 seconds (the platform floor) is about 7 KB/hour per check, small enough to leave open in a background tab indefinitely. A 30-second app-level keepalive plus protocol-level ping/pong keep the socket honest without adding meaningful overhead.",
+      answer: "No. A check running every 15 seconds uses roughly 60 KB an hour. All your checks in a region share the stream, so multiply by the number you have. Checks that run less often use less.",
     },
   ];
 
@@ -199,37 +183,37 @@ const LiveChecks = () => {
     architecture:
       "Probes are dispatched on a continuous worker pool with a 500ms dispatcher tick on dedicated VPS nodes in Frankfurt (vps-eu-1) and Boston (vps-us-1). When a probe completes, the result is pushed into a region-local WebSocket gateway (wss://live-eu.exit1.dev/ws, wss://live-us.exit1.dev/ws) and fanned out to subscribed clients filtered by verified Firebase uid. The browser opens one WebSocket per region the user has checks in, capped at 10 concurrent connections. Each region is independent and failure-isolated.",
     performance:
-      "Probe → paint p50 under 1 second. Wire format ~30 bytes per probe (compact float fields: {t, rt, sc?, st, dn?, cn?, tl?, ft?}), ~100 bytes in browser heap. Sub-minute check support (30-second on Nano, 15-second floor on Pro). Hardened DNS stack (c-ares resolver plus a local recursive Unbound cache on the VPS), so DNS phase noise stays out of the chart.",
+      "A finished probe usually reaches your chart in under a second. Each message is a few hundred bytes at most. Sub-minute check support (30-second on Nano, 15-second floor on Pro). Hardened DNS stack (c-ares resolver plus a local recursive Unbound cache on the VPS), which keeps most DNS noise out of the chart.",
     api:
-      "Live Checks is a frontend feature on top of the same Firebase ID token bridge that backs the rest of the app, with no new SDK. For programmatic export, the Public API (every plan, with the checks:read scope) exposes /v1/public/checks/{id}/history and /v1/public/checks/{id}/stats for the same data the Live page renders, and the exit1-mcp server gives AI assistants the same windows.",
+      "Live Checks is a frontend feature on top of the same Firebase ID token bridge that backs the rest of the app, with no new SDK. For programmatic access, the Public API returns check history and statistics on every plan. It does not carry every live probe or the per-stage timings. For those, use the export on the Live page.",
   };
 
   const relatedFeatures = [
     {
       title: "Analytics & Reports",
       description:
-        "Once the live spike is gone, the same data flows into trend reports, SLA metrics, and the daily/weekly summaries.",
+        "The same checks feed the uptime reports. SLA and client reports are on Pro.",
       href: "/analytics",
       icon: <BarChart3 className="w-6 h-6 text-foreground" />,
     },
     {
       title: "Logs",
       description:
-        "Search and filter the full historical log behind every check, BigQuery-backed and exportable as CSV.",
+        "Every failure and status change, plus an hourly sample, searchable and exportable as CSV.",
       href: "/logs",
       icon: <Code className="w-6 h-6 text-foreground" />,
     },
     {
       title: "Smart Alerting",
       description:
-        "Stream live, but get pinged via email, SMS, Slack, Discord, Teams, PagerDuty, or any webhook when something flips.",
+        "Stream live, but get pinged via email, Slack, Discord, Teams, PagerDuty, or any webhook when something flips. SMS on Pro.",
       href: "/alerting",
       icon: <Bell className="w-6 h-6 text-foreground" />,
     },
     {
       title: "SSL Monitoring",
       description:
-        "Every HTTPS probe on the Live page also validates the certificate: issuer, subject, days-until-expiry.",
+        "Every HTTPS check also has its certificate watched, with reminders before it expires.",
       href: "/ssl-monitoring",
       icon: <Shield className="w-6 h-6 text-foreground" />,
     },
@@ -243,7 +227,7 @@ const LiveChecks = () => {
     {
       title: "Status Pages",
       description:
-        "The same probe stream feeds public status pages, including 90-day heartbeat calendars and your own branding from Indie upward.",
+        "The same checks feed public status pages, with 60 days of history and your own branding from Indie upward.",
       href: "/status-pages",
       icon: <Activity className="w-6 h-6 text-foreground" />,
     },
@@ -256,7 +240,7 @@ const LiveChecks = () => {
         data={{
           name: "Live Website Monitoring",
           description:
-            "Live website monitoring that streams probes from VPS workers into the browser over a dedicated WebSocket transport. Sub-second paint, per-stage DNS/Connect/TLS/TTFB phases, drag-to-zoom canvas chart, and CSV/JSON probe export.",
+            "Live website monitoring that streams probes from VPS workers into the browser over a dedicated WebSocket. Per-stage DNS/Connect/TLS/TTFB phases, drag-to-zoom canvas chart, and CSV/JSON probe export.",
           url: "https://exit1.dev/live-checks",
           brand: {
             "@type": "Brand",
@@ -290,13 +274,13 @@ const LiveChecks = () => {
       <ProductPage
         title="Live monitoring that actually streams"
         subtitle="Probes paint in your browser the moment they finish, not on the next 30-second refresh."
-        description="Most uptime tools call themselves real-time, then refresh a dashboard every 30 to 60 seconds. Live Checks streams each probe over a dedicated WebSocket: canvas chart, per-stage DNS / Connect / TLS / TTFB phases, drag-to-zoom, bidirectional probe selection, CSV + JSON export."
+        description="Many dashboards refresh on a timer. Live Checks streams each probe over a dedicated WebSocket: canvas chart, per-stage DNS / Connect / TLS / TTFB phases, drag-to-zoom, bidirectional probe selection, CSV + JSON export."
         features={features}
         ctaText="Open the Live Page"
         ctaHref="https://app.exit1.dev/"
         seoTitle="Live Website Monitoring: Streamed Probes, Sub-Second Charts | exit1.dev"
         seoDescription="Live website monitoring that actually streams. Watch HTTP probes paint in your browser the moment they finish, over a dedicated WebSocket, not a 30-second polling refresh."
-        comparisonTable={comparisonTable}
+        included={included}
         faq={faq}
         technicalDetails={technicalDetails}
         relatedFeatures={relatedFeatures}
