@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!d) return { title: "Outage Not Found" };
 
   const title = titleFor(d);
-  const description = `${shortSummary(d)}. Exact timeline, HTTP status and error, measured independently by exit1.dev.`;
+  const description = `${shortSummary(d)}. ${d.monitor.source === "vendor_status" ? "Exact timeline, read from the official status page by exit1.dev." : "Exact timeline, HTTP status and error, measured independently by exit1.dev."}`;
   const url = `https://exit1.dev${outagePath(d.monitor.slug, d.dayKey)}`;
 
   return {
@@ -243,11 +243,22 @@ export default async function OutageDayPage({ params }: { params: Params }) {
                 <div className="mt-12">
                   <h2 className="mb-1 text-lg font-semibold">How exit1.dev measured this</h2>
                   <p className="max-w-3xl text-sm leading-relaxed text-foreground/80">
-                    exit1.dev checks {monitor.host} every few minutes and tests a failure again from a second region. It
-                    marks the service down once a failure is confirmed and back up once a check succeeds
-                    again, so the times above are those confirmed transitions. Brief blips and firewall
-                    blocks are left out. These are exit1.dev&apos;s measurements. {name} has not published
-                    them and may report the incident differently.
+                    {monitor.source === "vendor_status" ? (
+                      <>
+                        {name} blocks automated checks, so exit1.dev reads the status from its official
+                        status page around the clock. The times above are when exit1.dev saw that status
+                        change, and {name} may report the incident differently.
+                      </>
+                    ) : (
+                      <>
+                        exit1.dev checks {monitor.host} every few minutes and tests a failure again from a
+                        second region. It marks the service down once a failure is confirmed and back up
+                        once a check succeeds again, so the times above are those confirmed transitions.
+                        Brief blips, firewall blocks and 4xx answers are left out. These are
+                        exit1.dev&apos;s measurements. {name} has not published them and may report the
+                        incident differently.
+                      </>
+                    )}
                   </p>
                 </div>
 
@@ -259,7 +270,7 @@ export default async function OutageDayPage({ params }: { params: Params }) {
                     className="group inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-foreground/70 hover:text-foreground transition-colors interactive"
                   >
                     <ArrowLeft className="h-4 w-4" />
-                    {name} status and 90-day history
+                    {name} status and history
                   </Link>
                 </div>
               </SectionContent>

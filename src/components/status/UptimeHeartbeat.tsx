@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import type { HeartbeatDay } from "@/lib/publicMonitors";
+import { HISTORY_DAYS, type HeartbeatDay } from "@/lib/publicMonitors";
 
 const barTone: Record<HeartbeatDay["status"], string> = {
   online: "bg-emerald-500/80",
@@ -16,16 +16,11 @@ function formatDay(ms: number): string {
 }
 
 /**
- * 90-day uptime timeline. Each bar is one UTC day, colored by status.
+ * Uptime timeline over HISTORY_DAYS. Each bar is one UTC day, colored by status.
  * Pure server-rendered; native title tooltips show the per-day detail.
  */
-export function UptimeHeartbeat({
-  days,
-  totalDays = 90,
-}: {
-  days: HeartbeatDay[];
-  totalDays?: number;
-}) {
+export function UptimeHeartbeat({ days }: { days: HeartbeatDay[] }) {
+  const totalDays = HISTORY_DAYS + 1; // with today
   // Pad the front with "unknown" so short histories still render a full strip.
   const padCount = Math.max(0, totalDays - days.length);
   const padded: (HeartbeatDay | null)[] = [
@@ -60,7 +55,7 @@ export function UptimeHeartbeat({
         })}
       </div>
       <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-        <span>{totalDays} days ago</span>
+        <span>{HISTORY_DAYS} days ago</span>
         <span>Today</span>
       </div>
     </div>

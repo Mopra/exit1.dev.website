@@ -136,7 +136,7 @@ export default async function Image({
             ) : null}
           </div>
           <div style={{ fontSize: "18px", color: "#5a5a5a", display: "flex" }}>
-            Independently measured by exit1.dev
+            {d?.monitor.source === "vendor_status" ? "Read from the official status page by exit1.dev" : "Independently measured by exit1.dev"}
           </div>
         </div>
       </div>

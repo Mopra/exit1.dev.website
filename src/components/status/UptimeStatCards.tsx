@@ -1,5 +1,5 @@
 import { InsetCard } from "@/components/InsetCard";
-import { formatResponse, formatUptime, type MonitorStats } from "@/lib/publicMonitors";
+import { formatResponse, formatUptime, HISTORY_DAYS, type MonitorStats } from "@/lib/publicMonitors";
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -18,7 +18,7 @@ export function UptimeStatCards({ stats }: { stats: MonitorStats }) {
     <div className="grid grid-cols-2 lg:grid-cols-4">
       <Stat label="Uptime (7d)" value={formatUptime(stats.uptime7d)} />
       <Stat label="Uptime (30d)" value={formatUptime(stats.uptime30d)} />
-      <Stat label="Uptime (90d)" value={formatUptime(stats.uptime90d)} />
+      <Stat label={`Uptime (${HISTORY_DAYS}d)`} value={formatUptime(stats.uptime90d)} />
       <Stat
         label="Avg response"
         value={formatResponse(stats.avgResponseMs)}

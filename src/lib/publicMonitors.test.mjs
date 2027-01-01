@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
-import { hasUnlistedChange, isRecentDay, liveIncidents, loadPublicMonitor, statusSentence, unlistedNote } from "./publicMonitors.ts";
+import { hasUnlistedChange, isRecentDay, liveIncidents, loadPublicMonitor, recentOutages, statusSentence, unlistedNote } from "./publicMonitors.ts";
 
 const MIN = 60_000;
 const open = { id: "1", startedAt: 1000 * MIN, endedAt: null, durationMs: 40 * MIN, ongoing: true, probes: 8 };
@@ -38,6 +38,36 @@ test("recovered, but the outage is not in the hourly list yet", () => {
   assert.equal(hasUnlistedChange(recovered(1050 * MIN)), false);
   // An older outage covers nothing.
   assert.equal(hasUnlistedChange(recovered(1050 * MIN, [{ ...open, ongoing: false, startedAt: 10 * MIN, endedAt: 20 * MIN }])), true);
+});
+
+const NOW = Date.UTC(2027, 0, 2, 12);
+const DAY = 24 * 60 * MIN;
+const outage = (daysAgo, minutes = 30) => {
+  const startedAt = NOW - daysAgo * DAY;
+  return { id: String(startedAt), startedAt, endedAt: startedAt + minutes * MIN, durationMs: minutes * MIN, ongoing: false, probes: 5 };
+};
+const withHistory = (incidents, heartbeat = []) => ({ status: "online", incidents, heartbeat });
+const days = (rows) => rows.map((r) => r.key ?? r.day);
+
+test("an outage older than 90 days is not counted as recent, but stays listed", () => {
+  const { windowDays, recent, earlier } = recentOutages(withHistory([outage(148), outage(91), outage(90), outage(3)]), NOW);
+  assert.equal(windowDays, 90);
+  assert.deepEqual(days(recent), ["2026-12-30", "2026-10-04"]);
+  assert.deepEqual(days(earlier), ["2026-10-03", "2026-08-07"]);
+});
+
+test("an outage that ran into the window counts with the days inside it", () => {
+  const { recent, earlier } = recentOutages(withHistory([outage(91, 24 * 60)]), NOW);
+  assert.deepEqual([days(recent), days(earlier)], [["2026-10-04"], ["2026-10-03"]]);
+});
+
+test("without an exact outage in the window the daily history answers, for 60 days", () => {
+  const today = Date.UTC(2027, 0, 2);
+  const bar = (daysAgo) => ({ day: today - daysAgo * DAY, status: "offline", totalChecks: 24, uptimePercentage: 98, responseMs: null });
+  const r = recentOutages(withHistory([outage(148)], [bar(61), bar(60), bar(5)]), NOW);
+  assert.deepEqual([r.windowDays, days(r.recent), r.earlier.length], [60, [today - 5 * DAY, today - 60 * DAY], 1]);
+  assert.equal(recentOutages(withHistory([]), NOW).windowDays, 90);
+  assert.equal(recentOutages(withHistory(undefined), NOW).windowDays, 60);
 });
 
 test("only today and yesterday count as recent", () => {

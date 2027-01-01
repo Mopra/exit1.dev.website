@@ -20,6 +20,7 @@ import { FollowCTA } from "@/components/status/FollowCTA";
 import {
   displayName,
   formatResponse,
+  HISTORY_DAYS,
   isMonitorPageMature,
   loadPublicMonitors,
   MONITOR_REVALIDATE_SECONDS,
@@ -61,7 +62,7 @@ export async function generateMetadata({
   // Question-form title matches the dominant search intent ("is X down") and
   // wins CTR; "status & uptime" still captures the informational variants.
   const title = `Is ${name} Down? ${name} Status & Uptime`;
-  const description = `Is ${name} down right now? Live status, ${uptime} 30-day uptime, response times and a 90-day outage history for ${monitor.host}, independently monitored by exit1.dev.`;
+  const description = `Is ${name} down right now? Live status, ${uptime} 30-day uptime, response times and past outages for ${monitor.host}, ${monitor.source === "vendor_status" ? "read from its official status page" : "independently monitored"} by exit1.dev.`;
 
   // Thin-content guard: pages without enough history are crawlable for users but
   // kept out of the index until they mature (links still followed).
@@ -124,7 +125,7 @@ export default async function MonitorStatusPage({
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: `Is ${name} down? ${name} status & uptime`,
-    description: `Live uptime status, response times and 90-day outage history for ${monitor.host}.`,
+    description: `Live uptime status, response times and outage history for ${monitor.host}.`,
     url: `https://exit1.dev/status/${monitor.slug}`,
     ...(changedAt ? { dateModified: new Date(changedAt).toISOString() } : {}),
     isPartOf: {
@@ -150,8 +151,8 @@ export default async function MonitorStatusPage({
     "@type": "Dataset",
     name: `${name} uptime & response time history`,
     description: fromVendor
-      ? `Uptime percentage for ${monitor.host}, read continuously by exit1.dev from its official status page over a rolling 90-day window.`
-      : `Independently measured uptime percentage and response time for ${monitor.host}, recorded continuously by exit1.dev over a rolling 90-day window.`,
+      ? `Uptime percentage for ${monitor.host}, read continuously by exit1.dev from its official status page over a rolling ${HISTORY_DAYS}-day window.`
+      : `Independently measured uptime percentage and response time for ${monitor.host}, recorded continuously by exit1.dev over a rolling ${HISTORY_DAYS}-day window.`,
     url: `https://exit1.dev/status/${monitor.slug}`,
     isAccessibleForFree: true,
     // CC BY 4.0: data is free to reuse with attribution to exit1.dev. Required by
@@ -228,12 +229,12 @@ export default async function MonitorStatusPage({
               <SectionContent size="lg">
                 <UptimeStatCards stats={monitor.stats} />
                 <p className="mt-3 text-xs text-muted-foreground">
-                  Uptime, response times and outage history are updated several times a day. The
+                  Uptime, response times and outage history are updated at least twice a day. The
                   status at the top follows each change within minutes.
                 </p>
 
                 <div className="mt-10">
-                  <h2 className="mb-1 text-lg font-semibold">90-day uptime history</h2>
+                  <h2 className="mb-1 text-lg font-semibold">{HISTORY_DAYS}-day uptime history</h2>
                   <p className="mb-5 text-sm text-muted-foreground">
                     Each bar is one day. Green = no incidents, red = downtime detected.
                   </p>
@@ -267,7 +268,7 @@ export default async function MonitorStatusPage({
                 <div className="mt-10">
                   <h2 className="mb-1 text-lg font-semibold">Recent outages</h2>
                   <p className="mb-5 text-sm text-muted-foreground">
-                    Downtime detected by exit1.dev over the last 90 days.
+                    Downtime detected by exit1.dev, with the exact times where we have them.
                   </p>
                   <IncidentHistory monitor={monitor} />
                   <FollowCTA slug={monitor.slug} name={name} host={monitor.host} placement="inline" isDown={isDown} />
@@ -292,9 +293,10 @@ export default async function MonitorStatusPage({
                           >
                             {brandNote.officialStatus.label}
                           </a>
-                          . The figures on this page are exit1.dev&apos;s own independent
-                          measurements, which often surface issues before they are
-                          officially acknowledged.
+                          .{" "}
+                          {fromVendor
+                            ? "The status on this page is read from there."
+                            : "The figures on this page are exit1.dev's own independent measurements."}
                         </p>
                       ) : brandNote.noOfficialStatusNote ? (
                         <p>{brandNote.noOfficialStatusNote}</p>

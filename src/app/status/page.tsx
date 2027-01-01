@@ -18,7 +18,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Live Status & Uptime of Popular Sites",
   description:
-    "Real-time status and 90-day uptime history for popular websites and APIs, monitored continuously by exit1.dev. Search and check if a site is down right now.",
+    "Real-time status and 60-day uptime history for popular websites and APIs, monitored continuously by exit1.dev. Search and check if a site is down right now.",
   alternates: {
     canonical: "https://exit1.dev/status",
     // The same statuses as JSON, for tools and agents that want the state now.
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Live Status & Uptime of Popular Sites | exit1.dev",
     description:
-      "Real-time status and 90-day uptime history for popular websites and APIs, monitored by exit1.dev.",
+      "Real-time status and 60-day uptime history for popular websites and APIs, monitored by exit1.dev.",
     type: "website",
     url: "https://exit1.dev/status",
   },
@@ -42,7 +42,7 @@ export default async function StatusHubPage() {
   // entries repeated what the plain links below already say, in 180 KB.
   const structuredData = {
     name: "Live status & uptime of popular sites",
-    description: `Current status and 30-day uptime of ${total} popular websites and APIs, measured independently by exit1.dev.`,
+    description: `Current status and 30-day uptime of ${total} popular websites and APIs, monitored by exit1.dev.`,
     url: "https://exit1.dev/status",
     ...(changedAt ? { dateModified: new Date(changedAt).toISOString() } : {}),
     isPartOf: { "@type": "WebSite", name: "exit1.dev", url: "https://exit1.dev" },
@@ -62,7 +62,7 @@ export default async function StatusHubPage() {
                 Live status &amp; uptime
               </h1>
               <p className="text-xl sm:text-2xl text-foreground/70 leading-relaxed">
-                Real-time status and 90-day uptime history for {total > 0 ? total : "hundreds of"} popular
+                Real-time status and 60-day uptime history for {total > 0 ? total : "hundreds of"} popular
                 sites and APIs, monitored continuously by exit1.dev.
               </p>
               <p className="mt-6 text-base text-foreground/60">
@@ -91,11 +91,12 @@ export default async function StatusHubPage() {
                   <h2 className="mb-3 text-xl font-semibold">Is it down right now?</h2>
                   <p className="text-sm leading-relaxed text-foreground/70">
                     Pick any site or API above to see whether it&apos;s down right now, its
-                    uptime percentage, average response time and a 90-day outage history. Every
-                    figure is an independent, third-party measurement: exit1.dev probes each
-                    target around the clock and tests a failure again from a second region, so the numbers aren&apos;t
-                    self-reported by the services themselves. A status change shows here within
-                    minutes. Uptime percentages are updated several times a day.
+                    uptime percentage, average response time and its outages. Almost every figure
+                    is an independent, third-party measurement: exit1.dev probes the target around
+                    the clock and tests a failure again from a second region. A few services block
+                    automated checks. For those we read the service&apos;s own status page, and the
+                    page says so. A status change shows here within minutes. Uptime percentages are
+                    updated at least twice a day.
                   </p>
                   <p className="mt-4 text-sm leading-relaxed text-foreground/70">
                     Want this for your own website or API?{" "}

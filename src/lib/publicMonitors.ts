@@ -16,6 +16,14 @@ const REVALIDATE_SECONDS = 3600;
  */
 export const MONITOR_REVALIDATE_SECONDS = 21600;
 
+/**
+ * How far back the daily history and `uptime90d` really go: PUBLIC_HISTORY_DAYS
+ * in the backend (functions/src/public-monitor-uptime.ts). With today that is 61 bars.
+ */
+export const HISTORY_DAYS = 60;
+/** The window for the outage list. Only the exact outages reach this far. */
+export const OUTAGE_WINDOW_DAYS = 90;
+
 export type HeartbeatDay = {
   day: number; // start-of-day UTC, ms
   status: "online" | "offline" | "unknown";
@@ -27,7 +35,7 @@ export type HeartbeatDay = {
 export type MonitorStats = {
   uptime7d: number | null;
   uptime30d: number | null;
-  uptime90d: number | null;
+  uptime90d: number | null; // the whole history, which is HISTORY_DAYS and not 90
   avgResponseMs: number | null;
   totalChecks30d: number;
 };
@@ -41,7 +49,7 @@ export type MonitorIndexEntry = {
   status: string;
   lastChecked: number;
   uptime30d: number | null;
-  // Days (in the 90-day window) with at least one recorded check. Backend added
+  // Days (in the history window) with at least one recorded check. Backend added
   // this for the data-maturity guard; optional so a frontend deploy that lands
   // before the backend deploy doesn't deindex everything.
   daysWithData?: number;
@@ -79,7 +87,8 @@ export type MonitorPage = MonitorIndexEntry & {
   statusChangedTo?: string;
   // How often the check runs. Only the runners' live feed knows it.
   intervalSeconds?: number | null;
-  // Newest first, last 90 days. Optional: the site may deploy before the
+  // Newest first, up to a year back, so old outage pages keep working. Use
+  // recentOutages() for anything that says "in the last 90 days". Optional: the site may deploy before the
   // backend, and a missing field renders exactly like no incidents.
   incidents?: PublicIncident[];
 };
@@ -301,7 +310,7 @@ export function uptimeColorClass(pct: number | null): string {
 }
 
 /**
- * Subtle status-tinted gradient wash for cards — a softer status signal than a
+ * Subtle status-tinted gradient wash for cards: a softer status signal than a
  * dot. Operational greens, down reds, degraded ambers; muted/unknown stays
  * neutral so paused entries don't get a false tint. Layers as a background
  * image, so card hover background-colors still apply underneath.
@@ -473,6 +482,52 @@ export function outageDayKeys(incidents: PublicIncident[] | undefined): string[]
   return [...keys].sort();
 }
 
+export type OutageRow = {
+  day: number; // start-of-day UTC ms
+  key: string | null; // day key of its outage page, null when only the daily history knows the day
+  incidents: PublicIncident[];
+  heartbeat: HeartbeatDay | null;
+};
+
+export type RecentOutages = {
+  windowDays: number; // what `recent` covers, and so what the text may claim
+  recent: OutageRow[]; // newest first
+  earlier: OutageRow[]; // days before the window, newest first
+};
+
+/**
+ * The outage days for the page and its FAQ, split by age. The backend keeps
+ * outages for a year, so a count of all of them is not "the last 90 days". An
+ * outage that ran into the window counts with the days inside it. Without any
+ * exact outage in the window, the daily history answers, for its shorter span.
+ */
+export function recentOutages(m: MonitorPage, now = Date.now()): RecentOutages {
+  const live = liveIncidents(m);
+  const rows = outageDayKeys(live)
+    .reverse()
+    .map((key): OutageRow => {
+      const day = parseUtcDayKey(key)!;
+      return {
+        day,
+        key,
+        incidents: incidentsOnDay(live, day),
+        heartbeat: m.heartbeat.find((h) => h.day === day) ?? null,
+      };
+    });
+  const windowStart = parseUtcDayKey(utcDayKey(now))! - OUTAGE_WINDOW_DAYS * DAY_MS;
+  const recent = rows.filter((r) => r.day >= windowStart);
+  const earlier = rows.filter((r) => r.day < windowStart);
+  if (recent.length > 0) return { windowDays: OUTAGE_WINDOW_DAYS, recent, earlier };
+
+  const historyStart = parseUtcDayKey(utcDayKey(now))! - HISTORY_DAYS * DAY_MS;
+  const fromHistory = offlineDays(m.heartbeat)
+    .filter((h) => h.day >= historyStart)
+    .map((h): OutageRow => ({ day: h.day, key: null, incidents: [], heartbeat: h }));
+  // An older backend sends no list at all, so then only the daily history speaks.
+  const windowDays = fromHistory.length > 0 || !m.incidents ? HISTORY_DAYS : OUTAGE_WINDOW_DAYS;
+  return { windowDays, recent: fromHistory, earlier };
+}
+
 /** Below this much downtime in a day, the outage page is noindexed. */
 export const MIN_OUTAGE_MS_FOR_INDEX = 10 * 60_000;
 
@@ -510,7 +565,7 @@ export function incidentFailure(i: PublicIncident): string {
 /** Minimum days of recorded data before a monitor page is indexable. */
 export const MIN_DAYS_FOR_INDEX = 7;
 
-/** Count of 90-day-window days that recorded at least one check. */
+/** Count of the days in the history that recorded at least one check. */
 export function countDaysWithData(heartbeat: HeartbeatDay[]): number {
   return heartbeat.reduce((n, d) => (d.totalChecks > 0 ? n + 1 : n), 0);
 }
@@ -565,32 +620,7 @@ export function formatDateUTC(ms: number): string {
   });
 }
 
-export type IncidentSummary = {
-  outages: HeartbeatDay[]; // offline days, newest first
-  daysWithData: number;
-  totalOutageDays: number;
-  lastOutage: HeartbeatDay | null;
-  cleanStreakDays: number; // consecutive most-recent days with data and no outage
-};
-
-/** Derive a textual incident history from the heartbeat (no backend needed). */
-export function summarizeIncidents(heartbeat: HeartbeatDay[]): IncidentSummary {
-  const withData = heartbeat.filter((d) => d.totalChecks > 0);
-  const outages = withData.filter((d) => d.status === "offline").slice().reverse();
-
-  let cleanStreakDays = 0;
-  for (let i = heartbeat.length - 1; i >= 0; i--) {
-    const d = heartbeat[i];
-    if (d.totalChecks <= 0) continue; // gaps don't break the streak
-    if (d.status === "offline") break;
-    cleanStreakDays++;
-  }
-
-  return {
-    outages,
-    daysWithData: withData.length,
-    totalOutageDays: outages.length,
-    lastOutage: outages[0] ?? null,
-    cleanStreakDays,
-  };
+/** Days with recorded downtime in the daily history, newest first. */
+function offlineDays(heartbeat: HeartbeatDay[]): HeartbeatDay[] {
+  return heartbeat.filter((d) => d.totalChecks > 0 && d.status === "offline").reverse();
 }

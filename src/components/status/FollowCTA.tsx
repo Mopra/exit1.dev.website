@@ -62,8 +62,8 @@ export function FollowCTA({ slug, name, host, placement, isDown, className = "mt
   });
   const ask = isDown ? `Get an email the moment ${name} is back up` : `Get an email when ${name} goes down`;
   const subline = isDown
-    ? "Free, no account. One email when it's back, and one the next time it breaks."
-    : "Free, no account. One email when it breaks, one when it's back.";
+    ? "Free, no account. One email when it's back, and one the next time it breaks. At most one outage an hour."
+    : "Free, no account. One email when it breaks, one when it's back. At most one outage an hour.";
   const submitting = state.kind === "submitting";
   const done = state.kind === "pending" || state.kind === "already";
 
@@ -219,7 +219,7 @@ export function FollowCTA({ slug, name, host, placement, isDown, className = "mt
             {isDown ? `Know the moment ${name} is back` : `Hear about the next ${name} outage first`}
           </p>
           <p className="text-sm text-muted-foreground mt-0.5">
-            We check {host} around the clock. Leave your email and we&apos;ll tell you the
+            We watch {host} around the clock. Leave your email and we&apos;ll tell you the
             moment it {isDown ? "is back up" : "goes down"}.
           </p>
         </div>
