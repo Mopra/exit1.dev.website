@@ -1,24 +1,15 @@
-"use client";
-
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Mail, MessageCircle, Github, Linkedin, Twitter } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CardContent } from '@/components/ui/card';
 import { InsetCard } from '@/components/InsetCard';
 import { PageHero } from '@/components/PageHero';
 import { PageContainer, PageSection, PageShell, SectionContent } from '@/components/PageLayout';
 
+const CONTACT_EMAIL = 'connect@exit1.dev';
+
 export default function ContactPage() {
-  const [email, setEmail] = useState('');
-
-  useEffect(() => {
-    const emailParts = ['mortenprads', '@', 'gmail', '.', 'com'];
-    const obfuscatedEmail = emailParts.join('');
-    setEmail(obfuscatedEmail);
-  }, []);
-
   return (
     <>
       <script
@@ -34,7 +25,7 @@ export default function ContactPage() {
               "@type": "Person",
               "name": "Morten Pradsgaard",
               "jobTitle": "Founder & CTO",
-              "email": "mailto:mortenprads@gmail.com"
+              "email": `mailto:${CONTACT_EMAIL}`
             }
           })
         }}
@@ -79,14 +70,12 @@ export default function ContactPage() {
                       <p className="text-foreground/70 mb-6">
                         For direct questions, feature requests, or feedback. I read every email.
                       </p>
-                      {email && (
-                        <Button asChild className="w-full rounded-full bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 cursor-pointer">
-                          <a href={`mailto:${email.replace(/[at]/g, '@').replace(/[dot]/g, '.')}`}>
-                            <Mail className="mr-2 w-4 h-4" />
-                            {email}
-                          </a>
-                        </Button>
-                      )}
+                      <Button asChild className="w-full rounded-full bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 cursor-pointer">
+                        <a href={`mailto:${CONTACT_EMAIL}`}>
+                          <Mail className="mr-2 w-4 h-4" />
+                          {CONTACT_EMAIL}
+                        </a>
+                      </Button>
                     </CardContent>
                   </InsetCard>
 

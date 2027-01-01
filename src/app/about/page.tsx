@@ -1,24 +1,15 @@
-"use client";
-
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { CardContent } from '@/components/ui/card';
 import { InsetCard } from '@/components/InsetCard';
 import { PageHero } from '@/components/PageHero';
 import { PageContainer, PageSection, PageShell, SectionContent } from '@/components/PageLayout';
 import { FOUNDER_ID, ORG_ID, SITE_URL, WEBSITE_ID } from '@/lib/siteSchema';
 
+const CONTACT_EMAIL = 'connect@exit1.dev';
+
 export default function AboutPage() {
-  const [email, setEmail] = useState('');
-
-  useEffect(() => {
-    const emailParts = ['connect', '@', 'exit1', '.', 'dev'];
-    const obfuscatedEmail = emailParts.join('');
-    setEmail(obfuscatedEmail);
-  }, []);
-
   return (
     <>
       <script
@@ -165,18 +156,7 @@ export default function AboutPage() {
                       Have a feature request, integration idea, or gripe? Great. <strong>I want the tough feedback</strong>.
                     </p>
                     <ul className="space-y-2 text-base sm:text-lg text-foreground/70">
-                      <li>Email: {email && (
-                        <a
-                          href={`mailto:${email}`}
-                          className="text-foreground hover:underline cursor-pointer"
-                          onClick={(e) => {
-                            const decodedEmail = email.replace(/[at]/g, '@').replace(/[dot]/g, '.');
-                            e.currentTarget.href = `mailto:${decodedEmail}`;
-                          }}
-                        >
-                          {email}
-                        </a>
-                      )}</li>
+                      <li>Email: <a href={`mailto:${CONTACT_EMAIL}`} className="text-foreground hover:underline cursor-pointer">{CONTACT_EMAIL}</a></li>
                       <li>LinkedIn: <a href="https://www.linkedin.com/in/mopradk/" target="_blank" rel="noopener noreferrer" className="text-foreground hover:underline cursor-pointer">Morten Pradsgaard</a></li>
                       <li>GitHub: <a href="https://github.com/Mopra" target="_blank" rel="noopener noreferrer" className="text-foreground hover:underline cursor-pointer">@Mopra</a></li>
                       <li>X (Twitter): <a href="https://x.com/m_prads" target="_blank" rel="noopener noreferrer" className="text-foreground hover:underline cursor-pointer">@m_prads</a></li>
