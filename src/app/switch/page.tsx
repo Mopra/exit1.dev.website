@@ -11,7 +11,7 @@ import { competitors } from '@/content/competitors';
 
 const title = 'We Move You: Switch Uptime Monitor Without the Work';
 const description =
-  'Switching to exit1.dev? Send your list of sites, and the maker sets them up on your account. Free, on any plan. Or import them yourself from UptimeRobot, a CSV file or a pasted list.';
+  'Switching to exit1.dev? Send your list of sites, and the maker sets them up on your account. Free, on any plan. Or paste the whole list yourself when you sign up.';
 
 export const metadata: Metadata = {
   title,
@@ -73,10 +73,16 @@ const staysBehind = [
 
 const doItYourself = [
   {
+    title: 'While you sign up',
+    text: 'Sign-up asks for your first site. Paste all of them there: lines, commas, or a column from a sheet with the names beside it. For websites only. 50 sites are added in less than a minute.',
+    href: buildSignupUrl({ campaign: 'switch', medium: 'switch_paste' }),
+    link: 'Sign up and paste your list',
+  },
+  {
     title: 'From UptimeRobot',
     text: 'Make a read-only API key in UptimeRobot and paste it into Bulk Import. You see your monitors in a list and choose which to bring. The key goes from your browser to UptimeRobot, and we never store it.',
-    href: 'https://docs.exit1.dev/monitoring/bulk-operations#move-from-uptimerobot',
-    link: 'UptimeRobot steps',
+    href: '/switch/uptimerobot',
+    link: 'Steps, and what stays behind',
   },
   {
     title: 'From a CSV file',
@@ -85,8 +91,8 @@ const doItYourself = [
     link: 'CSV columns',
   },
   {
-    title: 'From a pasted list',
-    text: 'One address per line. Add a comma and a name if you like. A preview shows what will be made before you import.',
+    title: 'From a pasted list, later',
+    text: 'For ping, ports and WebSockets too. One address per line. Add a comma and a name if you like. A preview shows what will be made before you import.',
     href: 'https://docs.exit1.dev/monitoring/bulk-operations#paste-a-list',
     link: 'How to write the list',
   },
@@ -141,6 +147,14 @@ export default function SwitchPage() {
               </a>
             </Button>
           </div>
+          <p className="mt-6 text-base text-foreground/60 leading-relaxed max-w-2xl">
+            Want it done now? Create the account and paste your whole list while you sign up. Coming
+            from UptimeRobot? See{' '}
+            <Link href="/switch/uptimerobot" className={inlineLink}>
+              the steps and what stays behind
+            </Link>
+            .
+          </p>
         </PageHero>
 
         <PageSection className="py-12 sm:py-16">
@@ -248,10 +262,10 @@ export default function SwitchPage() {
           <SectionContent size="lg">
             <h2 className="text-2xl sm:text-3xl font-bold mb-3">Rather do it yourself?</h2>
             <p className="text-foreground/70 leading-relaxed mb-6 max-w-3xl">
-              Open Checks, then Bulk Import. It is on every plan, and you can add up to 500 checks a
-              day.
+              Paste your sites while you sign up. Or open Checks, then Bulk Import, any time later. It
+              is on every plan, and you can add up to 500 checks a day.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {doItYourself.map((route) => (
                 <div
                   key={route.title}
@@ -261,8 +275,7 @@ export default function SwitchPage() {
                   <p className="text-foreground/70 leading-relaxed mb-4">{route.text}</p>
                   <a
                     href={route.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...(route.href.startsWith('https://docs.') && { target: '_blank', rel: 'noopener noreferrer' })}
                     className={`mt-auto self-start text-sm ${inlineLink}`}
                   >
                     {route.link}

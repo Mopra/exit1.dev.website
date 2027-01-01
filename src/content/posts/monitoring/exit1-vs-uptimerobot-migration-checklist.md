@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "How to move your monitors from UptimeRobot to exit1.dev, step by step: import with a read-only API key, set up alerts, test, and see what does not come along."
 date: "2025-02-12"
-updated: "2026-12-23"
+updated: "2027-01-01"
 metaDescription: "Move from UptimeRobot to exit1.dev with this checklist: import your monitors with a read-only key, set up alerts and test. 100 monitors every minute cost $4 a month."
 ---
 
@@ -29,7 +29,7 @@ Count the monitors you still need, then pick a plan:
 
 ## 2. Import your monitors
 
-You don't have to type them in again.
+You don't have to type them in again. Only websites? Paste the whole list when you sign up. For all other monitors, use a key. The short version is on [Move from UptimeRobot](/switch/uptimerobot).
 
 1. In UptimeRobot, open **Integrations** and create the read-only API key.
 2. In exit1.dev, open **Checks**, then **Bulk Import**, then **From UptimeRobot**, and paste the key.

@@ -2,6 +2,7 @@ import React from 'react';
 import { Metadata } from 'next';
 import { SegmentPage } from '@/components/SegmentPage';
 import Link from 'next/link';
+import { MoveBlock } from '@/components/MoveBlock';
 import { PageSection, SectionContent } from '@/components/PageLayout';
 import { Button } from '@/components/ui/button';
 import {
@@ -272,6 +273,15 @@ export default function AgenciesPage() {
                 </div>
               ))}
             </dl>
+          </SectionContent>
+        </PageSection>
+        <PageSection className="py-16">
+          <SectionContent size="lg">
+            <MoveBlock
+              medium="segment_move"
+              campaign="segment_agencies"
+              title="Many client sites? Bring the whole list"
+            />
           </SectionContent>
         </PageSection>
         </>

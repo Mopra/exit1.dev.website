@@ -6,7 +6,7 @@ import { ArrowLeft, Check, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/PageHero';
 import { PageContainer, PageSection, PageShell, SectionContent } from '@/components/PageLayout';
-import { MoveOffer } from '@/components/MoveOffer';
+import { MoveBlock } from '@/components/MoveBlock';
 import { PricingCards, type TierKey } from '@/components/PricingCards';
 import { PARENT_ORG_ID, PRODUCT_REPO } from '@/lib/siteSchema';
 
@@ -194,7 +194,7 @@ const PricingPage = () => {
           <SectionContent size="lg">
             <PricingCards />
 
-            <MoveOffer medium="pricing" campaign="pricing" className="mt-12" />
+            <MoveBlock medium="pricing_move" campaign="pricing" className="mt-12" />
 
             {/* Feature comparison table */}
             <div className="mt-20">

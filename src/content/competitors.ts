@@ -93,6 +93,8 @@ export interface MoveGuide {
   steps: string[];
   /** What does not come along. */
   note?: string;
+  /** A page with the whole move, when there is one. */
+  guide?: { href: string; label: string };
 }
 
 export interface Competitor {
@@ -288,6 +290,7 @@ export const competitors: Competitor[] = [
         "Run both tools for a few days. Then pause UptimeRobot.",
       ],
       note: "Before you import, you see what does not come along: keyword rules, heartbeat and DNS monitors, history, alert contacts, tags, status pages and maintenance windows. You can add 500 checks a day. Stuck? Write to connect@exit1.dev and we move the monitors for you.",
+      guide: { href: "/switch/uptimerobot", label: "All steps, how long it takes, and what stays behind" },
     },
     planCta: INDIE_CTA,
   },

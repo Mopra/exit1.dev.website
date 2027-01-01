@@ -72,6 +72,7 @@
         { "name": "All Features", "href": "/features" },
         { "name": "Pricing", "href": "/pricing" },
         { "name": "We move you", "href": "/switch" },
+        { "name": "Move from UptimeRobot", "href": "/switch/uptimerobot" },
         { "name": "Which plan are you?", "href": "/why-upgrade" },
         { "name": "For web agencies", "href": "/agencies" },
         { "name": "For WordPress sites", "href": "/wordpress" },

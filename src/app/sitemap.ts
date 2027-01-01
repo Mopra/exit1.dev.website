@@ -72,11 +72,12 @@ const CONTENT_REVISIONS: Record<string, string> = {
   '/msp': '2026-11-29',
   '/logs': '2026-08-28',
   '/maintenance-mode': '2026-08-28',
-  '/pricing': '2026-12-23',
+  '/pricing': '2027-01-01',
   '/saas': '2026-11-29',
   '/ssl-monitoring': '2026-12-23',
   '/status-pages': '2026-08-28',
-  '/switch': '2026-12-23',
+  '/switch': '2027-01-01',
+  '/switch/uptimerobot': '2027-01-01',
   '/tools': '2026-12-23',
   '/tools/api-status-checker': '2026-12-05',
   '/tools/client-site-checker': '2026-12-24',
@@ -89,7 +90,7 @@ const CONTENT_REVISIONS: Record<string, string> = {
   '/tools/ssl-checker': '2026-12-05',
   '/tools/uptime-checker': '2026-12-23',
   '/websocket-monitoring': '2026-08-28',
-  '/wordpress': '2026-12-30',
+  '/wordpress': '2027-01-01',
 };
 
 /** Every head-to-head page is generated from competitors.ts, so they share one
@@ -104,7 +105,7 @@ const COMPARE_PAGE_REVISIONS: Record<string, string> = {
   freshping: '2026-12-29',
   statuscake: '2026-12-29',
   'better-stack': '2026-12-29',
-  uptimerobot: '2026-12-29',
+  uptimerobot: '2027-01-01',
   checkly: '2026-12-29',
 };
 

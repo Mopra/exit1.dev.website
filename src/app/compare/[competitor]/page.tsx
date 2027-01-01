@@ -512,6 +512,13 @@ export default async function CompareCompetitorPage({ params }: Props) {
               {c.move.note && (
                 <p className="mt-6 text-sm sm:text-base text-foreground/60 leading-relaxed break-words">{c.move.note}</p>
               )}
+              {c.move.guide && (
+                <p className="mt-4 text-sm sm:text-base">
+                  <Link href={c.move.guide.href} className="text-primary hover:underline interactive cursor-pointer">
+                    {c.move.guide.label}
+                  </Link>
+                </p>
+              )}
             </SectionContent>
           </PageSection>
         )}

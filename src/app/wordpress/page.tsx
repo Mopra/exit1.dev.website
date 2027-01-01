@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Check, Minus } from 'lucide-react';
 import { MonitorForm } from '@/components/MonitorForm';
+import { MoveBlock } from '@/components/MoveBlock';
 import { PageHero } from '@/components/PageHero';
 import { PageContainer, PageSection, PageShell, SectionContent } from '@/components/PageLayout';
 import StructuredData from '@/components/StructuredData';
@@ -351,6 +352,12 @@ export default function WordPressPage() {
               </Link>{' '}
               opens up to 30 of them at once. No account needed.
             </p>
+            <MoveBlock
+              medium="wordpress_move"
+              campaign={CAMPAIGN}
+              title="Many client sites? Bring the whole list"
+              className="mt-8"
+            />
           </SectionContent>
         </PageSection>
 
