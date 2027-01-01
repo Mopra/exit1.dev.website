@@ -32,6 +32,7 @@ import { ToolResultCTA } from "@/components/tools/ToolResultCTA";
 interface PingEntry {
   seq: number;
   timeMs: number | null;
+  refused?: boolean;
   error?: string;
 }
 
@@ -52,6 +53,7 @@ interface PingResult {
   ip: string;
   reverseDns: string | null;
   port: number;
+  portClosed: boolean;
   dnsTimeMs: number;
   pings: PingEntry[];
   stats: PingStats;
@@ -267,21 +269,21 @@ export default function PingTestTool() {
       `Host:                ${r.host}`,
       `IP:                  ${r.ip}`,
       ...(r.reverseDns ? [`Reverse DNS:         ${r.reverseDns}`] : []),
-      `Port:                ${r.port}`,
+      `Port:                ${r.port}${r.portClosed ? " (closed, but the host answers)" : ""}`,
       `DNS Resolution:      ${r.dnsTimeMs}ms`,
       `Grade:               ${r.grade}`,
       ``,
       `--- Ping Results ---`,
       ...r.pings.map((p) =>
         p.timeMs !== null
-          ? `  ${p.seq}. ${p.timeMs}ms`
+          ? `  ${p.seq}. ${p.timeMs}ms${p.refused ? " (port closed)" : ""}`
           : `  ${p.seq}. FAILED${p.error ? ` (${p.error})` : ""}`
       ),
       ``,
       `--- Statistics ---`,
       `Sent:                ${r.stats.sent}`,
-      `Received:            ${r.stats.received}`,
-      `Lost:                ${r.stats.lost} (${r.stats.lossPercent}%)`,
+      `Answered:            ${r.stats.received}`,
+      `No answer:           ${r.stats.lost} (${r.stats.lossPercent}%)`,
       `Min:                 ${r.stats.minMs}ms`,
       `Avg:                 ${r.stats.avgMs}ms`,
       `Max:                 ${r.stats.maxMs}ms`,
@@ -602,7 +604,13 @@ export default function PingTestTool() {
             const isDown = result.stats.received === 0;
 
             const StatusIcon = isDown ? WifiOff : Wifi;
-            const label = isDown ? "UNREACHABLE" : isPartial ? "PARTIAL" : "REACHABLE";
+            const label = isDown
+              ? "NO ANSWER"
+              : isPartial
+                ? "PARTIAL"
+                : result.portClosed
+                  ? `HOST ANSWERS, PORT ${result.port} IS CLOSED`
+                  : "REACHABLE";
             const gc = gradeColor(result.grade);
 
             return (
@@ -694,7 +702,7 @@ export default function PingTestTool() {
                     )}
                     {isFullSuccess && (
                       <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border bg-success/10 border-success/20 text-success">
-                        {result.stats.sent}/{result.stats.sent} received
+                        {result.stats.sent}/{result.stats.sent} answered
                       </span>
                     )}
                   </div>
@@ -714,8 +722,8 @@ export default function PingTestTool() {
                   campaign="ping_test"
                   target={host}
                   tone="alert"
-                  headline={`${host} is unreachable`}
-                  subline="If it's down for you, it may be down for your users. exit1 checks it every 5 minutes on Free, faster on paid plans, and alerts you when it drops."
+                  headline={`${host} did not answer our server`}
+                  subline="It may be down, or a firewall may drop our connections. exit1 checks it every 5 minutes on Free, faster on paid plans, and alerts you when it drops."
                 />
               );
             }
@@ -725,8 +733,19 @@ export default function PingTestTool() {
                   campaign="ping_test"
                   target={host}
                   tone="alert"
-                  headline={`${host} is dropping ${result.stats.lossPercent}% of packets`}
-                  subline="Packet loss means a flaky connection your users feel. exit1 tracks reachability and latency 24/7 and alerts you on trouble."
+                  headline={`${host} did not answer ${result.stats.lost} of ${result.stats.sent} pings`}
+                  subline="Run it again to see if it repeats. exit1 checks reachability and latency 24/7 and alerts you when the host stops answering."
+                />
+              );
+            }
+            if (result.portClosed) {
+              return (
+                <ToolResultCTA
+                  campaign="ping_test"
+                  target={host}
+                  tone="positive"
+                  headline={`${host} answers, port ${result.port} is closed`}
+                  subline="The host is reachable, but nothing listens on that port. exit1 can check the host around the clock, free."
                 />
               );
             }
@@ -850,7 +869,7 @@ export default function PingTestTool() {
                             latencyColor(ping.timeMs)
                           )}
                         >
-                          {ping.timeMs}ms
+                          {ping.timeMs}ms{ping.refused ? " (port closed)" : ""}
                         </span>
                       </div>
                       <CheckCircle className="w-4 h-4 text-success shrink-0" />
@@ -891,7 +910,7 @@ export default function PingTestTool() {
             <div className="divide-y divide-foreground/5">
               <ResultRow
                 icon={Activity}
-                label="Packets Sent / Received / Lost"
+                label="Pings Sent / Answered / Lost"
                 value={`${result.stats.sent} / ${result.stats.received} / ${result.stats.lost}`}
                 className={result.stats.lost === 0 ? "text-success" : "text-destructive"}
               />
@@ -971,7 +990,7 @@ export default function PingTestTool() {
           >
             <div className="space-y-3 text-sm">
               <p className="text-muted-foreground">
-                The grade is computed from latency, packet loss, and jitter:
+                The grade is computed from latency, lost pings, and jitter. A ping is lost when a TCP connection gets no answer within 5 seconds:
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-foreground/[0.03] rounded-lg p-3 border border-foreground/5">

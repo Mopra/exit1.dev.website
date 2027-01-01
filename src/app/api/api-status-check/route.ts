@@ -1,3 +1,4 @@
+import { isIP } from "net";
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rateLimit";
 import {
@@ -8,6 +9,8 @@ import {
   resolvePublicAddress,
   type GuardedResponse,
 } from "@/lib/ssrfGuard";
+import { classifyStatus, methodAfterRedirect, requestHeaders, type ApiStatus } from "./rules";
+import { connectErrorText } from "../uptime-check/connectError";
 
 export const maxDuration = 30;
 // One budget for the whole check: every redirect hop and the TLS probe.
@@ -54,13 +57,15 @@ interface TlsInfo {
 interface ApiStatusResult {
   url: string;
   finalUrl: string;
-  status: "up" | "down" | "redirect" | "error";
+  status: ApiStatus;
   statusCode: number;
   statusText: string;
   responseTimeMs: number;
   isHttps: boolean;
   httpVersion?: string;
   method: string;
+  /** The method of the last request, when a redirect changed it. */
+  finalMethod?: string;
   contentType?: string;
   contentLength?: number;
   serverHeader?: string;
@@ -83,12 +88,12 @@ interface ApiStatusResult {
 const ALLOWED_METHODS = ["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"];
 const MAX_BODY_SIZE = 2000;
 
-function checkTLS(hostname: string): Promise<TlsInfo | undefined> {
+function checkTLS(hostname: string, port: number): Promise<TlsInfo | undefined> {
   return new Promise((resolve) => {
     const timeout = setTimeout(() => resolve(undefined), 5000);
 
     const socket = guardedTlsConnect(
-      { host: hostname, port: 443, servername: hostname, rejectUnauthorized: false, timeout: 5000 },
+      { host: hostname, port, servername: isIP(hostname) ? undefined : hostname, rejectUnauthorized: false, timeout: 5000 },
       () => {
         clearTimeout(timeout);
         const protocol = socket.getProtocol() || undefined;
@@ -306,11 +311,14 @@ export async function POST(request: NextRequest) {
     const deadline = createDeadline(TOTAL_BUDGET_MS);
 
     // Check TLS info in parallel (only for HTTPS)
-    const tlsPromise = parsed.protocol === "https:" ? checkTLS(parsed.hostname) : Promise.resolve(undefined);
+    const tlsPromise = parsed.protocol === "https:"
+      ? checkTLS(parsed.hostname.replace(/^\[|\]$/g, ""), Number(parsed.port) || 443)
+      : Promise.resolve(undefined);
 
     // Follow redirects manually
     const redirectChain: RedirectHop[] = [];
     let currentUrl = targetUrl;
+    let currentMethod = method;
     let finalResponse: GuardedResponse | null = null;
     const maxRedirects = 10;
 
@@ -321,14 +329,11 @@ export async function POST(request: NextRequest) {
         // guardedFetch validates this hop's address and never follows a
         // redirect itself, so each hop comes back through here.
         const res = await guardedFetch(currentUrl, {
-          method: i === 0 ? method : "GET", // Only use custom method on first request
+          method: currentMethod,
           timeoutMs: 15000,
           deadline,
           maxBodyBytes: 64 * 1024,
-          headers: {
-            "User-Agent": "exit1.dev API Status Checker/1.0",
-            Accept: "*/*",
-          },
+          headers: requestHeaders(currentMethod),
         });
 
         if (res.status >= 300 && res.status < 400) {
@@ -336,6 +341,7 @@ export async function POST(request: NextRequest) {
           if (location) {
             redirectChain.push({ url: currentUrl, statusCode: res.status });
             currentUrl = new URL(location, currentUrl).href;
+            currentMethod = methodAfterRedirect(res.status, currentMethod);
             continue;
           }
         }
@@ -366,7 +372,7 @@ export async function POST(request: NextRequest) {
               ? "Request timed out"
               : isBlockedAddressError(err)
                 ? "Cannot check private/internal addresses"
-                : err.message
+                : connectErrorText(err)
             : "Connection failed",
         };
 
@@ -425,15 +431,7 @@ export async function POST(request: NextRequest) {
     // Wait for TLS info
     const tlsInfo = await tlsPromise;
 
-    // Determine status
-    let status: "up" | "down" | "redirect" | "error";
-    if (finalResponse.status >= 200 && finalResponse.status < 300) {
-      status = redirectChain.length > 0 ? "redirect" : "up";
-    } else if (finalResponse.status >= 400) {
-      status = "down";
-    } else {
-      status = "up";
-    }
+    const status = classifyStatus(finalResponse.status, redirectChain.length > 0);
 
     const result: ApiStatusResult = {
       url: targetUrl,
@@ -444,6 +442,7 @@ export async function POST(request: NextRequest) {
       responseTimeMs,
       isHttps,
       method,
+      finalMethod: currentMethod !== method ? currentMethod : undefined,
       contentType,
       contentLength,
       serverHeader,

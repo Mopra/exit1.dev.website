@@ -76,7 +76,7 @@ const UPTIME_FEATURE: LinkCard = {
 const DOMAIN_FEATURE: LinkCard = {
   href: "/domain-intelligence",
   title: "Domain expiration monitoring",
-  body: "Automatic expiry tracking for your domains, with alerts 30, 14, 7 and 1 day before the registration runs out.",
+  body: "Automatic expiry tracking for your domains, with alerts 30, 14, 7 and 1 day before the registration runs out. On Nano and Pro.",
 };
 
 const RELATED: Record<ToolHref, { tools: ToolHref[]; feature: LinkCard }> = {

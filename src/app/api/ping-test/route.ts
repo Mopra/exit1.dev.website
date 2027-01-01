@@ -3,27 +3,21 @@ import dns from "dns";
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rateLimit";
 import { blockedPeerError, isBlockedAddressError, resolvePublicAddress } from "@/lib/ssrfGuard";
+import { computeStats, gradePing, isNoRouteFromHere, isRefused, parsePingTarget, type PingStats } from "./rules";
+import { connectErrorText } from "../uptime-check/connectError";
 
 export const maxDuration = 30;
 // One budget for the whole run: the port probe plus every ping.
 const TOTAL_BUDGET_MS = 20000;
+// A ping that is not answered within this time counts as lost.
+const PING_TIMEOUT_MS = 5000;
 
 interface PingEntry {
   seq: number;
   timeMs: number | null;
+  /** The host replied that the port is closed. That is an answer, with a time. */
+  refused?: boolean;
   error?: string;
-}
-
-interface PingStats {
-  sent: number;
-  received: number;
-  lost: number;
-  lossPercent: number;
-  minMs: number;
-  avgMs: number;
-  maxMs: number;
-  jitterMs: number;
-  stdDevMs: number;
 }
 
 interface PingResult {
@@ -31,6 +25,8 @@ interface PingResult {
   ip: string;
   reverseDns: string | null;
   port: number;
+  /** The host answers, but nothing listens on this port. */
+  portClosed: boolean;
   dnsTimeMs: number;
   pings: PingEntry[];
   stats: PingStats;
@@ -38,7 +34,7 @@ interface PingResult {
   error?: string;
 }
 
-function tcpPing(ip: string, port: number, timeoutMs: number): Promise<PingEntry & { seq: 0 }> {
+function tcpPing(ip: string, port: number, timeoutMs: number): Promise<Omit<PingEntry, "seq"> & { errorCode?: string }> {
   return new Promise((resolve) => {
     const start = performance.now();
 
@@ -47,53 +43,32 @@ function tcpPing(ip: string, port: number, timeoutMs: number): Promise<PingEntry
     const socket = net.createConnection({ host: ip, port, timeout: timeoutMs }, () => {
       if (blockedPeerError(ip, socket.remoteAddress)) {
         socket.destroy();
-        resolve({ seq: 0, timeMs: null, error: "Blocked address" });
+        resolve({ timeMs: null, error: "Blocked address" });
         return;
       }
       const timeMs = Math.round((performance.now() - start) * 100) / 100;
       socket.destroy();
-      resolve({ seq: 0, timeMs });
+      resolve({ timeMs });
     });
 
-    socket.on("error", (err) => {
+    socket.on("error", (err: NodeJS.ErrnoException) => {
       socket.destroy();
-      resolve({ seq: 0, timeMs: null, error: err.message });
+      if (isRefused(err.code)) {
+        resolve({ timeMs: Math.round((performance.now() - start) * 100) / 100, refused: true });
+        return;
+      }
+      resolve({ timeMs: null, error: connectErrorText(err), errorCode: err.code });
     });
 
     socket.on("timeout", () => {
       socket.destroy();
-      resolve({ seq: 0, timeMs: null, error: "Timeout" });
+      resolve({ timeMs: null, error: "Timeout" });
     });
   });
 }
 
 function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
-}
-
-function computeGrade(avgMs: number, lossPercent: number, jitterMs: number): string {
-  if (lossPercent === 100) return "F";
-  let score = 100;
-  // Latency penalty
-  if (avgMs <= 30) score -= 0;
-  else if (avgMs <= 60) score -= 5;
-  else if (avgMs <= 100) score -= 15;
-  else if (avgMs <= 200) score -= 30;
-  else if (avgMs <= 500) score -= 50;
-  else score -= 70;
-  // Packet loss penalty
-  score -= lossPercent * 2;
-  // Jitter penalty
-  if (jitterMs > 30) score -= 20;
-  else if (jitterMs > 15) score -= 10;
-  else if (jitterMs > 5) score -= 5;
-
-  if (score >= 90) return "A+";
-  if (score >= 80) return "A";
-  if (score >= 70) return "B";
-  if (score >= 60) return "C";
-  if (score >= 40) return "D";
-  return "F";
 }
 
 async function reverseDnsLookup(ip: string): Promise<string | null> {
@@ -119,19 +94,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Host is required" }, { status: 400 });
     }
 
-    // Clean host: strip protocol, path, port, whitespace
-    let host = rawHost.trim();
-    host = host.replace(/^https?:\/\//, "");
-    host = host.split("/")[0];
-    host = host.split(":")[0];
-    host = host.toLowerCase();
-
-    if (!host || host.length < 1) {
+    const target = parsePingTarget(rawHost);
+    if (!target) {
       return NextResponse.json({ error: "Invalid host" }, { status: 400 });
     }
+    const { host } = target;
 
     const count = Math.min(Math.max(parseInt(String(rawCount)) || 4, 1), 10);
-    const customPort = rawPort ? Math.min(Math.max(parseInt(String(rawPort)), 1), 65535) : null;
+    // The port field wins over a port typed after the host.
+    const typedPort = rawPort ? parseInt(String(rawPort)) : target.port;
+    const customPort = typedPort ? Math.min(Math.max(typedPort, 1), 65535) : null;
 
     // DNS resolution with timing
     let ip: string;
@@ -154,7 +126,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Cannot ping private/internal addresses" }, { status: 400 });
       }
       return NextResponse.json({
-        error: `DNS resolution failed: ${err instanceof Error ? err.message : "Unknown host"}`,
+        error: `DNS resolution failed: ${connectErrorText(err)}`,
       }, { status: 400 });
     }
 
@@ -170,12 +142,13 @@ export async function POST(request: NextRequest) {
     } else {
       port = 443;
       const probe = await tcpPing(ip, 443, 3000);
-      if (probe.timeMs === null) {
+      if (probe.timeMs === null || probe.refused) {
         const probe80 = await tcpPing(ip, 80, 3000);
-        if (probe80.timeMs !== null) {
+        // An open port beats a closed one, and a closed one beats silence. If
+        // neither answers, stay on 443: the pings will show it.
+        if (probe80.timeMs !== null && (!probe80.refused || probe.timeMs === null)) {
           port = 80;
         }
-        // If both fail, still use 443, the pings will show the failures
       }
     }
 
@@ -184,57 +157,34 @@ export async function POST(request: NextRequest) {
     for (let i = 0; i < count; i++) {
       if (i > 0) await sleep(200);
       const left = budgetEnd - Date.now();
-      if (left <= 0) {
-        pings.push({ seq: i + 1, timeMs: null, error: "Timeout" });
-        continue;
+      // Out of time: report the pings that were sent, not ones that never left.
+      if (i > 0 && left < PING_TIMEOUT_MS) break;
+      const { errorCode, ...entry } = await tcpPing(ip, port, PING_TIMEOUT_MS);
+      if (isNoRouteFromHere(errorCode)) {
+        return NextResponse.json({
+          error: net.isIPv6(ip)
+            ? `Our server has no IPv6 route to ${ip}, so this says nothing about the host. Try its name or IPv4 address instead.`
+            : `Our server has no route to ${ip} right now, so this says nothing about the host. Try again in a minute.`,
+        }, { status: 502 });
       }
-      const result = await tcpPing(ip, port, Math.min(5000, left));
-      pings.push({ seq: i + 1, timeMs: result.timeMs, error: result.error });
+      pings.push({ seq: i + 1, ...entry });
     }
 
     // Wait for reverse DNS
     const reverseDns = await reverseDnsPromise;
 
-    // Compute statistics
-    const successful = pings.filter((p) => p.timeMs !== null);
-    const times = successful.map((p) => p.timeMs as number);
-
-    const sent = pings.length;
-    const received = successful.length;
-    const lost = sent - received;
-    const lossPercent = sent > 0 ? Math.round((lost / sent) * 100) : 100;
-
-    const minMs = times.length > 0 ? Math.round(Math.min(...times) * 100) / 100 : 0;
-    const maxMs = times.length > 0 ? Math.round(Math.max(...times) * 100) / 100 : 0;
-    const avgMs = times.length > 0 ? Math.round((times.reduce((a, b) => a + b, 0) / times.length) * 100) / 100 : 0;
-
-    // Standard deviation
-    let stdDevMs = 0;
-    if (times.length > 1) {
-      const variance = times.reduce((sum, t) => sum + Math.pow(t - avgMs, 2), 0) / times.length;
-      stdDevMs = Math.round(Math.sqrt(variance) * 100) / 100;
-    }
-
-    // Jitter: average difference between consecutive successful pings
-    let jitterMs = 0;
-    if (times.length > 1) {
-      let totalDiff = 0;
-      for (let i = 1; i < times.length; i++) {
-        totalDiff += Math.abs(times[i] - times[i - 1]);
-      }
-      jitterMs = Math.round((totalDiff / (times.length - 1)) * 100) / 100;
-    }
-
-    const grade = computeGrade(avgMs, lossPercent, jitterMs);
+    const stats = computeStats(pings.map((p) => p.timeMs));
+    const grade = gradePing(stats.avgMs, stats.lossPercent, stats.jitterMs);
 
     const result: PingResult = {
       host,
       ip,
       reverseDns,
       port,
+      portClosed: pings.some((p) => p.refused) && !pings.some((p) => p.timeMs !== null && !p.refused),
       dnsTimeMs,
       pings,
-      stats: { sent, received, lost, lossPercent, minMs, avgMs, maxMs, jitterMs, stdDevMs },
+      stats,
       grade,
     };
 

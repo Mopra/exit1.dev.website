@@ -49,8 +49,8 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-12-23";
-const LAST_UPDATED_DISPLAY = "December 23, 2026";
+const LAST_UPDATED_ISO = "2027-01-02";
+const LAST_UPDATED_DISPLAY = "January 2, 2027";
 
 const howToSteps = [
   {
@@ -86,12 +86,12 @@ const uptimeIssues = [
   {
     code: "5xx server errors",
     title: "Application is broken",
-    body: "500/502/503/504 mean the server reached you but the app failed. Check application logs and your error tracker. Recent deployments are the most common cause.",
+    body: "500/502/503/504 mean you reached the server but the app failed. Check application logs and your error tracker. Recent deployments are the most common cause.",
   },
   {
     code: "Slow TTFB (> 600 ms)",
     title: "Server is slow to first byte",
-    body: "Hurts perceived performance and Core Web Vitals. Common causes: slow database query on the home page, no CDN, unoptimised render path, or under-provisioned servers. Profile the slow request to find the bottleneck.",
+    body: "Hurts perceived performance and delays LCP, a Core Web Vital. Common causes: slow database query on the home page, no CDN, unoptimised render path, or under-provisioned servers. Profile the slow request to find the bottleneck.",
   },
   {
     code: "Missing HSTS",
@@ -112,19 +112,19 @@ const uptimeIssues = [
 
 const uptimeTable = [
   { target: "99%", downtime: "3.65 days" },
-  { target: "99.9%", downtime: "8.7 hours" },
-  { target: "99.99%", downtime: "52 minutes" },
+  { target: "99.9%", downtime: "8.8 hours" },
+  { target: "99.99%", downtime: "53 minutes" },
   { target: "99.999%", downtime: "5 minutes" },
 ];
 
 const glossary = [
   {
     term: "TTFB",
-    body: "Time To First Byte. The wall-clock time from request sent to first response byte received. Includes DNS, TCP, TLS, and server processing. A core Web Vitals input: Google considers under 800 ms 'good' and over 1.8 s 'poor'.",
+    body: "Time To First Byte. The wall-clock time from request sent to first response byte received. Includes DNS, TCP, TLS, and server processing. Google considers under 800 ms 'good' and over 1.8 s 'poor'. Not a Core Web Vital itself, but it feeds into LCP, which is.",
   },
   {
     term: "HSTS",
-    body: "HTTP Strict Transport Security. A response header that locks the browser to HTTPS for the configured max-age. With the preload directive, your domain ships in browser binaries, so even the first connection is HTTPS.",
+    body: "HTTP Strict Transport Security. A response header that locks the browser to HTTPS for the configured max-age. With the preload directive, and after you submit the domain at hstspreload.org, it ships in browsers, so even the first connection is HTTPS.",
   },
   {
     term: "CSP",
@@ -153,12 +153,12 @@ const faq = [
   {
     question: "How do I check if my website is up?",
     answer:
-      "Paste the URL into the checker above. We request it from our server, follow redirects, and call it up if the final response is a 2xx or 3xx. Anything else (DNS failure, timeout, refused connection, 4xx, 5xx) means it's down for everyone, not just you.",
+      "Paste the URL into the checker above. We request it from our server, follow redirects, and call it up if the final response is a 2xx or 3xx. A DNS failure, a timeout, a refused connection or a 5xx from our server too usually means it is down for everyone. A 401 or 403 can also mean the site blocks automated requests or needs a login.",
   },
   {
     question: "What is website uptime?",
     answer:
-      "Uptime is the share of time your site answers requests correctly, usually measured over a month or a year. 99.9% sounds high and still allows about 8.7 hours of downtime a year. 99.99% allows about 52 minutes. Each extra nine costs roughly ten times more to hit.",
+      "Uptime is the share of time your site answers requests correctly, usually measured over a month or a year. 99.9% sounds high and still allows about 8.8 hours of downtime a year. 99.99% allows about 53 minutes. Each extra nine costs a lot more to reach.",
   },
   {
     question: "Is this uptime checker free?",
@@ -168,7 +168,7 @@ const faq = [
   {
     question: "What is TTFB and why does it matter?",
     answer:
-      "TTFB (Time to First Byte) measures how long it takes for your browser to receive the first byte of data from the server after making a request. A fast TTFB (under 200ms) means your server is responding quickly. Slow TTFB can indicate server performance issues, overloaded hosting, or slow database queries. Google uses TTFB as a factor in Core Web Vitals.",
+      "TTFB (Time to First Byte) measures how long it takes for your browser to receive the first byte of data from the server after making a request. A fast TTFB (under 200ms) means your server is responding quickly. Slow TTFB can indicate server performance issues, overloaded hosting, or slow database queries. TTFB is not a Core Web Vital itself, but a slow one delays LCP, which is.",
   },
   {
     question: "What are security headers and why should I care?",
@@ -178,27 +178,27 @@ const faq = [
   {
     question: "What is HSTS and how does it protect my site?",
     answer:
-      "HSTS (HTTP Strict Transport Security) is a security header that tells browsers to always connect to your site over HTTPS, even if a user types http://. This prevents protocol downgrade attacks and cookie hijacking. The 'preload' directive goes further by adding your domain to a built-in browser list, so the very first connection is always HTTPS.",
+      "HSTS (HTTP Strict Transport Security) is a security header that tells browsers to always connect to your site over HTTPS, even if a user types http://. This prevents protocol downgrade attacks and cookie hijacking. The 'preload' directive goes further: once you submit the domain at hstspreload.org, it goes on a list built into browsers, so the very first connection is HTTPS too.",
   },
   {
     question: "How is the overall health grade calculated?",
     answer:
-      "The overall grade is an average of all category scores: DNS resolution, SSL/TLS, redirects, response, performance, security headers, and content health. Each category is scored from 0-100 based on specific criteria, then converted to a letter grade (A+ for 95+, A for 90+, B for 80+, C for 70+, D for 60+, F below 60). The overall grade gives you a quick snapshot of your website's health.",
+      "The overall grade is the average of the category scores: DNS resolution, SSL/TLS, redirects, response, performance, security headers, and content health. Each category is scored from 0 to 100 based on specific criteria, then converted to a letter grade (A+ for 95+, A for 90+, B for 80+, C for 70+, D for 60+, F below 60). Without an https:// address there is no SSL score. A site that does not load always gets an F, however good the other scores are.",
   },
   {
     question: "Why does my site get a low security grade?",
     answer:
-      "Common reasons for low security grades include: missing HSTS header (no HTTPS enforcement), missing Content-Security-Policy (no XSS protection), missing X-Frame-Options (vulnerable to clickjacking), missing X-Content-Type-Options (MIME sniffing risk), not using HTTPS, or using an outdated TLS version. Each missing header reduces your security score.",
+      "Common reasons for low security grades include: missing HSTS header (no HTTPS enforcement), missing Content-Security-Policy (no XSS protection), missing X-Frame-Options (vulnerable to clickjacking), missing X-Content-Type-Options (MIME sniffing risk), missing Referrer-Policy or Permissions-Policy, or not using HTTPS. Each missing header reduces your security score.",
   },
   {
     question: "Is my website down for everyone or just me?",
     answer:
-      "Run the check above. It requests your site from our server, not from your computer. If we get an answer while your browser does not, the site is up and the problem is local: your network, your DNS cache or a browser extension. If we cannot reach it either, it is down for other visitors too.",
+      "Run the check above. It requests your site from our server, not from your computer. If we get an answer while your browser does not, the site is up and the problem is local: your network, your DNS cache or a browser extension. If we cannot reach it either, it is most likely down for other visitors too. Some sites block requests from data centers, so a 403 is not proof.",
   },
   {
     question: "Can I monitor my website's uptime continuously?",
     answer:
-      "Yes. exit1.dev monitors websites and APIs every 5 minutes on the free plan, every minute on Indie, every 30 seconds on Nano and every 15 seconds on Pro. A second region confirms a failure before you are alerted. You get alerts via email or webhooks when your site goes down, responds slowly, or has SSL/domain issues, and a webhook can go to Slack, Discord or Microsoft Teams on every plan. Free has one webhook. Start free at app.exit1.dev.",
+      "Yes. exit1.dev monitors websites and APIs every 5 minutes on the free plan, every minute on Indie, every 30 seconds on Nano and every 15 seconds on Pro. A second region confirms a failure before you are alerted. You get alerts via email or webhooks when your site goes down, is slower than a limit you set, or has an SSL problem, and a webhook can go to Slack, Discord or Microsoft Teams on every plan. Free has one webhook. Domain expiry alerts are on Nano and Pro. Start free at app.exit1.dev.",
   },
 ];
 
@@ -304,8 +304,8 @@ export default function UptimeCheckerPage() {
                 <p className="text-muted-foreground leading-relaxed mb-6">
                   Uptime is the share of time your site answers requests
                   correctly. 99.9% sounds great and still means about{" "}
-                  <strong className="text-foreground">8.7 hours of downtime a year</strong>.
-                  Every extra nine costs roughly ten times more to hit. A one-off
+                  <strong className="text-foreground">8.8 hours of downtime a year</strong>.
+                  Every extra nine costs a lot more to reach. A one-off
                   check tells you if the site is up right now. Measuring uptime
                   means checking on a schedule and counting the misses.
                 </p>
@@ -351,7 +351,7 @@ export default function UptimeCheckerPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
                   {[
                     { label: "DNS", grade: "A+", score: "98" },
-                    { label: "SSL/TLS", grade: "A", score: "95" },
+                    { label: "SSL/TLS", grade: "A+", score: "95" },
                     { label: "Response", grade: "A", score: "90" },
                     { label: "Security", grade: "B", score: "80" },
                   ].map((cat) => (
@@ -375,7 +375,7 @@ export default function UptimeCheckerPage() {
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">SSL Certificate</span>
-                    <span className="text-sm font-medium text-success">Valid (287 days)</span>
+                    <span className="text-sm font-medium text-success">Valid (64 days)</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">HSTS</span>
@@ -554,10 +554,6 @@ export default function UptimeCheckerPage() {
                 <Link href="/blog/api-endpoint-monitoring-playbook-2025" className="group block p-6 rounded-xl border border-foreground/10 hover:border-primary/30 transition-colors">
                   <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors">API Endpoint Monitoring Playbook</h3>
                   <p className="text-sm text-muted-foreground">Build a comprehensive API monitoring strategy with validation and alerts.</p>
-                </Link>
-                <Link href="/blog/api-endpoint-monitoring-playbook-2025" className="group block p-6 rounded-xl border border-foreground/10 hover:border-primary/30 transition-colors">
-                  <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors">API Observability Automation Toolkit</h3>
-                  <p className="text-sm text-muted-foreground">Automate API monitoring with payload validation, status automation, and incident response.</p>
                 </Link>
               </div>
             </SectionContent>

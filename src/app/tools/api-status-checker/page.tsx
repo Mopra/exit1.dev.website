@@ -48,17 +48,17 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-12-05";
-const LAST_UPDATED_DISPLAY = "December 5, 2026";
+const LAST_UPDATED_ISO = "2027-01-02";
+const LAST_UPDATED_DISPLAY = "January 2, 2027";
 
 const howToSteps = [
   {
     name: "Enter the endpoint URL",
-    text: "Paste any API endpoint or website URL. Choose the HTTP method if you need POST/HEAD/PUT. GET is the default.",
+    text: "Paste any API endpoint or website URL. Choose the HTTP method if you need POST/HEAD/PUT. GET is the default. The request is sent without a body or your own headers.",
   },
   {
     name: "Run the check",
-    text: "Our server sends the request, follows redirects, and captures every response header, the status code, response time, and CORS configuration.",
+    text: "Our server sends the request, follows redirects, and captures every response header, the status code, response time, and the CORS headers it sends to another site.",
   },
   {
     name: "Read the report",
@@ -80,7 +80,7 @@ const apiErrors = [
   {
     code: "403 Forbidden",
     title: "Authenticated but not allowed",
-    body: "Credentials were accepted but the caller does not have permission for this resource. Different from 401: re-authenticating will not help. Check IAM/role policy or per-resource ACLs.",
+    body: "The server understood the request and refuses it. Often the credentials are fine but lack permission for this resource, so logging in again will not help. Check roles and access rules. A firewall that blocks automated requests also answers 403.",
   },
   {
     code: "404 Not Found",
@@ -115,7 +115,7 @@ const apiErrors = [
   {
     code: "CORS error (no status)",
     title: "Browser blocked the response",
-    body: "Returned in browser dev tools, not at the HTTP level: the server did not send the right Access-Control-Allow-Origin. Test from this checker (which bypasses CORS) to confirm the endpoint works server-side, then fix the CORS headers.",
+    body: "Returned in browser dev tools, not at the HTTP level: the server did not send the right Access-Control-Allow-Origin. Test from this checker to confirm the endpoint works server-side. It is not a browser, so CORS does not block it, and it sends an Origin header so you can see which CORS headers come back. Pick OPTIONS to test the preflight.",
   },
 ];
 
@@ -126,7 +126,7 @@ const glossary = [
   },
   {
     term: "TTFB",
-    body: "Time To First Byte: how long after the request was sent until the first response byte arrived. Captures DNS, TCP, TLS, and server processing time. Under 200 ms is excellent; over 600 ms hurts perceived performance and Core Web Vitals.",
+    body: "Time To First Byte: how long after the request was sent until the first response byte arrived. Captures DNS, TCP, TLS, and server processing time. Under 200 ms is excellent; over 600 ms hurts perceived performance.",
   },
   {
     term: "CORS",
@@ -134,7 +134,7 @@ const glossary = [
   },
   {
     term: "HSTS",
-    body: "Strict-Transport-Security tells browsers to always use HTTPS for the domain. With max-age and the preload flag, the very first connection is forced to HTTPS, eliminating downgrade attacks.",
+    body: "Strict-Transport-Security tells browsers to always use HTTPS for the domain. With the preload flag, and after you submit the domain at hstspreload.org, browsers use HTTPS from the very first connection.",
   },
   {
     term: "Content-Security-Policy",
@@ -150,7 +150,7 @@ const faq = [
   {
     question: "What does this API status checker do?",
     answer:
-      "This tool sends a request to any URL or API endpoint and reports its status (up, down, or redirecting), response time, HTTP headers, security headers grade, CORS configuration, caching headers, and redirect chain, all in real time.",
+      "This tool sends a request to any URL or API endpoint and reports its status (up, redirecting, answering with an error, or down), response time, HTTP headers, security headers grade, CORS configuration, caching headers, and redirect chain, all in real time.",
   },
   {
     question: "Is this API status checker free?",
@@ -165,7 +165,7 @@ const faq = [
   {
     question: "What are CORS headers?",
     answer:
-      "CORS (Cross-Origin Resource Sharing) headers control which websites can make requests to an API. The Access-Control-Allow-Origin header specifies allowed origins, while other headers control allowed methods, headers, and credentials. Misconfigured CORS can either block legitimate requests or expose APIs to unauthorized access.",
+      "CORS (Cross-Origin Resource Sharing) headers control which websites can make requests to an API. The Access-Control-Allow-Origin header specifies allowed origins, while other headers control allowed methods, headers, and credentials. This tool sends Origin: https://exit1.dev, so you see what another website would get. An API that allows only certain sites may show no CORS headers here. Misconfigured CORS can either block legitimate requests or let other sites read data they should not.",
   },
   {
     question: "Why does my API show redirects?",
@@ -175,12 +175,12 @@ const faq = [
   {
     question: "What is a good response time for an API?",
     answer:
-      "Under 200ms is excellent, 200-500ms is good, 500-1000ms is acceptable for complex operations, and over 1 second may indicate performance issues. Response times vary based on server location, processing complexity, and network conditions.",
+      "Under 200ms is excellent, 200 to 500ms is good, 500 to 1000ms is acceptable for complex operations, and over 1 second may indicate performance issues. Response times vary based on server location, processing complexity, and network conditions.",
   },
   {
     question: "Can I monitor my API status continuously?",
     answer:
-      "Yes! exit1.dev offers continuous API and website monitoring with alerts by email and webhook on every plan, with native Slack, Discord and Microsoft Teams alerts on every plan. You'll get notified instantly when your endpoints go down, respond slowly, or have SSL/domain issues.",
+      "Yes! exit1.dev offers continuous API and website monitoring with alerts by email and webhook on every plan. A webhook can go to Slack, Discord, Microsoft Teams or your own endpoint. Free has one webhook. You get an alert when an endpoint goes down, is slower than a limit you set, or has an SSL problem. Domain expiry alerts are on Nano and Pro.",
   },
 ];
 
@@ -339,9 +339,11 @@ export default function ApiStatusCheckerPage() {
                   The checker tests your endpoint with the HTTP method you choose
                   (GET, POST, HEAD, etc.) and reports the status code, response
                   time, and full response headers. A <strong className="text-foreground">200
-                  OK</strong> confirms the endpoint is healthy. Codes like 301/302
-                  indicate redirects, 403 means access is forbidden, and 5xx codes
-                  signal server errors.
+                  OK</strong> means the endpoint answered normally. Check the body too, since
+                  some APIs return errors with a 200. Codes like 301/302 indicate
+                  redirects. A 4xx such as 401, 403 or 404 is still an answer: the
+                  server is up but did not accept this request. 5xx codes signal
+                  server errors.
                 </p>
                 <p>
                   <strong className="text-foreground">Security headers</strong> protect
@@ -502,10 +504,6 @@ export default function ApiStatusCheckerPage() {
                 <Link href="/blog/api-endpoint-monitoring-playbook-2025" className="group block p-6 rounded-xl border border-foreground/10 hover:border-primary/30 transition-colors">
                   <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors">API Endpoint Monitoring Playbook</h3>
                   <p className="text-sm text-muted-foreground">Build a comprehensive API monitoring strategy with validation and alerts.</p>
-                </Link>
-                <Link href="/blog/api-endpoint-monitoring-playbook-2025" className="group block p-6 rounded-xl border border-foreground/10 hover:border-primary/30 transition-colors">
-                  <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors">API Observability Automation Toolkit</h3>
-                  <p className="text-sm text-muted-foreground">Automate API monitoring with payload validation, status automation, and incident response.</p>
                 </Link>
               </div>
             </SectionContent>

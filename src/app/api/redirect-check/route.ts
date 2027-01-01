@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rateLimit";
 import { createDeadline, guardedFetch, isBlockedAddressError, resolvePublicAddress } from "@/lib/ssrfGuard";
+import { connectErrorText } from "../uptime-check/connectError";
 
 export const maxDuration = 30;
 // One budget for the whole chain, however many hops it has.
@@ -165,7 +166,8 @@ export async function POST(request: NextRequest) {
           chain.push(hop);
           const nextUrl = new URL(location, currentUrl).href;
 
-          // Detect redirect loops
+          // Detect redirect loops, a page that points at itself included
+          visitedUrls.add(currentUrl);
           if (visitedUrls.has(nextUrl)) {
             const totalTimeMs = Math.round(performance.now() - overallStart);
             return NextResponse.json({
@@ -181,7 +183,6 @@ export async function POST(request: NextRequest) {
             } satisfies RedirectCheckResult);
           }
 
-          visitedUrls.add(currentUrl);
           currentUrl = nextUrl;
           continue;
         }
@@ -219,9 +220,7 @@ export async function POST(request: NextRequest) {
             ? "Request timed out"
             : isBlockedAddressError(err)
               ? "Cannot check private/internal addresses"
-              : err instanceof Error
-              ? err.message
-              : "Connection failed",
+              : connectErrorText(err),
         };
 
         return NextResponse.json(result);

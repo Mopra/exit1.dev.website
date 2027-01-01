@@ -48,8 +48,8 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-12-05";
-const LAST_UPDATED_DISPLAY = "December 5, 2026";
+const LAST_UPDATED_ISO = "2027-01-02";
+const LAST_UPDATED_DISPLAY = "January 2, 2027";
 
 const howToSteps = [
   {
@@ -70,7 +70,7 @@ const sslErrors = [
   {
     code: "NET::ERR_CERT_DATE_INVALID",
     title: "Certificate expired or not yet valid",
-    body: "Either your certificate has passed its validTo date, or your machine's clock is wrong. Run the checker above to see the current expiration; if it is in the future, fix the system clock. If it has expired, renew immediately, because browsers block the page.",
+    body: "Either your certificate has passed its validTo date, or the clock on the visitor's device is wrong. Run the checker above to see the dates. If the certificate is in date, fix the clock on the device that shows the error. If it has expired, renew immediately, because browsers block the page.",
   },
   {
     code: "NET::ERR_CERT_AUTHORITY_INVALID",
@@ -85,7 +85,7 @@ const sslErrors = [
   {
     code: "ERR_SSL_PROTOCOL_ERROR",
     title: "TLS handshake failed",
-    body: "Usually a protocol or cipher mismatch: your server is offering only TLS 1.0/1.1 or weak ciphers the browser refuses. Upgrade to TLS 1.2 or 1.3 and disable legacy ciphers.",
+    body: "Often the answer was not valid TLS: plain HTTP served on the HTTPS port, a broken TLS setup, or a proxy or antivirus in between. Run the checker above. If it works from our server, look at the network or device that shows the error.",
   },
   {
     code: "SEC_ERROR_UNKNOWN_ISSUER",
@@ -95,7 +95,7 @@ const sslErrors = [
   {
     code: "ERR_CERT_REVOKED",
     title: "Certificate revoked by the CA",
-    body: "The CA marked this certificate as revoked, often after a key compromise. You must reissue. Until then the site will be blocked in modern browsers.",
+    body: "The CA marked this certificate as revoked, often after a key compromise. You must reissue. Until then many browsers block the site. The checker above does not test for revocation.",
   },
   {
     code: "ERR_SSL_VERSION_OR_CIPHER_MISMATCH",
@@ -135,7 +135,7 @@ const faq = [
   {
     question: "What does this SSL checker do?",
     answer:
-      "This tool connects to any website and retrieves its SSL/TLS certificate details. It shows you the certificate validity, issuer, expiration date, days until expiry, TLS protocol version, and fingerprint, all in real time.",
+      "This tool connects to any website and retrieves its SSL/TLS certificate details. It shows you the certificate validity, issuer, expiration date, days until expiry, the TLS version it agreed on with our server, and fingerprint, all in real time.",
   },
   {
     question: "Is this SSL checker free?",
@@ -145,12 +145,12 @@ const faq = [
   {
     question: "What is an SSL certificate?",
     answer:
-      "An SSL (Secure Sockets Layer) certificate is a digital certificate that authenticates a website's identity and enables an encrypted connection. When you see the padlock icon in your browser, that means the site has a valid SSL certificate.",
+      "An SSL (Secure Sockets Layer) certificate is a digital certificate that authenticates a website's identity and enables an encrypted connection. When the address starts with https:// and your browser shows no warning, the site has a certificate your browser accepts.",
   },
   {
     question: "How often should I check my SSL certificate?",
     answer:
-      "Public certificates now last at most 200 days, and that drops to 100 days in March 2027 and 47 days in March 2029. With that many renewals, an expired cert is usually a failed renewal job, so check after every renewal and whenever you change your server configuration. For continuous monitoring, exit1.dev offers automated SSL monitoring that checks your certificates with every uptime check and alerts you before they expire.",
+      "Public certificates now last at most 200 days, and that drops to 100 days in March 2027 and 47 days in March 2029. With that many renewals, an expired cert is usually a failed renewal job, so check after every renewal and whenever you change your server configuration. For continuous monitoring, exit1.dev reads your certificate automatically, daily in the last weeks and every 6 hours in the last week, and alerts you 30, 14, 7, 3 and 1 days before it expires.",
   },
   {
     question: "What does 'days until expiry' mean?",
@@ -160,7 +160,7 @@ const faq = [
   {
     question: "Why is my SSL certificate showing as invalid?",
     answer:
-      "Common reasons include: the certificate has expired, the certificate was issued for a different domain, the certificate chain is incomplete, or the certificate was issued by an untrusted authority. Check the error message for specific details.",
+      "Common reasons include: the certificate has expired, the certificate was issued for a different domain, the certificate chain is incomplete, or the certificate was issued by an untrusted authority. The checker names the reason next to the grade.",
   },
   {
     question: "What TLS versions are secure?",
@@ -279,17 +279,17 @@ export default function SSLCheckerPage() {
               <div className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-6 sm:p-8" aria-label="Example SSL check result">
                 <div className="flex items-center gap-3 mb-6 pb-4 border-b border-foreground/10">
                   <div className="w-8 h-8 rounded-lg bg-success/10 border border-success/20 flex items-center justify-center text-xs font-bold text-success">
-                    A
+                    A+
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-success">SSL Certificate Valid</p>
-                    <p className="text-xs text-muted-foreground">example.com · Expires in 82 days</p>
+                    <p className="text-xs text-muted-foreground">example.com · Expires in 81 days</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">Subject</span>
-                    <span className="text-sm font-medium">*.example.com</span>
+                    <span className="text-sm font-medium">example.com</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">Issuer</span>
@@ -301,18 +301,18 @@ export default function SSLCheckerPage() {
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">Key Size</span>
-                    <span className="text-sm font-medium">2048 bits</span>
+                    <span className="text-sm font-medium">2048 bits (RSA)</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">Valid From</span>
-                    <span className="text-sm font-medium">Oct 2, 2026</span>
+                    <span className="text-sm font-medium">Dec 24, 2026</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
                     <span className="text-xs text-muted-foreground">Valid Until</span>
-                    <span className="text-sm font-medium">Dec 31, 2026</span>
+                    <span className="text-sm font-medium">Mar 24, 2027</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
-                    <span className="text-xs text-muted-foreground">Browser Trusted</span>
+                    <span className="text-xs text-muted-foreground">Trusted Chain</span>
                     <span className="text-sm font-medium text-success">Yes</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-foreground/5">
@@ -323,17 +323,16 @@ export default function SSLCheckerPage() {
               </div>
               <div className="mt-8 space-y-4 text-sm text-muted-foreground leading-relaxed max-w-3xl mx-auto">
                 <p>
-                  The SSL grade is calculated from your TLS protocol version, key
-                  strength, and certificate validity. A grade of <strong className="text-foreground">A</strong> means
-                  the site uses TLS 1.3 with a strong key and the certificate is
-                  not close to expiring. Lower grades indicate outdated protocols
-                  like TLS 1.0 or 1.1, weak key sizes, or certificates nearing
-                  expiration.
+                  The SSL grade is calculated from certificate validity, TLS version, cipher, key strength, HSTS and the days left. A grade of <strong className="text-foreground">A</strong> or better means the certificate is valid, the key is strong and the
+                  connection uses TLS 1.2 or 1.3. A 256-bit ECDSA key counts as
+                  strong, because it is about as strong as a 3072-bit RSA key.
+                  Lower grades point to weak keys or a certificate close to its
+                  expiry date. A certificate that browsers reject always gets
+                  an F.
                 </p>
                 <p>
-                  The checker also verifies whether the certificate is trusted by
-                  browsers, confirms the domain name matches the certificate
-                  subject, and inspects the full certificate chain from the server
+                  The checker also verifies that the chain leads to a trusted root,
+                  confirms the domain name is on the certificate, and inspects the full certificate chain from the server
                   certificate through intermediates to the root CA. HSTS
                   (HTTP Strict Transport Security) is checked to ensure browsers
                   are forced to use HTTPS, preventing downgrade attacks.

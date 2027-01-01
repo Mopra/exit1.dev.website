@@ -48,13 +48,13 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-12-05";
-const LAST_UPDATED_DISPLAY = "December 5, 2026";
+const LAST_UPDATED_ISO = "2027-01-02";
+const LAST_UPDATED_DISPLAY = "January 2, 2027";
 
 const howToSteps = [
   {
     name: "Enter a host",
-    text: "Type any hostname, domain, or IP: example.com, 1.1.1.1, or my-server.internal. Pick how many pings to send (1 to 10).",
+    text: "Type any public hostname, domain or IP address, such as example.com or 1.1.1.1. Pick how many pings to send, up to 10. Private names and addresses cannot be reached from our server.",
   },
   {
     name: "Run the test",
@@ -70,22 +70,22 @@ const pingResults = [
   {
     code: "Latency under 50 ms",
     title: "Excellent: same-region performance",
-    body: "Typical of a server in the same city or country. Real-time apps (gaming, voice, live trading) feel instant. If a critical user-facing endpoint is over 50 ms, consider edge deployment or a closer region.",
+    body: "Typical of a server in the same city or country. Real-time apps (gaming, voice, live trading) feel instant. If a critical user-facing endpoint is over 50 ms, consider edge deployment or a closer region. Our test server is in the eastern US, so a server in Europe normally shows 80 to 100 ms.",
   },
   {
-    code: "Latency 50 to 150 ms",
+    code: "Latency 50 to 100 ms",
     title: "Good: typical cross-region",
-    body: "Normal for cross-country or transatlantic traffic. Web browsing and most apps feel responsive. Above ~120 ms, voice and video start to feel slightly sluggish.",
+    body: "Normal for cross-country or transatlantic traffic. Web browsing and most apps feel responsive.",
   },
   {
-    code: "Latency 150 to 300 ms",
+    code: "Latency 100 to 200 ms",
     title: "Acceptable: long-haul connection",
-    body: "Cross-continental traffic (Europe ↔ Asia, US ↔ Australia). Web works fine; real-time interactivity is noticeably degraded. CDN edges and regional replicas help close the gap.",
+    body: "Traffic between continents, such as the US and Asia. Web works fine; real-time interactivity can feel degraded. CDN edges and regional replicas help close the gap.",
   },
   {
-    code: "Latency over 300 ms",
+    code: "Latency over 200 ms",
     title: "Poor: investigate the path",
-    body: "Either a genuinely long path (satellite link, far region) or a routing problem. Check whether the result is consistent. If it spikes only sometimes, the path has congestion or an unstable hop.",
+    body: "Either a genuinely long path (US to Australia, a satellite link) or a routing problem. Check whether the result is consistent. If it spikes only sometimes, the path has congestion or an unstable hop.",
   },
   {
     code: "Jitter over 20 ms",
@@ -95,12 +95,12 @@ const pingResults = [
   {
     code: "Packet loss above 1%",
     title: "Network is dropping packets",
-    body: "Anything above 1% degrades real-time apps and slows TCP throughput (TCP retransmits + reduces congestion window). 5%+ is broken. Investigate which hop is dropping with a traceroute.",
+    body: "Sustained loss above 1% degrades real-time apps and slows TCP. This tool counts a TCP connection that is not answered within 5 seconds. A single lost packet is resent and usually shows as a slow ping of 1 second or more. Find out where packets are lost with a traceroute or mtr.",
   },
   {
     code: "100% packet loss",
     title: "Host is unreachable",
-    body: "Either the host is down, a firewall is blocking the chosen port, or there is no route to it. TCP ping (this tool) checks ports 80/443: many servers respond on those even when ICMP is filtered.",
+    body: "Either the host is down, a firewall is blocking the chosen port, or there is no route to it. TCP ping (this tool) tries port 443, then 80: many servers respond on those even when ICMP is filtered. A refused connection is not loss: the host answers, and only the port is closed.",
   },
   {
     code: "TCP timeout",
@@ -112,7 +112,7 @@ const pingResults = [
 const glossary = [
   {
     term: "Latency (RTT)",
-    body: "Round-trip time: the time for a packet to travel from your machine to the server and back. Bound by physics: light through fibre is roughly 2/3 the speed of light in vacuum, so any path adds a real, unavoidable floor.",
+    body: "Round-trip time: the time for a packet to travel from the sender to the server and back. Bound by physics: light through fibre is roughly 2/3 the speed of light in vacuum, so any path adds a real, unavoidable floor.",
   },
   {
     term: "Jitter",
@@ -120,11 +120,11 @@ const glossary = [
   },
   {
     term: "Packet loss",
-    body: "Percentage of packets that never received a response. A small amount (< 1%) is tolerable; anything more degrades streaming, calls, and TCP throughput. Always measured over a sample: a single missing packet on a 5-ping test is 20% loss but probably noise.",
+    body: "Percentage of packets that never received a response. A small amount (< 1%) is tolerable; anything more degrades streaming, calls, and TCP throughput. Here it is the share of TCP connections that got no answer within 5 seconds. Always measured over a sample: one missed ping in a 10-ping test is 10% loss but probably noise.",
   },
   {
     term: "TCP ping vs ICMP ping",
-    body: "ICMP ping (the classic ping command) uses ICMP Echo. TCP ping opens a TCP connection on a real port (usually 80 or 443) and times the handshake. TCP is more useful for web work because many firewalls block ICMP but allow TCP, and it tests the same path your traffic actually uses.",
+    body: "ICMP ping (the classic ping command) uses ICMP Echo. TCP ping opens a TCP connection on a real port (usually 80 or 443) and times the handshake. TCP is more useful for web work because many firewalls block ICMP but allow TCP, and it uses the same protocol and port as your web traffic.",
   },
   {
     term: "Hop",
@@ -140,7 +140,7 @@ const faq = [
   {
     question: "What does this ping test do?",
     answer:
-      "This tool sends multiple TCP connection requests to any server or website and measures the round-trip time for each one. It reports individual ping times, packet loss percentage, jitter, and min/avg/max latency statistics, similar to the ping command but from your browser.",
+      "This tool sends multiple TCP connection requests to any server or website and measures the round-trip time for each one. It reports individual ping times, packet loss percentage, jitter, and min/avg/max latency statistics, similar to the ping command, sent from our server in the eastern US.",
   },
   {
     question: "Is this ping test free?",
@@ -150,12 +150,12 @@ const faq = [
   {
     question: "What is the difference between TCP ping and ICMP ping?",
     answer:
-      "Traditional ping uses ICMP (Internet Control Message Protocol) packets. This tool uses TCP connections, which measure the time to establish a connection on port 443 (HTTPS) or 80 (HTTP). TCP ping is often more useful for web developers because it tests the same network path your users experience, and many servers block ICMP but allow TCP connections.",
+      "Traditional ping uses ICMP (Internet Control Message Protocol) packets. This tool uses TCP connections, which measure the time to establish a connection on port 443 (HTTPS) or 80 (HTTP). TCP ping is often more useful for web developers because it tests the same port your visitors use, and many servers block ICMP but allow TCP connections.",
   },
   {
     question: "What is a good ping time?",
     answer:
-      "Under 50ms is excellent (typically same region), 50-100ms is good (nearby regions), 100-200ms is acceptable (cross-continent), and over 200ms may cause noticeable delays. For real-time applications like gaming or video calls, under 50ms is ideal.",
+      "Under 50ms is excellent (typically same region), 50 to 100ms is good (nearby regions), 100 to 200ms is acceptable (cross-continent), and over 200ms may cause noticeable delays. For real-time applications like gaming or video calls, under 50ms is ideal.",
   },
   {
     question: "What is jitter and why does it matter?",
@@ -165,17 +165,17 @@ const faq = [
   {
     question: "What does packet loss mean?",
     answer:
-      "Packet loss is the percentage of ping requests that didn't receive a response. 0% loss is ideal. Any packet loss above 1-2% can indicate network problems and may cause noticeable issues with web browsing, streaming, and real-time communications.",
+      "Packet loss is the percentage of ping requests that didn't receive a response. 0% loss is ideal. This tool counts a TCP connection that is not answered within 5 seconds. A single lost packet is resent and shows as a slow ping of 1 second or more. Loss that keeps coming back points at a network problem and hurts streaming, calls and games.",
   },
   {
     question: "How do I test for packet loss?",
     answer:
-      "Enter a host above and send 10 pings. The result shows how many were answered and the loss as a percentage. Zero is normal. Loss that shows up on repeated runs points at a problem on the path to that server or at the server itself. To test the path from your own computer, run 'ping -n 50 example.com' on Windows or 'ping -c 50 example.com' on macOS and Linux.",
+      "Enter a host above and send 10 pings. The result shows how many were answered and the loss as a percentage. Zero is normal. Ordinary loss of single packets shows as a few pings of 1 second or more, since TCP sends a lost packet again. Pings without an answer on repeated runs point at a problem on the path to that server or at the server itself. To test the path from your own computer, run 'ping -n 50 example.com' on Windows or 'ping -c 50 example.com' on macOS and Linux.",
   },
   {
     question: "How do I run a jitter test?",
     answer:
-      "Run the ping test with several pings. Jitter is the average difference between one round trip and the next, and the tool reports it in milliseconds beside the minimum, average and maximum latency. Under 5 ms is steady. Above 30 ms, calls, video and games start to stutter.",
+      "Run the ping test with several pings. Jitter is the average difference between one round trip and the next, and the tool reports it in milliseconds beside the minimum, average and maximum latency. Under 5 ms is steady. Above 20 ms, calls, video and games can start to stutter.",
   },
   {
     question: "Does this ping test measure my own internet connection?",
@@ -185,7 +185,7 @@ const faq = [
   {
     question: "Can I monitor ping continuously?",
     answer:
-      "Yes! exit1.dev offers continuous uptime and latency monitoring on every plan. Free runs 5-minute checks, Indie 1-minute, Nano 30-second, and Pro 15-second. You'll get alerted instantly when your servers go down, respond slowly, or experience packet loss.",
+      "Yes! exit1.dev offers continuous uptime and latency monitoring on every plan. Free runs 5-minute checks, Indie 1-minute, Nano 30-second, and Pro 15-second. You get an alert when your server stops answering, or when it answers slower than a response time limit you set.",
   },
 ];
 
@@ -316,7 +316,7 @@ export default function PingTestPage() {
                   </div>
                   <div className="bg-foreground/[0.03] rounded-lg p-3 text-center">
                     <p className="text-xs text-muted-foreground mb-1">Jitter</p>
-                    <p className="text-lg font-semibold">3.2 ms</p>
+                    <p className="text-lg font-semibold">4.3 ms</p>
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -346,7 +346,7 @@ export default function PingTestPage() {
                 <p>
                   <strong className="text-foreground">Latency</strong> (ping time) measures
                   the round-trip time for a TCP connection to the server. Under 50
-                  ms is excellent for most regions, 50-100 ms is good for
+                  ms is excellent for most regions, 50 to 100 ms is good for
                   cross-region connections, and anything over 200 ms may cause
                   noticeable delays for real-time applications like video calls or
                   online gaming.
@@ -357,8 +357,9 @@ export default function PingTestPage() {
                   stable connection, while high jitter (over 20 ms) indicates
                   network instability that can degrade VoIP, streaming, and
                   real-time communications even when average latency is acceptable.{" "}
-                  <strong className="text-foreground">Packet loss</strong> above 1-2%
-                  usually signals a network problem and should be investigated.
+                  <strong className="text-foreground">Packet loss</strong> that
+                  keeps coming back signals a network problem. Here it means the
+                  share of TCP connections that got no answer within 5 seconds.
                 </p>
               </div>
             </SectionContent>
@@ -378,7 +379,7 @@ export default function PingTestPage() {
                   <h3 className="font-semibold text-lg mb-2">Enter Host</h3>
                   <p className="text-sm text-muted-foreground">
                     Type any hostname, domain, or IP address. Choose how many
-                    pings to send (1-10).
+                    pings to send, up to 10.
                   </p>
                 </div>
                 <div className="text-center">
@@ -540,9 +541,9 @@ export default function PingTestPage() {
                   Need Continuous Latency Monitoring?
                 </h2>
                 <p className="text-muted-foreground max-w-xl mx-auto mb-8">
-                  Stop checking manually. exit1.dev monitors your servers 24/7
-                  and alerts you instantly when latency spikes, packet loss
-                  occurs, or your services go down.
+                  Stop checking manually. exit1.dev pings your servers 24/7
+                  and alerts you when one stops answering or gets slower than the
+                  limit you set.
                 </p>
                 <Button
                   asChild

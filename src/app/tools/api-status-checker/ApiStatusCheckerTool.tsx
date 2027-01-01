@@ -69,12 +69,13 @@ interface TlsInfo {
 interface ApiStatusResult {
   url: string;
   finalUrl: string;
-  status: "up" | "down" | "redirect" | "error";
+  status: "up" | "redirect" | "answered" | "down" | "error";
   statusCode: number;
   statusText: string;
   responseTimeMs: number;
   isHttps: boolean;
   method: string;
+  finalMethod?: string;
   contentType?: string;
   contentLength?: number;
   serverHeader?: string;
@@ -98,7 +99,7 @@ const EXAMPLE_URLS = [
   "https://api.github.com",
   "https://jsonplaceholder.typicode.com/posts/1",
   "https://httpbin.org/get",
-  "https://api.stripe.com/v1",
+  "https://pokeapi.co/api/v2/pokemon/ditto",
 ];
 
 const HTTP_METHODS = ["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"] as const;
@@ -272,6 +273,7 @@ export default function ApiStatusCheckerTool() {
         (hop, i) => `  ${i + 1}. [${hop.statusCode}] ${hop.url}`
       ),
       r.redirectChain.length > 0 && `  -> ${r.finalUrl}`,
+      r.finalMethod && `  The redirect turned ${r.method} into ${r.finalMethod}`,
       ``,
       Object.keys(r.allHeaders).length > 0 && `All Response Headers:`,
       ...Object.entries(r.allHeaders).map(([key, value]) => `  ${key}: ${value}`),
@@ -427,8 +429,9 @@ export default function ApiStatusCheckerTool() {
   const statusConfig = {
     up: { label: "UP", icon: ShieldCheck },
     redirect: { label: "REDIRECT", icon: RefreshCw },
+    answered: { label: "ANSWERS, REQUEST NOT ACCEPTED", icon: ShieldCheck },
     down: { label: "DOWN", icon: ShieldAlert },
-    error: { label: "ERROR", icon: ShieldAlert },
+    error: { label: "NO ANSWER", icon: ShieldAlert },
   };
 
   return (
@@ -550,27 +553,40 @@ export default function ApiStatusCheckerTool() {
           {(() => {
             const config = statusConfig[result.status];
             const StatusIcon = config.icon;
-            const isGood = result.status === "up" || result.status === "redirect";
+            const tone = {
+              up: {
+                card: "bg-success/10 border-success/20",
+                badge: "bg-success/20 border-success/30 text-success",
+                text: "text-success",
+              },
+              redirect: {
+                card: "bg-primary/10 border-primary/20",
+                badge: "bg-primary/20 border-primary/30 text-primary",
+                text: "text-primary",
+              },
+              answered: {
+                card: "bg-warning/10 border-warning/20",
+                badge: "bg-warning/20 border-warning/30 text-warning",
+                text: "text-warning",
+              },
+              down: {
+                card: "bg-destructive/10 border-destructive/20",
+                badge: "bg-destructive/20 border-destructive/30 text-destructive",
+                text: "text-destructive",
+              },
+            }[result.status === "error" ? "down" : result.status];
             return (
               <div
                 className={cn(
                   "p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center gap-4",
-                  isGood
-                    ? result.status === "redirect"
-                      ? "bg-primary/10 border-primary/20"
-                      : "bg-success/10 border-success/20"
-                    : "bg-destructive/10 border-destructive/20"
+                  tone.card
                 )}
               >
                 {/* Status badge */}
                 <div
                   className={cn(
                     "w-14 h-14 rounded-xl flex items-center justify-center text-lg font-bold shrink-0 border",
-                    result.status === "up"
-                      ? "bg-success/20 border-success/30 text-success"
-                      : result.status === "redirect"
-                        ? "bg-primary/20 border-primary/30 text-primary"
-                        : "bg-destructive/20 border-destructive/30 text-destructive"
+                    tone.badge
                   )}
                 >
                   {result.statusCode || "ERR"}
@@ -580,26 +596,8 @@ export default function ApiStatusCheckerTool() {
                     <span className={cn("font-mono text-xs px-1.5 py-0.5 rounded border", METHOD_COLORS[result.method] || "text-foreground bg-foreground/10 border-foreground/20")}>
                       {result.method}
                     </span>
-                    <StatusIcon
-                      className={cn(
-                        "w-5 h-5 shrink-0",
-                        isGood
-                          ? result.status === "redirect"
-                            ? "text-primary"
-                            : "text-success"
-                          : "text-destructive"
-                      )}
-                    />
-                    <span
-                      className={cn(
-                        "font-semibold",
-                        isGood
-                          ? result.status === "redirect"
-                            ? "text-primary"
-                            : "text-success"
-                          : "text-destructive"
-                      )}
-                    >
+                    <StatusIcon className={cn("w-5 h-5 shrink-0", tone.text)} />
+                    <span className={cn("font-semibold", tone.text)}>
                       {config.label}
                       {result.statusText ? ` · ${result.statusText}` : ""}
                     </span>
@@ -611,6 +609,9 @@ export default function ApiStatusCheckerTool() {
                       {result.responseTimeMs}ms
                     </span>
                   </div>
+                  {result.error && (
+                    <p className="text-sm text-muted-foreground mt-2 break-words">{result.error}</p>
+                  )}
                   {/* Quick status pills */}
                   <div className="flex flex-wrap gap-2 mt-3">
                     <StatusPill ok={result.isHttps} label="HTTPS" />
@@ -642,6 +643,18 @@ export default function ApiStatusCheckerTool() {
           {/* Conversion CTA: result-aware */}
           {(() => {
             const host = hostFromUrl(result.url);
+            if (result.status === "answered") {
+              return (
+                <ToolResultCTA
+                  campaign="api_status_checker"
+                  target={result.url}
+                  tone="positive"
+                  headline={`${host} answers with ${result.statusCode}`}
+                  subline="The server is up, but it did not accept this request. exit1.dev can check an endpoint every 5 minutes on the free plan and alert you when it fails."
+                  ctaLabel="Monitor this API free"
+                />
+              );
+            }
             const isDown = result.status === "down" || result.status === "error";
             if (isDown) {
               return (
@@ -649,7 +662,11 @@ export default function ApiStatusCheckerTool() {
                   campaign="api_status_checker"
                   target={result.url}
                   tone="alert"
-                  headline={`${host} is not responding`}
+                  headline={
+                    result.status === "down"
+                      ? `${host} answers with a server error (${result.statusCode})`
+                      : `${host} is not responding to our server`
+                  }
                   subline="A dead endpoint breaks everything downstream. exit1 checks your API every 5 minutes on the free plan and alerts you when it fails."
                   ctaLabel="Monitor this API free"
                 />
@@ -893,6 +910,14 @@ export default function ApiStatusCheckerTool() {
           )}
 
           {/* CORS */}
+          {!result.cors && result.status !== "error" && (
+            <SectionCard title="CORS Headers">
+              <p className="text-sm text-muted-foreground">
+                No CORS headers in the answer. We sent Origin: https://exit1.dev. An API that
+                allows only certain sites can leave them out for us and still work for those sites.
+              </p>
+            </SectionCard>
+          )}
           {result.cors && (
             <SectionCard title="CORS Headers">
               <div className="divide-y divide-foreground/5">
@@ -1044,6 +1069,11 @@ export default function ApiStatusCheckerTool() {
                     {result.finalUrl}
                   </span>
                 </div>
+                {result.finalMethod && (
+                  <p className="text-xs text-muted-foreground">
+                    The redirect turned {result.method} into {result.finalMethod}, as browsers do.
+                  </p>
+                )}
               </div>
             </SectionCard>
           )}

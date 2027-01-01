@@ -148,7 +148,7 @@ export default async function Image() {
         </div>
 
         <div style={{ display: "flex", gap: "12px", marginTop: "32px" }}>
-          {["No signup", "Full chain", "Per-hop timing", "Loop detection", "SEO insights"].map(
+          {["No signup", "Full chain", "Per-hop timing", "Loop detection", "Status codes"].map(
             (label) => (
               <div
                 key={label}

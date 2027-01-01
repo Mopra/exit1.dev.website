@@ -51,6 +51,9 @@ interface SSLResult {
   serialNumber?: string;
   fingerprint?: string;
   keySize?: number;
+  keyType?: string;
+  keyCurve?: string;
+  keyLevel?: "strong" | "weak" | "broken";
   signatureAlgorithm?: string;
   altNames?: string[];
   grade?: string;
@@ -235,7 +238,7 @@ export default function SSLCheckerTool() {
       r.grade && `Grade:               ${r.grade}`,
       `Status:              ${r.valid ? "Valid" : "Invalid"}`,
       `Hostname:            ${r.hostname}`,
-      r.browserTrusted != null && `Browser Trusted:     ${r.browserTrusted ? "Yes" : "No"}`,
+      r.browserTrusted != null && `Trusted Chain:       ${r.browserTrusted ? "Yes" : "No"}`,
       r.hostnameMatch != null && `Hostname Match:      ${r.hostnameMatch ? "Yes" : "No"}`,
       r.certType && `Certificate Type:    ${r.certType}`,
       r.subject && `Subject:             ${r.subject}`,
@@ -247,7 +250,8 @@ export default function SSLCheckerTool() {
       `--- Security ---`,
       r.protocol && `TLS Protocol:        ${r.protocol}`,
       r.cipherSuite && `Cipher Suite:        ${r.cipherSuite}`,
-      r.keySize && `Key Size:            ${r.keySize} bits`,
+      r.keySize && `Key Size:            ${r.keySize} bits${r.keyType ? ` (${r.keyType})` : ""}`,
+      r.keyCurve && `Key Curve:           ${r.keyCurve}`,
       r.signatureAlgorithm && `Signature Algorithm: ${r.signatureAlgorithm}`,
       r.hsts != null && `HSTS:                ${r.hsts ? "Enabled" : "Not enabled"}`,
       r.hsts && r.hstsMaxAge && `HSTS Max-Age:        ${r.hstsMaxAge}s`,
@@ -261,7 +265,7 @@ export default function SSLCheckerTool() {
       r.altNames && r.altNames.length > 0 && `Alt Names:           ${r.altNames.join(", ")}`,
       ``,
       r.chain && r.chain.length > 0 && `--- Certificate Chain ---`,
-      ...(r.chain || []).map((c, i) => `  ${i + 1}. ${c.subject}${c.isSelfSigned ? " (Root)" : ` → issued by ${c.issuer}`}`),
+      ...(r.chain || []).map((c, i) => `  ${i + 1}. ${c.subject}${c.isSelfSigned ? (i === 0 ? " (Self-signed)" : " (Root)") : ` → issued by ${c.issuer}`}`),
       ``,
       r.gradeReasons && r.gradeReasons.length > 0 && `--- Grade Breakdown ---`,
       ...(r.gradeReasons || []).map((reason) => `  • ${reason}`),
@@ -489,7 +493,11 @@ export default function SSLCheckerTool() {
                     result.valid ? "text-success" : "text-destructive"
                   )}
                 >
-                  {result.valid ? "SSL Certificate Valid" : "SSL Certificate Invalid"}
+                  {result.valid
+                    ? "SSL Certificate Valid"
+                    : result.validTo
+                      ? "SSL Certificate Invalid"
+                      : "No Certificate Found"}
                 </span>
               </div>
               <div className="text-sm text-muted-foreground mt-1">
@@ -511,7 +519,7 @@ export default function SSLCheckerTool() {
               {/* Quick status pills */}
               <div className="flex flex-wrap gap-2 mt-3">
                 {result.browserTrusted != null && (
-                  <StatusPill ok={result.browserTrusted} label="Browser Trusted" />
+                  <StatusPill ok={result.browserTrusted} label="Trusted Chain" />
                 )}
                 {result.hostnameMatch != null && (
                   <StatusPill ok={result.hostnameMatch} label="Hostname Match" />
@@ -537,8 +545,12 @@ export default function SSLCheckerTool() {
                   campaign="ssl_checker"
                   target={host}
                   tone="alert"
-                  headline={`${host} has an SSL problem`}
-                  subline="An invalid or untrusted certificate blocks every visitor. exit1 tracks your cert and warns you long before it fails."
+                  headline={result.validTo ? `${host} has an SSL problem` : `We could not read a certificate from ${host}`}
+                  subline={
+                    result.validTo
+                      ? "Browsers show visitors a warning instead of the site. exit1.dev checks your certificate and tells you when it breaks or is about to expire."
+                      : "Nothing at that address answered with a certificate on port 443. exit1.dev can check it around the clock and tell you when that changes."
+                  }
                   ctaLabel="Monitor SSL free"
                 />
               );
@@ -632,7 +644,7 @@ export default function SSLCheckerTool() {
                 <ResultRow
                   icon={Clock}
                   label="Days Until Expiry"
-                  value={`${result.daysUntilExpiry} days`}
+                  value={result.daysUntilExpiry < 0 ? "Expired" : `${result.daysUntilExpiry} days`}
                   className={cn(
                     result.daysUntilExpiry <= 7
                       ? "text-destructive"
@@ -673,10 +685,10 @@ export default function SSLCheckerTool() {
               {result.browserTrusted != null && (
                 <ResultRow
                   icon={result.browserTrusted ? ShieldCheck : ShieldAlert}
-                  label="Browser Trust"
+                  label="Chain of Trust"
                   value={
                     result.browserTrusted
-                      ? "Trusted by all major browsers"
+                      ? "Chain leads to a trusted root"
                       : `Not trusted: ${result.browserTrustedReason || "unknown reason"}`
                   }
                   className={result.browserTrusted ? "text-success" : "text-destructive"}
@@ -720,10 +732,18 @@ export default function SSLCheckerTool() {
                 <ResultRow
                   icon={KeyRound}
                   label="Key Size"
-                  value={`${result.keySize} bits`}
+                  value={`${result.keySize} bits${result.keyType ? ` (${result.keyType})` : ""}`}
                   className={cn(
-                    result.keySize >= 2048 ? "text-success" : "text-warning"
+                    result.keyLevel === "strong" ? "text-success" : "text-warning"
                   )}
+                />
+              )}
+              {result.keyCurve && (
+                <ResultRow
+                  icon={KeyRound}
+                  label="Key Curve"
+                  value={result.keyCurve}
+                  className="text-muted-foreground"
                 />
               )}
               {result.signatureAlgorithm && (
@@ -758,7 +778,7 @@ export default function SSLCheckerTool() {
 
           {/* Certificate Chain */}
           {result.chain && result.chain.length > 0 && (
-            <SectionCard title={`Certificate Chain (${result.chain.length} certificates)`}>
+            <SectionCard title={`Certificate Chain (${result.chain.length} certificate${result.chain.length === 1 ? "" : "s"})`}>
               <div className="space-y-0">
                 {result.chain.map((cert, i) => (
                   <div key={i} className="relative">
@@ -801,7 +821,7 @@ export default function SSLCheckerTool() {
                           )}
                           {cert.isSelfSigned && (
                             <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-warning/20 text-warning border border-warning/30">
-                              Root
+                              {i === 0 ? "Self-signed" : "Root"}
                             </span>
                           )}
                           {!cert.isSelfSigned && i > 0 && (

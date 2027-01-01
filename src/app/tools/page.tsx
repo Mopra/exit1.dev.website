@@ -131,7 +131,7 @@ const tools = [
   {
     name: "Ping Test",
     description:
-      "Measure latency, packet loss, and jitter to any server or website. TCP-based ping from your browser, with no command line needed.",
+      "Measure latency, packet loss, and jitter to any server or website. TCP ping from our server, with no command line needed.",
     href: "/tools/ping-test",
     icon: Wifi,
     features: [
@@ -211,9 +211,9 @@ const symptoms: Array<{
     href: "/tools/nameserver-lookup",
   },
   {
-    symptom: "Email to your domain silently stops arriving",
+    symptom: "Email to or from your domain silently goes missing",
     cause:
-      "An MX, SPF, DKIM or DMARC record was edited or dropped. None of it breaks the website, so nothing else alerts.",
+      "A changed MX record stops incoming mail. A broken SPF, DKIM or DMARC record gets the mail you send rejected or marked as spam. None of it breaks the website, so nothing else alerts.",
     tool: "MX Record Lookup",
     href: "/tools/mx-lookup",
   },
@@ -234,14 +234,14 @@ const symptoms: Array<{
   {
     symptom: "The app is up but an integration reports failures",
     cause:
-      "The endpoint returns 200 with an error body, so anything that only checks status codes sees success.",
+      "The endpoint may return 200 with an error body, so anything that only checks status codes sees success. The checker shows you the body.",
     tool: "API Status Checker",
     href: "/tools/api-status-checker",
   },
   {
     symptom: "Connections feel unstable rather than down",
     cause:
-      "Packet loss or jitter on the path. Averages hide it; the variance is the symptom.",
+      "Lost packets or jitter on the path. Averages hide it; look for single slow pings and a high jitter.",
     tool: "Ping Test",
     href: "/tools/ping-test",
   },
@@ -273,7 +273,7 @@ const faq: Array<{ question: string; answer: string }> = [
   {
     question: "Can I share or automate a result?",
     answer:
-      "Most tools encode their input in the URL, so a result page can be pasted into an issue or a chat and it will re-run for whoever opens it. The Client Site Checker does not, because the list is yours: copy its result as text. For anything scripted, use the REST API instead of the browser tools.",
+      "Most tools encode their input in the URL, so a result page can be pasted into an issue or a chat and it will re-run for whoever opens it. The Client Site Checker does not, because the list is yours: copy its result as text. The ping link carries only the host, not the port or the number of pings. To run a check on a schedule from code, create a monitor with the REST API. That needs an account and an API key.",
   },
 ];
 

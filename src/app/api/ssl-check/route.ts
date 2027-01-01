@@ -1,4 +1,5 @@
 import * as https from "https";
+import { isIP } from "net";
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rateLimit";
 import {
@@ -8,6 +9,9 @@ import {
   isBlockedAddressError,
   resolvePublicAddress,
 } from "@/lib/ssrfGuard";
+import { inspectCertificate, isSelfIssued, judgeKey, type CertificateProblemCode, type KeyInfo, type KeyLevel } from "./certificate";
+import { gradeSsl } from "./grade";
+import { connectErrorText } from "../uptime-check/connectError";
 
 export const maxDuration = 30;
 
@@ -20,7 +24,10 @@ interface ChainCert {
 }
 
 interface SSLResult {
+  /** A browser would open the site without a certificate warning. */
   valid: boolean;
+  /** Why not. Empty when valid, or when no certificate was read at all. */
+  problems?: { code: CertificateProblemCode; message: string }[];
   issuer?: string;
   subject?: string;
   validFrom?: string;
@@ -30,14 +37,17 @@ interface SSLResult {
   serialNumber?: string;
   fingerprint?: string;
   keySize?: number;
+  keyType?: string;
+  keyCurve?: string;
+  keyLevel?: KeyLevel;
   signatureAlgorithm?: string;
   altNames?: string[];
   grade?: string;
   gradeReasons?: string[];
   error?: string;
-  // New fields
   cipherSuite?: string;
   cipherVersion?: string;
+  /** The chain is in date and leads to a trusted root. Says nothing about the host name. */
   browserTrusted?: boolean;
   browserTrustedReason?: string;
   chain?: ChainCert[];
@@ -73,127 +83,25 @@ function detectCertType(issuerOrg: string, subject: Record<string, string> | und
   return "DV";
 }
 
-function computeGrade(result: SSLResult): { grade: string; reasons: string[] } {
-  if (!result.valid) return { grade: "F", reasons: ["Certificate is invalid or expired"] };
+const KEY_TYPE_NAMES: Record<string, string> = {
+  rsa: "RSA",
+  ec: "ECDSA",
+  ed25519: "Ed25519",
+  ed448: "Ed448",
+};
 
-  let score = 100;
-  const reasons: string[] = [];
-
-  // Browser trust
-  if (result.browserTrusted === false) {
-    score -= 25;
-    reasons.push("Not trusted by browsers, " + (result.browserTrustedReason || "unknown reason"));
-  } else if (result.browserTrusted === true) {
-    reasons.push("Trusted by browsers");
-  }
-
-  // Protocol scoring
-  const proto = result.protocol || "";
-  if (proto === "TLSv1.3") {
-    reasons.push("TLS 1.3, excellent protocol version");
-  } else if (proto === "TLSv1.2") {
-    score -= 5;
-    reasons.push("TLS 1.2, good, but TLS 1.3 is recommended");
-  } else if (proto === "TLSv1.1") {
-    score -= 30;
-    reasons.push("TLS 1.1, deprecated, upgrade immediately");
-  } else if (proto === "TLSv1") {
-    score -= 40;
-    reasons.push("TLS 1.0, insecure, upgrade immediately");
-  } else if (proto.startsWith("SSL")) {
-    score -= 60;
-    reasons.push(`${proto}, critically insecure`);
-  }
-
-  // Cipher suite scoring
-  const cipher = (result.cipherSuite || "").toUpperCase();
-  if (cipher) {
-    if (cipher.includes("CHACHA20") || cipher.includes("AES_256_GCM") || cipher.includes("AES_128_GCM")) {
-      reasons.push(`Strong cipher: ${result.cipherSuite}`);
-    } else if (cipher.includes("AES")) {
-      reasons.push(`Acceptable cipher: ${result.cipherSuite}`);
-    } else if (cipher.includes("RC4") || cipher.includes("DES") || cipher.includes("3DES")) {
-      score -= 25;
-      reasons.push(`Weak cipher: ${result.cipherSuite}, upgrade immediately`);
-    } else {
-      reasons.push(`Cipher: ${result.cipherSuite}`);
-    }
-  }
-
-  // Key size scoring
-  if (result.keySize) {
-    if (result.keySize >= 4096) {
-      reasons.push(`${result.keySize}-bit key, excellent`);
-    } else if (result.keySize >= 2048) {
-      reasons.push(`${result.keySize}-bit key, good`);
-    } else if (result.keySize >= 1024) {
-      score -= 20;
-      reasons.push(`${result.keySize}-bit key, weak, upgrade to 2048+`);
-    } else {
-      score -= 40;
-      reasons.push(`${result.keySize}-bit key, critically weak`);
-    }
-  }
-
-  // Signature algorithm scoring
-  const sig = (result.signatureAlgorithm || "").toLowerCase();
-  if (sig.includes("sha256") || sig.includes("sha384") || sig.includes("sha512")) {
-    reasons.push("Strong signature algorithm");
-  } else if (sig.includes("sha1")) {
-    score -= 20;
-    reasons.push("SHA-1 signature, deprecated, should use SHA-256+");
-  } else if (sig.includes("md5")) {
-    score -= 40;
-    reasons.push("MD5 signature, critically insecure");
-  }
-
-  // HSTS scoring
-  if (result.hsts) {
-    if (result.hstsPreload && result.hstsIncludeSubdomains && (result.hstsMaxAge || 0) >= 31536000) {
-      reasons.push("HSTS enabled with preload, excellent");
-    } else {
-      reasons.push("HSTS enabled");
-    }
-  } else if (result.hsts === false) {
-    score -= 5;
-    reasons.push("HSTS not enabled, recommended for security");
-  }
-
-  // Hostname match
-  if (result.hostnameMatch === false) {
-    score -= 20;
-    reasons.push("Certificate does not match hostname");
-  }
-
-  // Expiry scoring
-  if (result.daysUntilExpiry != null) {
-    if (result.daysUntilExpiry <= 7) {
-      score -= 15;
-      reasons.push(`Expires in ${result.daysUntilExpiry} days, renew immediately`);
-    } else if (result.daysUntilExpiry <= 30) {
-      score -= 5;
-      reasons.push(`Expires in ${result.daysUntilExpiry} days, renew soon`);
-    } else {
-      reasons.push(`${result.daysUntilExpiry} days until expiry`);
-    }
-  }
-
-  // Map score to grade
-  let grade: string;
-  if (score >= 95) grade = "A+";
-  else if (score >= 90) grade = "A";
-  else if (score >= 80) grade = "B";
-  else if (score >= 70) grade = "C";
-  else if (score >= 60) grade = "D";
-  else grade = "F";
-
-  return { grade, reasons };
+interface HstsResult {
+  /** Undefined when the site gave no usable answer, for example a bad certificate. */
+  hsts?: boolean;
+  maxAge?: number;
+  includeSubdomains?: boolean;
+  preload?: boolean;
 }
 
-function checkHSTS(hostname: string): Promise<{ hsts: boolean; maxAge?: number; includeSubdomains?: boolean; preload?: boolean }> {
+function checkHSTS(hostname: string): Promise<HstsResult> {
   return new Promise((resolve) => {
     const timeout = setTimeout(() => {
-      resolve({ hsts: false });
+      resolve({});
     }, 5000);
 
     const req = https.request(
@@ -212,7 +120,7 @@ function checkHSTS(hostname: string): Promise<{ hsts: boolean; maxAge?: number; 
         clearTimeout(timeout);
         if (blockedPeerError(hostname, res.socket?.remoteAddress)) {
           req.destroy();
-          resolve({ hsts: false });
+          resolve({});
           return;
         }
         const hstsHeader = res.headers["strict-transport-security"];
@@ -221,9 +129,11 @@ function checkHSTS(hostname: string): Promise<{ hsts: boolean; maxAge?: number; 
           return;
         }
         const maxAgeMatch = hstsHeader.match(/max-age=(\d+)/i);
+        const maxAge = maxAgeMatch ? parseInt(maxAgeMatch[1], 10) : undefined;
         resolve({
-          hsts: true,
-          maxAge: maxAgeMatch ? parseInt(maxAgeMatch[1], 10) : undefined,
+          // max-age=0 is how a site switches HSTS off.
+          hsts: maxAge !== 0,
+          maxAge,
           includeSubdomains: /includesubdomains/i.test(hstsHeader),
           preload: /preload/i.test(hstsHeader),
         });
@@ -232,32 +142,32 @@ function checkHSTS(hostname: string): Promise<{ hsts: boolean; maxAge?: number; 
 
     req.on("error", () => {
       clearTimeout(timeout);
-      resolve({ hsts: false });
+      resolve({});
     });
 
     req.on("timeout", () => {
       clearTimeout(timeout);
       req.destroy();
-      resolve({ hsts: false });
+      resolve({});
     });
 
     req.end();
   });
 }
 
-function checkSSL(hostname: string): Promise<SSLResult & { hostname: string }> {
+function checkSSL(hostname: string): Promise<SSLResult & { hostname: string; key?: KeyInfo }> {
   return new Promise((resolve) => {
     const socket = guardedTlsConnect(
       {
         host: hostname,
         port: 443,
-        servername: hostname,
+        // SNI takes names only, never an IP address.
+        servername: isIP(hostname) ? undefined : hostname,
         rejectUnauthorized: false,
         timeout: 10000,
       },
       () => {
         const cert = socket.getPeerCertificate(true); // true = include full chain
-        const authorized = socket.authorized;
         const authError = socket.authorizationError ? String(socket.authorizationError) : undefined;
 
         if (!cert || Object.keys(cert).length === 0) {
@@ -266,42 +176,11 @@ function checkSSL(hostname: string): Promise<SSLResult & { hostname: string }> {
           return;
         }
 
-        const now = Date.now();
-        const validFrom = new Date(cert.valid_from).getTime();
-        const validTo = new Date(cert.valid_to).getTime();
-        const daysUntilExpiry = Math.ceil(
-          (validTo - now) / (1000 * 60 * 60 * 24)
-        );
-        const isValid = now >= validFrom && now <= validTo;
+        const report = inspectCertificate(cert, { hostname, authError, now: Date.now() });
 
-        const keySize = cert.bits || undefined;
-
-        // Extract signature algorithm from the raw cert object
-        const certAny = cert as unknown as Record<string, unknown>;
-        const signatureAlgorithm =
-          (certAny.sigalg as string) ||
-          (certAny.signatureAlgorithm as string) ||
-          (certAny.asn1Curve as string) ||
-          undefined;
-
-        // Extract Subject Alternative Names
         const altNames = cert.subjectaltname
-          ? cert.subjectaltname.split(", ").map((s: string) => s.replace("DNS:", ""))
+          ? cert.subjectaltname.split(", ").map((s: string) => s.replace(/^(DNS|IP Address):/, ""))
           : undefined;
-
-        // Check hostname match
-        let hostnameMatch = false;
-        if (altNames && altNames.length > 0) {
-          hostnameMatch = altNames.some((name: string) => {
-            if (name.startsWith("*.")) {
-              const wildcard = name.slice(2);
-              return hostname === wildcard || hostname.endsWith("." + wildcard);
-            }
-            return name === hostname;
-          });
-        } else if (cert.subject?.CN) {
-          hostnameMatch = cert.subject.CN === hostname;
-        }
 
         const protocol = socket.getProtocol() || undefined;
 
@@ -315,13 +194,13 @@ function checkSSL(hostname: string): Promise<SSLResult & { hostname: string }> {
         let current = cert;
         const seen = new Set<string>();
         while (current) {
-          const serialKey = current.serialNumber || "";
-          if (seen.has(serialKey)) break;
-          seen.add(serialKey);
+          const fingerprint = current.fingerprint256 || current.serialNumber || "";
+          if (seen.has(fingerprint)) break;
+          seen.add(fingerprint);
 
           const subjectCN = current.subject?.CN || current.subject?.O || "Unknown";
           const issuerCN = current.issuer?.CN || current.issuer?.O || "Unknown";
-          const isSelfSigned = subjectCN === issuerCN;
+          const isSelfSigned = isSelfIssued(current);
 
           chain.push({
             subject: subjectCN,
@@ -345,35 +224,35 @@ function checkSSL(hostname: string): Promise<SSLResult & { hostname: string }> {
         socket.destroy();
 
         const result: SSLResult = {
-          valid: isValid,
+          valid: report.valid,
+          problems: report.problems,
           issuer: cert.issuer?.CN || cert.issuer?.O || "Unknown",
           subject: cert.subject?.CN || cert.subject?.O || hostname,
           validFrom: new Date(cert.valid_from).toISOString(),
           validTo: new Date(cert.valid_to).toISOString(),
-          daysUntilExpiry,
+          daysUntilExpiry: report.daysUntilExpiry,
           protocol,
           serialNumber: cert.serialNumber || undefined,
           fingerprint: cert.fingerprint256 || cert.fingerprint || undefined,
-          keySize,
-          signatureAlgorithm,
+          keySize: report.key.bits || undefined,
+          keyType: report.key.type && (KEY_TYPE_NAMES[report.key.type] ?? report.key.type.toUpperCase()),
+          keyCurve: report.key.curve,
+          keyLevel: judgeKey(report.key)?.level,
+          signatureAlgorithm: report.signatureAlgorithm,
           altNames,
-          hostnameMatch,
+          hostnameMatch: report.hostnameMatch,
           cipherSuite,
           cipherVersion,
-          browserTrusted: authorized,
-          browserTrustedReason: authError || undefined,
+          browserTrusted: report.chainTrusted,
+          browserTrustedReason: report.chainTrusted
+            ? undefined
+            : report.problems.find((p) => p.code !== "wrong_host")?.message,
           chain,
           certType,
-          error: !isValid
-            ? `Certificate expired ${Math.abs(daysUntilExpiry)} days ago`
-            : undefined,
+          error: report.problems.map((p) => p.message).join(". ") || undefined,
         };
 
-        const { grade, reasons } = computeGrade(result);
-        result.grade = grade;
-        result.gradeReasons = reasons;
-
-        resolve({ hostname, ...result });
+        resolve({ hostname, key: report.key, ...result });
       }
     );
 
@@ -382,9 +261,7 @@ function checkSSL(hostname: string): Promise<SSLResult & { hostname: string }> {
       resolve({
         hostname,
         valid: false,
-        grade: "F",
-        gradeReasons: ["Connection failed"],
-        error: `SSL connection failed: ${error.message}`,
+        error: `SSL connection failed: ${connectErrorText(error)}`,
       });
     });
 
@@ -393,8 +270,6 @@ function checkSSL(hostname: string): Promise<SSLResult & { hostname: string }> {
       resolve({
         hostname,
         valid: false,
-        grade: "F",
-        gradeReasons: ["Connection timed out"],
         error: "SSL connection timeout",
       });
     });
@@ -418,14 +293,17 @@ export async function POST(request: NextRequest) {
     // Extract hostname from URL
     let hostname: string;
     try {
-      const cleaned = url.trim().replace(/^https?:\/\//, "").split("/")[0].split(":")[0];
-      if (!cleaned || cleaned.length < 3 || !cleaned.includes(".")) {
+      // Through URL, so a name such as münchen.de becomes the form that is in
+      // the certificate. The port is dropped: this tool always reads 443.
+      const typed = url.trim();
+      const name = new URL(/^https?:\/\//i.test(typed) ? typed : `https://${typed}`).hostname.replace(/^\[|\]$/g, "");
+      if (name.length < 3 || !(name.includes(".") || isIP(name))) {
         return NextResponse.json(
           { error: "Invalid domain" },
           { status: 400 }
         );
       }
-      hostname = cleaned;
+      hostname = name;
     } catch {
       return NextResponse.json(
         { error: "Invalid URL format" },
@@ -446,7 +324,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Run SSL check and HSTS check in parallel
-    const [sslResult, hstsResult] = await Promise.all([
+    const [{ key, ...sslResult }, hstsResult] = await Promise.all([
       checkSSL(hostname),
       checkHSTS(hostname),
     ]);
@@ -457,8 +335,18 @@ export async function POST(request: NextRequest) {
     sslResult.hstsIncludeSubdomains = hstsResult.includeSubdomains;
     sslResult.hstsPreload = hstsResult.preload;
 
-    // Recompute grade with HSTS info included
-    const { grade, reasons } = computeGrade(sslResult);
+    const { grade, reasons } = gradeSsl({
+      valid: sslResult.valid,
+      problems: sslResult.problems?.map((p) => p.message) ?? (sslResult.error ? [sslResult.error] : []),
+      protocol: sslResult.protocol,
+      cipherSuite: sslResult.cipherSuite,
+      key,
+      signatureAlgorithm: sslResult.signatureAlgorithm,
+      hsts: sslResult.hsts,
+      hstsStrong:
+        !!sslResult.hstsPreload && !!sslResult.hstsIncludeSubdomains && (sslResult.hstsMaxAge ?? 0) >= 31536000,
+      daysUntilExpiry: sslResult.daysUntilExpiry,
+    });
     sslResult.grade = grade;
     sslResult.gradeReasons = reasons;
 

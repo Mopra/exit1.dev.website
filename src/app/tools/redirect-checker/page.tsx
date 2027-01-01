@@ -48,13 +48,13 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED_ISO = "2026-12-05";
-const LAST_UPDATED_DISPLAY = "December 5, 2026";
+const LAST_UPDATED_ISO = "2027-01-02";
+const LAST_UPDATED_DISPLAY = "January 2, 2027";
 
 const howToSteps = [
   {
     name: "Enter a URL",
-    text: "Type any URL, http or https, with or without www. The tool starts the trace from exactly the URL you give it.",
+    text: "Type any URL, http or https, with or without www. The tool starts the trace from the URL you give it. Without http:// or https:// we start at https://, so type http:// to test the HTTPS redirect.",
   },
   {
     name: "Trace the chain",
@@ -62,7 +62,7 @@ const howToSteps = [
   },
   {
     name: "Inspect the result",
-    text: "See every hop, the final destination, and total time. Spot redundant chains (HTTP→HTTPS→www→/path), redirect loops, and downgrades.",
+    text: "See every hop, the final destination, and total time. Spot needless chains (HTTP→HTTPS→www→/path), redirect loops, and downgrades.",
   },
 ];
 
@@ -80,7 +80,7 @@ const redirectErrors = [
   {
     code: "302 Found",
     title: "Temporary redirect (legacy)",
-    body: "The redirect is temporary, so search engines keep the original URL indexed. Often misused where 301 was intended, which loses SEO equity. Some clients also change the request method on a 302; use 307 if you need to preserve POST.",
+    body: "The redirect is temporary, so search engines keep the original URL indexed. Often misused where 301 was intended, which keeps the old URL in search results. Some clients also change the request method on a 302; use 307 if you need to preserve POST.",
   },
   {
     code: "307 Temporary Redirect",
@@ -122,7 +122,7 @@ const glossary = [
   },
   {
     term: "Link equity (PageRank)",
-    body: "The SEO value passed from one page to another via a link or redirect. 301 redirects pass nearly all of it. 302 redirects historically passed less, though Google has narrowed that gap. Each extra hop in a chain still dilutes equity slightly.",
+    body: "The SEO value passed from one page to another via a link or redirect. 301 and 308 redirects pass it on without loss, according to Google. A 302 or 307 keeps the original URL in search results.",
   },
 ];
 
@@ -145,7 +145,7 @@ const faq = [
   {
     question: "How do I check if a 301 redirect is working?",
     answer:
-      "Enter the old URL in the checker above. The first hop should show status code 301 with a Location header pointing at the new URL, and the chain should end in a 200 at the final destination. Watch for two common mistakes: a 302 where you intended a 301 (search engines won't transfer rankings), and multi-hop chains (old URL → HTTPS → www → new URL) that should be collapsed into a single hop.",
+      "Enter the old URL in the checker above. The first hop should show status code 301 with a Location header pointing at the new URL, and the chain should end in a 200 at the final destination. Watch for two common mistakes: a 302 where you intended a 301 (search engines keep the old URL), and multi-hop chains (old URL → HTTPS → www → new URL) that should be collapsed into a single hop.",
   },
   {
     question: "What is the difference between 301 and 302 redirects?",
@@ -155,12 +155,12 @@ const faq = [
   {
     question: "Why do too many redirects cause problems?",
     answer:
-      "Each redirect adds an extra HTTP round-trip, increasing page load time. Long redirect chains can also confuse search engine crawlers, dilute link equity, and in some cases cause redirect loops where the browser gives up entirely with an ERR_TOO_MANY_REDIRECTS error.",
+      "Each redirect adds an extra HTTP round-trip, increasing page load time. Search engine crawlers stop after a number of hops: Googlebot follows up to 10. A chain that loops back on itself never ends, and the browser gives up with an ERR_TOO_MANY_REDIRECTS error.",
   },
   {
     question: "How do redirects affect SEO?",
     answer:
-      "Redirects directly impact SEO. A 301 redirect passes most link equity to the destination URL, while 302 redirects may not. Redirect chains (multiple hops) dilute PageRank with each hop. For best SEO, keep redirect chains as short as possible, ideally a single hop from the old URL to the final destination.",
+      "A permanent redirect (301 or 308) passes PageRank to the new URL. A temporary one (302 or 307) keeps the old URL in search results. Keep chains short, ideally a single hop from the old URL to the final destination: Googlebot follows up to 10 hops and Google advises no more than 3.",
   },
   {
     question: "Does this tool follow JavaScript or meta refresh redirects?",
@@ -175,7 +175,7 @@ const faq = [
   {
     question: "Can I monitor my redirects automatically?",
     answer:
-      "Yes. Add a redirect monitor in exit1.dev with the URL and the target it should land on. We follow the chain on every check and alert you when it ends somewhere else, stops redirecting, or loops past the hop limit. Redirect monitors are available on every plan, including free.",
+      "Yes. Add a redirect monitor in exit1.dev with the URL and the target it should land on. By default we check where the first redirect points. Set Follow redirects (up to 10) to check where the whole chain ends. You get an alert when the target is wrong, the redirect is gone, or the chain passes the limit. Redirect monitors are available on every plan, including free.",
   },
 ];
 
@@ -394,8 +394,9 @@ export default function RedirectCheckerPage() {
                 <p>
                   In this example, the URL goes through two redirects: first
                   from HTTP to HTTPS (enforcing a secure connection), then from
-                  the bare domain to the www subdomain. This is a common and
-                  healthy redirect pattern. Chains with more than 3 hops may
+                  the bare domain to the www subdomain. This is a common pattern,
+                  but it can be one hop: send http://example.com straight to
+                  https://www.example.com. Chains with more than 3 hops may
                   indicate misconfiguration and can slow down page loads.
                 </p>
                 <p>
@@ -406,10 +407,8 @@ export default function RedirectCheckerPage() {
                   after a domain move, HTTPS migration, or URL restructure. Enter
                   the old URL and confirm the very first hop returns a 301 (not a
                   302) and that the Location header points directly at the final
-                  destination. A single clean hop preserves the most link
-                  equity. If you see a 302 where you meant a 301, search engines
-                  will keep the old URL indexed and your rankings won&apos;t
-                  transfer.
+                  destination. A single clean hop is fastest and safest. If you see a 302 where you meant a 301, search engines
+                  will keep the old URL in their results.
                 </p>
               </div>
             </SectionContent>

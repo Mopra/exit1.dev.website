@@ -1,4 +1,5 @@
 import dns from "dns";
+import { isIP } from "net";
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rateLimit";
 import {
@@ -10,6 +11,27 @@ import {
   type Deadline,
   type GuardedResponse,
 } from "@/lib/ssrfGuard";
+import { inspectCertificate, judgeKey } from "../ssl-check/certificate";
+import {
+  categoryGrade,
+  computeOverallGrade,
+  gradeContent,
+  gradePerformance,
+  gradeRedirects,
+  gradeResponse,
+  gradeSecurityHeaders,
+  gradeSsl,
+  type CategoryGrade,
+  type ContentResult,
+  type DnsResult,
+  type PerformanceResult,
+  type RedirectHop,
+  type RedirectResult,
+  type ResponseResult,
+  type SecurityHeadersResult,
+  type SslResult,
+} from "./grading";
+import { connectErrorText } from "./connectError";
 
 export const maxDuration = 30;
 // One budget for every redirect hop of the main request.
@@ -18,84 +40,6 @@ const TOTAL_BUDGET_MS = 20000;
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
 /* ------------------------------------------------------------------ */
-
-interface RedirectHop {
-  url: string;
-  statusCode: number;
-}
-
-interface DnsResult {
-  resolved: boolean;
-  ip?: string;
-  resolutionTimeMs: number;
-  hasIPv6?: boolean;
-  error?: string;
-}
-
-interface SslResult {
-  valid: boolean;
-  issuer?: string;
-  subject?: string;
-  protocol?: string;
-  cipherSuite?: string;
-  keySize?: number;
-  expiresAt?: string;
-  daysUntilExpiry?: number;
-  selfSigned?: boolean;
-  error?: string;
-}
-
-interface RedirectResult {
-  chain: RedirectHop[];
-  finalUrl: string;
-  httpToHttps: boolean;
-  count: number;
-}
-
-interface ResponseResult {
-  statusCode: number;
-  statusText: string;
-  responseTimeMs: number;
-  ttfbMs: number;
-  serverHeader?: string;
-  poweredBy?: string;
-  contentType?: string;
-  isUp: boolean;
-  error?: string;
-}
-
-interface PerformanceResult {
-  totalTimeMs: number;
-  contentSize?: number;
-  contentEncoding?: string;
-  compressed: boolean;
-  httpVersion?: string;
-}
-
-interface SecurityHeadersResult {
-  strictTransportSecurity?: string;
-  contentSecurityPolicy?: string;
-  xFrameOptions?: string;
-  xContentTypeOptions?: string;
-  referrerPolicy?: string;
-  permissionsPolicy?: string;
-}
-
-interface ContentResult {
-  hasTitle: boolean;
-  title?: string;
-  hasMetaDescription: boolean;
-  metaDescription?: string;
-  hasFavicon: boolean;
-  contentLength: number;
-  isErrorPage: boolean;
-}
-
-interface CategoryGrade {
-  grade: string;
-  score: number;
-  reasons: string[];
-}
 
 interface UptimeCheckResult {
   url: string;
@@ -126,25 +70,6 @@ interface UptimeCheckResult {
   contentGrade: CategoryGrade;
 
   error?: string;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Grade helpers                                                      */
-/* ------------------------------------------------------------------ */
-
-function scoreToGrade(score: number): string {
-  if (score >= 95) return "A+";
-  if (score >= 90) return "A";
-  if (score >= 80) return "B";
-  if (score >= 70) return "C";
-  if (score >= 60) return "D";
-  return "F";
-}
-
-function computeOverallGrade(grades: CategoryGrade[]): { grade: string; score: number } {
-  const total = grades.reduce((sum, g) => sum + g.score, 0);
-  const avg = Math.round(total / grades.length);
-  return { grade: scoreToGrade(avg), score: avg };
 }
 
 /* ------------------------------------------------------------------ */
@@ -190,13 +115,13 @@ async function checkDns(hostname: string): Promise<{ result: DnsResult; grade: C
 
     return {
       result: { resolved: true, ip: address, resolutionTimeMs, hasIPv6 },
-      grade: { grade: scoreToGrade(score), score, reasons },
+      grade: categoryGrade(score, reasons),
     };
   } catch (err) {
     if (isBlockedAddressError(err)) throw err;
     const resolutionTimeMs = Math.round(performance.now() - start);
     return {
-      result: { resolved: false, resolutionTimeMs, error: err instanceof Error ? err.message : "DNS resolution failed" },
+      result: { resolved: false, resolutionTimeMs, error: connectErrorText(err) },
       grade: { grade: "F", score: 0, reasons: ["DNS resolution failed, domain may not exist or nameservers are unreachable"] },
     };
   }
@@ -206,97 +131,44 @@ async function checkDns(hostname: string): Promise<{ result: DnsResult; grade: C
 /*  SSL check                                                          */
 /* ------------------------------------------------------------------ */
 
-function checkSsl(hostname: string): Promise<{ result: SslResult | null; grade: CategoryGrade | null }> {
+function checkSsl(hostname: string, port: number): Promise<{ result: SslResult | null; grade: CategoryGrade | null }> {
   return new Promise((resolve) => {
     const timeout = setTimeout(() => {
       resolve({ result: null, grade: null });
     }, 8000);
 
     const socket = guardedTlsConnect(
-      { host: hostname, port: 443, servername: hostname, rejectUnauthorized: false, timeout: 8000 },
+      { host: hostname, port, servername: isIP(hostname) ? undefined : hostname, rejectUnauthorized: false, timeout: 8000 },
       () => {
         clearTimeout(timeout);
         try {
           const protocol = socket.getProtocol() || undefined;
           const cipher = socket.getCipher();
-          const cert = socket.getPeerCertificate();
-          const authorized = socket.authorized;
+          const cert = socket.getPeerCertificate(true);
+          const authError = socket.authorizationError ? String(socket.authorizationError) : undefined;
           socket.destroy();
 
-          const expiresAt = cert.valid_to ? new Date(cert.valid_to).toISOString() : undefined;
-          const daysUntilExpiry = cert.valid_to
-            ? Math.floor((new Date(cert.valid_to).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-            : undefined;
-
-          const selfSigned = cert.issuer && cert.subject
-            ? JSON.stringify(cert.issuer) === JSON.stringify(cert.subject)
-            : false;
-
-          const result: SslResult = {
-            valid: authorized,
-            issuer: cert.issuer?.O || cert.issuer?.CN,
-            subject: cert.subject?.CN,
-            protocol,
-            cipherSuite: cipher?.name,
-            keySize: cert.bits,
-            expiresAt,
-            daysUntilExpiry,
-            selfSigned,
-          };
-
-          // Grade
-          let score = 100;
-          const reasons: string[] = [];
-
-          if (authorized) {
-            reasons.push("Certificate is trusted by browsers");
-          } else {
-            score -= 30;
-            reasons.push("Certificate is NOT trusted, browsers will show warnings");
+          if (!cert || Object.keys(cert).length === 0) {
+            resolve({ result: null, grade: null });
+            return;
           }
 
-          if (selfSigned) {
-            score -= 20;
-            reasons.push("Self-signed certificate detected");
-          }
-
-          if (protocol === "TLSv1.3") {
-            reasons.push("TLS 1.3, latest protocol, excellent");
-          } else if (protocol === "TLSv1.2") {
-            score -= 5;
-            reasons.push("TLS 1.2, secure but not the latest");
-          } else {
-            score -= 30;
-            reasons.push(`${protocol || "Unknown protocol"}, outdated, should upgrade`);
-          }
-
-          if (daysUntilExpiry !== undefined) {
-            if (daysUntilExpiry <= 0) {
-              score -= 40;
-              reasons.push("Certificate has EXPIRED");
-            } else if (daysUntilExpiry <= 7) {
-              score -= 25;
-              reasons.push(`Certificate expires in ${daysUntilExpiry} days, critical`);
-            } else if (daysUntilExpiry <= 30) {
-              score -= 10;
-              reasons.push(`Certificate expires in ${daysUntilExpiry} days, renew soon`);
-            } else {
-              reasons.push(`Certificate expires in ${daysUntilExpiry} days`);
-            }
-          }
-
-          if (cert.bits) {
-            if (cert.bits >= 2048) {
-              reasons.push(`Key size: ${cert.bits}-bit, strong`);
-            } else {
-              score -= 15;
-              reasons.push(`Key size: ${cert.bits}-bit, weak, use 2048+ bit keys`);
-            }
-          }
-
+          const report = inspectCertificate(cert, { hostname, authError, now: Date.now() });
           resolve({
-            result,
-            grade: { grade: scoreToGrade(score), score, reasons },
+            result: {
+              valid: report.valid,
+              issuer: cert.issuer?.O || cert.issuer?.CN,
+              subject: cert.subject?.CN || hostname,
+              protocol,
+              cipherSuite: cipher?.name,
+              keySize: report.key.bits,
+              keyStrong: judgeKey(report.key)?.level === "strong",
+              expiresAt: new Date(cert.valid_to).toISOString(),
+              daysUntilExpiry: report.daysUntilExpiry,
+              selfSigned: report.selfSigned,
+              error: report.problems.map((p) => p.message).join(". ") || undefined,
+            },
+            grade: gradeSsl(report, protocol),
           });
         } catch {
           socket.destroy();
@@ -342,10 +214,9 @@ async function checkHttp(targetUrl: string, deadline: Deadline): Promise<{
         },
       });
 
-      if (i === 0 || ttfbMs === 0) {
-        // Time to the response headers, not to the end of the body.
-        ttfbMs = res.ttfbMs;
-      }
+      // Time to the response headers, not to the end of the body. Each hop
+      // replaces the last, so this ends up as the final page's own time.
+      ttfbMs = res.ttfbMs;
 
       if (res.status >= 300 && res.status < 400) {
         const location = res.headers.get("location");
@@ -375,7 +246,7 @@ async function checkHttp(targetUrl: string, deadline: Deadline): Promise<{
             ? "Request timed out"
             : isBlockedAddressError(err)
               ? "Cannot check private/internal addresses"
-              : err.message
+              : connectErrorText(err)
           : "Connection failed",
       };
     }
@@ -389,71 +260,6 @@ async function checkHttp(targetUrl: string, deadline: Deadline): Promise<{
     totalTimeMs: Math.round(performance.now() - totalStart),
     error: "Too many redirects (exceeded 10)",
   };
-}
-
-/* ------------------------------------------------------------------ */
-/*  Security headers grading                                           */
-/* ------------------------------------------------------------------ */
-
-function gradeSecurityHeaders(headers: SecurityHeadersResult, isHttps: boolean): CategoryGrade {
-  let score = 100;
-  const reasons: string[] = [];
-
-  if (!isHttps) {
-    score -= 30;
-    reasons.push("Not using HTTPS, connection is not encrypted");
-  } else {
-    reasons.push("HTTPS enabled, connection is encrypted");
-  }
-
-  if (headers.strictTransportSecurity) {
-    if (headers.strictTransportSecurity.includes("preload")) {
-      score += 5;
-      reasons.push("HSTS with preload, excellent transport security");
-    } else {
-      reasons.push("HSTS enabled, enforces HTTPS connections");
-    }
-  } else {
-    score -= 15;
-    reasons.push("Missing Strict-Transport-Security header");
-  }
-
-  if (headers.contentSecurityPolicy) {
-    reasons.push("Content-Security-Policy present, mitigates XSS attacks");
-  } else {
-    score -= 20;
-    reasons.push("Missing Content-Security-Policy header");
-  }
-
-  if (headers.xFrameOptions) {
-    reasons.push("X-Frame-Options present, prevents clickjacking");
-  } else {
-    score -= 10;
-    reasons.push("Missing X-Frame-Options header");
-  }
-
-  if (headers.xContentTypeOptions) {
-    reasons.push("X-Content-Type-Options present, prevents MIME sniffing");
-  } else {
-    score -= 10;
-    reasons.push("Missing X-Content-Type-Options header");
-  }
-
-  if (headers.referrerPolicy) {
-    reasons.push("Referrer-Policy present, controls referrer information");
-  } else {
-    score -= 10;
-    reasons.push("Missing Referrer-Policy header");
-  }
-
-  if (headers.permissionsPolicy) {
-    reasons.push("Permissions-Policy present, restricts browser features");
-  } else {
-    score -= 5;
-    reasons.push("Missing Permissions-Policy header");
-  }
-
-  return { grade: scoreToGrade(score), score, reasons };
 }
 
 /* ------------------------------------------------------------------ */
@@ -492,176 +298,6 @@ function analyzeContent(body: string): ContentResult {
     contentLength: body.length,
     isErrorPage,
   };
-}
-
-function gradeContent(content: ContentResult): CategoryGrade {
-  let score = 100;
-  const reasons: string[] = [];
-
-  if (content.isErrorPage) {
-    score -= 40;
-    reasons.push("Page appears to be an error page");
-  } else {
-    reasons.push("Page returns valid content");
-  }
-
-  if (content.hasTitle) {
-    reasons.push(`Page has <title> tag: "${content.title!.slice(0, 60)}${content.title!.length > 60 ? "..." : ""}"`);
-  } else {
-    score -= 20;
-    reasons.push("Missing <title> tag, bad for SEO");
-  }
-
-  if (content.hasMetaDescription) {
-    reasons.push("Meta description present, good for SEO");
-  } else {
-    score -= 10;
-    reasons.push("Missing meta description, bad for SEO");
-  }
-
-  if (content.hasFavicon) {
-    reasons.push("Favicon detected");
-  } else {
-    score -= 5;
-    reasons.push("No favicon detected");
-  }
-
-  if (content.contentLength < 500 && !content.isErrorPage) {
-    score -= 10;
-    reasons.push("Very small page content, may indicate issues");
-  } else if (content.contentLength >= 500) {
-    reasons.push(`Page content: ${(content.contentLength / 1024).toFixed(1)} KB`);
-  }
-
-  return { grade: scoreToGrade(score), score, reasons };
-}
-
-/* ------------------------------------------------------------------ */
-/*  Redirect grading                                                   */
-/* ------------------------------------------------------------------ */
-
-function gradeRedirects(redirects: RedirectResult): CategoryGrade {
-  let score = 100;
-  const reasons: string[] = [];
-
-  if (redirects.httpToHttps) {
-    reasons.push("HTTP → HTTPS redirect in place, good");
-  }
-
-  if (redirects.count === 0) {
-    reasons.push("No redirects, direct access");
-  } else if (redirects.count === 1) {
-    score -= 5;
-    reasons.push(`1 redirect, minimal overhead`);
-  } else if (redirects.count <= 3) {
-    score -= 15;
-    reasons.push(`${redirects.count} redirects, consider reducing the chain`);
-  } else {
-    score -= 30;
-    reasons.push(`${redirects.count} redirects, excessive, will slow down page load`);
-  }
-
-  return { grade: scoreToGrade(score), score, reasons };
-}
-
-/* ------------------------------------------------------------------ */
-/*  Response grading                                                   */
-/* ------------------------------------------------------------------ */
-
-function gradeResponse(res: ResponseResult): CategoryGrade {
-  let score = 100;
-  const reasons: string[] = [];
-
-  if (!res.isUp) {
-    return { grade: "F", score: 0, reasons: [res.error || "Website is down or unreachable"] };
-  }
-
-  if (res.statusCode >= 200 && res.statusCode < 300) {
-    reasons.push(`HTTP ${res.statusCode}, healthy response`);
-  } else if (res.statusCode >= 300 && res.statusCode < 400) {
-    score -= 10;
-    reasons.push(`HTTP ${res.statusCode}, redirect`);
-  } else if (res.statusCode >= 400 && res.statusCode < 500) {
-    score -= 40;
-    reasons.push(`HTTP ${res.statusCode}, client error`);
-  } else {
-    score -= 50;
-    reasons.push(`HTTP ${res.statusCode}, server error`);
-  }
-
-  if (res.ttfbMs <= 200) {
-    reasons.push(`TTFB: ${res.ttfbMs}ms, excellent`);
-  } else if (res.ttfbMs <= 500) {
-    score -= 5;
-    reasons.push(`TTFB: ${res.ttfbMs}ms, good`);
-  } else if (res.ttfbMs <= 1000) {
-    score -= 15;
-    reasons.push(`TTFB: ${res.ttfbMs}ms, slow`);
-  } else {
-    score -= 30;
-    reasons.push(`TTFB: ${res.ttfbMs}ms, very slow`);
-  }
-
-  if (res.responseTimeMs <= 500) {
-    reasons.push(`Total response: ${res.responseTimeMs}ms, fast`);
-  } else if (res.responseTimeMs <= 1500) {
-    score -= 5;
-    reasons.push(`Total response: ${res.responseTimeMs}ms, acceptable`);
-  } else {
-    score -= 15;
-    reasons.push(`Total response: ${res.responseTimeMs}ms, slow`);
-  }
-
-  return { grade: scoreToGrade(score), score, reasons };
-}
-
-/* ------------------------------------------------------------------ */
-/*  Performance grading                                                */
-/* ------------------------------------------------------------------ */
-
-function gradePerformance(perf: PerformanceResult): CategoryGrade {
-  let score = 100;
-  const reasons: string[] = [];
-
-  if (perf.compressed) {
-    reasons.push(`Compression enabled (${perf.contentEncoding}), good`);
-  } else {
-    score -= 15;
-    reasons.push("No compression detected, enable gzip or brotli");
-  }
-
-  if (perf.contentSize !== undefined) {
-    if (perf.contentSize <= 100_000) {
-      reasons.push(`Content size: ${(perf.contentSize / 1024).toFixed(1)} KB, lightweight`);
-    } else if (perf.contentSize <= 500_000) {
-      score -= 5;
-      reasons.push(`Content size: ${(perf.contentSize / 1024).toFixed(1)} KB, moderate`);
-    } else {
-      score -= 15;
-      reasons.push(`Content size: ${(perf.contentSize / 1024).toFixed(1)} KB, heavy, consider optimizing`);
-    }
-  }
-
-  if (perf.httpVersion) {
-    if (perf.httpVersion.includes("2") || perf.httpVersion.includes("3")) {
-      reasons.push(`HTTP/${perf.httpVersion.replace(/.*(\d)/, "$1")}, modern protocol`);
-    } else {
-      score -= 10;
-      reasons.push("HTTP/1.1, consider upgrading to HTTP/2 or HTTP/3");
-    }
-  }
-
-  if (perf.totalTimeMs <= 1000) {
-    reasons.push(`Total load time: ${perf.totalTimeMs}ms, fast`);
-  } else if (perf.totalTimeMs <= 3000) {
-    score -= 10;
-    reasons.push(`Total load time: ${perf.totalTimeMs}ms, could be faster`);
-  } else {
-    score -= 25;
-    reasons.push(`Total load time: ${perf.totalTimeMs}ms, slow`);
-  }
-
-  return { grade: scoreToGrade(score), score, reasons };
 }
 
 /* ------------------------------------------------------------------ */
@@ -737,7 +373,7 @@ export async function POST(request: NextRequest) {
 
     // Run SSL check in parallel with HTTP request
     const isHttps = parsed.protocol === "https:";
-    const sslPromise = isHttps ? checkSsl(parsed.hostname) : Promise.resolve({ result: null, grade: null });
+    const sslPromise = isHttps ? checkSsl(parsed.hostname.replace(/^\[|\]$/g, ""), Number(parsed.port) || 443) : Promise.resolve({ result: null, grade: null });
 
     // Also check HTTP→HTTPS redirect
     const httpRedirectPromise = isHttps
@@ -780,9 +416,12 @@ export async function POST(request: NextRequest) {
         error: httpResult.error,
       };
       const responseGr = gradeResponse(responseResult);
-      const allGrades = [dnsGrade, redirectGrade, responseGr];
+      const performanceGrade = categoryGrade(0, ["Cannot measure performance, connection failed"]);
+      const securityGrade = categoryGrade(0, ["Cannot check security, connection failed"]);
+      const contentGrade = categoryGrade(0, ["Cannot check content, connection failed"]);
+      const allGrades = [dnsGrade, redirectGrade, responseGr, performanceGrade, securityGrade, contentGrade];
       if (sslGrade) allGrades.push(sslGrade);
-      const { grade: overallGrade, score: overallScore } = computeOverallGrade(allGrades);
+      const { grade: overallGrade, score: overallScore } = computeOverallGrade(allGrades, false);
 
       const result: UptimeCheckResult = {
         url: targetUrl,
@@ -799,11 +438,11 @@ export async function POST(request: NextRequest) {
         response: responseResult,
         responseGrade: responseGr,
         performance: { totalTimeMs: httpResult.totalTimeMs, compressed: false },
-        performanceGrade: { grade: "F", score: 0, reasons: ["Cannot measure performance, connection failed"] },
+        performanceGrade,
         securityHeaders: {},
-        securityGrade: { grade: "F", score: 0, reasons: ["Cannot check security, connection failed"] },
+        securityGrade,
         content: { hasTitle: false, hasMetaDescription: false, hasFavicon: false, contentLength: 0, isErrorPage: false },
-        contentGrade: { grade: "F", score: 0, reasons: ["Cannot check content, connection failed"] },
+        contentGrade,
         error: httpResult.error,
       };
       return NextResponse.json(result);
@@ -863,7 +502,7 @@ export async function POST(request: NextRequest) {
     // Overall grade
     const allGrades = [dnsGrade, redirectGrade, responseGr, performanceGr, securityGr, contentGr];
     if (sslGrade) allGrades.push(sslGrade);
-    const { grade: overallGrade, score: overallScore } = computeOverallGrade(allGrades);
+    const { grade: overallGrade, score: overallScore } = computeOverallGrade(allGrades, responseResult.isUp);
 
     const result: UptimeCheckResult = {
       url: targetUrl,

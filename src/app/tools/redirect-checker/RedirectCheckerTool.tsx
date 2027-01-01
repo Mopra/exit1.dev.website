@@ -480,8 +480,12 @@ export default function RedirectCheckerTool() {
                   campaign="redirect_checker"
                   target={target}
                   tone="alert"
-                  headline={`${host}'s redirect ends in an error`}
-                  subline="A broken redirect quietly loses traffic and rankings. exit1 follows your URLs 24/7 and alerts you when one breaks."
+                  headline={
+                    !result.error && !result.isRedirect
+                      ? `${host} answers with ${result.finalStatusCode}`
+                      : `${host}'s redirect ends in an error`
+                  }
+                  subline="A broken redirect quietly loses traffic and rankings. exit1 checks your redirects 24/7 and alerts you when one breaks."
                 />
               );
             }
@@ -490,8 +494,8 @@ export default function RedirectCheckerTool() {
                 campaign="redirect_checker"
                 target={target}
                 tone="positive"
-                headline={`${host}'s redirects resolve cleanly`}
-                subline="Get alerted if a redirect ever breaks or your site goes down. exit1 watches the whole chain 24/7, free."
+                headline={result.isRedirect ? `${host}'s redirects resolve cleanly` : `${host} answers without a redirect`}
+                subline="Get alerted if a redirect ever breaks or your site goes down. exit1 can watch the whole chain 24/7, free."
               />
             );
           })()}
@@ -500,7 +504,9 @@ export default function RedirectCheckerTool() {
           <SectionCard title={`Redirect Chain (${result.chain.length} step${result.chain.length !== 1 ? "s" : ""})`}>
             <div className="space-y-0">
               {result.chain.map((hop, i) => {
-                const isFinal = i === result.chain.length - 1;
+                // A loop or a failed next hop has no final destination.
+                const isFinal = i === result.chain.length - 1 && !result.error;
+                const finalOk = hop.statusCode < 400;
                 return (
                   <div key={i} className="relative">
                     {i > 0 && (
@@ -512,7 +518,9 @@ export default function RedirectCheckerTool() {
                       className={cn(
                         "p-4 rounded-lg border",
                         isFinal
-                          ? "bg-success/5 border-success/20"
+                          ? finalOk
+                            ? "bg-success/5 border-success/20"
+                            : "bg-destructive/5 border-destructive/20"
                           : "bg-foreground/[0.02] border-foreground/10"
                       )}
                     >
@@ -521,7 +529,9 @@ export default function RedirectCheckerTool() {
                           className={cn(
                             "w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 border",
                             isFinal
-                              ? "bg-success/20 border-success/30 text-success"
+                              ? finalOk
+                                ? "bg-success/20 border-success/30 text-success"
+                                : "bg-destructive/20 border-destructive/30 text-destructive"
                               : "bg-foreground/10 border-foreground/20 text-muted-foreground"
                           )}
                         >
@@ -543,7 +553,14 @@ export default function RedirectCheckerTool() {
                               </span>
                             )}
                             {isFinal && (
-                              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-success/20 text-success border border-success/30">
+                              <span
+                                className={cn(
+                                  "text-[10px] font-medium px-1.5 py-0.5 rounded border",
+                                  finalOk
+                                    ? "bg-success/20 text-success border-success/30"
+                                    : "bg-destructive/20 text-destructive border-destructive/30"
+                                )}
+                              >
                                 Final Destination
                               </span>
                             )}

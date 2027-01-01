@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ToolResultCTA } from "@/components/tools/ToolResultCTA";
 import { hostFromUrl } from "@/lib/cta";
+import { describeOutcome } from "./outcome";
 
 /* ------------------------------------------------------------------ */
 /*  Types (mirror API response)                                        */
@@ -66,6 +67,7 @@ interface UptimeCheckResult {
     protocol?: string;
     cipherSuite?: string;
     keySize?: number;
+    keyStrong?: boolean;
     expiresAt?: string;
     daysUntilExpiry?: number;
     selfSigned?: boolean;
@@ -256,7 +258,7 @@ function GradeReasons({ reasons }: { reasons: string[] }) {
   return (
     <ul className="space-y-1.5">
       {reasons.map((reason, i) => {
-        const isBad = reason.startsWith("Missing") || reason.startsWith("No ") || reason.startsWith("Not ") || reason.includes("EXPIRED") || reason.includes("NOT trusted") || reason.includes("error") || reason.includes("slow") || reason.includes("very slow") || reason.includes("weak") || reason.includes("outdated") || reason.includes("heavy") || reason.includes("excessive") || reason.includes("bad for") || reason.includes("issues") || reason.includes("failed") || reason.includes("unreachable");
+        const isBad = reason.startsWith("Missing") || reason.startsWith("The chain") || reason.startsWith("Another certificate") || reason.startsWith("No ") || reason.startsWith("Not ") || reason.includes("EXPIRED") || reason.includes("NOT trusted") || reason.includes("error") || reason.includes("slow") || reason.includes("very slow") || reason.includes("weak") || reason.includes("outdated") || reason.includes("heavy") || reason.includes("excessive") || reason.includes("bad for") || reason.includes("issues") || reason.includes("failed") || reason.startsWith("The certificate") || reason.startsWith("HTTP 4") || reason.startsWith("HTTP 5") || reason.includes("refused") || reason.includes("timed out") || reason.includes("unreachable");
         return (
           <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
             <span className={cn("mt-0.5", isBad ? "text-destructive" : "text-success")}>
@@ -268,6 +270,14 @@ function GradeReasons({ reasons }: { reasons: string[] }) {
       })}
     </ul>
   );
+}
+
+function outcomeOf(result: UptimeCheckResult) {
+  return describeOutcome({
+    isUp: result.isUp,
+    statusCode: result.response.statusCode,
+    certificateInvalid: result.ssl !== null && !result.ssl.valid,
+  });
 }
 
 function formatBytes(bytes: number): string {
@@ -299,7 +309,7 @@ export default function UptimeCheckerTool() {
       `=====================`,
       ``,
       `URL:                 ${r.url}`,
-      `Status:              ${r.isUp ? "UP" : "DOWN"}`,
+      `Status:              ${r.isUp ? "UP" : `NOT UP (${outcomeOf(r).banner})`}`,
       `Overall Grade:       ${r.overallGrade} (${r.overallScore}/100)`,
       `Checked:             ${r.checkedAt}`,
       ``,
@@ -594,7 +604,7 @@ export default function UptimeCheckerTool() {
                         result.isUp ? "text-success" : "text-destructive"
                       )}
                     >
-                      {result.isUp ? "Website is Up" : "Website is Down"}
+                      {outcomeOf(result).banner}
                     </span>
                   </div>
                   <div className="text-sm text-muted-foreground mt-1 break-all">
@@ -605,9 +615,12 @@ export default function UptimeCheckerTool() {
                       </span>
                     )}
                   </div>
+                  {outcomeOf(result).note && (
+                    <p className="text-sm text-muted-foreground mt-2">{outcomeOf(result).note}</p>
+                  )}
                   {/* Quick status pills */}
                   <div className="flex flex-wrap gap-2 mt-3">
-                    <StatusPill ok={result.isUp} label={result.isUp ? "Online" : "Offline"} />
+                    <StatusPill ok={result.isUp} label={outcomeOf(result).pill} />
                     {result.ssl && (
                       <StatusPill ok={result.ssl.valid} label={result.ssl.valid ? "SSL Valid" : "SSL Invalid"} />
                     )}
@@ -653,8 +666,8 @@ export default function UptimeCheckerTool() {
                   campaign="uptime_checker"
                   target={result.url}
                   tone="alert"
-                  headline={`${host} is down right now`}
-                  subline="Get an email when it is back, and the next time it goes down. exit1.dev checks it every 5 minutes on the free plan. No credit card."
+                  headline={`${host} ${outcomeOf(result).headline}`}
+                  subline="Get an email when it goes down and when it is back. exit1.dev checks it every 5 minutes on the free plan. No credit card."
                 />
               );
             }
@@ -775,14 +788,14 @@ export default function UptimeCheckerTool() {
                     icon={Lock}
                     label="Key Size"
                     value={`${result.ssl.keySize}-bit`}
-                    className={result.ssl.keySize >= 2048 ? "text-success" : "text-destructive"}
+                    className={result.ssl.keyStrong ? "text-success" : "text-destructive"}
                   />
                 )}
                 {result.ssl.daysUntilExpiry !== undefined && (
                   <ResultRow
                     icon={Clock}
                     label="Expires In"
-                    value={result.ssl.daysUntilExpiry <= 0 ? "EXPIRED" : `${result.ssl.daysUntilExpiry} days`}
+                    value={result.ssl.daysUntilExpiry < 0 ? "EXPIRED" : `${result.ssl.daysUntilExpiry} days`}
                     className={
                       result.ssl.daysUntilExpiry <= 0
                         ? "text-destructive"

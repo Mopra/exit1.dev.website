@@ -162,7 +162,7 @@ export default async function Image() {
             marginTop: "32px",
           }}
         >
-          {["No signup", "No limits", "Full chain", "TLS 1.3", "HSTS check"].map(
+          {["No signup", "No daily limit", "Full chain", "TLS 1.3", "HSTS check"].map(
             (label) => (
               <div
                 key={label}

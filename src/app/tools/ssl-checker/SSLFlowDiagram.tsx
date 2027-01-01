@@ -31,6 +31,7 @@ interface SSLResult {
   daysUntilExpiry?: number;
   protocol?: string;
   keySize?: number;
+  keyType?: string;
   signatureAlgorithm?: string;
   altNames?: string[];
   grade?: string;
@@ -177,7 +178,6 @@ export default function SSLFlowDiagram({ result }: { result: SSLResult }) {
           details: [
             `Negotiated ${result.protocol || "TLS"}`,
             result.cipherSuite ? `Cipher: ${result.cipherSuite}` : "",
-            result.keySize ? `Key exchange: ${result.keySize}-bit` : "",
           ].filter(Boolean),
           color: "var(--tier-nano)",
           icon: "handshake",
@@ -198,6 +198,7 @@ export default function SSLFlowDiagram({ result }: { result: SSLResult }) {
             result.altNames && result.altNames.length > 1
               ? `SANs: ${result.altNames.slice(0, 3).join(", ")}${result.altNames.length > 3 ? ` +${result.altNames.length - 3} more` : ""}`
               : "",
+            result.keySize ? `Certificate key: ${result.keySize}-bit${result.keyType ? ` ${result.keyType}` : ""}` : "",
             result.signatureAlgorithm
               ? `Signature: ${result.signatureAlgorithm}`
               : "",
@@ -217,13 +218,13 @@ export default function SSLFlowDiagram({ result }: { result: SSLResult }) {
           title: "Certificate Validation",
           details: [
             result.browserTrusted != null
-              ? (result.browserTrusted ? "Browser trusted: Yes" : "Browser trusted: No")
+              ? (result.browserTrusted ? "Trusted chain: Yes" : "Trusted chain: No")
               : (result.valid ? "Trusted CA: Yes" : "Trusted CA: No"),
             result.hostnameMatch != null
               ? (result.hostnameMatch ? "Hostname match: Yes" : "Hostname match: No")
               : (result.valid ? "Domain matches certificate" : "Domain mismatch or invalid"),
             result.daysUntilExpiry != null
-              ? result.daysUntilExpiry > 0
+              ? result.daysUntilExpiry >= 0
                 ? `Expires in ${result.daysUntilExpiry} days`
                 : `Expired ${Math.abs(result.daysUntilExpiry)} days ago`
               : "",
@@ -240,11 +241,11 @@ export default function SSLFlowDiagram({ result }: { result: SSLResult }) {
         position: { x: 0, y: yGap * 5 },
         data: {
           step: 6,
-          title: "Secure Connection Established",
+          title: result.valid ? "Secure Connection Established" : "Browser Shows a Warning",
           details: [
             result.valid
               ? "Encrypted session active"
-              : "Connection insecure",
+              : "Visitors do not reach the site",
           ],
           color: gradeColor,
           icon: result.valid ? "lock" : "shieldAlert",
