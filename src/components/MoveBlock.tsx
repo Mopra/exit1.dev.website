@@ -31,12 +31,12 @@ export function MoveBlock({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-6 sm:p-8 flex flex-col md:flex-row md:items-center gap-6",
+        "rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-6 sm:p-8 flex flex-col md:flex-row md:items-center gap-8 md:gap-12 text-pretty",
         className
       )}
     >
       <div className="flex-1">
-        <h2 className="text-xl sm:text-2xl font-bold mb-2">{title}</h2>
+        <h2 className="text-xl sm:text-2xl font-bold mb-3">{title}</h2>
         <p className="text-foreground/70 text-sm sm:text-base leading-relaxed">
           Paste all your sites when you sign up, straight from a sheet if you like. 50 sites are added in
           less than a minute.
@@ -55,11 +55,11 @@ export function MoveBlock({
       </div>
       <Button
         asChild
-        className="self-start md:self-center flex-shrink-0 rounded-full px-6 py-5 font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90"
+        className="w-full md:w-auto flex-shrink-0 rounded-full px-6 has-[>svg]:px-6 py-5 font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90"
       >
         <a href={buildSignupUrl({ campaign, medium })}>
           Create a free account
-          <ArrowRight className="ml-2 w-4 h-4" />
+          <ArrowRight className="w-4 h-4" />
         </a>
       </Button>
     </div>

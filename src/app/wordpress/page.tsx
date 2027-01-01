@@ -285,8 +285,8 @@ export default function WordPressPage() {
             </h2>
             <p className="text-foreground/70 leading-relaxed max-w-3xl">
               A plugin that checks a site from inside stops when WordPress stops. So ours does not
-              do the checks. exit1 opens the site from its own servers in Frankfurt or Boston. When
-              a check fails, the other city tests the site too. Then the mail comes from exit1, not
+              do the checks. exit1 opens the site from its own server in Frankfurt, or in Boston if
+              you choose that on Nano or Pro. When a check fails, the other city tests the site too. Then the mail comes from exit1, not
               from your site. The plugin itself sends no downtime alerts.
             </p>
             <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
@@ -356,7 +356,7 @@ export default function WordPressPage() {
               medium="wordpress_move"
               campaign={CAMPAIGN}
               title="Many client sites? Bring the whole list"
-              className="mt-8"
+              className="mt-10"
             />
           </SectionContent>
         </PageSection>

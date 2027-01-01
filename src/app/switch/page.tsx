@@ -106,7 +106,7 @@ export default function SwitchPage() {
 
   return (
     <PageShell>
-      <PageContainer>
+      <PageContainer className="text-pretty">
         <PageHero size="lg">
           <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-foreground/50">
             We move you
@@ -128,7 +128,7 @@ export default function SwitchPage() {
             <Button
               asChild
               size="lg"
-              className="rounded-full px-8 py-6 text-lg font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 cursor-pointer"
+              className="rounded-full border border-transparent px-8 has-[>svg]:px-8 py-6 text-lg font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 cursor-pointer"
             >
               <SwitchMailLink medium="switch_hero" campaign={CAMPAIGN}>
                 <Mail className="mr-2 w-5 h-5" />
@@ -139,7 +139,7 @@ export default function SwitchPage() {
               asChild
               variant="outline"
               size="lg"
-              className="rounded-full px-8 py-6 text-lg font-semibold border-foreground/20 hover:bg-foreground/5 cursor-pointer"
+              className="rounded-full px-8 has-[>svg]:px-8 py-6 text-lg font-semibold border-foreground/20 hover:bg-foreground/5 cursor-pointer"
             >
               <a href={signupHref('switch_hero')}>
                 Create a free account
@@ -199,7 +199,7 @@ export default function SwitchPage() {
         <PageSection className="py-12 sm:py-16">
           <SectionContent size="lg">
             <h2 className="text-2xl sm:text-3xl font-bold mb-6">What happens then</h2>
-            <ol className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <ol className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {whatHappens.map((step, i) => (
                 <li
                   key={step.title}
@@ -265,7 +265,7 @@ export default function SwitchPage() {
               Paste your sites while you sign up. Or open Checks, then Bulk Import, any time later. It
               is on every plan, and you can add up to 500 checks a day.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {doItYourself.map((route) => (
                 <div
                   key={route.title}
@@ -286,7 +286,7 @@ export default function SwitchPage() {
             <Button
               asChild
               size="lg"
-              className="mt-8 rounded-full px-8 py-6 text-lg font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 cursor-pointer"
+              className="mt-8 rounded-full border border-transparent px-8 has-[>svg]:px-8 py-6 text-lg font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 cursor-pointer"
             >
               <a href={signupHref('switch_diy')}>
                 Create a free account

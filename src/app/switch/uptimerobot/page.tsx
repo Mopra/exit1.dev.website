@@ -74,7 +74,7 @@ const staysBehind = [
 const different = [
   'A redirect counts as up. An imported check does not follow it to the next page.',
   'A certificate that is not valid counts as down.',
-  'We check from Frankfurt or Boston. When one fails, the other tests too before you get an alert.',
+  'Checks run from Frankfurt. On Nano and Pro you can choose Boston instead. When a check fails, the other city tests too before you get an alert.',
 ];
 
 const plans = [
@@ -111,7 +111,7 @@ const inlineLink =
   'text-foreground underline decoration-dotted underline-offset-4 hover:text-primary transition-colors';
 const card = 'rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-6';
 const primaryButton =
-  'rounded-full px-8 py-6 text-lg font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 cursor-pointer';
+  'rounded-full border border-transparent px-8 has-[>svg]:px-8 py-6 text-lg font-semibold bg-primary-fill text-primary-foreground hover:bg-primary-fill/90 cursor-pointer';
 const outlineButton =
   'rounded-full px-8 py-6 text-lg font-semibold border-foreground/20 hover:bg-foreground/5 cursor-pointer';
 
@@ -128,7 +128,7 @@ export default function MoveFromUptimeRobotPage() {
           })),
         }}
       />
-      <PageContainer>
+      <PageContainer className="text-pretty">
         <PageHero size="lg">
           <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-foreground/50">
             Switching tools
@@ -160,7 +160,7 @@ export default function MoveFromUptimeRobotPage() {
         <PageSection className="py-12 sm:py-16">
           <SectionContent size="lg">
             <h2 className="text-2xl sm:text-3xl font-bold mb-6">Two ways. Pick one.</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className={card}>
                 <h3 className="text-lg font-semibold mb-2">Only websites? Paste the list</h3>
                 <p className="text-foreground/70 leading-relaxed">
@@ -184,7 +184,7 @@ export default function MoveFromUptimeRobotPage() {
         <PageSection id="steps" className="py-12 sm:py-16 scroll-mt-20">
           <SectionContent size="lg">
             <h2 className="text-2xl sm:text-3xl font-bold mb-6">The steps with a key</h2>
-            <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {importSteps.map((step, i) => (
                 <li key={step.title} className={card}>
                   <h3 className="text-lg font-semibold mb-2">
@@ -297,7 +297,7 @@ export default function MoveFromUptimeRobotPage() {
         <PageSection className="py-12 sm:py-16">
           <SectionContent size="lg">
             <h2 className="text-2xl sm:text-3xl font-bold mb-6">Questions</h2>
-            <dl className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <dl className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {faq.map((item) => (
                 <div key={item.question} className={card}>
                   <dt className="text-lg font-semibold mb-2">{item.question}</dt>

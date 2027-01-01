@@ -191,7 +191,7 @@ const Alerting = () => {
     },
     {
       title: "US & EU Monitoring",
-      description: "Checks run from Frankfurt or Boston, and the other region confirms a failure before you are alerted.",
+      description: "Checks run from Frankfurt, or from Boston on Nano and Pro. The other region confirms a failure before you are alerted.",
       href: "/global-monitoring",
       icon: <Globe className="w-6 h-6 text-foreground" />
     },
