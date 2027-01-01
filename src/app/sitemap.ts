@@ -53,7 +53,7 @@ type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'y
  */
 const CONTENT_REVISIONS: Record<string, string> = {
   '/': '2026-12-23',
-  '/agencies': '2026-12-30',
+  '/agencies': '2027-01-01',
   '/alerting': '2026-08-28',
   '/analytics': '2026-08-28',
   '/api-webhooks': '2026-08-28',

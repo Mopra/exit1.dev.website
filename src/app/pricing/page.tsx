@@ -71,7 +71,7 @@ const featureGroups: FeatureGroup[] = [
     rows: [
       { label: "Log retention", values: { free: "60 days", indie: "90 days", nano: "365 days (1 yr)", pro: "1,095 days (3 yr)" } },
       { label: "Analytics dashboards", values: { free: true, indie: true, nano: true, pro: true } },
-      { label: "SLA reporting", values: { free: false, indie: false, nano: false, pro: true } },
+      { label: "Client reports and SLA reports, emailed monthly", values: { free: false, indie: false, nano: false, pro: true } },
     ],
   },
   {

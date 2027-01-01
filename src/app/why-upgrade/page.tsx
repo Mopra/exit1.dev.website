@@ -188,7 +188,7 @@ const TIERS: Tier[] = [
       {
         pain: 'Proof of uptime that expires before the contract',
         solvedBy:
-          '3-year log retention, CSV export, and SLA reports that email each client their month on the 1st.',
+          '3-year log retention, CSV export, and reports that email each client their month on the 1st, with or without an SLA target.',
       },
       {
         pain: 'One branded page per client, past five',

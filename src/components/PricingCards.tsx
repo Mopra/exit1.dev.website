@@ -72,7 +72,7 @@ const tierHighlights: Record<TierKey, Highlight[]> = {
     { label: "3-year data retention" },
     { label: "Up to 10 team members, editor or viewer" },
     { label: "Custom status page domain" },
-    { label: "SLA reporting" },
+    { label: "Client reports & SLA reports, emailed monthly" },
   ],
 };
 
