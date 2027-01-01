@@ -2,16 +2,16 @@
 title: "How to Set Up a Free Uptime Monitor for WordPress in Under 15 Minutes"
 author: "Morten Pradsgaard"
 date: "2025-01-24"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "monitoring"
 excerpt: "Step-by-step guide for adding a free uptime monitor to any WordPress site using Exit1.dev plus automation tips."
 readTime: "10 min read"
 metaDescription: "Tutorial: configure a free uptime monitor for WordPress with incident automation and plugin-free checks."
 ---
 
-# WordPress Downtime Is Expensive—Here’s the Free Fix
+# WordPress Downtime Is Expensive. Here’s the Free Fix
 
-WordPress isn't fragile, people just treat it that way. Install a free uptime monitor and you’ll know about outages before your customers blow up support. This is the no-nonsense way to wire Exit1.dev into any WordPress stack without another bloated plugin.
+WordPress isn't fragile, people just treat it that way. Install a free uptime monitor and you’ll know about most outages before your customers blow up support. This is the no-nonsense way to wire Exit1.dev into any WordPress stack without another bloated plugin.
 
 Is your site broken right now, after an update? Read [which plugin update broke my WordPress site](/blog/which-plugin-update-broke-my-wordpress-site) first. We are also making a [WordPress plugin](/wordpress) that shows recent updates next to each failed check. This guide works without it.
 
@@ -25,7 +25,7 @@ Is your site broken right now, after an update? Read [which plugin update broke 
 ## Step 1: Audit Your Baseline
 
 1. Review the last 90 days in your host’s uptime logs. Highlight every hiccup.
-2. Note the common culprits—slow plugins, cheap hosting, reckless cron jobs.
+2. Note the common culprits: slow plugins, cheap hosting, reckless cron jobs.
 3. Mark peak traffic windows so you know when alerts must hit instantly.
 
 ## Step 2: Create Your Exit1.dev Account
@@ -47,7 +47,7 @@ Is your site broken right now, after an update? Read [which plugin update broke 
 
 Set up additional monitors for:
 
-- `/wp-admin` to ensure your team can log in when it matters.
+- `/wp-login.php`, so you know the login page opens. (`/wp-admin` only answers with a redirect, which counts as up.)
 - `/checkout` or membership flows if you run WooCommerce.
 - Any landing page you spend ad dollars on. Downtime there is lighting cash on fire.
 
@@ -77,13 +77,13 @@ Monitoring without maintenance is just nagging. Fix the root causes.
 Exit1.dev gives you response time analytics alongside uptime.
 
 - Watch TTFB after plugin installs.
-- Monitor external API calls that power forms, payments, or CRM syncs.
-- Catch DNS or SSL issues before they nuke trust.
+- Add your own checks for the external APIs that power forms, payments, or CRM syncs.
+- Get a reminder before your SSL certificate expires. To watch DNS records, you need Indie.
 
 ## Step 9: Report Like A Pro
 
-- Embed the public status page in client or stakeholder updates.
-- Export CSVs (in bulk on the Pro plan) for SLA proof without manual spreadsheets.
+- Link to the public status page in client or stakeholder updates.
+- Export a page of **Logs** as CSV on any plan, or all checks with history on Pro, as proof for an SLA.
 - Highlight improvements every time you tighten caching or hosting.
 
 ## Ongoing Checklist
@@ -99,8 +99,8 @@ You don’t need another premium plugin to stay online. Wire up Exit1.dev as you
 
 ## Recommended Free Monitoring Resources
 
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools) – Evaluate which free website monitor fits your stack and alerting needs.
-- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) – See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
+- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist): Step-by-step actions to configure a free uptime monitor that catches incidents fast.
+- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools): Compare the strongest free uptime monitor platforms and when to upgrade.
+- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools): Evaluate which free website monitor fits your stack and alerting needs.
+- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers): See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
 

@@ -2,24 +2,26 @@
 title: "Monitoring Practices 2025: What Pros Do"
 author: "Morten Pradsgaard"
 date: "2025-02-09"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "monitoring"
-excerpt: "Pro tips from Hotjar, Better Stack, Robotalp."
+excerpt: "Code samples and checklists for monitoring a website."
 readTime: "11 min read"
-metaDescription: "Website Monitoring Best Practices 2025: Pro Tips from Industry Experts - Learn monitoring strategies from Hotjar, Better Stack, and Robotalp. Setup guides, alert optimization, and performance tuning."
+metaDescription: "Website monitoring practices with code samples: checks, alerts, incident response, runbooks and Core Web Vitals."
 ---
 
 # Monitoring 2025: Pro Tips
 
-Monitoring now predictive, user-focused, AI-powered.
+Monitoring is moving from plain uptime toward prediction and user experience.
 
 Basics: [101](/blog/intro-to-website-monitoring).
 
-2. [Framework](#framework)
-4. [Advanced](#advanced)
-6. [Perf](#perf)
-8. [Team](#team)
-10. [Pitfalls](#pitfalls)
+The code below is a set of sketches. Helpers such as `sendMetric`, `SSLChecker` or `self.get_replicas` are yours to write.
+
+1. [Framework](#framework)
+2. [Perf](#perf)
+3. [Team](#team-processes)
+4. [Pitfalls](#pitfalls)
+5. [Future-proof](#future-proofing)
 
 ## Landscape {#landscape}
 
@@ -33,7 +35,9 @@ Thresholds to ML.
 
 ### Benchmarks
 
-Load: <1.5s expected.
+Targets to start from, not industry standards:
+
+Load: <1.5s.
 
 API: <200ms.
 
@@ -41,7 +45,7 @@ Interactive: <2s.
 
 Checks: 1-min min, 30s critical.
 
-Locations: 10+.
+Locations: more than one, so a second place can confirm a failure.
 
 ## Framework {#framework}
 
@@ -72,16 +76,15 @@ Tip: Monitor TCP separate from HTTP.
 
 Response:
 ```javascript
+import { onINP } from 'web-vitals';
+
 new PerformanceObserver((list) => {
   for (const entry of list.getEntries()) {
-    if (entry.entryType === 'largest-contentful-paint') {
-      sendMetric('lcp', entry.startTime);
-    }
-    if (entry.entryType === 'first-input') {
-      sendMetric('fid', entry.processingStart - entry.startTime);
-    }
+    sendMetric('lcp', entry.startTime);
   }
-}).observe({ entryTypes: ['largest-contentful-paint', 'first-input'] });
+}).observe({ entryTypes: ['largest-contentful-paint'] });
+
+onINP(({ value }) => sendMetric('inp', value));
 
 let cls = 0;
 new PerformanceObserver((list) => {
@@ -123,7 +126,7 @@ class DBMonitor:
         for rep in self.get_replicas():
             lag = self.get_lag(rep)
             
-            if lag > threshold:
+            if lag > self.max_lag:
                 self.alert_lag(rep, lag)
             
             if not self.verify_consistency(rep):
@@ -187,19 +190,27 @@ async function monitorJourney() {
 
 Mobile:
 ```javascript
+import { chromium, devices } from 'playwright';
+
 async function monitorMobile() {
   const browser = await chromium.launch();
   const context = await browser.newContext({
-    ...devices['iPhone 12 Pro'],
+    ...devices['iPhone 12 Pro']
+  });
+  
+  const page = await context.newPage();
+  
+  // A slow network, through Chrome's own protocol
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', {
     offline: false,
     downloadThroughput: 1.5 * 1024 * 1024 / 8,
     uploadThroughput: 750 * 1024 / 8,
     latency: 40
   });
   
-  const page = await context.newPage();
-  
-  await page.evaluateOnNewDocument(() => {
+  await page.addInitScript(() => {
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         fetch('/api/metrics', {
@@ -213,7 +224,7 @@ async function monitorMobile() {
           })
         });
       }
-    }).observe({entryTypes: ['largest-contentful-paint', 'first-input', 'layout-shift']});
+    }).observe({entryTypes: ['largest-contentful-paint', 'layout-shift']});
   });
   
   await page.goto('https://example.com');
@@ -384,7 +395,7 @@ class PerfMonitor {
     this.metrics = {};
     this.thresholds = {
       lcp: { good: 2500, poor: 4000 },
-      fid: { good: 100, poor: 300 },
+      inp: { good: 200, poor: 500 },
       cls: { good: 0.1, poor: 0.25 }
     };
     
@@ -392,7 +403,7 @@ class PerfMonitor {
   }
   
   initObservers() {
-    // LCP, FID, CLS observers as above
+    // LCP, INP, CLS observers as above
     
     this.trackCustom();
   }
@@ -468,9 +479,9 @@ budgets:
     lcp:
       good: 2500ms
       improvement: 4000ms
-    fid:
-      good: 100ms
-      improvement: 300ms
+    inp:
+      good: 200ms
+      improvement: 500ms
     cls:
       good: 0.1
       improvement: 0.25
@@ -522,9 +533,10 @@ class SecMonitor:
     
     def check_headers(self, domain):
         resp = requests.get(f'https://{domain}')
+        required = ['Strict-Transport-Security', 'Content-Security-Policy', 'X-Frame-Options', 'X-Content-Type-Options', 'Referrer-Policy']
         missing = []
         
-        for header in ['Strict-Transport-Security', 'Content-Security-Policy', 'X-Frame-Options', 'X-Content-Type-Options', 'Referrer-Policy']:
+        for header in required:
             if header not in resp.headers:
                 missing.append(header)
         
@@ -836,7 +848,7 @@ criteria:
     - learning: "moderate"
 ```
 
-Comparison:
+Comparison. Our own view, and we make one of the three:
 ```yaml
 comparison:
   exit1_dev:
@@ -849,7 +861,7 @@ comparison:
     weaknesses:
       - "Newer"
       - "Small community"
-    score: 85
+      - "Two check locations"
     best_for: ["startups", "devs", "budget"]
     
   better_stack:
@@ -861,7 +873,6 @@ comparison:
     weaknesses:
       - "Pricing high"
       - "Complex basic"
-    score: 88
     best_for: ["enterprise", "ux_teams", "complex"]
     
   uptimerobot:
@@ -873,7 +884,6 @@ comparison:
     weaknesses:
       - "5-min free"
       - "Limited advanced"
-    score: 75
     best_for: ["simple", "many_sites", "beginners"]
 ```
 
@@ -1223,20 +1233,16 @@ config:
     incident_summary: "beta"
 ```
 
-## Maturity Quiz
-
-Score your monitoring.
-
 ## Sources
 
-- Google SRE Book: Monitoring Distributed Systems — https://sre.google/sre-book/monitoring-distributed-systems/
-- web.dev: Core Web Vitals — https://web.dev/articles/vitals
-- AWS Well-Architected: Reliability Pillar — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+- Google SRE Book: Monitoring Distributed Systems: https://sre.google/sre-book/monitoring-distributed-systems/
+- web.dev: Core Web Vitals: https://web.dev/articles/vitals
+- AWS Well-Architected: Reliability Pillar: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
 
 ## Recommended Free Monitoring Resources
 
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools) – Evaluate which free website monitor fits your stack and alerting needs.
-- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) – See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
+- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist): Step-by-step actions to configure a free uptime monitor that catches incidents fast.
+- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools): Compare the strongest free uptime monitor platforms and when to upgrade.
+- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools): Evaluate which free website monitor fits your stack and alerting needs.
+- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers): See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
 

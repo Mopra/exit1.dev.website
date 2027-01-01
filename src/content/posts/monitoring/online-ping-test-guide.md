@@ -2,6 +2,7 @@
 title: "Online Ping Test: How to Measure Latency, Jitter, and Packet Loss"
 author: "Exit1 Team"
 date: "2026-03-12"
+updated: "2027-01-02"
 category: "monitoring"
 excerpt: "Run a free online ping test to measure latency, jitter, and packet loss to any server. Understand what the results mean and when to worry."
 readTime: "6 min read"
@@ -14,7 +15,11 @@ Ping is the simplest network diagnostic tool. It sends a small packet to a serve
 
 ## Run a Free Ping Test
 
-Use our [free ping test tool](/tools/ping-test) to check latency and packet loss to any server or website. Enter a hostname or IP address and get instant results including:
+Use our [free ping test tool](/tools/ping-test) to check latency and packet loss to any server or website. Enter a hostname or IP address and get instant results.
+
+The tool uses TCP connections to port 443 or 80, or a port you choose. That works for hosts that block ICMP, but a device with no open port shows as unreachable even if it answers a normal ping.
+
+You get:
 
 - **Latency** (min, average, max) in milliseconds
 - **Packet loss** percentage
@@ -49,7 +54,7 @@ Worry when:
 
 ## Understanding Jitter
 
-Jitter is the variation in latency between consecutive packets. If five pings return 45ms, 47ms, 44ms, 46ms, 45ms — that's low jitter (good). If they return 45ms, 120ms, 30ms, 200ms, 50ms — that's high jitter (bad).
+Jitter is the variation in latency between consecutive packets. If five pings return 45ms, 47ms, 44ms, 46ms, 45ms, that's low jitter (good). If they return 45ms, 120ms, 30ms, 200ms, 50ms, that's high jitter (bad).
 
 ### Why jitter matters
 
@@ -61,16 +66,18 @@ Low latency with high jitter is worse than moderate latency with low jitter for:
 
 ### Acceptable jitter levels
 
-- **Under 5ms**: Excellent — suitable for any application
-- **5-20ms**: Good — fine for most uses
-- **20-50ms**: Acceptable — may affect real-time applications
-- **Over 50ms**: Poor — will cause noticeable quality issues
+Rules of thumb:
+
+- **Under 5ms**: Excellent, suitable for any application
+- **5 to 20ms**: Good, fine for most uses
+- **20 to 50ms**: Acceptable, may affect real-time applications
+- **Over 50ms**: Poor, likely to cause noticeable quality issues
 
 Run the [ping test](/tools/ping-test) to check your jitter to any server.
 
 ## Understanding Packet Loss
 
-Packet loss means some packets never came back. The [ping test tool](/tools/ping-test) shows this as a percentage: 0% is perfect, 1-2% is noticeable, and 5%+ is a serious problem.
+Packet loss means some packets never came back. It is given as a percentage: 0% is perfect, 1 to 2% can be noticeable, and 5% or more is a serious problem. The [ping test tool](/tools/ping-test) counts TCP connections that failed. TCP sends lost packets again, so small losses may only show as slow answers there. Use `ping` in your terminal to count lost packets.
 
 ### What causes packet loss?
 
@@ -78,7 +85,7 @@ Packet loss means some packets never came back. The [ping test tool](/tools/ping
 - **Faulty hardware**: Bad cables, failing switches, or overloaded routers
 - **WiFi interference**: Weak signal, channel congestion, or distance from AP
 - **ISP issues**: Backbone capacity problems or routing changes
-- **Firewall rate limiting**: Some hosts drop ICMP packets intentionally
+- **Firewall rate limiting**: Some hosts drop ICMP packets on purpose, which shows in a normal ping but not in our tool
 
 ### Impact of packet loss
 
@@ -105,7 +112,7 @@ ping -D example.com       # Linux
 
 ### From our online tool
 
-The [free ping test tool](/tools/ping-test) runs pings from Exit1.dev's infrastructure, not from your local machine. This means:
+The [free ping test tool](/tools/ping-test) opens its TCP connections from a server, not from your local machine. This means:
 
 - Results aren't affected by your local WiFi or ISP issues
 - You can test server reachability even when your connection is unstable
@@ -114,9 +121,9 @@ The [free ping test tool](/tools/ping-test) runs pings from Exit1.dev's infrastr
 ### Testing methodology
 
 For reliable results:
-1. Run at least 10-20 pings (not just 4)
+1. Run at least 10 pings (not just 4). The online tool goes up to 10. Use `ping -c 20` for more
 2. Test at different times of day (congestion varies)
-3. Compare results from the [online tool](/tools/ping-test) vs local ping to isolate whether the issue is your connection or the server
+3. Compare results from the [online tool](/tools/ping-test) with local ping to see whether the issue is your connection or the server. Look for big differences only, since one times TCP and the other ICMP
 4. Test multiple destinations to determine if the problem is route-specific
 
 ## Ping Test vs Other Network Tests
@@ -124,6 +131,7 @@ For reliable results:
 | Test | What It Measures | Best For |
 |------|-----------------|----------|
 | **Ping (ICMP)** | Latency, jitter, packet loss | Server reachability, basic network health |
+| **TCP ping (our tool)** | Time to open a connection, jitter, failed connections | Hosts that block ICMP |
 | **Traceroute** | Path and per-hop latency | Finding where slowdowns occur |
 | **HTTP check** | Application response time | Website and API health |
 | **Speed test** | Bandwidth throughput | Download/upload capacity |
@@ -138,7 +146,7 @@ The server is reachable at the network level, but the web application has crashe
 
 ### "Ping times out but the website works"
 
-The server is blocking ICMP packets (common on cloud hosts and some firewalls). This doesn't mean there's a problem — it means ping isn't the right tool for this host. Use HTTP checks instead.
+The server is blocking ICMP packets (common on cloud hosts and some firewalls). This doesn't mean there's a problem. A normal ping just isn't the right tool for this host. Our [ping test](/tools/ping-test) uses TCP, so it still works. For monitoring, use HTTP checks.
 
 ### "Latency is high only at certain times"
 
@@ -154,8 +162,8 @@ A single ping test gives you a snapshot. Continuous monitoring gives you trends,
 
 Exit1.dev offers free ICMP ping monitoring:
 - Automated pings from Frankfurt, or from Boston on Nano and Pro
-- Latency and packet loss tracking over time
-- Instant alerts when a host becomes unreachable
+- Latency tracking over time, with up to 5 packets per check
+- Alerts when a host becomes unreachable
 - Combined with HTTP, API, and SSL monitoring in one dashboard
 
 Start with a quick [ping test](/tools/ping-test), then set up continuous monitoring at [exit1.dev](https://app.exit1.dev) for free.
@@ -164,7 +172,7 @@ Start with a quick [ping test](/tools/ping-test), then set up continuous monitor
 
 ## Recommended Resources
 
-- [Free Ping Test Tool](/tools/ping-test) – Test latency, jitter, and packet loss to any server
-- [Free API Status Checker](/tools/api-status-checker) – Check HTTP status and response time
-- [Free ICMP Ping Monitoring Guide](/blog/free-icmp-ping-monitoring-guide) – Set up continuous ping monitoring
-- [ICMP vs HTTP Monitoring](/blog/icmp-vs-http-monitoring-when-to-use-each) – When to use each check type
+- [Free Ping Test Tool](/tools/ping-test): Test latency, jitter, and failed connections to any server with an open port
+- [Free API Status Checker](/tools/api-status-checker): Check HTTP status and response time
+- [Free ICMP Ping Monitoring Guide](/blog/free-icmp-ping-monitoring-guide): Set up continuous ping monitoring
+- [ICMP vs HTTP Monitoring](/blog/icmp-vs-http-monitoring-when-to-use-each): When to use each check type

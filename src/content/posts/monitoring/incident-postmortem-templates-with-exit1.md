@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Write faster postmortems using exit1.dev logs, analytics, and alert history. Free tooling, honest timelines."
 date: "2025-02-20"
-updated: "2026-12-30"
+updated: "2027-01-02"
 metaDescription: "Build better incident postmortems with exit1.dev. Use free monitoring logs, alert history, and analytics to document downtime and remediation."
 ---
 
@@ -14,11 +14,11 @@ Postmortems shouldn’t be detective work. exit1.dev captures the evidence (time
 
 ## The bare minimum postmortem template
 
-1. **Incident summary** – what broke and why it mattered.
-2. **Timeline** – detection, alerting, response, mitigation, resolution.
-3. **Impact** – affected users, duration, revenue/SLAs.
-4. **Root cause** – technical and organizational.
-5. **Follow-up** – tasks and owners.
+1. **Incident summary**: what broke and why it mattered.
+2. **Timeline**: detection, alerting, response, mitigation, resolution.
+3. **Impact**: affected users, duration, revenue/SLAs.
+4. **Root cause**: technical and organizational.
+5. **Follow-up**: tasks and owners.
 
 exit1.dev gives you the data to fill every section.
 
@@ -26,11 +26,11 @@ exit1.dev gives you the data to fill every section.
 
 ### Logs
 
-Export the monitor logs for the incident window. You get exact timestamps for failure and recovery, response codes, latency, which region ran the check and what the second region saw.
+Open **Logs**, pick the check and the time range, and filter to the failures. You get exact timestamps, response codes and latency, and you can export the page you see (25 rows) as CSV or Excel. Open a row to see which region ran the check and what the second region saw.
 
 ### Alert history
 
-Webhooks and emails provide the detection timestamps. Pair them with PagerDuty/Opsgenie events to show how quickly you responded.
+The **Logs** page marks each change of status with whether an alert was sent. Your alert emails and webhooks have the same timestamps. Pair them with PagerDuty/Opsgenie events to show how quickly you responded.
 
 ### Analytics
 
@@ -60,7 +60,7 @@ No. The free tier keeps 60 days of history, which covers the postmortem window f
 
 ### Can I share postmortem data with clients?
 
-Export the relevant logs and analytics. Clients get proof that you handled the issue quickly.
+Export the relevant log pages and add screenshots of the charts. Clients get proof that you handled the issue quickly.
 
 ### What if multiple monitors were involved?
 

@@ -2,7 +2,7 @@
 title: "Real-Time Alerts: Speed or Bleed Money"
 author: "Morten Pradsgaard"
 date: "2025-01-14"
-updated: "2026-12-30"
+updated: "2027-01-02"
 category: "monitoring"
 excerpt: "Real-time catches issues fast, minimizes loss."
 readTime: "4 min read"
@@ -15,11 +15,13 @@ Delays cost. Real-time fixes quick.
 
 ## Why Immediate
 
-E-comm: Gateway fail 2PM, 5-min detect 2:05, fix 2:25 (25 min loss), $50k gone. 1-min: Detect 2:01, fix 2:21 (21 min), saves $40k.
+An example: say a payment gateway fails at 2:00 PM and the shop loses $2,000 a minute. With 5-minute checks you know by 2:05 and fix it at 2:25: $50,000 lost. With 1-minute checks you know by 2:01 and fix it at 2:21: $42,000 lost. Four minutes saved $8,000.
 
-SaaS: DB issue 10:30, 5-min detect 10:35, restart 10:37 (7 min), 200 tickets. 1-min: 10:31 detect, 10:33 restart (3 min), 80 tickets.
+Another example: a SaaS database stops at 10:30. 5-min detect 10:35, restart 10:37 (7 min down). 1-min: 10:31 detect, 10:33 restart (3 min down). Fewer users notice, fewer write to support.
 
-API: 500s 8 min undetected, cascades. Real-time stops it.
+Both leave out the time a monitor takes to confirm a failure before it alerts.
+
+API: 500s that go unseen for 8 min can cascade. Fast alerts help you stop it.
 
 ## Benefits
 
@@ -150,14 +152,14 @@ const grouping = {
     return groups.find(group => 
       group.service === newAlert.service &&
       group.alertType === newAlert.alertType &&
-      (Date.now() - group.lastAlert) < groupingWindow
+      (Date.now() - group.lastAlert) < grouping.groupingWindow
     );
   },
   
   createMessage: (alerts) => ({
     title: `${alerts.length} alerts for ${alerts[0].service}`,
     summary: alerts.map(a => a.message).join('\n'),
-    severity: Math.max(...alerts.map(a => a.severity)),
+    severity: Math.max(...alerts.map(a => a.severity)), // a number here: 1 low, 4 critical
     actions: ['View', 'Ack All', 'Escalate']
   })
 };
@@ -281,7 +283,7 @@ const predictive = {
 
 Business-aware:
 ```python
-import datetime
+from datetime import datetime, timezone
 
 class AwareAlerting:
     def __init__(self):
@@ -292,8 +294,14 @@ class AwareAlerting:
             'weekdays_only': True
         }
     
+    def is_business_hours(self, dt):
+        hours = self.business_hours
+        if hours['weekdays_only'] and dt.weekday() >= 5:
+            return False
+        return hours['start'] <= dt.hour < hours['end']
+    
     def adjust_severity(self, base_severity, timestamp):
-        dt = datetime.datetime.fromtimestamp(timestamp)
+        dt = datetime.fromtimestamp(timestamp, tz=timezone.utc)
         
         if self.is_business_hours(dt):
             severity_map = {
@@ -321,13 +329,13 @@ Goal: Right alerts, right time, right info. Reduces stress, boosts efficiency, k
 
 ## Sources
 
-- Google SRE Book: Monitoring Distributed Systems — https://sre.google/sre-book/monitoring-distributed-systems/
-- AWS Well-Architected: Reliability Pillar — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+- Google SRE Book: Monitoring Distributed Systems: https://sre.google/sre-book/monitoring-distributed-systems/
+- AWS Well-Architected: Reliability Pillar: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
 
 ## Recommended Free Monitoring Resources
 
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools) – Evaluate which free website monitor fits your stack and alerting needs.
-- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) – See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
+- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist): Step-by-step actions to configure a free uptime monitor that catches incidents fast.
+- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools): Compare the strongest free uptime monitor platforms and when to upgrade.
+- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools): Evaluate which free website monitor fits your stack and alerting needs.
+- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers): See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
 

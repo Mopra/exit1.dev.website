@@ -2,6 +2,7 @@
 title: "Downtime: Why It Happens, How to Kill It"
 author: "Morten Pradsgaard"
 date: "2025-01-30"
+updated: "2027-01-02"
 category: "monitoring"
 excerpt: "Common causes, prevention with monitoring."
 readTime: "5 min read"
@@ -16,7 +17,7 @@ Downtime costs. Understand, prevent.
 
 Financial: Downtime drives direct revenue loss and operational expense; impact varies by business model (source: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html).
 
-Reputation: Users abandon slow or unavailable sites; slower load times increase bounce probability (source: https://www.thinkwithgoogle.com/marketing-strategies/app-and-mobile/page-load-time-statistics/). SEO can also be affected by poor availability and performance.
+Reputation: Users leave slow or unavailable sites. SEO can also be affected by poor availability and performance.
 
 Operational: Productivity loss, support burden, stress.
 
@@ -96,11 +97,11 @@ Secondary DC (US-West)
 
 exit1.dev: 5-min checks free, 1-min on Indie, failures confirmed from a second region.
 
-Uptime: 1-min, HTTP/HTTPS, SSL, DNS.
+Uptime: HTTP/HTTPS and SSL on every plan, DNS records from Indie.
 
-Perf: Response, load, DB queries, CDN/static.
+Perf: Response time. For page load, DB queries and server load, add other tools.
 
-Biz: Journeys, APIs, payments, search.
+Biz: APIs and key pages. For full journeys, such as a payment, add a tool with scripted checks.
 
 ### Auto Response
 
@@ -126,7 +127,7 @@ Detects outages within minutes and alerts you. Data for patterns.
 
 Alerting: Second-region confirmation, retries, contextual, integrations.
 
-Coverage: Website, API, SSL, DNS.
+Coverage: Website, API and SSL. DNS records from Indie.
 
 ## Response Plan
 
@@ -160,18 +161,18 @@ Goal: Minimize frequency, duration, learn.
 
 Related: [101](/blog/intro-to-website-monitoring), [Alerts](/blog/importance-of-real-time-alerts), [Real-time](/blog/importance-of-real-time-alerts), [Best Practices](/blog/website-monitoring-best-practices-2025)
 
-*Monitor with exit1.dev [here](https://app.exit1.dev/). Catch before outages.*
+*Monitor with exit1.dev [here](https://app.exit1.dev/). Hear about outages early.*
 
 ## Sources
 
-- AWS Well-Architected: Reliability Pillar — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
-- Google SRE Book: Managing Incidents — https://sre.google/sre-book/managing-incidents/
-- Cloudflare Learning: What is a DDoS attack? — https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/
+- AWS Well-Architected: Reliability Pillar: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+- Google SRE Book: Managing Incidents: https://sre.google/sre-book/managing-incidents/
+- Cloudflare Learning: What is a DDoS attack?: https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/
 
 ## Recommended Free Monitoring Resources
 
-- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist) – Step-by-step actions to configure a free uptime monitor that catches incidents fast.
-- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools) – Compare the strongest free uptime monitor platforms and when to upgrade.
-- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools) – Evaluate which free website monitor fits your stack and alerting needs.
-- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers) – See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
+- [Free Uptime Monitor Checklist](/blog/free-uptime-monitor-checklist): Step-by-step actions to configure a free uptime monitor that catches incidents fast.
+- [Best Free Uptime Monitoring Tools (2025)](/blog/best-free-uptime-monitoring-tools): Compare the strongest free uptime monitor platforms and when to upgrade.
+- [Free Website Monitoring Tools 2025 Guide](/blog/best-free-uptime-monitoring-tools): Evaluate which free website monitor fits your stack and alerting needs.
+- [Free Website Monitoring for Developers](/blog/free-website-monitoring-for-developers): See how engineering teams automate alerts, SLO tracking, and reporting with a free website monitor.
 

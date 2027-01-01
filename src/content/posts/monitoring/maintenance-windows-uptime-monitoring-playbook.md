@@ -4,24 +4,26 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Immediate, scheduled, and recurring maintenance windows: when to use each, how to set them up, and the mistakes that catch teams off guard."
 date: "2026-02-13"
-updated: "2026-12-30"
+updated: "2027-01-02"
 metaDescription: "Complete guide to maintenance windows in uptime monitoring. Learn immediate, scheduled, and recurring window types, setup steps, and common mistakes to avoid."
 ---
 
 # Maintenance Windows for Uptime Monitoring: The Complete Playbook
 
-Maintenance windows are the most overlooked feature in uptime monitoring. Most tools either don't have them or gate them behind enterprise plans. The result: teams either ignore maintenance entirely (and pollute their data) or pause monitors manually (and forget to unpause them). Both are bad.
+Maintenance windows are an overlooked feature in uptime monitoring. Teams either ignore maintenance entirely (and pollute their data) or pause monitors manually (and forget to unpause them). Both are bad.
 
 This playbook covers the three types of maintenance windows, when to use each, and the operational mistakes that trip up even experienced teams.
+
+In exit1.dev, maintenance windows are part of Nano ($9/month) and Pro. On Free and Indie you can pause a check instead.
 
 ## What a maintenance window actually does
 
 A maintenance window tells your monitoring tool: "I know this service will be disrupted. Keep watching, but don't alert." During the window:
 
 - **Checks continue running.** Response times and status codes are recorded. You get full data for debugging and post-deploy verification.
-- **Alerts are suppressed.** Email, SMS, webhooks, Slack, Discord — all silent. No false pages, no alert fatigue.
+- **Alerts are suppressed.** Email, SMS, webhooks, Slack, Discord: all silent about the check. One exception: a reminder that your domain is about to expire still comes through.
 - **Uptime stats are protected.** The maintenance period is excluded from uptime calculations. Your [SLA numbers stay clean](/blog/planned-maintenance-destroying-uptime-numbers).
-- **Logs are tagged.** Every check result during maintenance is flagged, so you can filter or include maintenance data in exports and BigQuery queries.
+- **Logs show the window.** The Logs page has an entry for when maintenance started, with your reason, and one for when it ended. Results in between are still recorded.
 
 This is fundamentally different from pausing a monitor, which stops data collection entirely and creates a blind spot.
 
@@ -51,7 +53,7 @@ This is fundamentally different from pausing a monitor, which stops data collect
 
 **Use when:** You have a regular maintenance cadence. Weekly deploys, nightly batch jobs, daily backup windows.
 
-**How it works:** Pick the days of the week, start time, and duration. The window repeats automatically every week on those days. The scheduler uses your IANA timezone (e.g., "Europe/Copenhagen") and handles DST transitions correctly — your 10 PM window stays at 10 PM local time year-round.
+**How it works:** Pick the days of the week, start time, and duration. The window repeats automatically every week on those days. The scheduler uses your IANA timezone (e.g., "Europe/Copenhagen") and handles DST transitions correctly: your 10 PM window stays at 10 PM local time year-round.
 
 **Best for:** Weekly release trains, nightly ETL jobs, regular backup windows, teams with a fixed deploy schedule.
 
@@ -87,7 +89,7 @@ See [How to Deploy Without Waking Up Your On-Call Team](/blog/deploy-without-wak
 
 ### Pattern 2: Bulk maintenance for microservices
 
-If a deploy touches multiple services, use bulk actions to enter maintenance on all related checks at once. This prevents partial maintenance where some checks are silenced and others aren't — which creates confusing alert patterns.
+If a deploy touches multiple services, use bulk actions to enter maintenance on all related checks at once. This prevents partial maintenance where some checks are silenced and others aren't, which creates confusing alert patterns.
 
 ### Pattern 3: Staggered windows for rolling deploys
 
@@ -95,15 +97,15 @@ If you use rolling deployments across services, stagger your maintenance windows
 
 ### Pattern 4: Third-party maintenance coverage
 
-Your cloud provider sends a maintenance notification for next Thursday 2–4 AM UTC. Create a scheduled maintenance window on the affected checks for that exact window. When the provider's maintenance causes blips, your alerts stay silent and your uptime stays clean. Log the provider's maintenance ID as the reason for audit trails.
+Your cloud provider sends a maintenance notification for next Thursday 2 to 4 AM UTC. Create a scheduled maintenance window on the affected checks for that exact window. Scheduled windows use your browser's time zone, so convert the provider's UTC times first. When the provider's maintenance causes blips, your alerts stay silent and your uptime stays clean. Log the provider's maintenance ID as the reason for audit trails.
 
 ## Common mistakes
 
 **Setting windows too short.** If your deploy takes 10 minutes on a good day and your window is 10 minutes, you'll exit maintenance during a slow deploy and get paged. Always add buffer.
 
-**Forgetting verification.** exit1.dev runs a verification check automatically when maintenance exits. If your tool doesn't, you need a manual step to confirm the service recovered. This is the most dangerous gap — maintenance ends, the service is still down, and nobody knows.
+**Forgetting verification.** exit1.dev runs a verification check automatically when maintenance exits. If your tool doesn't, you need a manual step to confirm the service recovered. This is the most dangerous gap: maintenance ends, the service is still down, and nobody knows.
 
-**Using maintenance to hide real problems.** If you're entering maintenance mode because a service is flaky during normal operation, that's not maintenance — that's an incident. Maintenance mode is for planned, intentional work. Don't use it to suppress alerts for problems you should be fixing.
+**Using maintenance to hide real problems.** If you're entering maintenance mode because a service is flaky during normal operation, that's not maintenance. That's an incident. Maintenance mode is for planned, intentional work. Don't use it to suppress alerts for problems you should be fixing.
 
 **Not logging reasons.** Always add a maintenance reason. "Deploy v2.4.1" or "AWS us-east-1 maintenance window" gives future you the context to understand why the window existed. This matters for [SLA audits](/blog/soc2-iso-website-monitoring-prep-guide) and postmortems.
 
@@ -117,7 +119,7 @@ Your on-call team will notice the difference immediately.
 
 ## Recommended Reading
 
-- [Maintenance Mode — Suppress Alerts During Planned Downtime](/maintenance-mode) — Full feature overview, comparison table, and FAQ.
-- [Alert Fatigue Starts with Your Maintenance Process](/blog/alert-fatigue-starts-with-maintenance-process) — How deploy alerts erode incident response.
-- [Why Planned Maintenance Is Destroying Your Uptime Numbers](/blog/planned-maintenance-destroying-uptime-numbers) — The SLA impact of not using maintenance windows.
-- [Free SLA Monitoring Checklist](/blog/free-sla-monitoring-strategy) — End-to-end SLA monitoring setup including maintenance hygiene.
+- [Maintenance Mode: Suppress Alerts During Planned Downtime](/maintenance-mode): Full feature overview, comparison table, and FAQ.
+- [Alert Fatigue Starts with Your Maintenance Process](/blog/alert-fatigue-starts-with-maintenance-process): How deploy alerts erode incident response.
+- [Why Planned Maintenance Is Destroying Your Uptime Numbers](/blog/planned-maintenance-destroying-uptime-numbers): The SLA impact of not using maintenance windows.
+- [Free SLA Monitoring Checklist](/blog/free-sla-monitoring-strategy): End-to-end SLA monitoring setup including maintenance hygiene.

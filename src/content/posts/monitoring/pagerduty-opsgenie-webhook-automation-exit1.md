@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 category: "monitoring"
 excerpt: "Wire exit1.dev into PagerDuty and Opsgenie with webhooks. Free uptime monitoring, serious on-call automation."
 date: "2025-02-14"
-updated: "2026-12-30"
+updated: "2027-01-02"
 metaDescription: "Use exit1.dev's free uptime monitor to trigger PagerDuty and Opsgenie workflows. Learn how to set up each webhook, suppress noise, and automate incident response."
 ---
 
@@ -40,7 +40,7 @@ Pick your events. Take both down and up, so incidents can close again.
 
 ### 3. What we send
 
-We build the PagerDuty event for you. When a check goes down, PagerDuty gets this:
+We build the PagerDuty event for you. When a check goes down, PagerDuty gets this, plus a link, the response time and the IP address when we have them:
 
 ```json
 {
@@ -57,7 +57,7 @@ We build the PagerDuty event for you. When a check goes down, PagerDuty gets thi
       "previous_status": "online",
       "check_type": "rest_endpoint",
       "status_code": "HTTP 503",
-      "error": "Service Unavailable"
+      "error": "HTTP 503: Service Unavailable"
     }
   }
 }
@@ -75,7 +75,7 @@ Opsgenie works almost the same way.
 
 - Create an API key scoped to the team handling uptime.
 - In exit1.dev, add a webhook with **Platform** set to **Opsgenie** and the URL `https://api.opsgenie.com/v2/alerts`. In the EU it is `https://api.eu.opsgenie.com/v2/alerts`.
-- Under **Advanced**, add the header `Authorization: GenieKey YOUR_KEY`.
+- Under **Advanced**, put this in **Custom headers**: `{"Authorization": "GenieKey YOUR_KEY"}`. The field takes JSON.
 - Alerts carry the tags `exit1`, `uptime` and `down`. Use them for routing rules in Opsgenie.
 - When the check is up again, we close the alert.
 
@@ -103,7 +103,7 @@ No. Free has one webhook in total, Indie 3, Nano 10 and Pro 100. PagerDuty and O
 
 ### Can I use different webhooks per monitor?
 
-Yes. A webhook can listen to all checks, or only to the checks and folders you choose. You can also add extra email addresses to a check.
+Yes. A webhook can listen to all checks, or only to the checks and folders you choose. On Pro you can also add extra email addresses to a check.
 
 ### How do I rotate secrets?
 
