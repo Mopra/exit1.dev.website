@@ -36,7 +36,7 @@ const featureGroups: FeatureGroup[] = [
       { label: "Email alerts", values: { free: "50/hr, 300/mo", indie: "100/hr, 800/mo", nano: "250/hr, 2,500/mo", pro: "1,000/hr, 10,000/mo" } },
       { label: "SMS alerts", values: { free: false, indie: false, nano: false, pro: "25/hr, 50/mo" } },
       { label: "Webhooks in total", values: { free: "1", indie: "3", nano: "10", pro: "100" } },
-      { label: "Slack / Discord / Microsoft Teams / Pushover", values: { free: "Yes, uses the 1 webhook", indie: "Yes, each uses a webhook", nano: "Yes, each uses a webhook", pro: "Yes, each uses a webhook" } },
+      { label: "Slack / Discord / Microsoft Teams / Pumble / Telegram / Pushover / PagerDuty / Opsgenie", values: { free: "Yes, uses the 1 webhook", indie: "Yes, each uses a webhook", nano: "Yes, each uses a webhook", pro: "Yes, each uses a webhook" } },
       { label: "Flap detection + smart verification", values: { free: true, indie: true, nano: true, pro: true } },
     ],
   },

@@ -22,6 +22,7 @@ const BUILT_IN: { name: string; src?: string }[] = [
   { name: 'Opsgenie', src: '/integrations/opsgenie.svg' },
   { name: 'Pushover' },
   { name: 'Pumble' },
+  { name: 'Telegram' },
 ];
 
 const maskStyle = (src: string): CSSProperties => ({
@@ -119,8 +120,8 @@ export function Integrations() {
                   ))}
                 </ul>
                 <p className="mt-4 text-sm text-muted-foreground/80">
-                  Plus any webhook-compatible tool, including Zapier and Telegram
-                  bridges.
+                  Plus any tool that accepts a webhook, such as Zapier, Make or
+                  n8n.
                 </p>
               </div>
             </Reveal>

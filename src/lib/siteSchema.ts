@@ -128,7 +128,7 @@ export const siteGraph = {
       applicationSubCategory: 'Website & API Uptime Monitoring',
       operatingSystem: 'Web',
       description:
-        'Monitor websites, APIs, TCP/UDP services, WebSockets and ICMP hosts. SSL certificate and domain expiry tracking, flap-resistant alerting over email, SMS, webhooks, Slack, Discord and Teams, plus public status pages and a REST API.',
+        'Monitor websites, APIs, TCP/UDP services, WebSockets and ICMP hosts. SSL certificate and domain expiry tracking, flap-resistant alerting over email, SMS, webhooks, Slack, Discord, Teams, Pumble, Telegram, Pushover, PagerDuty and Opsgenie, plus public status pages and a REST API.',
       publisher: { '@id': PARENT_ORG_ID },
       sameAs: [PRODUCT_REPO],
       offers: {
