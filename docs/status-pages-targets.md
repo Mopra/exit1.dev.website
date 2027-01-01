@@ -88,10 +88,6 @@ probed path), crt.sh (502), gemini.google.com (header overflow), hashicorp.com (
 Frameworks, language homepages, Linux distros and big SaaS marketing sites were probed fine but
 held back for a later batch.
 
-**The off-topic hosts in the live set (bain.com, 3cventures.com, sportbeach.com,
-deloittedigital.com and similar) are not noise.** They feed the Cannes event page
-via `src/lib/cannesEvents.ts`. Leave them public.
-
 ## Seeded 2026-10-23: 100 build-path hosts after the PECL/Launchpad spike
 
 On 2026-10-21 pecl.php.net and ppa.launchpadcontent.net went down and their pages drew
