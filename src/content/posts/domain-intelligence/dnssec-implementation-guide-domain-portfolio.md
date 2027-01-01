@@ -2,7 +2,7 @@
 title: "DNSSEC and Your Domain Portfolio: A Practical Implementation Guide"
 author: "Exit1 Team"
 date: "2026-01-28"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "Ready to enable DNSSEC across multiple domains? Here's the step-by-step guide to doing it right."
 readTime: "10 min read"
@@ -58,7 +58,7 @@ Not all providers support DNSSEC equally:
 |--------------|-----------|----------------|
 | Cloudflare | Cloudflare | One-click (automatic DS) |
 | Cloudflare | GoDaddy | Manual DS entry |
-| Route 53 | AWS | Console-based, manual DS |
+| Route 53 | AWS | Console-based, manual DS, you own the KSK |
 | Route 53 | Namecheap | Manual DS entry |
 | GoDaddy | GoDaddy | Semi-automatic |
 
@@ -129,7 +129,7 @@ Document procedures before you need them:
 
 **Rollback runbook:**
 - How to disable DNSSEC
-- DS record removal process
+- DS record removal process (remove the DS first, wait out its TTL, then stop signing)
 - Expected recovery time
 
 **Incident response runbook:**
@@ -194,8 +194,9 @@ For each domain:
 1. Navigate to DNS settings
 2. Find DNSSEC option
 3. Enable signing
-4. Wait for zone to be signed (usually seconds to minutes)
-5. Verify zone has DNSKEY and RRSIG records
+4. On Route 53: create a key signing key (KSK), which lives in your own AWS KMS
+5. Wait for zone to be signed (usually seconds to minutes)
+6. Verify zone has DNSKEY and RRSIG records
 
 **Verification:**
 ```bash
@@ -306,6 +307,7 @@ Plan your rotation strategy:
 
 **KSK rotation (every 1-2 years):**
 - Requires DS record update
+- On Route 53 this is your job, AWS only rotates the ZSK
 - More coordination needed
 - Schedule in advance
 - Consider during low-traffic periods
@@ -471,4 +473,4 @@ Take your time. Verify each step. The security benefit is only realized if DNSSE
 - [Monitoring DNSSEC](/blog/monitoring-dnssec-set-and-forget-doesnt-work) - Ongoing operations
 - [Common Misconfigurations](/blog/dnssec-misconfigurations-detection-guide) - What to avoid
 - [Free Nameserver Lookup](/tools/nameserver-lookup) - Inventory the delegation for each domain before you sign it
-- [Free DNS Lookup Tool](/tools/dns-checker) - Baseline every record type across the portfolio
+- [Free DNS Lookup Tool](/tools/dns-checker) - Baseline the main record types across the portfolio

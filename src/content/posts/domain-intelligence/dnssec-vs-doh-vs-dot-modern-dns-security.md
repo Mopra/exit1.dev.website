@@ -2,7 +2,7 @@
 title: "DNSSEC vs. DoH vs. DoT: Understanding Modern DNS Security Options"
 author: "Exit1 Team"
 date: "2026-01-30"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "Three different DNS security technologies, three different threat models. Here's what each protects against and how they work together."
 readTime: "9 min read"
@@ -62,7 +62,7 @@ They're complementary, not alternatives. Here's what each does, what it doesn't 
 **Protects against:**
 - Eavesdropping on DNS queries
 - Local network interception
-- ISP DNS tracking
+- Your ISP reading your DNS queries
 - Man-in-the-middle between you and resolver
 - Some forms of censorship
 
@@ -94,8 +94,8 @@ They're complementary, not alternatives. Here's what each does, what it doesn't 
 1. You query for political-site.com
 2. Your ISP sees the query (plain text DNS)
 3. ISP logs it, sells data, or blocks it
-4. Without DoH/DoT: ISP sees everything
-5. With DoH/DoT: Query is encrypted, ISP sees nothing
+4. Without DoH/DoT: ISP can read every DNS query
+5. With DoH/DoT: ISP cannot read the DNS query. It can still see which IP you connect to, and often the site name in the TLS handshake
 
 **Key point:** DoH/DoT protects query privacy, not answer authenticity.
 
@@ -154,7 +154,7 @@ Authoritative Server (bank.com's nameserver)
 
 **On your device/browser:**
 - Chrome: Settings > Privacy > Use secure DNS
-- Firefox: Settings > Network > Enable DNS over HTTPS
+- Firefox: Settings > Privacy & Security > DNS over HTTPS
 - System-wide: Configure in OS network settings
 
 **Common DoH providers:**
@@ -196,7 +196,7 @@ dns.quad9.net (9.9.9.9)
 
 **You're a user:**
 - You're on untrusted networks
-- You want to prevent ISP tracking
+- You want to make ISP tracking harder
 - You want to bypass simple DNS blocks
 - Your browser supports it
 
@@ -252,9 +252,8 @@ dns.quad9.net (9.9.9.9)
 - Less common than DoH
 
 **Infrastructure support:**
-- Fewer resolvers support it
-- Less client software support
-- Still emerging
+- Few browsers support it directly
+- It is set up in the operating system instead
 
 ## The Complementary Nature
 
@@ -323,7 +322,7 @@ None of these technologies is sufficient alone:
 
 ## Future: DANE and Beyond
 
-DNSSEC enables future protocols:
+Newer record types build on DNS, with or without DNSSEC:
 
 ### DANE (DNS-based Authentication of Named Entities)
 
@@ -334,12 +333,12 @@ Uses DNSSEC to publish TLS certificate info in DNS:
 
 ### SVCB/HTTPS Records
 
-New record types that can include:
+Newer record types that can include:
 - Encryption hints
 - Alternative endpoints
 - Security parameters
 
-Requires DNSSEC for security.
+They are standard since 2023 (RFC 9460) and work without DNSSEC. Signing the zone adds protection against tampering.
 
 ## The Bottom Line
 
@@ -370,4 +369,4 @@ DNS security isn't either/or. It's all of the above.
 - [Is DNSSEC Worth It?](/blog/dnssec-worth-the-complexity-analysis) - Decision guide
 - [Domain Health Checklist](/blog/domain-health-checklist-comprehensive-guide) - Complete security
 - [Free Nameserver Lookup](/tools/nameserver-lookup) - See which provider actually answers for your domain
-- [Free DNS Lookup Tool](/tools/dns-checker) - Every record type, plus SPF, DMARC, and CAA
+- [Free DNS Lookup Tool](/tools/dns-checker) - The 8 main record types, plus SPF, DMARC, and CAA

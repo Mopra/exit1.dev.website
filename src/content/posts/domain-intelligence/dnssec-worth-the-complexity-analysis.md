@@ -2,7 +2,7 @@
 title: "Is DNSSEC Worth the Complexity? A Balanced Analysis"
 author: "Exit1 Team"
 date: "2026-01-24"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "DNSSEC adds security but also operational risk. Here's an honest assessment of when it makes sense and when it doesn't."
 readTime: "8 min read"
@@ -240,7 +240,8 @@ If you want DNSSEC but not the operational burden:
 
 **AWS Route 53:**
 - Enable DNSSEC in console
-- Key management handled
+- Signing and the zone signing key are handled
+- You own the key signing key in AWS KMS and must rotate it yourself
 - Still need to manage DS at registrar
 
 **Google Cloud DNS:**
@@ -252,16 +253,17 @@ If you want DNSSEC but not the operational burden:
 
 Even with managed DNSSEC:
 - DS record at registrar
+- The key signing key, on Route 53
 - Monitoring for issues
 - Emergency response if provider has problems
 
 ### Trade-offs
 
 **Pros:**
-- No key management
+- Little or no key management (Route 53 leaves the KSK to you)
 - No signing infrastructure
 - Provider expertise
-- Automatic rotation
+- Automatic rotation at most providers
 
 **Cons:**
 - Provider lock-in (harder to move)
@@ -282,7 +284,7 @@ If you decide against DNSSEC, consider:
 
 **Use reputable resolvers:**
 - 1.1.1.1, 8.8.8.8 have their own protections
-- Less vulnerable than random ISP resolvers
+- Often better protected than a small ISP's resolver
 
 **Monitor for anomalies:**
 - Watch for unexpected certificate warnings
@@ -380,7 +382,7 @@ The honest answer is that DNSSEC is right for some organizations and wrong for o
 ## Recommended Reading
 
 - [DNSSEC Explained](/blog/dnssec-explained-what-it-is-why-you-need-it) - Understand what it does
-- [DNSSEC Rollover Failures](/blog/dnssec-rollover-failures-case-studies) - What can go wrong
+- [DNSSEC Failures](/blog/dnssec-rollover-failures-case-studies) - What can go wrong
 - [Monitoring DNSSEC](/blog/monitoring-dnssec-set-and-forget-doesnt-work) - If you enable it, monitor it
-- [Free Nameserver Lookup](/tools/nameserver-lookup) - Check delegation redundancy first, it fails more often than DNSSEC
+- [Free Nameserver Lookup](/tools/nameserver-lookup) - Check that your delegation is redundant first
 - [Free DNS Lookup Tool](/tools/dns-checker) - Grade your DNS health in one click

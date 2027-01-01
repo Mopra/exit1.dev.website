@@ -2,6 +2,7 @@
 title: "Building a Domain Health Checklist: Expiry, SSL, DNS, and Beyond"
 author: "Exit1 Team"
 date: "2026-01-18"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "A domain can fail in a dozen different ways. Here's the complete checklist for keeping your domains healthy."
 readTime: "10 min read"
@@ -151,17 +152,17 @@ Establish a review schedule that matches each item's risk profile. Weekly, do a 
 
 ## The Most Common Failures
 
-Based on real incidents across thousands of organizations, certain failures appear far more often than others. Understanding these patterns helps you focus prevention efforts where they'll have the most impact.
+Some failures come up again and again. Knowing them helps you focus your prevention.
 
 ### Expired Domains
 
-Expired domains remain the most common serious failure. The pattern is depressingly consistent: a renewal email goes to an address nobody monitors, a credit card expires without anyone updating the payment method, or nobody has clear ownership of the domain so everyone assumes someone else will handle renewal. The domain quietly enters grace period, then redemption, then gets snapped up by speculators.
+An expired domain is one of the most serious failures, because you can lose the name for good. The pattern is depressingly consistent: a renewal email goes to an address nobody monitors, a credit card expires without anyone updating the payment method, or nobody has clear ownership of the domain so everyone assumes someone else will handle renewal. The domain quietly enters grace period, then redemption, then gets snapped up by speculators.
 
 Prevention requires automated expiration monitoring independent of registrar emails, alerts through multiple channels including SMS for urgent warnings, and clear assignment of domain ownership so someone is explicitly responsible.
 
 ### Expired SSL Certificates
 
-SSL certificate expiration causes outages almost as often as domain expiration, and the pattern is similar. Manual renewal processes get forgotten. Automated renewal systems fail silently. A certificate on a secondary endpoint gets overlooked because nobody remembers it exists.
+An expired SSL certificate is another common cause of outages, and the pattern is similar. Manual renewal processes get forgotten. Automated renewal systems fail silently. A certificate on a secondary endpoint gets overlooked because nobody remembers it exists.
 
 Prevention means [automated certificate expiry monitoring](/ssl-monitoring) for every endpoint, Let's Encrypt or similar automated issuance where possible, and documented backup renewal procedures for when automation fails.
 
@@ -193,13 +194,13 @@ For domains where the stakes are relatively low, basic monitoring covers the ess
 
 For business-critical domains, add DNS resolution monitoring to catch configuration issues, certificate chain validation to identify problems before browsers do, and email authentication checking to maintain deliverability. Uptime monitoring services with SSL checks, DNS monitoring tools, and email deliverability testing services provide this coverage.
 
-For the manual audit that establishes your baseline, the [DNS lookup tool](/tools/dns-checker) returns every record type with SPF and DMARC analysis and a health grade, and the [nameserver lookup](/tools/nameserver-lookup) grades your delegation specifically — redundancy, glue resolution, and whether your SOA agrees with your NS set.
+For the manual audit that establishes your baseline, the [DNS lookup tool](/tools/dns-checker) returns the 8 main record types with SPF and DMARC analysis and a health grade, and the [nameserver lookup](/tools/nameserver-lookup) grades your delegation specifically: redundancy, whether each nameserver resolves, and whether the SOA primary is in your NS set.
 
 ### Level 3: Comprehensive Monitoring
 
 Critical domains warrant comprehensive monitoring that goes beyond basic health checks. Monitor domain status changes to catch unauthorized modifications. Alert on nameserver changes that might indicate hijacking attempts. Verify security configuration matches expectations. Test from multiple geographic locations to catch regional issues.
 
-Domain Intelligence monitoring provides this level of visibility, combined with global uptime monitoring from multiple vantage points, regular security scanning, and automated alerting through multiple channels.
+No single tool does all of this. With exit1, a DNS check alerts on NS record changes (Indie and up), and Domain Intelligence (Nano and up) alerts before expiry and shows status codes and registrar for manual review. Uptime checks run from Frankfurt or Boston. Exit1 does not alert on status code or registrar changes, so review those yourself.
 
 ### Level 4: Enterprise Monitoring
 
@@ -215,7 +216,7 @@ API endpoints require special attention to SSL monitoring because API failures o
 
 Email domains need MX record monitoring to ensure mail can be received, SPF/DKIM/DMARC validation to maintain deliverability, blacklist monitoring to catch reputation issues, and periodic deliverability testing to confirm messages actually reach recipients.
 
-Marketing and landing page domains still need expiration and SSL monitoring at minimum, plus basic uptime checks. If the pages use redirects, [check the redirect chain](/tools/redirect-checker) resolves to the destination you expect — campaign URLs accumulate hops as they get reused, and a broken 301 sends paid traffic nowhere.
+Marketing and landing page domains still need expiration and SSL monitoring at minimum, plus basic uptime checks. If the pages use redirects, [check the redirect chain](/tools/redirect-checker) resolves to the destination you expect. Campaign URLs accumulate hops as they get reused, and a broken 301 sends paid traffic nowhere.
 
 Internal tools often get overlooked, but internal outages disrupt work just as external ones disrupt customer experience. Apply the same expiration and SSL monitoring to internal domains, add internal DNS resolution monitoring, and track access patterns that might indicate compromise.
 
@@ -223,7 +224,7 @@ Internal tools often get overlooked, but internal outages disrupt work just as e
 
 When monitoring detects a failure, having documented response procedures saves precious time.
 
-For domain expiration, first verify the current status in the registrar account. If the domain is still in the grace period, renew immediately and verify the renewal succeeded. If it's entered the redemption period, pay the redemption fee without delay - waiting accomplishes nothing except increasing the risk of losing the domain permanently. If the domain shows pending delete status, contact the registrar's emergency support line immediately. After recovery, document what went wrong with monitoring and fix the gap.
+For domain expiration, first verify the current status in the registrar account. If the domain is still in the grace period, renew immediately and verify the renewal succeeded. If it's entered the redemption period, pay the redemption fee without delay - waiting accomplishes nothing except increasing the risk of losing the domain permanently. If the domain shows pending delete, it can no longer be restored. Place a backorder and be ready to register it when it drops. After recovery, document what went wrong with monitoring and fix the gap.
 
 For SSL certificate expiration, verify the certificate status directly by checking what browsers actually see. Renew or issue a new certificate through whatever process applies to that domain. Install the new certificate across all servers that need it. Verify from multiple locations and browsers that the site shows a valid certificate. Document what failed in the renewal process and improve automation to prevent recurrence.
 
@@ -264,7 +265,7 @@ Once a year, step back from day-to-day monitoring and conduct a comprehensive re
 
 Domain health isn't one thing - it's dozens of components that all need to work together. Any single failure can take down your online presence.
 
-This checklist covers everything that can go wrong. Work through it systematically, set up monitoring for everything that can be automated, and review regularly for everything that requires human judgment.
+This checklist covers the most common ways it can go wrong. Work through it systematically, set up monitoring for everything that can be automated, and review regularly for everything that requires human judgment.
 
 Your domains are critical infrastructure. Treat them that way.
 
@@ -272,10 +273,10 @@ Your domains are critical infrastructure. Treat them that way.
 
 ## Recommended Reading
 
-- [Free Domain Expiration Checker](/tools/domain-expiration-checker) – Instantly check any domain's expiry date, registrar, and nameservers
-- [Free SSL Checker Tool](/tools/ssl-checker) – Check SSL certificate status, expiry, and security configuration
-- [Free DNS Lookup Tool](/tools/dns-checker) – Every DNS record type, with SPF/DMARC analysis and a health grade
-- [Free Nameserver Lookup](/tools/nameserver-lookup) – Grade your delegation: redundancy, glue, and SOA consistency
+- [Free Domain Expiration Checker](/tools/domain-expiration-checker): Instantly check any domain's expiry date, registrar, and nameservers
+- [Free SSL Checker Tool](/tools/ssl-checker): Check SSL certificate status, expiry, and security configuration
+- [Free DNS Lookup Tool](/tools/dns-checker): The 8 main DNS record types, with SPF/DMARC analysis and a health grade
+- [Free Nameserver Lookup](/tools/nameserver-lookup): Grade your delegation: redundancy, resolvable nameservers, and the SOA primary
 - [Why Domain Expiration is the Silent Killer](/blog/domain-expiration-silent-killer-websites) - The cost of failures
 - [SSL Certificate Expiration](/blog/ssl-certificate-expiration-other-deadline) - Certificate monitoring
-- [Domain Intelligence Feature](/domain-intelligence) - Automated monitoring
+- [Domain Intelligence Feature](/domain-intelligence): Domain expiry alerts and registration details

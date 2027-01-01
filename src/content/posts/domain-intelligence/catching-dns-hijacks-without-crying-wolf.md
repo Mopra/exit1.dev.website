@@ -2,82 +2,84 @@
 title: "Catching DNS Hijacks Without Crying Wolf"
 author: "Morten Pradsgaard"
 category: "domain-intelligence"
-excerpt: "Most uptime monitors check whether a site responds. Fewer check whether the site responding is actually yours. Here's the simple pattern we use to detect DNS hijacks without alerting on every legitimate record change."
+excerpt: "Most uptime monitors check whether a site responds. Fewer check whether the site responding is actually yours. Here's the simple way we watch DNS records, and how to keep the alerts worth reading."
 date: "2026-04-12"
-metaDescription: "How to monitor DNS records for hijacks and misconfigurations without alert fatigue. A simple baseline + hysteresis + auto-accept pattern that catches real drift and ignores normal churn."
+updated: "2027-01-02"
+metaDescription: "How to monitor DNS records for hijacks and mistakes: store a baseline, compare on every check, send one alert that names what changed."
 ---
 
 # Catching DNS Hijacks Without Crying Wolf
 
 Most uptime monitors check whether a site responds. Fewer check whether the site responding is actually *your* site.
 
-DNS is one of the easier ways to lose a domain. A registrar account gets phished, records get rewritten, traffic flows somewhere you didn't authorize — and your HTTP monitor is perfectly happy because, hey, it got a 200 OK. From something. Somewhere.
+DNS is one of the easier ways to lose a domain. A registrar account gets phished, records get rewritten, traffic flows somewhere you didn't authorize. And your HTTP monitor is perfectly happy because, hey, it got a 200 OK. From something. Somewhere.
 
-We wanted to catch that. But DNS is also noisy. Records legitimately change all the time. Load balancers rotate IPs. CDNs shuffle edges. Mail providers update MX entries. If we alerted on every change, we'd become the boy who cried DNS, and customers would mute us within a week.
+We wanted to catch that. But DNS can also be noisy. Load balancers rotate IPs. CDNs shuffle edges. Resolvers time out. If every hiccup looked like an attack, we'd become the boy who cried DNS, and customers would mute us within a week.
 
-The solution is a pattern that feels obvious once you see it: **baseline + hysteresis + auto-accept.**
+The solution is a pattern that feels obvious once you see it: **store a baseline, compare on every check, and send one alert per change.**
 
 ## How it works
 
-The first time we query a domain, we capture a baseline — a snapshot of A, AAAA, MX, CNAME, whatever the customer asked us to watch. On every subsequent check, we compare current records against the baseline.
+The first check stores a baseline: a snapshot of the record types you picked. You can watch A, AAAA, CNAME, MX, TXT, NS and SOA. That first check is silent.
+
+Every later check compares the current records with the baseline.
 
 If nothing changed, we move on.
 
 If something *did* change, three things happen:
 
-1. We force the check offline.
-2. We fire a DNS-specific alert that names exactly what changed.
-3. We start a counter.
+1. We send one alert that names the record type, the old values and the new values.
+2. The new values become the baseline.
+3. The check stays up.
 
-That counter is the whole trick.
+So one change gives one alert, not the same alert again on every check. If the records change back, that is a new change, and you get a second alert.
 
-```ts
-if (changes.length > 0) {
-  // Drift detected — alert immediately and reset counter
-  status = 'offline';
-  lastError = `DNS records changed: ${changes.map(c => c.recordType).join(', ')}`;
-  autoAcceptConsecutiveCount = 0;
-  await triggerDnsRecordAlert(check, changes);
-} else if (autoAccept) {
-  // No changes this cycle — increment and maybe accept
-  const count = (autoAcceptConsecutiveCount ?? 0) + 1;
-  if (count >= AUTO_ACCEPT_THRESHOLD) {
-    baseline = currentRecords; // silently adopt new baseline
-    changes = [];
-  }
-}
-```
+## Why the check stays up
 
-If the new records hold steady for N consecutive checks, we **accept** them. The baseline silently becomes the new baseline. No more alerts. The change log resets. Life goes on.
+A record change is an event, not an outage. Your DNS still answers. It just answers something else, and only you know if that was the plan.
 
-If they flap back, we alert again.
+That means you should not wait for the check to go down after a hijack. It won't. **The change alert is the signal.** If you get one and nobody on your team touched DNS, treat it as real until you know better.
 
-## Why this is hysteresis, not anomaly detection
+The check does go down when the domain stops existing in DNS (NXDOMAIN). That is an outage, and it alerts like one.
 
-The word hysteresis comes from control theory — it describes systems whose output depends not just on the current input, but on the history of inputs. Your thermostat is hysteretic: it doesn't toggle the heater the instant the temperature crosses the setpoint, because that would cause chattering. It waits for the temperature to drift a little further before switching states.
+## What we do about the noise
 
-DNS monitoring needs the same property. The state transitions aren't "new records? alert" and "old records? don't alert." They're:
+Two things are filtered out:
 
-- **Stable on baseline** → quiet
-- **Baseline → something new** → loud, immediately
-- **Something new → same new thing, repeatedly** → quietly accept it
-- **Accepted → something else new** → loud again
+- **Timeouts.** A query that times out is ignored, never read as a missing record.
+- **Order.** DNS servers often return the same records in a different order. We sort them before we compare, so a shuffle is not a change.
 
-The alert fires immediately on drift, because a DNS hijack is the kind of thing you want to know about in the first minute, not the first hour. But the system also assumes operators do legitimate DNS work, and gives them a quiet, automatic path back to normal without requiring anyone to log into a dashboard and click "acknowledge."
+Everything else alerts. We don't guess which changes are legitimate, because a hijack can look exactly like a planned migration.
 
-## What we're most proud of
+That leaves one job for you: pick records that should hold still.
 
-This works without any machine learning, any anomaly detection, any "AI." It's a counter and a comparison. The logic fits on a postcard.
+- **Good to watch:** NS, MX, TXT and CNAME. They rarely change, and a surprise there matters.
+- **Be careful with A and AAAA.** If the name sits behind a load balancer or CDN that rotates IPs, every rotation is a change, and you get an alert for each one. Leave them out on those names.
+- **SOA** holds a serial number that many DNS providers bump on every edit to the zone. Watch it only if you want to hear about every edit.
 
-And yet it catches a class of attack that almost nobody else in the uptime monitoring space even looks at. Uptime tools check if your site is *up*. This checks if your site is *yours*. Those are different questions, and when a registrar attack happens, the first question keeps returning yes while the answer to the second one has already become no.
+## How fast you hear about it
 
-If you're building a monitor — or even just thinking about your own infrastructure's observability — add this pattern somewhere. It costs almost nothing. It catches the thing nobody watches for. And it does it without turning into alert spam the rest of the time.
+A DNS hijack is the kind of thing you want to know about within minutes, not hours. We check every minute on Pro and every 5 minutes on Indie and Nano. DNS checks are not part of the Free plan.
 
-Control theory from the 1940s, applied to a 2026 security problem. Sometimes the old ideas are still the best ones.
+We ask public resolvers (8.8.8.8 and 1.1.1.1), so we see a change once they do. If they still hold the old record in cache, the alert comes after that record's TTL runs out.
+
+Alerts go out by email and webhook, so they can land in Slack, Discord or wherever your team looks. For a webhook, pick the DNS change events when you set it up.
+
+One gap to know about: if your DNS servers answer with an error such as SERVFAIL, the check shows as degraded, but no alert goes out. Keep an uptime check on the site next to it. For a webhook, pick the DNS change events when you set it up.
+
+One gap to know about: if your DNS servers answer with an error such as SERVFAIL, the check shows as degraded, but no alert goes out. Keep an uptime check on the site next to it.
+
+## What we like about it
+
+This works without any machine learning, any anomaly detection, any "AI." It's a snapshot and a comparison. The logic fits on a postcard.
+
+And yet it catches a class of attack that a plain HTTP check misses. An uptime check asks if your site is *up*. This asks if your DNS is still *yours*. Those are different questions, and when a registrar attack happens, the first one can keep returning yes while the answer to the second has already become no.
+
+If you're building a monitor, or just thinking about your own infrastructure, add this pattern somewhere. It costs almost nothing, and it catches something an HTTP check cannot see.
 
 ## Recommended Tools & Reading
 
-- [Free Nameserver Lookup](/tools/nameserver-lookup) – Check a domain's current NS records and DNS provider
-- [Free DNS Lookup Tool](/tools/dns-checker) – Every record type, plus SPF, DMARC, and CAA
-- [Domain Hijacking Detection](/blog/domain-hijacking-detection-unauthorized-changes) – The signals that indicate a takeover
-- [DNS Provider Concentration Risk](/blog/dns-provider-concentration-risk) – Why one provider is a single point of failure
+- [Free Nameserver Lookup](/tools/nameserver-lookup): Check a domain's current NS records and DNS provider
+- [Free DNS Lookup Tool](/tools/dns-checker): The 8 main record types, plus SPF, DMARC, and CAA
+- [Domain Hijacking Detection](/blog/domain-hijacking-detection-unauthorized-changes): The signals that indicate a takeover
+- [DNS Provider Concentration Risk](/blog/dns-provider-concentration-risk): Why one provider is a single point of failure

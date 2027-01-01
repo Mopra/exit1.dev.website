@@ -2,7 +2,7 @@
 title: "Is Your Domain Really Secure? The Hidden Risks of Transfer Lock Settings"
 author: "Exit1 Team"
 date: "2026-01-12"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "Your domain has transfer lock enabled. But is that enough? Here's what actually protects your domain and what doesn't."
 readTime: "7 min read"
@@ -43,7 +43,7 @@ The clientUpdateProhibited code blocks changes to domain records entirely. Names
 
 The clientDeleteProhibited code prevents domain deletion, ensuring your domain can't be released to the public registration pool. It protects against both accidental deletion and malicious deletion by someone with limited access, but it doesn't prevent transfers, which are a separate operation.
 
-The fundamental problem with client locks is that anyone with registrar account access can remove them. If an attacker compromises your account at GoDaddy, Namecheap, or Cloudflare, they can remove clientTransferProhibited, generate an authorization code, initiate a transfer to their own registrar, and complete the transfer in five to seven days. Client locks slow down attackers and prevent accidents. They don't stop determined adversaries who have achieved account access.
+The fundamental problem with client locks is that anyone with registrar account access can remove them. If an attacker compromises your account at GoDaddy, Namecheap, or Cloudflare, they can remove clientTransferProhibited, generate an authorization code, initiate a transfer to their own registrar, and complete the transfer within about five days, or sooner if they can approve it themselves. Client locks slow down attackers and prevent accidents. They don't stop determined adversaries who have achieved account access.
 
 ## Layer 3: Registry-Level Locks
 
@@ -51,21 +51,21 @@ Registry locks are set by the registry itself - entities like Verisign for .com,
 
 When serverTransferProhibited is set, the transfer is blocked at the registry level. Compromising your registrar account isn't sufficient to transfer the domain because the registrar itself can't authorize the transfer. An attacker would need to compromise the registry, which is significantly harder, or convince the registry through social engineering, which registries are trained to resist.
 
-Obtaining registry locks varies by TLD and registrar. For .com and .net domains, Verisign offers a service called Domain Name Lock, available through participating registrars, that requires out-of-band verification for any changes. Other TLDs have their own programs, often available as a premium service. Check with your registrar about availability for your specific domains.
+Obtaining registry locks varies by TLD and registrar. For .com and .net domains, Verisign offers the Verisign Registry Lock Service, available through participating registrars. It requires out-of-band verification for any changes. Other TLDs have their own programs, often available as a premium service. Check with your registrar about availability for your specific domains.
 
 ## Layer 4: Out-of-Band Verification
 
-The strongest protection adds human verification through channels separate from your normal account access. Often called registrar lock or premium lock, this service triggers verification for any change request.
+The strongest protection adds human verification through channels separate from your normal account access. Registrars sell this under different names. Do not confuse it with the ordinary registrar lock, which is only the transfer lock from layer 2. Below we call it a premium lock. It triggers verification for any change request.
 
 Here's how it works in practice. When any change is requested - transfer, nameserver modification, contact update - the registrar's system sees that premium lock is enabled and pauses processing. The registrar then contacts you through a previously established channel, typically a phone call to a number that can't be changed through the account interface. You must confirm the change through this separate channel before it's processed.
 
 Imagine an attacker compromises your registrar account. They request a transfer. The registrar's system sees premium lock, so instead of processing the transfer, it calls the phone number on file. You answer, confirm you didn't request a transfer, and the transfer is blocked. The account gets flagged for security review. The attack fails despite the attacker having full account access.
 
-Several registrars offer this level of protection. Cloudflare Registrar provides it for business customers. MarkMonitor specializes in enterprise domain management with robust verification processes. CSC Global offers corporate domain services with similar protections. Many major registrars offer it as a premium add-on for their standard accounts.
+Several registrars offer this level of protection. Cloudflare offers it to Enterprise customers as Custom Domain Protection. MarkMonitor specializes in enterprise domain management with robust verification processes. CSC Global offers corporate domain services with similar protections. Some other registrars offer it as a paid add-on.
 
 ## Understanding the Security Gaps
 
-Each protection level addresses different threats. Account security with strong passwords blocks attacks based on weak credentials. Adding 2FA partially blocks credential stuffing. However, neither helps against phishing, social engineering, registrar breaches, or insider threats at the registrar level.
+Each protection level addresses different threats. Account security with strong passwords blocks attacks based on weak credentials. Adding 2FA blocks credential stuffing, and a hardware security key also blocks most phishing. Neither helps against social engineering of support staff, registrar breaches, or insiders at the registrar.
 
 Client locks help against accidental changes and slow down attackers who have achieved account access, giving you more time to detect and respond. But they provide no protection once an attacker is in your account, since removing them is straightforward.
 
@@ -89,11 +89,11 @@ An insider threat involves a registrar employee going rogue, either for profit o
 
 For standard domains like secondary properties and test environments, start with strong unique passwords, two-factor authentication, and client locks enabled. This provides solid baseline protection at no additional cost.
 
-For important domains like product sites and business properties, add hardware 2FA using a physical security key and domain monitoring with status change alerts. A one-time purchase of security keys plus monitoring subscription provides significantly improved protection.
+For important domains like product sites and business properties, add hardware 2FA using a physical security key and monitoring that alerts you when your nameservers change or the domain nears expiry. A one-time purchase of security keys plus monitoring subscription provides significantly improved protection.
 
-For critical domains like your primary business domain and main brand, add registry lock service and out-of-band verification. Consider requiring multiple person authorization for changes. This typically costs $100-500 per year but protects the domain that matters most to your business.
+For critical domains like your primary business domain and main brand, add registry lock service and out-of-band verification. Consider requiring multiple person authorization for changes. Ask for a quote, prices vary widely. It protects the domain that matters most to your business.
 
-For mission-critical domains in regulated industries like finance or healthcare, or major global brands, work with an enterprise registrar like MarkMonitor or CSC. These services include legal monitoring, dedicated account management, and the most robust protection available. Expect to spend $1,000-5,000 per year for this level of service.
+For mission-critical domains in regulated industries like finance or healthcare, or major global brands, work with an enterprise registrar like MarkMonitor or CSC. These services include legal monitoring, dedicated account management, and the most robust protection available. Their prices are not public, so ask for a quote.
 
 ## Setting Up Proper Protection
 
@@ -111,7 +111,7 @@ Document everything and test your systems. Keep records of security settings for
 
 Locks prevent unauthorized changes. Monitoring catches them if they happen anyway.
 
-Even with registry locks in place, monitor for status code changes, unexpected update timestamps, contact modifications, and approaching expiration dates. Use a [free domain expiration checker](/tools/domain-expiration-checker) to quickly verify your domain's current status and expiry date at any time. Defense in depth means assuming any single control can fail and having multiple ways to detect problems.
+Even with registry locks in place, monitor for status code changes, unexpected update timestamps, contact modifications, and approaching expiration dates. Exit1 covers part of that list: it alerts on approaching expiry (Nano and up) and, with a DNS check, on nameserver changes (Indie and up). It shows status codes and the last updated date, but does not alert on them. Use a [free domain expiration checker](/tools/domain-expiration-checker) to quickly verify your domain's current status and expiry date at any time. Defense in depth means assuming any single control can fail and having multiple ways to detect problems.
 
 ## The Bottom Line
 
@@ -128,4 +128,4 @@ The question isn't whether you have a lock. It's whether you have enough locks f
 - [Domain Hijacking Detection](/blog/domain-hijacking-detection-unauthorized-changes) - Catch attacks in progress
 - [Registry Status Codes Guide](/blog/registry-status-codes-business-guide) - Understand lock codes
 - [Free Domain Expiration Checker](/tools/domain-expiration-checker) - Verify your domain's status and expiry
-- [Domain Intelligence Feature](/domain-intelligence) - Automated security monitoring
+- [Domain Intelligence Feature](/domain-intelligence): Domain expiry alerts and registration details

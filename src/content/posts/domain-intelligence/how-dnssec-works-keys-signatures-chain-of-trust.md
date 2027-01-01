@@ -2,7 +2,7 @@
 title: "How DNSSEC Actually Works: Keys, Signatures, and the Chain of Trust"
 author: "Exit1 Team"
 date: "2026-01-20"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "Ready for the technical deep dive? Here's how DNSSEC cryptography works, from ZSK to DS records to the validation chain."
 readTime: "12 min read"
@@ -30,10 +30,10 @@ DNSSEC supports multiple algorithms:
 | Algorithm | Number | Status | Recommended |
 |-----------|--------|--------|-------------|
 | RSA/SHA-256 | 8 | Active | Yes |
-| RSA/SHA-512 | 10 | Active | Yes |
+| RSA/SHA-512 | 10 | Active | No (not recommended for new signing) |
 | ECDSA P-256/SHA-256 | 13 | Active | Yes (smaller) |
-| ECDSA P-384/SHA-384 | 14 | Active | Yes |
-| Ed25519 | 15 | Active | Yes (newest) |
+| ECDSA P-384/SHA-384 | 14 | Active | Optional |
+| Ed25519 | 15 | Active | Yes (small and fast) |
 | RSA/SHA-1 | 5 | Deprecated | No |
 | DSA | 3 | Deprecated | No |
 
@@ -48,14 +48,14 @@ DNSSEC uses two types of keys per zone:
 **Purpose:** Signs the actual DNS records in your zone
 
 **Characteristics:**
-- Smaller key size (1024-2048 bits RSA, or 256-bit ECDSA)
+- Often a smaller key (2048 bits RSA, or 256-bit ECDSA)
 - Rotated frequently (every 1-3 months)
 - Used constantly for signing
 - Compromise is bad but recoverable
 
 **Why separate?**
 - Frequent rotation limits exposure
-- Smaller keys = smaller signatures = faster DNS
+- With RSA, smaller keys give smaller signatures
 - Can rotate without coordinating with parent zone
 
 ### Key Signing Key (KSK)
@@ -63,7 +63,7 @@ DNSSEC uses two types of keys per zone:
 **Purpose:** Signs the DNSKEY record (which contains the ZSK)
 
 **Characteristics:**
-- Larger key size (2048-4096 bits RSA, or 384-bit ECDSA)
+- Often a larger key (2048 to 4096 bits RSA, or 256-bit ECDSA, the same algorithm as the ZSK)
 - Rotated infrequently (every 1-2 years)
 - Used only to sign DNSKEY record
 - Compromise is severe
@@ -144,7 +144,7 @@ Delegation Signer record, published in parent zone:
 ```
 ; In the .com zone:
 example.com. 3600 IN DS 12345 13 2 (
-    E2D3C916F6DEEAC73294E8268FB5885044A833FC5459588F4A9184CFC41A5766
+    A1B2C3D4E5F6...
 )
 ```
 
@@ -152,7 +152,7 @@ example.com. 3600 IN DS 12345 13 2 (
 - `12345` = Key tag of the DNSKEY this refers to
 - `13` = Algorithm
 - `2` = Digest type (2 = SHA-256)
-- `E2D3C916...` = Hash of the DNSKEY record
+- `A1B2C3D4...` = Hash of the DNSKEY record
 
 **Purpose:** Links child zone to parent zone, creating chain of trust.
 
@@ -162,11 +162,12 @@ Prove non-existence of records:
 
 ```
 ; "There is no www.example.com"
-example.com. 3600 IN NSEC mail.example.com. A RRSIG NSEC
+; mail is the last name in the zone, so nothing exists after it
+mail.example.com. 3600 IN NSEC example.com. A RRSIG NSEC
 ```
 
 **NSEC:** Simple but reveals all domain names (zone walking)
-**NSEC3:** Hashed names, prevents zone enumeration
+**NSEC3:** Hashed names, makes zone enumeration harder
 
 ## The Chain of Trust
 
@@ -174,7 +175,7 @@ DNSSEC validation requires a chain from root to your domain:
 
 ### The Root
 
-The root zone is signed by ICANN:
+The root KSK is run by ICANN:
 - Root KSK is the ultimate trust anchor
 - Published and distributed to resolvers
 - Resolvers trust the root KSK by configuration
@@ -185,8 +186,8 @@ The root signs DS records for TLDs:
 
 ```
 ; In root zone:
-com. 172800 IN DS 30909 8 2 (
-    E2D3C916F6DEEAC73294E8268FB5885044A833FC5459588F4A9184CFC41A5766
+com. 86400 IN DS 19718 13 2 (
+    8ACBB0CD28F41250A80A491389424D341522D946B0DA0C0291F2D3D771D7805A
 )
 ```
 
@@ -246,13 +247,14 @@ dnssec-keygen -a ECDSAP256SHA256 example.com
 ### 2. Sign the Zone
 
 ```bash
-dnssec-signzone -o example.com -k Kexample.com.+013+12345 \
-    example.com.zone Kexample.com.+013+67890
+dnssec-signzone -S -o example.com example.com.zone
 ```
+
+`-S` picks up the key files from the current directory and adds them to the zone. Add `-3` with a salt (a single hyphen for none) to use NSEC3.
 
 This creates:
 - RRSIG records for all record sets
-- NSEC/NSEC3 records for non-existence proofs
+- NSEC records for non-existence proofs (NSEC3 with `-3`)
 - Signed DNSKEY record
 
 ### 3. Publish DS Record
@@ -357,13 +359,13 @@ Keys must be rotated periodically. This is complex:
 
 Timeline: ~2-4 weeks
 
-### KSK Rollover (Double-DS)
+### KSK Rollover (Double-Signature)
 
 1. Generate new KSK
-2. Publish new DNSKEY, sign with both KSKs
+2. Publish new DNSKEY, sign with both KSKs (wait for the DNSKEY TTL)
 3. Add new DS to parent zone
 4. Wait for DS propagation
-5. Remove old DS from parent
+5. Remove old DS from parent (wait for the DS TTL)
 6. Remove old KSK from zone
 7. Delete old KSK
 
@@ -385,7 +387,8 @@ When things go wrong:
 - Signature expired
 - Key mismatch
 - Broken chain of trust
-- Algorithm not supported
+
+If a resolver does not support your algorithm, it treats the zone as unsigned. The site works, but without DNSSEC protection.
 
 **Diagnosis tools:**
 
@@ -394,7 +397,7 @@ When things go wrong:
 dig +dnssec example.com
 
 # Trace validation chain
-delv example.com
+delv +vtrace example.com
 
 # Visual analysis
 # Use dnsviz.net
@@ -413,15 +416,15 @@ delv example.com
 
 ### Option 1: Managed DNSSEC
 
-Let your DNS provider handle everything:
+Let your DNS provider handle most of it:
 - Cloudflare: One-click enable
-- Route 53: One-click enable
+- Route 53: Enable in the console, you own and rotate the KSK in AWS KMS
 - Google Cloud DNS: One-click enable
 
 Provider handles:
 - Key generation
 - Signing
-- Key rollover
+- Key rollover (on Route 53 only the ZSK)
 - DS record publication (sometimes)
 
 **Pros:** Simple, reliable
@@ -472,6 +475,6 @@ If you self-manage, automation is essential. Manual key rollover is a recipe for
 
 - [DNSSEC Explained](/blog/dnssec-explained-what-it-is-why-you-need-it) - Beginner introduction
 - [Common DNSSEC Misconfigurations](/blog/dnssec-misconfigurations-detection-guide) - What goes wrong
-- [DNSSEC Rollover Failures](/blog/dnssec-rollover-failures-case-studies) - Learning from disasters
-- [Free Nameserver Lookup](/tools/nameserver-lookup) - See the NS and SOA records the chain of trust rests on
-- [Free DNS Lookup Tool](/tools/dns-checker) - Resolve every record type for a domain
+- [DNSSEC Failures](/blog/dnssec-rollover-failures-case-studies) - Learning from disasters
+- [Free Nameserver Lookup](/tools/nameserver-lookup) - See the NS and SOA records of your zone
+- [Free DNS Lookup Tool](/tools/dns-checker) - Resolve the 8 main record types for a domain

@@ -2,6 +2,7 @@
 title: "Domain Hijacking: How to Detect Unauthorized Changes Before It's Too Late"
 author: "Exit1 Team"
 date: "2026-01-09"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "Your domain's lastUpdated timestamp just changed. Was it you? Here's how to catch hijacking attempts early."
 readTime: "8 min read"
@@ -22,7 +23,7 @@ Domain hijacking follows predictable patterns. Understanding them helps you dete
 
 ### The Registrar Account Compromise
 
-The most common attack vector begins with an attacker gaining access to your registrar account, usually through phishing, credential stuffing, or social engineering support staff. Once inside, they change the email address on file to one they control, ensuring future notifications and password resets go to them instead of you. Then they disable the transfer lock, initiate a transfer to a registrar they control, and wait. The transfer process takes five to seven days, giving you a narrow window to detect and stop it. If you miss that window, your domain belongs to them.
+A common attack begins with an attacker gaining access to your registrar account, usually through phishing, credential stuffing, or social engineering support staff. Once inside, they change the email address on file to one they control, ensuring future notifications and password resets go to them instead of you. Then they disable the transfer lock, initiate a transfer to a registrar they control, and wait. You have at most about five days to stop the transfer, and less if the attacker can approve it from your account or email. If you miss that window, your domain belongs to them.
 
 ### The DNS Redirect
 
@@ -46,13 +47,13 @@ Any modification to NS records warrants immediate attention. Normal nameserver c
 
 Monitoring should alert instantly when nameservers change. The alert should show both the previous and current configuration so you can immediately assess whether the change is legitimate.
 
-To establish the baseline you are comparing against — or to check a domain right now if you suspect something already moved — run it through the [free nameserver lookup](/tools/nameserver-lookup). It shows the current NS records alongside the DNS provider operating them, which is usually the fastest way to spot delegation pointing somewhere it should not.
+To establish the baseline you are comparing against, or to check a domain right now if you suspect something already moved, run it through the [free nameserver lookup](/tools/nameserver-lookup). It shows the current NS records alongside the DNS provider operating them, which is usually the fastest way to spot delegation pointing somewhere it should not.
 
 ### LastUpdated Timestamp
 
-Every domain record includes a timestamp showing when it was last modified. This field updates whenever contact information changes, nameservers are modified, status flags are added or removed, registrar transfers occur, or any administrative change is made.
+Most domain records include a last updated date. It moves when nameservers, status codes or the registrar change. Contact changes do not always show there, and contact data is usually hidden, so turn on your registrar's own account alerts for those.
 
-If this timestamp changes and nobody on your team did anything, someone else did. Monitoring this field catches modifications you wouldn't otherwise notice until their effects became visible.
+If this date changes and nobody on your team did anything, find out why. It can be the registrar's own maintenance or a renewal, but it can also be someone else at work.
 
 ### Status Flag Changes
 
@@ -66,11 +67,11 @@ Normal flag removal happens when you're legitimately transferring registrars or 
 
 Attackers often change the email address associated with a domain as an early step in taking control. Once they control the contact email, password resets and transfer confirmations go to them. Changing the registrant name can affect ownership claims if disputes arise later.
 
-Watch for any contact change you didn't initiate, especially changes to free email providers like Gmail or Outlook, or subtle modifications to organization names that might not immediately look wrong.
+Watch for any contact change you didn't initiate, especially changes to free email providers like Gmail or Outlook, or subtle modifications to organization names that might not immediately look wrong. Because public records usually hide contact data, look for these in your registrar account and its alert mails.
 
 ### Transfer Status
 
-When a domain enters `pendingTransfer` status, you have five to seven days to stop an unauthorized transfer. Most registrars send transfer notifications, but these can be missed due to spam filters or email address problems. External monitoring that detects transfer status changes provides independent confirmation that something needs immediate attention.
+When a domain enters `pendingTransfer` status, you have at most about five days to stop an unauthorized transfer, and less if the attacker can approve it. Most registrars send transfer notifications, but these can be missed due to spam filters or email address problems. External monitoring that detects transfer status changes provides independent confirmation that something needs immediate attention.
 
 ## Building a Detection System
 
@@ -96,19 +97,19 @@ Within twenty-four hours, conduct a full security audit to understand how access
 
 ## Real-World Hijacking Examples
 
-In 2015, hackers from Lizard Squad hijacked lenovo.com by compromising the domain's registrar account. Visitors were redirected to a page displaying hacked company emails. The detection signal was a nameserver change, but detection took hours rather than minutes, and the resulting embarrassment and data exposure risk made headlines worldwide.
+In February 2015, attackers using the name Lizard Squad hijacked lenovo.com by breaking into its registrar, Webnic. Visitors were sent to a slideshow of webcam photos, and the attackers changed the mail records so they could intercept email sent to Lenovo. Lenovo's own account security could not have stopped it, which is why monitoring from outside the registrar matters. Brian Krebs [told the story at the time](https://krebsonsecurity.com/2015/02/webnic-registrar-blamed-for-hijack-of-lenovo-google-domains/).
 
-In 2013, the Syrian Electronic Army hijacked nytimes.com DNS, redirecting visitors to their propaganda page. Again, the detection signal was a nameserver change. It took roughly two hours to detect and respond. During that time, one of the most respected news organizations in the world was serving propaganda to its readers.
+In August 2013, the Syrian Electronic Army changed the DNS of nytimes.com through a phished reseller login at the registrar Melbourne IT. The site was unreachable for many readers for hours.
 
-Craigslist experienced similar DNS hijacking in 2014 when attackers redirected the domain to a hacker's page after exploiting registrar account access. Detection took several hours, causing service disruption and reputation damage.
+In November 2014, the DNS records of craigslist.org were changed at a registrar, and visitors landed on another site. The records were fixed the same night, but many providers kept the false ones cached for hours.
 
-The common pattern across these incidents is striking. Every major hijacking could have been detected by monitoring for unauthorized nameserver changes. The window between compromise and catastrophe was hours, not minutes. Automated alerting would have enabled faster response in every case.
+In all three cases the nameserver or DNS records changed first. An alert on that change would have given the team an early warning.
 
 ## Integration with Domain Intelligence
 
-Exit1's Domain Intelligence monitors the key indicators that reveal hijacking attempts. LastUpdated tracking alerts when domain records are modified unexpectedly. Nameserver monitoring detects changes to NS records. Status flag tracking catches removal of protections. Registrar change detection identifies transfers in progress.
+Exit1 covers part of this. A DNS check on your domain's NS records alerts you by email or webhook when the nameservers change. DNS checks start on the Indie plan. Domain Intelligence (Nano and Pro) shows the registrar, nameservers, status codes and last updated date for each domain, and alerts you before the domain expires. It does not alert on changes to those fields, so compare them with your baseline yourself.
 
-Combined with uptime monitoring, you see both the domain-level changes and the downstream impact when your site starts resolving to wrong servers. This dual-layer visibility catches attacks regardless of which signal appears first.
+Combined with uptime monitoring, you see both a nameserver change and its effect on your site.
 
 ## Prevention Plus Detection
 
@@ -124,9 +125,9 @@ And always maintain monitoring. Automated checks for unauthorized changes, multi
 
 ## The Bottom Line
 
-Domain hijacking is preventable and detectable. Attackers rarely succeed through sophisticated technical exploits - they succeed because nobody was watching.
+Most domain hijacking can be prevented or caught early. Attackers often get in with a stolen or phished login, not a clever exploit, and they gain time when nobody is watching.
 
-Monitor for unauthorized changes. Alert immediately when they occur. Have a response plan ready. The difference between a near-miss and a catastrophe is often just a few hours of detection time.
+Monitor for unauthorized changes. Alert immediately when they occur. Have a response plan ready. The difference between a near-miss and a catastrophe can be just a few hours of detection time.
 
 Don't give attackers those hours.
 
@@ -138,4 +139,4 @@ Don't give attackers those hours.
 - [Is Your Domain Really Secure?](/blog/domain-transfer-lock-security) - Transfer lock best practices
 - [Free Domain Expiration Checker](/tools/domain-expiration-checker) - Verify domain registration data instantly
 - [Free Nameserver Lookup](/tools/nameserver-lookup) - Spot delegation pointing somewhere it shouldn't
-- [Domain Intelligence Feature](/domain-intelligence) - Automated hijacking detection
+- [Domain Intelligence Feature](/domain-intelligence): Domain expiry alerts and registration details

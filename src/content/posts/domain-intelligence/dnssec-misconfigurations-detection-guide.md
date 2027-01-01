@@ -2,7 +2,7 @@
 title: "The Most Common DNSSEC Misconfigurations (And How to Detect Them)"
 author: "Exit1 Team"
 date: "2026-01-21"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "DNSSEC is live but your site is unreachable. Here's what went wrong and how to find it."
 readTime: "9 min read"
@@ -50,7 +50,7 @@ RRSIG records have expiration timestamps. When a signature expires:
 # Check signature dates
 dig +dnssec example.com RRSIG
 
-# Look for expiration field (5th number in RRSIG)
+# Look for expiration field (5th field of the RRSIG data)
 # Format: expiration inception keytag signer signature
 # Example: 20250301000000 20250201000000 12345 example.com. ...
 
@@ -60,7 +60,7 @@ dig +dnssec example.com RRSIG
 **Using DNSViz:**
 1. Go to dnsviz.net
 2. Enter your domain
-3. Look for "signature expired" errors in red
+3. Look for errors about expired signatures
 
 ### Resolution
 
@@ -71,8 +71,10 @@ dig +dnssec example.com RRSIG
 
 **Permanent:**
 1. Implement automated re-signing
-2. Monitor signature expiration (alert at 7 days remaining)
+2. Monitor signature expiration
 3. Set up redundant signing processes
+
+**Set the alert limit by your signer.** Zones signed weeks ahead: warn at 7 days, critical at 24 hours. Providers that sign on the fly, such as Cloudflare, use signatures of about two days. There, alert on failed validation or on signatures that already expired, or the warning is always on.
 
 ### Prevention
 
@@ -117,13 +119,13 @@ The DS record in the parent zone doesn't match any DNSKEY in your zone:
 
 ```bash
 # Get DS from parent zone
-dig DS example.com @$(dig +short NS com.)
+dig DS example.com @a.gtld-servers.net
 
 # Get DNSKEY from your zone
 dig DNSKEY example.com @ns1.example.com
 
 # Generate DS from DNSKEY
-dnssec-dsfromkey -2 <(dig DNSKEY example.com +short | grep "257")
+dig +noall +answer DNSKEY example.com | dnssec-dsfromkey -2 -f - example.com
 
 # Compare: DS in parent should match generated DS
 ```
@@ -131,7 +133,7 @@ dnssec-dsfromkey -2 <(dig DNSKEY example.com +short | grep "257")
 **Symptoms:**
 - SERVFAIL from validating resolvers
 - Works from non-validating resolvers
-- DNSViz shows "DS does not match DNSKEY"
+- DNSViz shows that the DS matches no DNSKEY
 
 ### Resolution
 
@@ -195,6 +197,7 @@ dig DNSKEY example.com
 # Should see:
 # - At least one 256 flag (ZSK)
 # - At least one 257 flag (KSK)
+# A zone with one combined key (CSK) shows only 257. That is fine.
 
 # If empty or missing expected keys: Problem found
 ```
@@ -223,7 +226,7 @@ Algorithm in DS doesn't match algorithm in DNSKEY:
 - DNSKEY says "I use algorithm 13"
 - Resolver can't validate
 
-Or: Resolver doesn't support the algorithm.
+Or: the resolver doesn't support the algorithm. Then it treats the zone as unsigned. The site works, but without DNSSEC protection.
 
 ### Why It Happens
 
@@ -243,7 +246,7 @@ Or: Resolver doesn't support the algorithm.
 ### Detection
 
 ```bash
-# Get DS algorithm (3rd field)
+# Get DS algorithm (2nd field)
 dig DS example.com +short
 # Output: 12345 13 2 A1B2C3D4...
 # Algorithm is 13
@@ -295,14 +298,14 @@ Non-existence proofs are broken:
 
 **NSEC3 parameter issues:**
 - Wrong salt
-- Iteration count too high (slow)
+- Iteration count above 0 (resolvers may treat the zone as insecure or fail it, RFC 9276)
 - Opt-out misconfiguration
 
 ### Detection
 
 ```bash
 # Query for non-existent name
-dig nonexistent.example.com
+dig +dnssec nonexistent.example.com
 
 # Should get:
 # - NSEC or NSEC3 record proving non-existence
@@ -311,10 +314,9 @@ dig nonexistent.example.com
 # If SERVFAIL or missing NSEC: Problem
 ```
 
-**DNSViz will show:**
-- "NSEC chain incomplete"
-- "Missing NSEC3 for name"
-- "NSEC/NSEC3 signature invalid"
+**DNSViz can show:**
+- Missing or incomplete NSEC/NSEC3 records
+- Invalid NSEC/NSEC3 signatures
 
 ### Resolution
 
@@ -380,13 +382,13 @@ date -u
 Set up alerts for:
 
 ### Critical (Immediate Response)
-- [ ] Signature expiration < 24 hours
+- [ ] Signature expiration < 24 hours (zones signed weeks ahead)
 - [ ] DS/DNSKEY mismatch detected
 - [ ] SERVFAIL from validation tests
 - [ ] Missing DNSKEY records
 
 ### Warning (Investigate Soon)
-- [ ] Signature expiration < 7 days
+- [ ] Signature expiration < 7 days (zones signed weeks ahead)
 - [ ] Key approaching rollover date
 - [ ] Algorithm deprecation warnings
 
@@ -402,10 +404,11 @@ Set up alerts for:
 dig +dnssec example.com
 
 # Trace validation chain
-delv example.com
+delv +vtrace example.com
 
 # Get all DNSSEC records
-dig ANY example.com +dnssec
+dig +dnssec DNSKEY example.com
+dig DS example.com
 
 # Compare DS to DNSKEY
 # (Parent DS)
@@ -420,8 +423,8 @@ dig DNSKEY example.com @ns1.example.com
 ## The Bottom Line
 
 DNSSEC failures are usually one of:
-1. Expired signatures (most common)
-2. DS/DNSKEY mismatch (second most common)
+1. Expired signatures
+2. DS/DNSKEY mismatch
 3. Missing records
 4. Algorithm issues
 5. Time problems
@@ -445,6 +448,6 @@ DNSSEC done right is invisible. DNSSEC done wrong is an outage.
 
 - [DNSSEC Explained](/blog/dnssec-explained-what-it-is-why-you-need-it) - Basics
 - [How DNSSEC Works](/blog/how-dnssec-works-keys-signatures-chain-of-trust) - Technical details
-- [DNSSEC Rollover Failures](/blog/dnssec-rollover-failures-case-studies) - Learning from others
-- [Free Nameserver Lookup](/tools/nameserver-lookup) - Verify delegation and SOA agreement
+- [DNSSEC Failures](/blog/dnssec-rollover-failures-case-studies) - Learning from others
+- [Free Nameserver Lookup](/tools/nameserver-lookup) - See your nameservers and who runs them
 - [Free DNS Lookup Tool](/tools/dns-checker) - Check the zone's records and health grade

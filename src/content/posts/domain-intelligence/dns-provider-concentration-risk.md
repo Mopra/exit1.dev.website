@@ -2,6 +2,7 @@
 title: "DNS Provider Concentration Risk: Why Having All Your Eggs in One Basket is Dangerous"
 author: "Exit1 Team"
 date: "2026-01-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "Your DNS provider goes down. Every one of your domains stops resolving. Here's why concentration risk matters and how to assess it."
 readTime: "7 min read"
@@ -28,13 +29,13 @@ Concentration becomes dangerous when all your domains use the same DNS provider,
 
 The 2016 Dyn attack illustrated concentration risk at scale. The Mirai botnet, assembled from compromised IoT devices like cameras and DVRs, launched a massive distributed denial of service attack against Dyn's infrastructure. As Dyn's authoritative nameservers became unreachable under the flood of malicious traffic, any domain using those nameservers stopped resolving. The sites themselves were technically operational - the servers were up, the applications were running - but nobody could reach them because DNS queries went unanswered.
 
-The list of affected companies read like a who's who of the internet: Twitter, Netflix, Reddit, GitHub, Spotify, SoundCloud, Airbnb, PayPal, and hundreds more. These weren't small companies with inadequate infrastructure budgets. They were some of the most technically sophisticated organizations in the world. They had chosen Dyn specifically for reliability and performance. What many of them hadn't done was implement secondary DNS providers, creating a single point of failure that affected them all simultaneously when that single provider went down.
+The list of affected companies read like a who's who of the internet: Twitter, Netflix, Reddit, GitHub, Spotify, SoundCloud, Airbnb, PayPal, and hundreds more. These weren't small companies with inadequate infrastructure budgets. They were some of the most technically sophisticated organizations in the world. Dyn was a respected provider. What many of them hadn't done was implement secondary DNS providers, creating a single point of failure that affected them all simultaneously when that single provider went down.
 
-The business impact was measured in hundreds of millions of dollars in lost revenue across all affected companies. Beyond the immediate financial hit, the attack caused lasting reputation damage and customer trust erosion. The operational chaos of responding to a complete outage while unable to use many of the tools typically available for incident response compounded the problem.
+No reliable total for the lost revenue exists. What was measured is what happened to Dyn: BitSight found that about 8% of the domains it tracked on Dyn, some 14,500, had stopped using Dyn after the attack. For the affected companies there was a second problem too. In an outage like this, some of the tools you would normally use to respond can be down as well.
 
 ## Assessing Your DNS Concentration
 
-Understanding your exposure starts with inventorying your DNS configuration. For every domain you own, document what nameservers are configured, who operates those nameservers, and what the underlying infrastructure looks like. The [free nameserver lookup tool](/tools/nameserver-lookup) does most of that work for you — it lists every NS record, resolves each nameserver to its own IP addresses, identifies which provider operates them, and flags when all your nameservers sit inside a single network. For the rest of your records, the [DNS lookup tool](/tools/dns-checker) covers every other type. A typical inventory might reveal that your main product domain, your marketing site, and your API all use the same DNS provider. If that provider has issues, all three go down together.
+Understanding your exposure starts with inventorying your DNS configuration. For every domain you own, document what nameservers are configured, who operates those nameservers, and what the underlying infrastructure looks like. The [free nameserver lookup tool](/tools/nameserver-lookup) does most of that work for you: it lists every NS record, resolves each nameserver to its own IP addresses, identifies which provider operates them, and flags when all your nameservers sit inside a single network. For the rest of your records, the [DNS lookup tool](/tools/dns-checker) covers the other main types. A typical inventory might reveal that your main product domain, your marketing site, and your API all use the same DNS provider. If that provider has issues, all three go down together.
 
 Once you have that inventory, identify your single points of failure. Ask yourself whether all your domains use the same provider, whether that provider has geographic redundancy, what their track record for uptime looks like, and whether you have any secondary DNS configured. For each potential failure scenario, evaluate the impact: if this DNS provider goes down, what services are affected, what's the business cost per hour of downtime, and how quickly could you recover?
 
@@ -74,7 +75,7 @@ Major anycast DNS providers include Cloudflare, AWS Route 53, Google Cloud DNS, 
 
 Never host your status page on the same infrastructure as your main service. If everything shares DNS and your DNS provider fails, your main application goes down and your status page goes down with it. Customers have no way to check what's happening, and your support team gets overwhelmed with inquiries from people who can't even find your status page.
 
-The better approach uses a different DNS provider for your status page, or employs a third-party status service like Statuspage or Better Uptime that operates on completely independent infrastructure.
+The better approach uses a different DNS provider for your status page, or employs a third-party status service like Statuspage or Better Stack that operates on completely independent infrastructure.
 
 ### API Endpoints
 
@@ -108,7 +109,7 @@ Create a response playbook documenting what to do when primary DNS fails, contac
 
 ## The Cost-Benefit Analysis
 
-The cost of secondary DNS is modest. Expect to pay $5-50 per month for a secondary provider, plus time to set up and maintain synchronization, and occasional debugging when propagation issues arise.
+The cost of secondary DNS is modest. As a rough estimate, expect $5 to $50 per month for a secondary provider, plus time to set up and maintain synchronization, and occasional debugging when propagation issues arise.
 
 The cost of a DNS outage is substantial. You face revenue loss for every minute of downtime, customer trust damage that takes months to rebuild, potential SLA violations with contractual penalties, operational chaos as teams scramble to respond, and possible customer churn as users abandon services they can't rely on.
 

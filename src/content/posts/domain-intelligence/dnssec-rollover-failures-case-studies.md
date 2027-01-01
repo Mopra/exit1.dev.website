@@ -1,207 +1,143 @@
 ---
-title: "DNSSEC Rollover Gone Wrong: Lessons from High-Profile Failures"
+title: "DNSSEC Gone Wrong: Lessons from High-Profile Failures"
 author: "Exit1 Team"
 date: "2026-01-23"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
-excerpt: "When NASA, Slack, and major TLDs got DNSSEC wrong, everyone noticed. Here's what happened and what we can learn."
+excerpt: "When NASA, Slack, and major TLDs got DNSSEC wrong, people noticed. Here's what happened and what we can learn."
 readTime: "10 min read"
-metaDescription: "Case studies of DNSSEC failures at NASA, Slack, Comcast, and major TLDs. Learn from high-profile incidents to avoid similar disasters with your DNSSEC deployment."
+metaDescription: "Case studies of DNSSEC failures at NASA, Slack, .gov and .se, with sources. Learn what really went wrong and how to avoid it in your own DNSSEC deployment."
 ---
 
-# DNSSEC Rollover Gone Wrong: Lessons from High-Profile Failures
+# DNSSEC Gone Wrong: Lessons from High-Profile Failures
 
-DNSSEC is unforgiving. A small mistake in key rollover can take down domains for hours or days. It's happened to some of the most sophisticated organizations in the world.
+DNSSEC is unforgiving. A small mistake can take a domain down for hours or a full day. It's happened to some of the most sophisticated organizations in the world.
 
-These case studies show what goes wrong and why. Learn from their expensive mistakes.
+Only one of these failures was a key rollover. The others were a first rollout, a software defect and a broken zone file. That is a lesson in itself: every step that touches a signed zone can break it.
 
 ## The NASA Outage (2012)
 
 ### What Happened
 
-NASA's websites became unreachable for users with DNSSEC-validating resolvers. The outage lasted several hours.
+On 18 January 2012, nasa.gov stopped resolving for users with DNSSEC-validating resolvers. Everyone else could still reach it.
 
 ### The Cause
 
-During a routine DNSSEC key rollover:
-1. NASA published new DNSKEY
-2. Updated DS record at parent zone
-3. Removed old DNSKEY too quickly
-4. Cached DS records still pointed to old key
-5. Chain of trust broken
-6. SERVFAIL for validating resolvers
+It was a key rollover done in the wrong order:
+1. NASA made a new Key Signing Key (KSK)
+2. It signed nasa.gov with the new key only, not with the old and the new key together
+3. The DS record in .gov still pointed to the old key
+4. The chain of trust broke, and validating resolvers returned SERVFAIL
 
-### The Timeline
-
-- New keys published
-- DS updated (but not propagated everywhere)
-- Old keys removed
-- Users with cached old DS couldn't validate new keys
-- Outage begins
-- Emergency rollback initiated
-- Old keys restored
-- Service gradually restored as caches updated
+NASA fixed it by going back to the old key. Comcast, whose resolvers validate DNSSEC, described the failure in a report dated 24 January 2012, written together with NASA.
 
 ### Key Lesson
 
-**Timing is critical.** You can't remove old keys until the new DS has propagated everywhere AND all cached copies of the old DS have expired.
+**Order is critical.** Sign with both keys until the new DS record is published and the old DS record has expired from caches.
 
 Safe rollover requires:
-- Publish new key
-- Wait for TTL
-- Update DS at parent
-- Wait for DS propagation + TTL
-- THEN remove old key
+- Publish the new key and sign with both keys
+- Wait for the DNSKEY TTL
+- Update the DS record at the parent
+- Wait for the old DS record to expire from caches
+- THEN remove the old key
 
-This takes weeks, not hours.
+Plan for days or weeks, not hours.
 
-## The Slack DNS Incident (2021)
-
-### What Happened
-
-Slack experienced significant accessibility issues for users relying on DNSSEC validation.
-
-### The Cause
-
-During DNS infrastructure changes:
-1. DNSSEC signatures became stale
-2. Automated re-signing process failed
-3. Signatures expired
-4. Validating resolvers returned SERVFAIL
-5. Mixed user experience (some could access, some couldn't)
-
-### The Complexity
-
-Slack uses complex DNS infrastructure:
-- Multiple DNS providers
-- Traffic management
-- Geographic distribution
-- Failover systems
-
-One component's signing process failed, but not all queries went through that path. Result: intermittent, hard-to-diagnose failures.
-
-### Key Lesson
-
-**Complex infrastructure needs comprehensive monitoring.** When you have multiple DNS paths, you need to monitor DNSSEC status on all of them.
-
-Also: **Automated signing can fail silently.** Just because you set up automation doesn't mean it's working.
-
-## The Comcast DNSSEC Validation Issue (2015)
+## The Slack DNSSEC Rollout (2021)
 
 ### What Happened
 
-Comcast customers suddenly couldn't access many websites. The ISP's validating resolvers were returning SERVFAIL for a large number of domains.
+On 30 September 2021, Slack tried for the third time to enable DNSSEC on slack.com. Some users could no longer reach Slack. By Slack's own count it hit less than 1% of its online users and lasted about 24 hours.
 
 ### The Cause
 
-This wasn't a rollover failure - it was a validation implementation bug:
-1. Comcast enabled stricter DNSSEC validation
-2. Many domains had subtle DNSSEC issues (previously ignored)
-3. Stricter validation = sudden failures
-4. Millions of customers affected
+Two things went wrong, one after the other.
 
-### The Domino Effect
+**First, a bug in the signed answers.** slack.com has wildcard records. For those names, Route 53 returned incomplete NSEC records, the records that prove what does not exist. When somebody asked for an IPv6 address, which Slack does not publish, some resolvers concluded that the name had no records at all. They then stopped asking for the IPv4 address too.
 
-Domains that "worked fine" suddenly broke because:
-- Expired signatures (that non-validating resolvers ignored)
-- Missing NSEC records
-- Algorithm mismatches
-- Clock skew issues
+**Then, the rollback.** Slack removed the DS record and, when error rates stayed flat, turned signing off. Slack believed the DS record was not cached. In fact the .com zone asks resolvers to keep it for 24 hours. Resolvers that still held it expected signatures, found none, and returned SERVFAIL. In Slack's words, things got much worse.
 
-Comcast's resolvers started enforcing the spec strictly. Spec-violating domains stopped resolving.
+### The Recovery
+
+Slack could not simply turn signing back on, because that would have created a new signing key that didn't fit either. It asked large resolver operators to flush slack.com from their caches, and waited for the rest to expire.
+
+Slack wrote an open and detailed account: [What happened during Slack's DNSSEC rollout](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/).
 
 ### Key Lesson
 
-**Your DNSSEC might be broken and you don't know it.** Non-validating resolvers hide problems. When a major ISP enables validation, suddenly your problems are visible.
+**Never turn signing off before the DS record has expired from every cache.** The safe way out is to remove the DS record, wait out its TTL, and only then stop signing.
 
-Test with validating resolvers, not just your ISP's default.
+Also: **Test the odd names first.** Slack had tried DNSSEC on its other domains, but not on one with a wildcard record.
 
-## The .gov DNSSEC Incident (2014)
+## The .gov DNSSEC Incident (2013)
 
 ### What Happened
 
-Multiple .gov domains became unreachable for DNSSEC-validating users.
+On 14 August 2013, lookups under .gov could fail for users with DNSSEC-validating resolvers.
 
 ### The Cause
 
-The .gov registry had DNSSEC signing issues:
-1. Scheduled key rollover began
-2. Automation had a bug
-3. Some domains weren't properly signed
-4. Partial outage across .gov
+The problem was in the .gov zone itself, not in single domains under it:
+1. Verisign, which ran the .gov registry, was preparing to move the zone from algorithm 7 to algorithm 8
+2. The plan was to sign with both for a while
+3. A software defect published the zone signed with algorithm 8 keys only
+4. Validating resolvers could not trust the zone
 
-When the registry itself has DNSSEC problems, all domains under it are affected.
-
-### The Scope
-
-- Affected federal government websites
-- Taxpayer services
-- Citizen information portals
-- Government communications
+Verisign restored a valid zone, and said a relatively small number of networks may have been affected. Its [message to the DNS operations list](https://lists.dns-oarc.net/pipermail/dns-operations/2013-August/010473.html) is public.
 
 ### Key Lesson
 
-**TLD-level failures affect everyone.** If you're depending on a TLD with DNSSEC enabled, you're depending on their operational competence.
+**A failure at the TLD affects the names below it.** If you depend on a signed TLD, you depend on how well the registry runs it.
 
-Nothing you can do if the registry breaks. This is an accepted risk of DNSSEC.
+There is nothing you can fix yourself if the registry breaks. This is an accepted risk of DNSSEC.
 
 ## The Swedish TLD (.se) Incident (2009)
 
 ### What Happened
 
-The entire .se TLD became unreachable from DNSSEC-validating resolvers. Every .se domain affected.
+On 12 October 2009, lookups failed for all of Sweden's almost one million .se domains. It hit everybody, with or without DNSSEC.
 
 ### The Cause
 
-During routine DNSSEC operations:
-1. New zone file was generated
-2. File contained corruption
-3. Zone was signed including corrupted data
-4. DNSSEC signatures were valid (signed corrupted data correctly)
-5. But NS records were wrong
-6. Entire TLD resolution failed
+This one started as a plain DNS mistake:
+1. A faulty software update was used to build the .se zone
+2. It left out the trailing dot at the end of names
+3. Without that dot, a name such as `example.se` turned into `example.se.se`
+4. The broken zone was published, and .se lookups failed
 
-### The Scope
+Then came the DNSSEC part. To get .se back quickly, the registry sent out a replacement zone without proper DNSSEC signatures. Validating resolvers now had a second problem.
 
-- Every .se domain affected
-- Millions of Swedish websites
-- Swedish businesses, government, services
-- Lasted several hours
+The worst was over within hours, but old data stayed in some caches for longer. Computerworld [covered it at the time](https://www.computerworld.com/article/1559783/missing-dot-drops-sweden-off-the-internet.html).
 
 ### Key Lesson
 
-**DNSSEC doesn't validate semantic correctness.** It proves data wasn't tampered with. It doesn't prove the data is right.
+**DNSSEC doesn't check that your data is right.** It proves data wasn't tampered with. A wrong record can be signed just as well as a right one.
 
-Garbage in, cryptographically-signed garbage out.
-
-Zone validation must happen before signing, not after.
+Check the zone before it is signed and published, not after. And have a way to publish a correct, signed zone in a hurry.
 
 ## The Root Key Rollover (2018)
 
 ### What Happened
 
-ICANN performed the first-ever root zone KSK rollover - changing the ultimate trust anchor for all of DNSSEC.
+On 11 October 2018, ICANN performed the first-ever root zone KSK rollover, changing the ultimate trust anchor for all of DNSSEC.
 
 ### The Risk
 
-If this went wrong:
-- Every DNSSEC-enabled domain could become unreachable
-- From validating resolvers worldwide
-- Internet-wide impact
+If this went wrong, every resolver that still trusted only the old key would have failed to validate anything, for all of its users.
 
 ### The Preparation
 
 ICANN spent years preparing:
-- Multiple delays to assess readiness
+- A one year postponement to assess readiness
 - Extensive communication with operators
-- Fallback procedures developed
-- Monitoring infrastructure deployed
+- Fallback plans
 
 ### The Result
 
-The rollover succeeded with minimal issues:
-- A few resolvers failed to update trust anchor
-- Some minor outages reported
+The rollover succeeded with few problems:
+- Some resolvers had not picked up the new trust anchor
+- A small number of outages were reported
 - Overall: success
 
 ### Key Lesson
@@ -210,30 +146,30 @@ The rollover succeeded with minimal issues:
 - Extensive planning
 - Clear communication
 - Fallback procedures
-- Patience (ICANN delayed multiple times to get it right)
+- Patience (ICANN postponed it by a year to get it right)
 
 ## Common Patterns in DNSSEC Failures
 
-Analyzing these incidents reveals patterns:
+These incidents, and the way DNSSEC works, point to a few patterns:
 
 ### Pattern 1: Timing Violations
 
-Most common failure mode:
-- Removing keys too early
-- Not waiting for propagation
+NASA and Slack both changed one side while the other side, or its cached copy, still expected the old state:
+- Removing keys or signatures too early
+- Not waiting for the DS record to expire
 - Ignoring TTLs and caching
 
 **Rule:** When in doubt, wait longer.
 
 ### Pattern 2: Automation Failures
 
-Automated signing is great until:
-- Cron job stops running
+Both .gov and .se were hit by software that built a bad zone. Automated signing can also stop when:
+- A cron job stops running
 - Permissions change
-- Disk fills up
-- Process gets killed
+- A disk fills up
+- A process gets killed
 
-**Rule:** Monitor your automation. Alert on signing failures.
+**Rule:** Monitor your automation. Check the zone it makes before you publish it.
 
 ### Pattern 3: Incomplete Testing
 
@@ -242,7 +178,9 @@ Testing with non-validating resolvers misses:
 - Chain of trust issues
 - Algorithm problems
 
-**Rule:** Test with validating resolvers. Use DNSViz.
+And testing only your simplest domain misses wildcards, as Slack found out.
+
+**Rule:** Test with several validating resolvers. Use DNSViz.
 
 ### Pattern 4: Coordination Gaps
 
@@ -253,13 +191,12 @@ Complex environments need coordination:
 
 **Rule:** Document dependencies. Communicate changes.
 
-### Pattern 5: Cascading Failures
+### Pattern 5: Partial Outages
 
-One DNSSEC issue leads to:
-- Some users affected
-- Difficult diagnosis (works for some, not others)
-- Slow recognition of problem
-- Extended outage
+A DNSSEC failure often hits only some users:
+- It works for some, not for others
+- Diagnosis is difficult
+- It can take time before anyone sees the pattern
 
 **Rule:** Have runbooks for partial outages.
 
@@ -276,7 +213,7 @@ One DNSSEC issue leads to:
    - Specific steps and timing
    - Who does what
    - Success criteria
-   - Rollback procedure
+   - Rollback procedure, with the DS TTL in it
 
 3. **Communicate**
    - Internal teams aware
@@ -288,7 +225,7 @@ One DNSSEC issue leads to:
 1. **Follow the timeline exactly**
    - Don't rush
    - Don't skip steps
-   - Wait for propagation
+   - Wait for caches to expire
 
 2. **Monitor continuously**
    - Validation status
@@ -298,7 +235,7 @@ One DNSSEC issue leads to:
 3. **Have rollback ready**
    - Know exactly how to undo
    - Keep old keys available
-   - Test rollback in staging if possible
+   - Test rollback on a test domain if possible
 
 ### After Rollover
 
@@ -319,7 +256,7 @@ One DNSSEC issue leads to:
 
 ## When to Abort
 
-Signs you should stop and rollback:
+Signs you should stop:
 
 - SERVFAIL from validating resolvers
 - DNSViz showing chain of trust errors
@@ -327,31 +264,26 @@ Signs you should stop and rollback:
 - Monitoring alerts for DNS failures
 - Any unexpected behavior
 
-**Better to rollback and try again than push through a broken rollover.**
+**Stop first, then roll back in the right order.** If the old key still matches the DS record in caches, go back to signing with it, as NASA did. If you want DNSSEC off, remove the DS record, wait until it has expired everywhere (24 hours for .com), and only then stop signing. A rushed rollback made Slack's outage worse.
 
 ## The Bottom Line
 
-DNSSEC failures at major organizations prove that:
+DNSSEC failures at major organizations show that:
 - DNSSEC is operationally complex
 - Even experts make mistakes
 - Timing and coordination are critical
-- Monitoring is essential
-- Rollback capability is mandatory
+- A rollback needs as much care as the change itself
 
-The organizations that recovered fastest had:
-- Clear runbooks
-- Good monitoring
-- Quick escalation paths
-- Pre-planned rollback procedures
+What would have helped in these cases: a tested plan, validation checks from several resolvers, and a rollback that respects cached DS records.
 
-Learn from their failures. Your rollover doesn't have to be a disaster.
+Learn from their failures. Your rollout or rollover doesn't have to be a disaster.
 
 ---
 
 ## Recommended Reading
 
-- [DNSSEC Explained](/blog/dnssec-explained-what-it-is-why-you-need-it) - Basics
-- [Common DNSSEC Misconfigurations](/blog/dnssec-misconfigurations-detection-guide) - Detection
-- [Is DNSSEC Worth It?](/blog/dnssec-worth-the-complexity-analysis) - Risk/benefit analysis
-- [Free Nameserver Lookup](/tools/nameserver-lookup) - Check delegation and SOA consistency after a rollover
-- [Free DNS Lookup Tool](/tools/dns-checker) - Confirm the zone still answers for every record type
+- [DNSSEC Explained](/blog/dnssec-explained-what-it-is-why-you-need-it): Basics
+- [Common DNSSEC Misconfigurations](/blog/dnssec-misconfigurations-detection-guide): Detection
+- [Is DNSSEC Worth It?](/blog/dnssec-worth-the-complexity-analysis): Risk/benefit analysis
+- [DNSViz](https://dnsviz.net): Check the whole chain of trust after a change
+- [Free DNS Lookup Tool](/tools/dns-checker): Confirm the zone still answers for the main record types

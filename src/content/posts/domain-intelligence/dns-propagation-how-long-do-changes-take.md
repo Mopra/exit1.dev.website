@@ -2,7 +2,7 @@
 title: "DNS Propagation: Why Your Changes Take Time and How to Check"
 author: "Morten Pradsgaard"
 date: "2026-03-26"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
 excerpt: "Why DNS changes aren't instant, and how to check propagation."
 readTime: "7 min read"
@@ -11,13 +11,13 @@ metaDescription: "Understand DNS propagation: why changes take time, how TTL and
 
 # DNS Propagation: Why Your Changes Take Time and How to Check
 
-*You updated your DNS record 10 minutes ago. Your colleague sees the new site. You still see the old one. Welcome to DNS propagation — the most common source of "it works on my machine" in infrastructure.*
+*You updated your DNS record 10 minutes ago. Your colleague sees the new site. You still see the old one. Welcome to DNS propagation, the most common source of "it works on my machine" in infrastructure.*
 
 DNS propagation is the time it takes for DNS changes to spread across the global network of resolvers and caches. It's not a mystery. It's not random. It's entirely determined by caching rules that you can understand and influence.
 
 ## What Is DNS Propagation?
 
-When you change a DNS record (say, pointing `example.com` to a new IP), that change starts at your authoritative nameserver. But there are millions of DNS resolvers worldwide — ISPs, corporate networks, Google (8.8.8.8), Cloudflare (1.1.1.1) — and each one caches DNS responses to reduce load and improve speed.
+When you change a DNS record (say, pointing `example.com` to a new IP), that change starts at your authoritative nameserver. But there are millions of DNS resolvers worldwide (ISPs, corporate networks, Google at 8.8.8.8, Cloudflare at 1.1.1.1), and each one caches DNS responses to reduce load and improve speed.
 
 Propagation is the process of all those caches expiring their old records and fetching the new ones.
 
@@ -43,7 +43,7 @@ The `300` means resolvers cache this for 5 minutes. After 5 minutes, they fetch 
 | 3600 | 1 hour | Standard for most records |
 | 86400 | 24 hours | Stable records (NS, rarely changed) |
 
-**The key insight:** Propagation time is bounded by the **old** TTL, not the new one. If your A record had a TTL of 86400 (24 hours) when a resolver last cached it, that resolver won't check again for up to 24 hours — even if you just changed the TTL to 60.
+**The key insight:** Propagation time is bounded by the **old** TTL, not the new one. If your A record had a TTL of 86400 (24 hours) when a resolver last cached it, that resolver won't check again for up to 24 hours, even if you just changed the TTL to 60.
 
 This is why you **lower TTLs before making changes**, not during.
 
@@ -54,7 +54,7 @@ This is why you **lower TTLs before making changes**, not during.
 | TTL was 300 (5 min) | 5-10 minutes |
 | TTL was 3600 (1 hour) | Up to 1 hour |
 | TTL was 86400 (24 hours) | Up to 24 hours |
-| Changing nameservers (NS) | 24-48 hours (NS records have high TTLs at the registry level) |
+| Changing nameservers (NS) | Up to 48 hours for .com and .net, often a few hours for other endings (the registry sets the TTL) |
 
 **In practice, most changes propagate within the TTL.** The "up to 48 hours" warning you see everywhere is a worst case for nameserver changes at the registry level, not for typical A, MX, or TXT record changes.
 
@@ -102,7 +102,7 @@ Look at the TTL value in the response. If you queried a caching resolver, the TT
 dig @ns1.your-dns-provider.com example.com A
 ```
 
-This bypasses all caches and queries the source of truth. If this returns the new value, the change is live — resolvers will pick it up as their caches expire.
+This bypasses all caches and queries the source of truth. If this returns the new value, the change is live. Resolvers will pick it up as their caches expire.
 
 ## How to Speed Up Propagation
 
@@ -136,7 +136,7 @@ ipconfig /flushdns
 
 **Chrome:** Visit `chrome://net-internals/#dns` and click "Clear host cache."
 
-**Browser:** Hard refresh (Ctrl+Shift+R) or use incognito/private mode.
+**Browser:** Close it fully and open it again. A hard refresh only skips cached page files, not cached DNS.
 
 ### Use a different resolver temporarily
 
@@ -160,9 +160,15 @@ Normal during propagation. Different resolvers cached the record at different ti
 
 ### "I changed my nameservers and it's been 48 hours"
 
-Nameserver changes propagate through the **registry** (the .com, .net, .org authority), not just your DNS provider. Registry NS TTLs are typically 48 hours. Check with your registrar that the nameserver change was actually submitted — registrar UIs sometimes require an extra confirmation step.
+Nameserver changes propagate through the **registry** (the .com, .net, .org authority), not just your DNS provider. Registry NS TTLs differ: 48 hours for .com and .net, about 1 hour for .org. Check with your registrar that the nameserver change was actually submitted. Registrar UIs sometimes require an extra confirmation step.
 
-Before you blame propagation, confirm the delegation actually moved. The [free nameserver lookup](/tools/nameserver-lookup) shows the NS set the registry is currently handing out and which provider operates it. If it still names your old provider, the change never landed and no amount of waiting will fix it.
+Before you blame propagation, ask the registry directly. For a .com domain:
+
+```bash
+dig NS example.com @a.gtld-servers.net
+```
+
+If that still names your old provider, the change never landed and no amount of waiting will fix it. The [free nameserver lookup](/tools/nameserver-lookup) shows what resolvers currently see and which provider operates it. That can lag behind the registry while caches expire.
 
 ### "My email stopped working after a DNS change"
 
@@ -190,15 +196,15 @@ When changing DNS (hosting migration, CDN switch, email provider change):
 
 Manual propagation checks are fine for planned migrations. But what about unexpected changes?
 
-DNS records can change without your knowledge — misclicks in a provider's dashboard, expired delegations, malicious modifications. exit1.dev is rolling out continuous DNS monitoring that watches your records 24/7 and alerts you when something changes.
+DNS records can change without your knowledge: misclicks in a provider's dashboard, a forgotten script, malicious modifications. exit1.dev can watch your DNS records (A, AAAA, CNAME, MX, TXT, NS, SOA) and alert you when one changes. It is part of every paid plan: every 5 minutes on Indie and Nano, every minute on Pro.
 
 Start with a [free DNS check](/tools/dns-checker) to baseline your current records.
 
 ## Recommended Resources
 
-- [Free DNS Lookup Tool](/tools/dns-checker) — Check current DNS records for any domain
-- [Free Nameserver Lookup](/tools/nameserver-lookup) - Confirm which NS set the registry is serving
-- [DNS Record Types Explained](/blog/dns-record-types-explained) — What every record type means
-- [SPF, DKIM, and DMARC Guide](/blog/spf-dkim-dmarc-email-authentication-guide) — Email authentication setup
-- [How to Check DNS Records](/blog/how-to-check-dns-records) — Three free lookup methods
-- [Free Domain Expiration Checker](/tools/domain-expiration-checker) — Registration and WHOIS data
+- [Free DNS Lookup Tool](/tools/dns-checker): Check current DNS records for any domain
+- [Free Nameserver Lookup](/tools/nameserver-lookup): See the NS set resolvers get right now
+- [DNS Record Types Explained](/blog/dns-record-types-explained): What each main record type means
+- [SPF, DKIM, and DMARC Guide](/blog/spf-dkim-dmarc-email-authentication-guide): Email authentication setup
+- [How to Check DNS Records](/blog/how-to-check-dns-records): Three free lookup methods
+- [Free Domain Expiration Checker](/tools/domain-expiration-checker): Registration and WHOIS data

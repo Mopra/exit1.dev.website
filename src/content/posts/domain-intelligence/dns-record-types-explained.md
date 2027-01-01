@@ -2,9 +2,9 @@
 title: "DNS Record Types Explained: A, AAAA, MX, CNAME, TXT, NS, SOA, CAA"
 author: "Morten Pradsgaard"
 date: "2026-03-12"
-updated: "2026-09-13"
+updated: "2027-01-02"
 category: "domain-intelligence"
-excerpt: "Every DNS record type, what it does, and when you need it."
+excerpt: "The DNS record types that matter, what it does, and when you need it."
 readTime: "11 min read"
 metaDescription: "Complete guide to DNS record types: A, AAAA, MX, CNAME, TXT, NS, SOA, and CAA. Learn what each record does, see real examples, and check your own DNS instantly."
 ---
@@ -13,9 +13,9 @@ metaDescription: "Complete guide to DNS record types: A, AAAA, MX, CNAME, TXT, N
 
 *Your domain's DNS records are the instructions that tell the internet where to find your website, where to deliver your email, and who's allowed to issue your SSL certificates. Get them wrong, and things break silently.*
 
-DNS has over 30 record types, but most domains only use 8-10. This guide covers the ones that actually matter — what they do, when you need them, and what happens when they're missing or misconfigured.
+DNS has over 30 record types, but most domains only use 8-10. This guide covers the ones that actually matter: what they do, when you need them, and what happens when they're missing or misconfigured.
 
-**Check your own records:** Use our [free DNS Lookup Tool](/tools/dns-checker) to see every record configured for your domain, with a health grade and email security analysis.
+**Check your own records:** Use our [free DNS Lookup Tool](/tools/dns-checker) to see the main records configured for your domain, with a health grade and email security analysis.
 
 ## Quick Reference
 
@@ -32,14 +32,14 @@ DNS has over 30 record types, but most domains only use 8-10. This guide covers 
 
 ## A Record (Address)
 
-The most fundamental DNS record. An A record maps your domain name to an IPv4 address — the 32-bit numeric address that servers actually use to communicate.
+The most fundamental DNS record. An A record maps your domain name to an IPv4 address, the 32-bit numeric address that servers actually use to communicate.
 
 **Example:**
 ```
 example.com.    300    IN    A    93.184.216.34
 ```
 
-**When you need it:** Always. Every domain that serves a website or API needs at least one A record. Many domains have multiple A records for load balancing — DNS rotates between them (round-robin).
+**When you need it:** Almost always. Nearly every domain that serves a website or API has at least one A record. Many domains have multiple A records for load balancing, and DNS rotates between them (round-robin).
 
 **The `300` is the TTL** (Time To Live) in seconds. It tells DNS resolvers how long to cache this record. 300 seconds = 5 minutes. Lower TTLs mean faster propagation when you change the record, but more DNS queries hitting your nameservers.
 
@@ -82,11 +82,11 @@ example.com.    3600    IN    MX    10    mail1.example.com.
 example.com.    3600    IN    MX    20    mail2.example.com.
 ```
 
-**When you need it:** If your domain sends or receives email. Even if you use Gmail for Business, you need MX records pointing to Google's mail servers.
+**When you need it:** If your domain receives email. Even if you use Google Workspace, you need MX records pointing to Google's mail servers.
 
-**No MX records = no email delivery.** Senders get a bounce. This is surprisingly common on domains that "only serve a website" — someone eventually tries to email `info@yourdomain.com` and it fails silently.
+**No MX record?** Senders fall back to the domain's A or AAAA address. If no mail server answers there, the mail is often retried for days and then bounces. This is easy to miss on domains that "only serve a website", until someone tries to email `info@yourdomain.com`. If the domain should not get mail, say so with a null MX: `example.com. IN MX 0 .`
 
-**Priority matters.** Mail servers try the lowest-numbered MX first. If `mail1` (priority 10) is down, they fall back to `mail2` (priority 20). Always configure at least two MX records for redundancy.
+**Priority matters.** Mail servers try the lowest-numbered MX first. If `mail1` (priority 10) is down, they fall back to `mail2` (priority 20). If you run your own mail servers, configure at least two. Hosted mail such as Google Workspace may need only one: follow the provider's list.
 
 ## TXT Record (Text)
 
@@ -102,13 +102,13 @@ A general-purpose record that holds arbitrary text. Originally designed for huma
 | Google site verification | `google-site-verification=abc123...` |
 | Slack domain verification | `slack-domain-verification=xyz789` |
 
-**When you need it:** Almost always. At minimum, you need an SPF record to prevent email spoofing. DMARC is increasingly expected — Gmail and Yahoo require it for bulk senders as of 2024.
+**When you need it:** Almost always. You need SPF and a DMARC policy to stop spoofing of your visible address. SPF alone does not do that. DMARC is also increasingly expected: Gmail and Yahoo require it for bulk senders as of 2024.
 
 **Deep dive:** See our full guide on [SPF, DKIM, and DMARC](/blog/spf-dkim-dmarc-email-authentication-guide) for setup instructions.
 
 ## NS Record (Nameserver)
 
-NS records declare which nameservers are authoritative for your domain — the servers that hold the "source of truth" for all your other DNS records.
+NS records declare which nameservers are authoritative for your domain: the servers that hold the "source of truth" for all your other DNS records.
 
 **Example:**
 ```
@@ -145,13 +145,13 @@ example.com.    3600    IN    SOA    ns1.example.com. admin.example.com. (
 |-------|---------|
 | Primary NS | The main nameserver for the zone |
 | Admin email | Zone administrator contact (`.` replaces `@`) |
-| Serial | Version number — must increment on every change |
+| Serial | Version number, must increment on every change |
 | Refresh | How often secondaries check for updates |
 | Retry | How often to retry if refresh fails |
 | Expire | When secondaries discard the zone if primary is unreachable |
 | Minimum TTL | Default TTL for negative caching (NXDOMAIN responses) |
 
-**When you care about it:** SOA is managed automatically by most DNS providers. But the serial number is critical for zone transfers — if it doesn't increment when you make changes, secondary nameservers won't pick up updates. This is a common source of "I changed my DNS but nothing happened" bugs.
+**When you care about it:** SOA is managed automatically by most DNS providers. But the serial number is critical for zone transfers: if it doesn't increment when you make changes, secondary nameservers won't pick up updates. This is a common source of "I changed my DNS but nothing happened" bugs.
 
 ## CAA Record (Certificate Authority Authorization)
 
@@ -174,26 +174,26 @@ example.com.    3600    IN    CAA    0 iodef "mailto:security@example.com"
 
 **When you need it:** Every domain with an SSL certificate should have CAA records. It's a low-effort, high-impact security measure. If you use Let's Encrypt, set `issue "letsencrypt.org"` to prevent any other CA from issuing certs for your domain.
 
-**The `0` is the critical flag.** If set to `128`, it tells CAs that they MUST understand this tag or refuse to issue. `0` means the tag is advisory.
+**The `0` is the critical flag.** If set to `128`, it tells CAs that they MUST understand this tag or refuse to issue. `0` means a CA may ignore the tag if it does not know it. Known tags such as `issue` are binding either way, so `0` is the normal value.
 
 ## Less Common Record Types
 
 A few others you might encounter:
 
-- **SRV** — Service records. Used by protocols like SIP, XMPP, and Microsoft 365 to locate specific services. Format: `_service._proto.name TTL IN SRV priority weight port target`.
-- **PTR** — Pointer records. The reverse of A/AAAA — maps an IP address back to a hostname. Used for reverse DNS lookups and email server validation.
-- **NAPTR** — Name Authority Pointer. Used in VoIP and ENUM. Rarely relevant for web operations.
-- **TLSA** — DANE (DNS-based Authentication of Named Entities). Pins TLS certificates in DNS. Requires DNSSEC.
+- **SRV**: Service records. Used by protocols like SIP, XMPP, and Microsoft 365 to locate specific services. Format: `_service._proto.name TTL IN SRV priority weight port target`.
+- **PTR**: Pointer records. The reverse of A/AAAA: maps an IP address back to a hostname. Used for reverse DNS lookups and email server validation.
+- **NAPTR**: Name Authority Pointer. Used in VoIP and ENUM. Rarely relevant for web operations.
+- **TLSA**: DANE (DNS-based Authentication of Named Entities). Pins TLS certificates in DNS. Requires DNSSEC.
 
 ## Check Your DNS Records
 
-You don't need to memorize all of this. Use our [free DNS Lookup Tool](/tools/dns-checker) to check any domain's records instantly. It resolves all record types in parallel, analyzes your email security (SPF and DMARC), and grades your DNS health from A+ to F.
+You don't need to memorize all of this. Use our [free DNS Lookup Tool](/tools/dns-checker) to check any domain's records instantly. It looks up the 8 main record types in parallel, analyzes your email security (SPF and DMARC), and grades your DNS health from A+ to F.
 
-For ongoing visibility, exit1.dev offers continuous DNS monitoring that alerts you when records change unexpectedly — catching misconfigurations, expired delegations, and hijacking attempts before they affect your users.
+For ongoing visibility, exit1.dev can watch your A, AAAA, CNAME, MX, TXT, NS and SOA records and alert you when one changes, so a mistake or a hijack doesn't go unnoticed. DNS monitoring is part of every paid plan: every 5 minutes on Indie and Nano, every minute on Pro.
 
 ## Common DNS Mistakes
 
-1. **No SPF record.** Your domain can be spoofed by anyone. Add `v=spf1` to a TXT record.
+1. **No SPF or DMARC record.** That makes your domain easy to spoof. Add a TXT record such as `v=spf1 include:_spf.google.com ~all`, or `v=spf1 -all` if the domain sends no mail. Then add a DMARC policy.
 2. **CNAME at the apex.** You can't put a CNAME on `example.com` if you also have MX or TXT records. Use A/AAAA or your provider's ALIAS feature.
 3. **Single nameserver.** One NS going down takes your entire domain offline.
 4. **No CAA records.** Any CA can issue certificates for your domain. Add at minimum an `issue` tag.
@@ -202,10 +202,10 @@ For ongoing visibility, exit1.dev offers continuous DNS monitoring that alerts y
 
 ## Recommended Resources
 
-- [Free DNS Lookup Tool](/tools/dns-checker) — Check all DNS records for any domain
-- [Free Nameserver Lookup](/tools/nameserver-lookup) - Grade your NS delegation: redundancy, glue, and SOA consistency
-- [SPF, DKIM, and DMARC Guide](/blog/spf-dkim-dmarc-email-authentication-guide) — Set up email authentication
-- [DNS Propagation: Why Changes Take Time](/blog/dns-propagation-how-long-do-changes-take) — TTL, caching, and timing
-- [How to Check DNS Records](/blog/how-to-check-dns-records) — Three free methods
-- [Free Domain Expiration Checker](/tools/domain-expiration-checker) — Check WHOIS and registration data
-- [Free SSL Certificate Checker](/tools/ssl-checker) — Check your certificate and TLS config
+- [Free DNS Lookup Tool](/tools/dns-checker): Check the 8 main record types for any domain
+- [Free Nameserver Lookup](/tools/nameserver-lookup): Grade your NS delegation: redundancy, resolvable nameservers, and the SOA primary
+- [SPF, DKIM, and DMARC Guide](/blog/spf-dkim-dmarc-email-authentication-guide): Set up email authentication
+- [DNS Propagation: Why Changes Take Time](/blog/dns-propagation-how-long-do-changes-take): TTL, caching, and timing
+- [How to Check DNS Records](/blog/how-to-check-dns-records): Three free methods
+- [Free Domain Expiration Checker](/tools/domain-expiration-checker): Check WHOIS and registration data
+- [Free SSL Certificate Checker](/tools/ssl-checker): Check your certificate and TLS config
