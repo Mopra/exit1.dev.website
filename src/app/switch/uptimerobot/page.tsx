@@ -163,19 +163,25 @@ export default function MoveFromUptimeRobotPage() {
             <h2 className="text-2xl sm:text-3xl font-bold mb-6">Two ways. Pick one.</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className={card}>
-                <h3 className="text-lg font-semibold mb-2">Only websites? Paste the list</h3>
+                <h3 className="text-lg font-semibold mb-2">Quickest: paste the list</h3>
                 <p className="text-foreground/70 leading-relaxed">
                   Sign-up asks for your first site. Paste all of them there: one per line, with commas
                   between, or copied from a sheet with the names beside them. You see what was
                   understood before anything is added. Doubles are removed. Every site is checked
                   every 5 minutes to start with.
                 </p>
+                <p className="mt-3 text-foreground/70 leading-relaxed">
+                  Ping, port and UDP monitors come along too, when you copy the row with the column
+                  titles from your UptimeRobot sheet. Without it, a plain address is read as a website.
+                  Keyword, API, heartbeat and DNS monitors do not come along this way.
+                </p>
               </div>
               <div className={card}>
-                <h3 className="text-lg font-semibold mb-2">Other monitors too? Use the key</h3>
+                <h3 className="text-lg font-semibold mb-2">Keep more settings: use the key</h3>
                 <p className="text-foreground/70 leading-relaxed">
-                  The import with a key also brings ping, port and UDP monitors, and how often each one
-                  runs. Don&apos;t paste those into the sign-up list. It reads a plain address as a website.
+                  The import with a key also brings how often each monitor runs, its status codes,
+                  custom headers and basic logins. Keyword and API monitors come along as plain checks,
+                  without their rules. Heartbeat and DNS monitors you add by hand.
                 </p>
               </div>
             </div>

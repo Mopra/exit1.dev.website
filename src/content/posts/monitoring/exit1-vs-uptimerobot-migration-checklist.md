@@ -29,7 +29,7 @@ Count the monitors you still need, then pick a plan:
 
 ## 2. Import your monitors
 
-You don't have to type them in again. Only websites? Paste the whole list when you sign up. For all other monitors, use a key. The short version is on [Move from UptimeRobot](/switch/uptimerobot).
+You don't have to type them in again. Website, ping, port and UDP monitors: paste your UptimeRobot sheet when you sign up, with the row of column titles. To bring keyword and API monitors too, and how often each one runs, use a key. The short version is on [Move from UptimeRobot](/switch/uptimerobot).
 
 1. In UptimeRobot, open **Integrations** and create the read-only API key.
 2. In exit1.dev, open **Checks**, then **Bulk Import**, then **From UptimeRobot**, and paste the key.

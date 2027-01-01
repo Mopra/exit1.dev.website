@@ -74,7 +74,7 @@ const staysBehind = [
 const doItYourself = [
   {
     title: 'While you sign up',
-    text: 'Sign-up asks for your first site. Paste all of them there: lines, commas, or a column from a sheet with the names beside it. For websites only. 50 sites are added in less than a minute.',
+    text: 'Sign-up asks for your first site. Paste all of them there: lines, commas, or a column from a sheet with the names beside it. Ping, port and UDP monitors from an UptimeRobot sheet come along too, when you copy the row with the column titles. 50 sites are added in less than a minute.',
     href: buildSignupUrl({ campaign: 'switch', medium: 'switch_paste' }),
     link: 'Sign up and paste your list',
   },
