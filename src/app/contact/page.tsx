@@ -110,9 +110,9 @@ export default function ContactPage() {
                           </a>
                         </Button>
                         <Button variant="outline" asChild className="w-full rounded-full border-foreground/20 hover:bg-foreground/5 cursor-pointer">
-                          <a href="https://github.com/Mopra" target="_blank" rel="noopener noreferrer">
+                          <a href="https://github.com/Mopra/exit1.dev/issues" target="_blank" rel="noopener noreferrer">
                             <Github className="mr-2 w-4 h-4" />
-                            GitHub
+                            GitHub issues
                           </a>
                         </Button>
                         <Button variant="outline" asChild className="w-full rounded-full border-foreground/20 hover:bg-foreground/5 cursor-pointer">
@@ -170,7 +170,7 @@ export default function ContactPage() {
                     <CardContent className="p-6">
                       <h2 className="text-xl font-semibold text-foreground mb-2">Response Time</h2>
                       <p className="text-base text-foreground/70">
-                        I typically respond within <strong>24 hours</strong>. For urgent issues,
+                        I usually answer <strong>within a day</strong>, slower on busy days and over holidays. For urgent issues,
                         the Discord community is your fastest path to help.
                       </p>
                     </CardContent>

@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 
 const coverage = [
   { what: "Websites and portals", how: "HTTP/HTTPS with status code and response body checks" },
-  { what: "VPN gateways", how: "TCP port, UDP port or ICMP ping" },
+  { what: "VPN gateways", how: "TCP port for an SSL VPN. For a VPN that only uses UDP, ping the gateway: a UDP port that stays silent counts as up" },
   { what: "Mail servers", how: "TCP on SMTP submission (587) and IMAP (993)" },
   { what: "Remote desktop and line-of-business apps", how: "TCP on the service port" },
   { what: "Certificates", how: "Read on every HTTPS check, warned before expiry" },
@@ -74,7 +74,7 @@ export default function MspPage() {
       solutions={[
         {
           title: "HTTP, TCP, UDP and ping",
-          description: "Check websites and portals over HTTP/HTTPS, and VPN gateways, mail servers and other services by TCP port, UDP port or ICMP ping.",
+          description: "Check websites and portals over HTTP/HTTPS, and VPN gateways, mail servers and other services by TCP port or ICMP ping. UDP checks catch a port that the host reports as closed.",
           icon: <Network className="w-6 h-6 text-foreground" />,
         },
         {
@@ -145,7 +145,7 @@ export default function MspPage() {
       docs={[
         {
           title: "TCP and UDP checks",
-          description: "Monitor mail servers, VPN endpoints and any other port.",
+          description: "Monitor mail servers, SSL VPNs and other ports, and what a UDP check can tell you.",
           href: "https://docs.exit1.dev/monitoring/tcp-udp-checks",
         },
         {
@@ -181,7 +181,7 @@ export default function MspPage() {
         },
         {
           question: "Can you monitor a VPN or mail server, not just websites?",
-          answer: "Yes. TCP checks connect to any port, such as 443 on an SSL VPN or 587 and 993 on a mail server. UDP checks and ICMP ping cover services and devices that do not answer on TCP.",
+          answer: "Yes. TCP checks connect to any port, such as 443 on an SSL VPN or 587 and 993 on a mail server. ICMP ping covers devices that do not answer on TCP. A UDP check only fails when the host reports the port as closed, so use ping for a VPN that only uses UDP.",
         },
         {
           question: "Do we need to allowlist anything on client firewalls?",

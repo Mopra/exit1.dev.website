@@ -37,13 +37,14 @@ const CAMPAIGN = 'wordpress';
 type Screenshot = { src: string; alt: string; width: number; height: number };
 
 /**
- * Pictures of the plugin with made-up example data, taken at double size.
+ * Pictures of plugin version 1.0.0 with made-up example data, taken at double size.
+ * Version 1.1.0 has its own menu and another look: take new ones before release.
  * Browsers keep them for 30 days, so give a changed picture a new file name.
  */
 const SCREENSHOTS: Record<'failedChecks' | 'jobs' | 'dashboard', Screenshot> = {
   failedChecks: {
     src: '/wordpress/failed-checks.png',
-    alt: 'Table on the settings page of the plugin. The first failed check was on December 29 at 1:45 am. The site worked again by 2:15 am. A plugin called Example Shop was updated from 4.1.0 to 4.2.0 four minutes before. A second failure, on December 25, has no update or other change on record. A note below says that a change close to a failed check is no proof, and that a single failed check may not have raised an alert.',
+    alt: 'Table from an early version of the plugin. The first failed check was on December 29 at 1:45 am. The site worked again by 2:15 am. A plugin called Example Shop was updated from 4.1.0 to 4.2.0 four minutes before. A second failure, on December 25, has no update or other change on record. A note below says that a change close to a failed check is no proof, and that a single failed check may not have raised an alert.',
     width: 1830,
     height: 444,
   },
@@ -152,7 +153,7 @@ const faq = [
   {
     question: 'What does the plugin send to exit1?',
     answer:
-      'Nothing before you press a button. Every request to the exit1 API carries your API key. When you press "Monitor this site", the plugin first looks for the address among your monitors. If it is not there, it sends the address and the title of the site. After that, it asks exit1 for news only when an administrator opens a page: the status on the dashboard, and on the settings page also the failed checks and whether email alerts are on. If you turn on the jobs watch, it sends the address of the site to make a second monitor, and then one report every hour. If you turn it off, disconnect or deactivate the plugin, it asks exit1 to pause that monitor. If you turn it on again, it asks exit1 to resume it and sends one report at once. As with any web request, exit1 also sees the IP address of the server. The list of updates is never sent anywhere. It stays on the site.',
+      'Nothing before you press a button. Every request to the exit1 API carries your API key. When you press "Monitor this site", the plugin first looks for the address among your monitors. If it is not there, it sends the address and the title of the site. After that, it asks exit1 for news when an administrator opens a page in WordPress: the status, and on the dashboard and its own page also the failed checks and whether email alerts are on. While its own page is open, it asks about once a minute. Site Health asks once a week by itself. If you turn on the uptime badge for visitors, the site asks for the number once a day. If you turn on the jobs watch, it sends the address of the site to make a second monitor, and then one report every hour. If you turn it off, disconnect or deactivate the plugin, it asks exit1 to pause that monitor. If you turn it on again, it asks exit1 to resume it and sends one report at once. As with any web request, exit1 also sees the IP address of the server. The list of updates is never sent anywhere. It stays on the site, and nothing is sent about your visitors.',
   },
   {
     question: 'What does the plugin keep on the site?',
@@ -185,7 +186,7 @@ function ScreenshotFigure({ shot }: { shot: Screenshot }) {
         />
       </div>
       <figcaption className="mt-3 text-sm text-foreground/60">
-        Picture of the plugin with example data, not a real site.
+        An early version of the plugin with example data, not a real site. The plugin looks different now.
       </figcaption>
     </figure>
   );
@@ -250,8 +251,8 @@ export default function WordPressPage() {
             </h2>
             <p className="text-foreground/70 leading-relaxed mb-6 max-w-3xl">
               WordPress can update plugins while you sleep, and it shows you no list of what changed
-              and when. The plugin keeps that list from the day you turn it on. On its settings page
-              you see when the site failed in the last 7 days, each time with three things:
+              and when. The plugin keeps that list from the day you turn it on. On its own page in
+              WordPress you see when the site failed in the last 7 days, each time with three things:
             </p>
             <ul className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {failureColumns.map((column) => (
@@ -265,6 +266,10 @@ export default function WordPressPage() {
             <p className="mt-6 text-foreground/70 leading-relaxed max-w-3xl">
               Not every failed check sends an alert. A single one can be a short hiccup, and exit1 only
               sends an alert when it is sure that the site is down.
+            </p>
+            <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
+              The same page has a chart of response times with your changes in it, and compares the
+              day before and the day after each change.
             </p>
             <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
               The list shows what happened close together. It does not say that an update was the
@@ -292,7 +297,8 @@ export default function WordPressPage() {
             <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
               In WordPress, administrators get a small box on the dashboard. It shows the last known
               status, the response time and the day the SSL certificate ends. It asks exit1 for news
-              at most every 15 minutes.
+              at most every 15 minutes. The status is also in the top bar, for administrators only, and
+              you can turn that off.
             </p>
             <ScreenshotFigure shot={SCREENSHOTS.dashboard} />
           </SectionContent>
@@ -315,8 +321,8 @@ export default function WordPressPage() {
               silence, so the alert comes more than a day after the last report. It works like our{' '}
               <a href="https://docs.exit1.dev/monitoring/heartbeats" className={inlineLink}>
                 heartbeat checks
-              </a>{' '}
-              and uses one extra monitor.
+              </a>
+              , which are still in preview, and uses one extra monitor.
             </p>
             <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
               Look at the settings page a few minutes after you turn it on. If it still waits for

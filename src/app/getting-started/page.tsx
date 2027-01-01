@@ -57,8 +57,8 @@ const CHECK_TYPES: { name: string; tag: string; body: string }[] = [
   { name: "TCP / UDP", tag: "Ports", body: "Port reachability for databases, mail, and game servers." },
   { name: "Ping", tag: "ICMP", body: "Host reachability over ICMP." },
   { name: "WS", tag: "WebSocket", body: "WebSocket handshake checks." },
-  { name: "DNS", tag: "Records", body: "Watch DNS records for unexpected changes." },
-  { name: "Domain", tag: "WHOIS", body: "Track domain registration expiry, with no uptime probing." },
+  { name: "DNS", tag: "Records", body: "Watch DNS records for unexpected changes. Indie and up." },
+  { name: "Domain", tag: "WHOIS", body: "Track domain registration expiry, with no uptime probing. Nano and up." },
 ];
 
 const BEHAVIORS: { name: string; tag: string; body: string }[] = [
@@ -70,7 +70,7 @@ const BEHAVIORS: { name: string; tag: string; body: string }[] = [
   {
     name: "Confirm down after",
     tag: "Default: 4",
-    body: "Consecutive failed probes required before a check is marked offline. Raise it to quiet noise; lower it to alert sooner.",
+    body: "Consecutive failed probes required before a check is marked offline. Raise it to quiet noise; lower it to alert sooner. It waits at most about 5 minutes.",
   },
   {
     name: "Max response time",
@@ -95,11 +95,11 @@ const RECAP = [
   "Probes your URL on the interval you chose",
   "Confirms outages before crying wolf",
   "Alerts you by email and any channel you added",
-  "Records every result in the logs for review",
+  "Keeps failures, status changes and an hourly sample in the logs",
 ];
 
 const NEXT: { title: string; body: string; href: string; external?: boolean }[] = [
-  { title: "Add more checks", body: "APIs, ports, DNS records, or your domain’s expiry date.", href: APP_URL, external: true },
+  { title: "Add more checks", body: "APIs and ports on every plan. DNS records from Indie, and your domain’s expiry date from Nano.", href: APP_URL, external: true },
   { title: "Organize with folders", body: "Group checks and apply alert settings in bulk.", href: APP_URL, external: true },
   { title: "Status pages & badges", body: "Share live uptime with your users.", href: "/status-pages" },
   { title: "API & MCP", body: "Automate check management or feed your data to AI assistants.", href: "/mcp" },
@@ -423,9 +423,9 @@ export default function GettingStartedPage() {
               value: "5 min",
               body: (
                 <>
-                  How often exit1 probes your URL, from a few seconds up to once a day.
-                  Shorter catches outages faster; the fastest intervals (down to{" "}
-                  <Strong>15 seconds</Strong>) are on paid plans.
+                  How often exit1 probes your URL, from every 15 seconds to once a day.
+                  Shorter catches outages faster. Free starts at <Strong>5 minutes</Strong>,
+                  Indie at 1 minute, Nano at 30 seconds and Pro at 15 seconds.
                 </>
               ),
             },
@@ -514,19 +514,20 @@ export default function GettingStartedPage() {
         <Reveal delay={0.1}>
           <div className="mt-8 rounded-2xl bg-white/[0.02] p-6 ring-1 ring-white/[0.06]">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              API checks · HTTP configuration
+              API and Web checks · HTTP configuration
             </p>
             <p className="mt-4 leading-relaxed text-muted-foreground">
-              For <Strong>API</Strong> checks, an extra HTTP section lets you set the
+              For <Strong>API</Strong> and <Strong>Web</Strong> checks, an HTTP section lets you set the
               request method (<Strong>GET</Strong> is best for uptime, since some hosts block
               HEAD), expected status codes (e.g.{" "}
               <span className="font-mono text-foreground/80">200, 201, 301-308</span>),
-              request headers and body, and response-text validation. exit1 treats{" "}
-              <span className="font-mono text-foreground/80">2xx</span> and{" "}
-              <span className="font-mono text-foreground/80">3xx</span> as up, and{" "}
-              <span className="font-mono text-foreground/80">401</span>/
-              <span className="font-mono text-foreground/80">403</span> count as up for
-              protected endpoints.
+              request headers and body, and response-text validation. By default an API check
+              is up on{" "}
+              <span className="font-mono text-foreground/80">200, 201, 202, 204, 401</span> and{" "}
+              <span className="font-mono text-foreground/80">403</span>. A redirect counts as down
+              until you add its code. Web checks accept the common redirects too. A{" "}
+              <span className="font-mono text-foreground/80">403</span> from a firewall block page
+              counts as down.
             </p>
           </div>
         </Reveal>
@@ -592,7 +593,7 @@ export default function GettingStartedPage() {
                       covered. Toggle per check or per folder.
                     </>,
                     <>
-                      Click <Strong>Send test</Strong> to confirm a notification reaches
+                      Click <Strong>Test Email</Strong> to confirm a notification reaches
                       your inbox.
                     </>,
                   ]}
@@ -610,9 +611,9 @@ export default function GettingStartedPage() {
             <Reveal delay={0.05}>
               <ul className="mt-6 space-y-4">
                 {[
-                  "Alerts fire only when a check changes state: up to down, or back again. No status-quo spam.",
+                  "Down and up alerts fire only when a check changes state. You can turn on still-down reminders.",
                   "Flap detection waits for the consecutive results you choose, so a flickering endpoint doesn’t flood you.",
-                  "Each channel has its own hourly budget to keep storms in check.",
+                  "Email and SMS have hourly and monthly limits. Webhooks wait 5 minutes between two alerts of the same kind for a check.",
                 ].map((line) => (
                   <li key={line} className="flex gap-3">
                     <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-primary-fill" />
@@ -640,7 +641,7 @@ export default function GettingStartedPage() {
           n="05"
           eyebrow="Step five"
           title="Watch the logs"
-          lead="Once your check is running, you can see exactly what exit1 observed on every probe, and why an alert fired."
+          lead="Once your check is running, the logs show every failure and status change, one good result about every hour, and why an alert fired."
         />
 
         <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-16">
@@ -648,7 +649,7 @@ export default function GettingStartedPage() {
             <div>
               <Eyebrow>Logs</Eyebrow>
               <p className="mt-5 leading-relaxed text-muted-foreground">
-                Each row is a single probe result: status (online, offline, paused,
+                Each row is one stored probe result: status (online, offline, paused,
                 unknown), response time and HTTP code, the error reason on failure, and a
                 full timing breakdown:
               </p>
@@ -663,8 +664,8 @@ export default function GettingStartedPage() {
                 ))}
               </div>
               <p className="mt-5 leading-relaxed text-muted-foreground">
-                Filter by check, time range (last hour up to 60 days), and status to zero
-                in on a specific incident.
+                Filter by check, time range (from the last hour to 60 days on Free, longer on
+                paid plans), and status to zero in on a specific incident.
               </p>
             </div>
           </Reveal>

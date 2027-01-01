@@ -61,7 +61,8 @@ const whatHappens = [
 const comesAlong = [
   'Websites, APIs, ping, TCP and UDP ports, and WebSockets',
   'Names and how often to check, down to the fastest your plan allows',
-  'Status codes that count as up, and text that must be on the page',
+  'Status codes that count as up',
+  'Text that must be on the page, when I set it up or you use a CSV file. The UptimeRobot import does not copy keyword rules',
 ];
 
 const staysBehind = [
@@ -80,7 +81,7 @@ const doItYourself = [
   },
   {
     title: 'From UptimeRobot',
-    text: 'Make a read-only API key in UptimeRobot and paste it into Bulk Import. You see your monitors in a list and choose which to bring. The key goes from your browser to UptimeRobot, and we never store it.',
+    text: 'Make a read-only API key in UptimeRobot and paste it into Bulk Import. You see your monitors in a list and choose which to bring. Keyword rules are not copied, so you set those again. The key goes from your browser to UptimeRobot, and we never store it.',
     href: '/switch/uptimerobot',
     link: 'Steps, and what stays behind',
   },

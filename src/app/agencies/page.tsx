@@ -41,9 +41,10 @@ export const metadata: Metadata = {
 };
 
 // Sample values for the sketch of the client report mail. 13 minutes down in a
-// 30-day month is 99.97% online, so keep the numbers in step if you change one.
+// 30-day month is 99.96% online (the report cuts, it does not round), so keep the
+// numbers in step if you change one.
 const sampleStats = [
-  { label: "Online", value: "99.97%" },
+  { label: "Online", value: "99.96%" },
   { label: "Downtime", value: "13 min" },
   { label: "Average response", value: "412 ms" },
 ];
@@ -337,7 +338,7 @@ export default function AgenciesPage() {
       faq={[
         {
           question: "We already use another uptime monitor. Why switch?",
-          answer: "If alerts are all you need, you may not have to. exit1 is built for the part after the alert: a monthly report per client that sends itself, and a status page on the client's own domain. Bulk import from a CSV file moves your existing checks over in one go.",
+          answer: "If alerts are all you need, you may not have to. exit1 is built for the part after the alert: a monthly report per client that sends itself, and a status page on the client's own domain. Bulk import from a CSV file moves up to 500 checks a day.",
         },
         {
           question: "What does the client report include?",
@@ -379,7 +380,7 @@ export default function AgenciesPage() {
       relatedFeatures={[
         {
           title: "Status Pages",
-          description: "Public status pages with 30-day history, branding and custom domains.",
+          description: "Public status pages with uptime history, branding and custom domains.",
           href: "/status-pages",
           icon: <Globe className="w-6 h-6 text-foreground" />,
         },

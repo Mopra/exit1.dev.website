@@ -34,7 +34,7 @@ const importSteps = [
   },
   {
     title: 'Get a read-only key',
-    text: 'In UptimeRobot, open Integrations, find the API section and create the read-only key. Their free plan has it too.',
+    text: 'In UptimeRobot, open Integrations & API, find the API section and create the read-only key. Their free plan has it too.',
   },
   {
     title: 'See your monitors',
@@ -75,6 +75,7 @@ const staysBehind = [
 const different = [
   'A redirect counts as up. An imported check does not follow it to the next page.',
   'A certificate that is not valid counts as down.',
+  'A UDP port that does not answer counts as up. It is down only when the host reports the port as closed.',
   'Checks run from Frankfurt. On Nano and Pro you can choose Boston instead. When a check fails, the other city tests too before you get an alert.',
 ];
 
