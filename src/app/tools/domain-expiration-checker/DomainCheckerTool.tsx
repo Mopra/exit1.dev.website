@@ -85,6 +85,7 @@ function formatDomainAge(createdDate: string): string {
 
   let years = now.getFullYear() - created.getFullYear();
   let months = now.getMonth() - created.getMonth();
+  if (now.getDate() < created.getDate()) months--;
 
   if (months < 0) {
     years--;

@@ -215,11 +215,17 @@ function checkSSL(hostname: string): Promise<SSLResult & { hostname: string; key
           if (!current || Object.keys(current).length === 0) break;
         }
 
-        // Detect cert type
-        const certType = detectCertType(
-          cert.issuer?.O || "",
-          cert.subject as unknown as Record<string, string>
+        // Detect cert type. Nobody validated a certificate that no known
+        // authority issued, whatever organization it names.
+        const noAuthority = report.problems.some(
+          (p) => p.code === "self_signed" || p.code === "untrusted_root"
         );
+        const certType = noAuthority
+          ? undefined
+          : detectCertType(
+              cert.issuer?.O || "",
+              cert.subject as unknown as Record<string, string>
+            );
 
         socket.destroy();
 
