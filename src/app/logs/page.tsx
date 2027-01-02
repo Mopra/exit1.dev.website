@@ -55,7 +55,7 @@ const Logs = () => {
     },
     {
       title: "Easy Export",
-      description: "Save the page of logs you see as CSV or Excel, or pull them all from the API. Pro adds bulk CSV.",
+      description: "Save up to 10,000 filtered rows as CSV or Excel, or pull them from the API. Pro adds bulk CSV.",
       icon: <Download className="w-6 h-6 text-foreground" />
     },
     {
@@ -81,7 +81,7 @@ const Logs = () => {
     },
     {
       feature: "Export",
-      exit1: "CSV or Excel per page, JSON API, bulk CSV on Pro"
+      exit1: "CSV or Excel up to 10,000 rows, JSON API, bulk CSV on Pro"
     },
     {
       feature: "Response time and timing per stage",
@@ -112,7 +112,7 @@ const Logs = () => {
     },
     {
       question: "How do I export my logs?",
-      answer: "On every plan you can save the page of logs you see as CSV or Excel. Pick a website, a time range and filters, then press Export. For more than one page, use the REST API, also on every plan. The rate limits rise with the plan. Pro adds a bulk CSV export of all your checks, with up to 90 days of history."
+      answer: "Pick a website, a time range and filters, then press Export Logs. You get every row that matches, up to 10,000, as CSV or Excel, with the region that ran the check and what the second region saw. It is on every plan. Is there more? Pick a shorter period, or use the REST API, also on every plan. Pro adds a bulk CSV export of all your checks, with up to 90 days of history."
     },
     {
       question: "Are logs updated in real-time?",
@@ -134,7 +134,7 @@ const Logs = () => {
 
   const technicalDetails = {
     architecture: "Logs are stored in BigQuery for as long as your plan keeps them. Search and filters run on the full period you choose.",
-    performance: "Logs are paged, 25 at a time. The Pro export holds up to 500,000 rows in one file.",
+    performance: "The page shows 25 rows at a time, and Export Logs saves up to 10,000. The bulk export on Pro holds up to 500,000 rows in one file.",
     api: "The API gives the history of each check, with filters for status and time. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Each endpoint has its own lower limit too. Results come in pages."
   };
 

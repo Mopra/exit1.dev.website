@@ -148,5 +148,5 @@ Do you know the day your certificate expires? Find out in seconds with our [free
 - [Free SSL Checker Tool](/tools/ssl-checker) - Check any certificate's status, expiry, and security grade instantly
 - [Free Domain Expiration Checker](/tools/domain-expiration-checker) - Check any domain's expiry date, registrar, and nameservers
 - [Free SSL Certificate Monitoring](/blog/free-ssl-certificate-monitoring) - Set up SSL monitoring
-- [Domain Expiration: The Silent Killer](/blog/domain-expiration-silent-killer-websites) - Why expiration monitoring matters
+- [Why Domain Expiration is the Silent Killer](/blog/domain-expiration-silent-killer-websites) - Why expiration monitoring matters
 - [Building a Domain Health Checklist](/blog/domain-health-checklist-comprehensive-guide) - Complete monitoring setup

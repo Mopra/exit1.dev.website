@@ -60,7 +60,7 @@ UptimeRobot Free has no Slack, Teams or webhooks. Our free plan has one webhook,
 
 - Open **Emails**, add your address and keep the filter on **All checks**.
 - Open **Webhooks** for Slack, Teams, Discord or your own address.
-- Open **Integrations** for PagerDuty, Pushover, Telegram or Opsgenie (which closes on 5 April 2027). Webhooks and integrations share one limit.
+- Open **Integrations** for PagerDuty, Pushover, Telegram or Opsgenie (which closes on 15 December 2027). Webhooks and integrations share one limit.
 - For your own webhook, set a signing secret if you want to verify that a call came from us.
 
 UptimeRobot has voice calls and we do not. SMS is on Pro only.
@@ -94,7 +94,7 @@ Yes, if you set a signing secret. Each call then has an HMAC signature in the `X
 
 ### How do I compare downtime after moving?
 
-Keep the last month from UptimeRobot, and let both tools run side by side for a while. exit1.dev can export a page of logs as CSV on every plan, and all checks at once on Pro.
+Keep the last month from UptimeRobot, and let both tools run side by side for a while. exit1.dev can export the logs of a check as CSV on every plan, up to 10,000 rows at a time, and all checks at once on Pro.
 
 ### Where does exit1.dev check from?
 

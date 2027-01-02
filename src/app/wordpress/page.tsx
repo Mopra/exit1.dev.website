@@ -322,7 +322,7 @@ export default function WordPressPage() {
               <a href="https://docs.exit1.dev/monitoring/heartbeats" className={inlineLink}>
                 heartbeat checks
               </a>
-              , which are still in preview, and uses one extra monitor.
+              {' '}and uses one extra monitor.
             </p>
             <p className="mt-4 text-foreground/70 leading-relaxed max-w-3xl">
               Look at the settings page a few minutes after you turn it on. If it still waits for

@@ -40,7 +40,7 @@ exit1.dev independently monitors 600+ third-party websites, APIs and developer s
 - Hub, every monitored service on one page: https://exit1.dev/status
 - One service: `https://exit1.dev/status/<hostname-slug>`. The slug is normally the hostname in lower case, dots kept, without `www.`. Examples: https://exit1.dev/status/openai.com, https://exit1.dev/status/github.com, https://exit1.dev/status/registry.npmjs.org. A hostname we don't monitor returns 404.
 - Services are checked every 5 minutes. A failure is confirmed before a service is shown as down, and a confirmed change is published within seconds.
-- Each page states the current status, when it last changed, 30 and 90-day uptime, response time where we measure it, and a 90-day outage history. The status is in the HTML, so no JavaScript is needed to read it.
+- Each page states the current status, when it last changed, 30 and 60-day uptime, response time where we measure it, and the outages of the last 90 days. The status is in the HTML, so no JavaScript is needed to read it.
 - This is independent monitoring by exit1.dev, not the vendor's official status. It shows whether the monitored address answers our probes. It can't see every partial, regional or account-specific problem. For a few services whose firewall refuses all monitoring probes, we read the vendor's own status feed instead, and the page says so.
 
 Live JSON, no key:
@@ -70,12 +70,12 @@ History and names:
 - [WebSocket Monitoring](https://exit1.dev/websocket-monitoring): WS/WSS handshake and connection checks for real-time services
 - [Smart Alerting](https://exit1.dev/alerting): Email and webhook alerts on every plan, SMS and WhatsApp on Pro, with flap detection to suppress noise and prevent alert fatigue
 - [Maintenance Mode](https://exit1.dev/maintenance-mode): Nano and Pro. Suppress alerts during planned downtime
-- [Status Pages](https://exit1.dev/status-pages): Public or private status pages with real-time updates, up to 90 days of history, and multiple layout options. On Pro, a status page can run on your own subdomain (for example status.yourcompany.com) with automatic HTTPS, up to 10 per account
+- [Status Pages](https://exit1.dev/status-pages): Public or private status pages with real-time updates, up to 60 days of history, and multiple layout options. On Pro, a status page can run on your own subdomain (for example status.yourcompany.com) with automatic HTTPS, up to 10 per account
 - [Status Badges](https://exit1.dev/badges): Embeddable status, uptime, and response-time badges (SVG, Markdown, HTML)
 - [Domain Intelligence](https://exit1.dev/domain-intelligence): Nano and Pro. Domain expiration monitoring via RDAP with alerts 30, 14, 7 and 1 day before expiry
 - [Analytics & Reports](https://exit1.dev/analytics): Response time tracking, uptime percentage calculations, and historical performance dashboards
 - [SLA Reports](https://docs.exit1.dev/analytics/sla-reports): Pro. Per-client or per-contract availability reports against a target, with error budget, breach status, incident log and a branded monthly email. Confirmed downtime only; maintenance and blocked probes are excluded. Readable over the REST API (`GET /v1/public/sla-reports`) and the MCP tool `get_sla_report`
-- [Comprehensive Logs](https://exit1.dev/logs): Searchable monitoring logs with filtering: every failure and status change, plus about one healthy check an hour. The logs on screen can be exported to CSV or Excel. Bulk CSV export of monitors and their history is on Pro
+- [Comprehensive Logs](https://exit1.dev/logs): Searchable monitoring logs with filtering: every failure and status change, plus about one healthy check an hour. Up to 10,000 filtered log rows per check can be exported to CSV or Excel on every plan, with the region. Bulk CSV export of monitors and their history is on Pro
 - [API & Webhooks](https://exit1.dev/api-webhooks): REST API with an API key (`X-Api-Key`) for full CRUD monitor management, and webhooks with optional HMAC-SHA256 signatures
 - [MCP Integration](https://exit1.dev/mcp): Model Context Protocol server (hosted at `https://app.exit1.dev/mcp/v1`, or `exit1-mcp` on npm) so AI assistants can set up monitoring and query monitors, history, and stats directly. With no account yet, the npm package's `create_account` tool signs the user up
 

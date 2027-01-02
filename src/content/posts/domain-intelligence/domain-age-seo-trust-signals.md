@@ -124,7 +124,7 @@ Age is just a number. Quality is what counts.
 ## Recommended Reading
 
 - [Building a Domain Health Checklist](/blog/domain-health-checklist-comprehensive-guide) - Complete domain audit
-- [Domain Expiration: The Silent Killer](/blog/domain-expiration-silent-killer-websites) - Why expiration matters
+- [Why Domain Expiration is the Silent Killer](/blog/domain-expiration-silent-killer-websites) - Why expiration matters
 - [Free Domain Expiration Checker](/tools/domain-expiration-checker) - Look up any domain's age and expiry date
 - [Free SSL Checker Tool](/tools/ssl-checker) - Verify SSL certificate trust signals
 - [SSL Certificate Monitoring](/blog/free-ssl-certificate-monitoring) - Technical trust signals

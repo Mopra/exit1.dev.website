@@ -49,7 +49,7 @@ Read our [privacy policy](/privacy) before you hand it to an auditor. Keep custo
 
 ## Step 6: Archive reports
 
-Save uptime figures and logs in your audit evidence repo before they run out. History is kept for 60 days on Free, 90 on Indie, a year on Nano and three years on Pro. On Free, do it every month. The Logs page exports the 25 rows you see, the API gives you all of it on any plan, and Pro has a CSV export with history.
+Save uptime figures and logs in your audit evidence repo before they run out. History is kept for 60 days on Free, 90 on Indie, a year on Nano and three years on Pro. On Free, do it every month. On any plan, the Logs page exports up to 10,000 rows of a check at a time, and the API gives you the same history. Pro also has one CSV export for all checks.
 
 ## Prove your SLA without hand-waving
 

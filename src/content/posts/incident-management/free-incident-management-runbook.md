@@ -97,7 +97,7 @@ Async matters too. Not everyone can join a call immediately, so the channel log 
 If you don't capture evidence while it's happening, your postmortem becomes fiction. During the incident, grab:
 
 - **Alert history exports**: timestamped detection and recovery.
-- **Log downloads:** times, status codes and errors. For what the second region saw, take a screenshot of the log entry.
+- **Log downloads**: times, status codes and errors, with the region and what the second region saw.
 - **Latency and uptime charts**: the exec summary writes itself.
 
 Store them in the incident ticket immediately, not tomorrow. Detailed logs roll off retention windows, so export before they do. If you need a longer audit trail, push the data into a warehouse using the [logs-to-warehouse guide](/blog/exit1-logs-to-warehouse-csv-excel).

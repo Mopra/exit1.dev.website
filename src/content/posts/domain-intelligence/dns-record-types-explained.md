@@ -4,7 +4,7 @@ author: "Morten Pradsgaard"
 date: "2026-03-12"
 updated: "2027-01-02"
 category: "domain-intelligence"
-excerpt: "The DNS record types that matter, what it does, and when you need it."
+excerpt: "The DNS record types that matter, what each one does, and when you need it."
 readTime: "11 min read"
 metaDescription: "Complete guide to DNS record types: A, AAAA, MX, CNAME, TXT, NS, SOA, and CAA. Learn what each record does, see real examples, and check your own DNS instantly."
 ---

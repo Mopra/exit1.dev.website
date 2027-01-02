@@ -18,12 +18,12 @@ Basics: [101](/blog/intro-to-website-monitoring).
 The code below is a set of sketches. Helpers such as `sendMetric`, `SSLChecker` or `self.get_replicas` are yours to write.
 
 1. [Framework](#framework)
-2. [Perf](#perf)
+2. [Perf](#perf-excellence)
 3. [Team](#team-processes)
 4. [Pitfalls](#pitfalls)
-5. [Future-proof](#future-proofing)
+5. [Future-proof](#future-proof)
 
-## Landscape {#landscape}
+## Landscape
 
 ### Trends
 
@@ -47,7 +47,7 @@ Checks: 1-min min, 30s critical.
 
 Locations: more than one, so a second place can confirm a failure.
 
-## Framework {#framework}
+## Framework
 
 4 layers.
 
@@ -241,7 +241,7 @@ class BizMonitor:
         pass  # implementation as above
 ```
 
-## Alert/Incident {#alert-optimization}
+## Alert/Incident
 
 Quality over quantity.
 
@@ -382,7 +382,7 @@ class IncidentMgr:
         return channel
 ```
 
-## Perf Excellence {#perf}
+## Perf Excellence
 
 Technical and biz.
 
@@ -500,7 +500,7 @@ class DBMonitor:
     # as above
 ```
 
-## Security/Compliance {#security-compliance}
+## Security/Compliance
 
 Integrate monitoring.
 
@@ -634,7 +634,7 @@ class CompMonitor:
                 self.alert_retention_violation(a)
 ```
 
-## Team Processes {#team-processes}
+## Team Processes
 
 Defined processes, doc.
 
@@ -813,7 +813,7 @@ Steps:
 - Rollback: ./scripts/rollback-payment-api.sh
 ```
 
-## Tool/Integration {#tool-selection}
+## Tool/Integration
 
 Eval matrix:
 ```yaml
@@ -939,7 +939,7 @@ class Stack:
         self.correlation = AlertCorrelation(rules)
 ```
 
-## Pitfalls {#pitfalls}
+## Pitfalls
 
 Avoid common errors.
 
@@ -1086,7 +1086,7 @@ class Strategy:
         return config
 ```
 
-## Future-Proof {#future-proofing}
+## Future-Proof
 
 Adapt to changes.
 

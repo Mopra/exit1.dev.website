@@ -83,7 +83,7 @@ Exit1.dev gives you response time analytics alongside uptime.
 ## Step 9: Report Like A Pro
 
 - Link to the public status page in client or stakeholder updates.
-- Export a page of **Logs** as CSV on any plan, or all checks with history on Pro, as proof for an SLA.
+- Export **Logs** of a check as CSV on any plan, or all checks with history on Pro, as proof for an SLA.
 - Highlight improvements every time you tighten caching or hosting.
 
 ## Ongoing Checklist

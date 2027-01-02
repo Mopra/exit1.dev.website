@@ -105,7 +105,7 @@ const DomainIntelligence = () => {
     },
     {
       feature: "Bulk enable",
-      exit1: "Up to 200 checks at a time"
+      exit1: "Up to 1,000 checks at a time"
     },
     {
       feature: "Wide TLD support",

@@ -13,7 +13,7 @@ metaDescription: "SSL certificate errors explained: what causes browser security
 
 When a browser shows an SSL certificate error, most people panic. The red warnings look alarming, and the technical jargon doesn't help. But every SSL error has a specific cause and a clear fix.
 
-This guide covers the common SSL certificate errors, what triggers it, and exactly how to resolve it.
+This guide covers the common SSL certificate errors, what triggers each one, and how to fix it.
 
 ## Start With a Diagnostic Scan
 

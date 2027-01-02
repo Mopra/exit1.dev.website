@@ -53,7 +53,7 @@ const featureGroups: FeatureGroup[] = [
   {
     title: "Domains & intelligence",
     rows: [
-      { label: "Domain Intelligence (WHOIS, DNS)", values: { free: false, indie: false, nano: true, pro: true } },
+      { label: "Domain Intelligence (domain expiry, WHOIS)", values: { free: false, indie: false, nano: true, pro: true } },
       { label: "Domain expiry alerts", values: { free: false, indie: false, nano: true, pro: true } },
     ],
   },

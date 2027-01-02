@@ -112,7 +112,7 @@ const APIWebhooks = () => {
     },
     {
       question: "What's the difference between API and webhooks?",
-      answer: "The API allows you to retrieve data and manage your monitoring setup programmatically. Webhooks send real-time notifications to your systems when monitoring events occur (like downtime or recovery). API requests use an API key. Webhooks can carry an HMAC signature, so you can check that they came from us."
+      answer: "The API allows you to retrieve data and manage your monitoring setup programmatically. Webhooks send real-time notifications to your systems when monitoring events occur (downtime, recovery, SSL and domain expiry, and DNS changes on paid plans). API requests use an API key. Webhooks can carry an HMAC signature, so you can check that they came from us."
     },
     {
       question: "How do webhook signatures work?",
@@ -138,7 +138,7 @@ const APIWebhooks = () => {
 
   const technicalDetails = {
     architecture: "RESTful API built on Firebase Functions with automatic scaling. Webhook delivery system with retry logic and timeout handling. API requests authenticate with an API key, and webhooks can be signed with HMAC-SHA256. All endpoints follow REST conventions.",
-    performance: "Webhooks go out within seconds of a confirmed event, with a 10 second timeout. Deliveries that fail are queued and retried with growing pauses. If your endpoint answers 401, 403, 404 or 410, we stop that webhook and email you. Save it again in the app to restart it.",
+    performance: "Webhooks go out within seconds of a confirmed event, with a 10 second timeout. Deliveries that fail are queued and retried for about 24 hours, with growing pauses. If your endpoint answers 401, 403, 404 or 410, we stop that webhook and email you. Save it again in the app to restart it.",
     api: "RESTful API with API key authentication (X-Api-Key header), for monitors, status, history, stats, alerts and SLA reports. Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Each endpoint has its own lower limit too. Every endpoint is described at docs.exit1.dev/api-reference."
   };
 

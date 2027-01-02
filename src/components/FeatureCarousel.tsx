@@ -97,7 +97,7 @@ const FEATURES: Feature[] = [
     icon: Globe,
     title: 'Show customers you are up, without the design ticket.',
     description:
-      'Real-time updates and up to 90 days of history. A drag-and-drop builder from Indie, and your own domain on Pro. Ship a polished status page in minutes.',
+      'Real-time updates and up to 60 days of history. A drag-and-drop builder from Indie, and your own domain on Pro. Ship a polished status page in minutes.',
     media: {
       kind: 'video',
       src: '/exit1-custom-status-page-setup-1.web.mp4',

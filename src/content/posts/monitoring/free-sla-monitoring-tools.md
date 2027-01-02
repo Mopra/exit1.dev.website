@@ -15,7 +15,7 @@ An SLA monitoring solution needs four things: frequent uptime checks on every cu
 
 ## What Counts As SLA Monitoring?
 
-SLA monitoring is more than a ping. To stay compliant, your tooling needs to:
+SLA monitoring is more than a ping. To back up an SLA, your tooling needs to:
 
 - Track uptime and response time across all customer-facing endpoints.
 - Alert your team before downtime burns through your error budget.
@@ -97,5 +97,5 @@ Teams that win renewals show customers their uptime numbers before being asked. 
 
 - [Free SLA Monitoring: How to Track Service Levels Without Paying a Dime](/blog/free-sla-monitoring-strategy)
 - [Best Free Website & Uptime Monitoring Tools](/blog/best-free-uptime-monitoring-tools)
-- [Is UptimeRobot Free? Plan Limits & the Best Free Alternative](/blog/uptimerobot-alternative-free-unlimited)
+- [Is UptimeRobot Free? Plan Limits & a Free Alternative](/blog/uptimerobot-alternative-free-unlimited)
 - [Pingdom alternative: exit1.dev and Pingdom side by side](/compare/pingdom)

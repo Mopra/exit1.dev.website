@@ -50,7 +50,7 @@ This is not a bug in the formula. This is the formula.
 
 For a long time GitHub published no uptime numbers on the page at all. Independent projects like Marek Šuppa's "Missing GitHub Status Page" exist for exactly this reason: somebody had to reconstruct what the official page left out. In April GitHub added a number per service, and credit to them for that. But it is built on the weights above, so a long "degraded" spell still does not move it. The scoreboard is back. The vendor still keeps the score.
 
-We keep our own running scoreboard for exactly this: a [live, independent status page for github.com](/status/github.com) that records real 30- and 90-day uptime and a rolling outage history, measured from outside, with no incentive to round the number up.
+We keep our own running scoreboard for exactly this: a [live, independent status page for github.com](/status/github.com) that records real 30- and 60-day uptime and a rolling outage history, measured from outside, with no incentive to round the number up.
 
 ## The detection lag
 

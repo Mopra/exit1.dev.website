@@ -95,7 +95,7 @@ Use monitor-specific webhooks. Send EU store incidents to one Slack channel, US 
 
 ### Can I export uptime for clients?
 
-Yes. The API is on every plan, Free included, and so is saving a page of logs as CSV or Excel. The bulk CSV export is part of Pro ($24/month).
+Yes. The API is on every plan, Free included, and so is saving the logs of a check as CSV or Excel. The bulk CSV export is part of Pro ($24/month).
 
 ### How fast can I get set up?
 

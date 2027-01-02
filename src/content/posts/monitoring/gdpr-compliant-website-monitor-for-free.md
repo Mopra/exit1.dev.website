@@ -34,7 +34,7 @@ Four ideas matter most here:
 
 **About you.** Your name and email, the addresses, phone numbers and chat accounts that get alerts, your team members, where you signed up from, and how you use the app.
 
-**About your visitors.** Nothing from a check. It runs from our server to yours. It adds no script and no cookie to your site, and it does not see who visits.
+**About your visitors.** Nothing from a check. It runs from our server to yours. It adds no script and no cookie to your site, and it does not see who visits. A status badge is different: if you put one on your page, we store the IP address and browser of whoever loads it, and the page it was on.
 
 Our own website and app are another matter. Both use cookies, Google Analytics and Microsoft Clarity, and the website also uses the Meta Pixel. That includes status pages on our address. Status pages on your own domain (Pro) load no analytics. More is in our [privacy policy](/privacy).
 
@@ -43,7 +43,7 @@ Our own website and app are another matter. Both use cookies, Google Analytics a
 | Data | Where |
 |------|-------|
 | Monitors, alert settings and account settings | Europe (Google Firestore) |
-| Check history | United States (Google BigQuery) |
+| Check history, daily uptime totals, badge views and your sign-up answers | United States (Google BigQuery) |
 | The checks themselves | Frankfurt, Germany, or Boston, US |
 
 Some of the companies listed further down are in the United States, so what they handle for us, such as your sign-in, can be processed there too.
@@ -63,19 +63,22 @@ Old check history is deleted by itself every night. The limit depends on your pl
 | Nano | 1 year |
 | Pro | 3 years |
 
-Daily uptime totals, which hold no content from your site, can be stored for up to three years.
+Daily uptime totals, which hold no content from your site, are stored for up to three years on every plan. Views of your status badges are kept for 90 days.
 
-You can delete a monitor or your whole account at any time. Check history is not wiped at that moment. It goes in the nightly clean-up when it reaches the limit. There is no button or API call that deletes history earlier, so write to [connect@exit1.dev](mailto:connect@exit1.dev) if you need that, or if you want everything about you removed.
+You can delete your whole account at any time, on your Profile page or by writing to [connect@exit1.dev](mailto:connect@exit1.dev). Your sign-in, account data, monitors, alert settings, status pages and your contact in our mail tools go at once. Check history and everything else in BigQuery goes within 30 days. We keep receipts and payment records, mails you wrote to us, and a list of addresses that bounced, complained or opted out. Data already at Google Analytics, Microsoft Clarity and Meta is not deleted by this.
+
+Deleting one monitor is different. Its history stays until it reaches the limit above. There is no button or API call that deletes it earlier, so write to us if you need that.
 
 ## Who Processes It
 
 We do not sell your data. These companies help us run the service:
 
 - **Google Cloud and Firebase**: databases and backend.
-- **Hostinger**: the two servers that run the checks.
+- **Hostinger**: the two servers that run the checks and send alerts.
 - **Clerk**: sign-in and billing, with Stripe for the payments.
 - **Day3 and Resend**: email. Day3 is our own product.
-- **Twilio**: SMS and WhatsApp, if you use them (Pro).
+- **Twilio and Meta (WhatsApp)**: SMS and WhatsApp alerts, if you use them (Pro).
+- **ipwho.is**: finding where a monitored server is. It gets that server's IP address.
 - **Vercel and Cloudflare**: our website, and status pages on your own domain.
 - **Google Analytics, Microsoft Clarity and Meta**: statistics and ads, as described above.
 
@@ -128,13 +131,13 @@ Pick a tool that gives you straight answers, and check them against what your co
 Not because of the checks. They run from server to server and put nothing in your visitors' browsers. A monitoring script that you add to your page is a different thing.
 
 ### How fast can I delete monitoring data?
-You can delete a monitor at once. Its history is deleted by itself when your plan's limit is reached: 60 days on Free, 90 on Indie, a year on Nano and three years on Pro. To have it deleted earlier, write to connect@exit1.dev.
+Delete your account, and the history is gone within 30 days. You can also delete a single monitor at once, but its history is deleted by itself when your plan's limit is reached: 60 days on Free, 90 on Indie, a year on Nano and three years on Pro. To have it deleted earlier, write to connect@exit1.dev.
 
 ### Is all exit1.dev data stored in the EU?
 No. Your monitors and settings are stored in Europe. Check history is stored in the United States, and some of our suppliers are there too.
 
 ### What can I show if somebody asks for evidence?
-Your own record of processing, the storage and time limits on this page, and your uptime logs. You can save a page of logs as CSV or read them over the API on every plan.
+Your own record of processing, the storage and time limits on this page, and your uptime logs. You can save up to 10,000 log rows at a time as CSV, or read them over the API, on every plan.
 
 
 ## Recommended Free Monitoring Resources

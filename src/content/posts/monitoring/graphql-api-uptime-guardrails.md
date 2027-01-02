@@ -56,7 +56,7 @@ Monitor your APIs from outside your own infrastructure. Checking from independen
 
 ## Combine with logs and analytics
 
-exit1.dev stores a log entry at every status change, at every failure and about once an hour while the API is up. Save a page of them as CSV on any plan, read them over the API, or use the bulk CSV export on Pro. Reports show uptime, response times and trends. Uptime is worked out from time, not from the number of log entries, so you can use it for SLOs.
+exit1.dev stores a log entry at every status change, at every failure and about once an hour while the API is up. Save up to 10,000 of them at a time as CSV on any plan, read them over the API, or use the bulk CSV export on Pro. Reports show uptime, response times and trends. Uptime is worked out from time, not from the number of log entries, so you can use it for SLOs.
 
 ## FAQs
 

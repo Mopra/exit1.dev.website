@@ -139,7 +139,7 @@ Noise kills response time. Keep each monitor pointed at one primary channel.
 
 ### Integrate with on-call (optional)
 
-If you run a real on-call rotation, route critical alerts to PagerDuty. Opsgenie works too, but it closes on 5 April 2027. Everything else can stay in Slack, Discord, or email. See [PagerDuty and Opsgenie Webhook Automation](/blog/pagerduty-opsgenie-webhook-automation-exit1).
+If you run a real on-call rotation, route critical alerts to PagerDuty. Opsgenie works too, but it closes on 15 December 2027. Everything else can stay in Slack, Discord, or email. See [PagerDuty and Opsgenie Webhook Automation](/blog/pagerduty-opsgenie-webhook-automation-exit1).
 
 ## Common migration mistakes
 

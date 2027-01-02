@@ -146,7 +146,7 @@ const Alerting = () => {
 
   const technicalDetails = {
     architecture: "Alerts are sent straight from our check servers in Frankfurt and Boston. Webhooks use HTTP POST with a 10 second timeout. A failed delivery is queued and tried again.",
-    performance: "Alerts leave within seconds of a confirmed outage. Failed webhooks are retried with growing pauses. If your endpoint answers 401, 403, 404 or 410, we stop that webhook and email you. Save it again to restart it.",
+    performance: "Alerts leave within seconds of a confirmed outage. Failed webhooks are retried for about 24 hours, with growing pauses. If your endpoint answers 401, 403, 404 or 410, we stop that webhook and email you. Save it again to restart it.",
     api: "Alerting API allows programmatic management of webhooks and email settings. RESTful endpoints with API key authentication (X-Api-Key header). Rate limits depend on the plan: from 5 requests/minute and 500/day per API key on Free to 60/minute and 5,000/day on Pro. Each endpoint has its own lower limit too. SMS and WhatsApp are set up in the app."
   };
 

@@ -132,7 +132,7 @@ const Analytics = () => {
     },
     {
       question: "Can I integrate analytics with other tools?",
-      answer: "Yes, our REST API allows you to integrate analytics data with other tools and dashboards. You can also set up webhooks to get down, recovery, SSL and domain events in your own systems."
+      answer: "Yes, our REST API allows you to integrate analytics data with other tools and dashboards. You can also set up webhooks to get down, recovery, SSL and domain events in your own systems, and DNS changes on paid plans."
     }
   ];
 

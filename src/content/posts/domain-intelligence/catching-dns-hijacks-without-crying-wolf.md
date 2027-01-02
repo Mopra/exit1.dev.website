@@ -65,7 +65,7 @@ We ask public resolvers (8.8.8.8 and 1.1.1.1), so we see a change once they do. 
 
 Alerts go out by email and webhook, so they can land in Slack, Discord or wherever your team looks. For a webhook, pick the DNS change events when you set it up.
 
-One gap to know about: if your DNS servers answer with an error such as SERVFAIL, the check shows as degraded, but no alert goes out. Keep an uptime check on the site next to it. For a webhook, pick the DNS change events when you set it up.
+One gap to know about: if your DNS servers answer with an error such as SERVFAIL, the check shows as degraded, but no alert goes out. Keep an uptime check on the site next to it.
 
 One gap to know about: if your DNS servers answer with an error such as SERVFAIL, the check shows as degraded, but no alert goes out. Keep an uptime check on the site next to it.
 

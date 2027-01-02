@@ -23,9 +23,9 @@ Monitoring data belongs in your warehouse, not in a vendor’s walled garden. ex
 
 ### CSV/Excel download
 
-From the Logs screen, filter by monitor, timeframe, or status. Export the page you see to CSV or Excel, on every plan. Hand it to finance, ops, or whoever needs a spreadsheet.
+From the Logs screen, filter by monitor, timeframe, or status. Then press Export Logs. You get every row that matches, up to 10,000, as CSV or Excel, with the region that ran the check. It works on every plan. Hand it to finance, ops, or whoever needs a spreadsheet.
 
-Need more than one page? Pro ($24/month) has a bulk export on the Checks page. It gives you all your checks as CSV, with up to 90 days of history.
+Need all your checks at once? Pro ($24/month) has a bulk export on the Checks page. It gives you one CSV, with up to 90 days of history.
 
 ### API access
 
@@ -50,7 +50,7 @@ Once the data is in your warehouse, use whatever BI tool you already pay for. Po
 
 ### Do exports cost extra?
 
-No, not for the API or for a page of logs as CSV or Excel. Both are on every plan, Free included. The bulk CSV export is part of Pro.
+No, not for the API or for Export Logs on the Logs page. Both are on every plan, Free included. The bulk CSV export is part of Pro.
 
 ### How fast is the API?
 
@@ -58,7 +58,7 @@ A history request returns up to 200 records. On Free you can make one history re
 
 ### Can I filter by folder or status?
 
-Yes. Both the UI export and the API let you filter by status and time window. In the app, the check picker is grouped by folder. The API gives history for one check at a time, and its check list can be filtered with `folder`. History records do not carry the region. The check itself has it.
+Yes. Both the UI export and the API let you filter by status and time window. In the app, the check picker is grouped by folder. The API gives history for one check at a time, and its check list can be filtered with `folder`. History records from the API do not carry the region, but the export from the Logs page does.
 
 ### Is there a retention limit?
 

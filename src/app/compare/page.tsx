@@ -298,7 +298,7 @@ export default function ComparePage() {
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold">Similarly priced paid plans</h2>
               <p className="text-foreground/60 text-sm mt-1">
-                The tier where most teams land. exit1.dev Pro next to a similarly priced plan
+                exit1.dev Pro next to a similarly priced plan
                 from each competitor. Each price is in the currency that vendor lists.
               </p>
             </div>

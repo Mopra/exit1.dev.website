@@ -80,7 +80,7 @@ const StatusPages = () => {
     },
     {
       title: "Browser Tab Alerts",
-      description: "When a service goes down, the page title changes, and the default favicon pulses red. Notice issues even when the tab is in the background.",
+      description: "When a service goes down, the page title changes, and the favicon pulses red. Notice issues even when the tab is in the background.",
       icon: <Bell className="w-6 h-6 text-foreground" />
     },
     {

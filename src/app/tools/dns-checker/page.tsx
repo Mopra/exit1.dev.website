@@ -337,7 +337,7 @@ export default function DnsCheckerPage() {
         data={{
           name: "How to look up DNS records for any domain",
           description:
-            "Use the exit1.dev DNS checker to retrieve every record type and analyze email security in seconds.",
+            "Use the exit1.dev DNS checker to retrieve the main record types and analyze email security in seconds.",
           step: howToSteps.map((s, i) => ({
             "@type": "HowToStep",
             position: i + 1,

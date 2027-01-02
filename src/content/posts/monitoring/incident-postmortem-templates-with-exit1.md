@@ -26,7 +26,7 @@ exit1.dev gives you the data to fill every section.
 
 ### Logs
 
-Open **Logs**, pick the check and the time range, and filter to the failures. You get exact timestamps, response codes and latency, and you can export the page you see (25 rows) as CSV or Excel. Open a row to see which region ran the check and what the second region saw.
+Open **Logs**, pick the check and the time range, and filter to the failures. You get exact timestamps, response codes and latency, and **Export Logs** saves every row that matches your filters, up to 10,000, as CSV or Excel. The file also says which region ran the check and what the second region saw.
 
 ### Alert history
 
@@ -60,7 +60,7 @@ No. The free tier keeps 60 days of history, which covers the postmortem window f
 
 ### Can I share postmortem data with clients?
 
-Export the relevant log pages and add screenshots of the charts. Clients get proof that you handled the issue quickly.
+Export the relevant logs and add screenshots of the charts. Clients get proof that you handled the issue quickly.
 
 ### What if multiple monitors were involved?
 

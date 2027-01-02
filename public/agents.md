@@ -43,7 +43,7 @@ Errors are JSON `{ "error", "error_description" }`:
 
 - `400 invalid_request`: the email is missing or invalid, or the address can't receive mail from exit1.
 - `409 account_exists`: the user already has an exit1 account. Connect with OAuth instead (`claude mcp add --transport http exit1 https://app.exit1.dev/mcp/v1 && claude mcp login exit1`), or ask the user for an API key.
-- `429 temporarily_unavailable`: the daily signup limit is reached. Retry tomorrow.
+- `429 temporarily_unavailable`: an hourly or daily signup limit is reached. Wait the number of seconds in `Retry-After`.
 - `503`: signup is temporarily unavailable.
 
 Discovery: the OAuth metadata at `https://app.exit1.dev/.well-known/oauth-authorization-server` includes `exit1_agent_signup_endpoint`.

@@ -116,7 +116,7 @@ You're already doing the work. Repurpose it:
 
 ### Does Exit1.dev limit how much data I can export?
 
-Yes, but there is enough for a monthly report. The Logs page exports the page you see as CSV or Excel, on every plan. The bulk CSV export is part of Pro and covers up to 90 days at a time. The API is on every plan, with [rate limits](https://docs.exit1.dev/api-reference/rate-limits) that rise with the plan. History goes back 60 days on Free and up to three years on Pro.
+Yes, but there is enough for a monthly report. The Logs page exports up to 10,000 rows of a check as CSV or Excel, on every plan. The bulk CSV export is part of Pro and covers up to 90 days at a time. The API is on every plan, with [rate limits](https://docs.exit1.dev/api-reference/rate-limits) that rise with the plan. History goes back 60 days on Free and up to three years on Pro.
 
 ### Can I schedule SLA reports automatically?
 
