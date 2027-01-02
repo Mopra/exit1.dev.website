@@ -152,8 +152,8 @@ function DemoRow({ line }: { line: DemoLine }) {
       return (
         <div className="flex items-baseline gap-2 pl-3">
           <span className="h-1.5 w-1.5 shrink-0 translate-y-[-2px] rounded-full bg-success" />
-          <span className="text-foreground/90">{line.text}</span>
-          <span className="ml-auto shrink-0 pl-3 text-muted-foreground/70">{line.detail}</span>
+          <span className="shrink-0 text-foreground/90">{line.text}</span>
+          <span className="ml-auto min-w-0 truncate pl-3 text-muted-foreground/70">{line.detail}</span>
         </div>
       );
 
