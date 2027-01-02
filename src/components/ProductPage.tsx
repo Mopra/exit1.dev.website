@@ -41,6 +41,8 @@ interface ProductPageProps {
   description: string;
   heroImage?: string;
   features: Feature[];
+  featuresTitle?: string;
+  featuresIntro?: string;
   ctaText: string;
   ctaHref: string;
   seoTitle?: string;
@@ -62,6 +64,8 @@ const ProductPage: React.FC<ProductPageProps> = ({
   subtitle,
   description,
   features,
+  featuresTitle = "Key Features",
+  featuresIntro = "Everything you need to monitor your infrastructure effectively",
   ctaText,
   ctaHref,
   included,
@@ -127,12 +131,12 @@ const ProductPage: React.FC<ProductPageProps> = ({
 
           <PageSection id="key-features" className="!px-0 py-16 scroll-mt-20">
             <SectionContent size="xl">
-              <div className="text-center mb-12 sm:mb-16">
+              <div className="text-center mb-12 sm:mb-16 px-4">
                 <h2 className="text-3xl sm:text-4xl font-bold mb-4 tracking-tight">
-                  Key Features
+                  {featuresTitle}
                 </h2>
                 <p className="text-lg text-foreground/70 max-w-2xl mx-auto">
-                  Everything you need to monitor your infrastructure effectively
+                  {featuresIntro}
                 </p>
               </div>
 
@@ -169,15 +173,15 @@ const ProductPage: React.FC<ProductPageProps> = ({
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="w-[40%]">Feature</TableHead>
+                        <TableHead className="w-1/2 sm:w-[40%]">Feature</TableHead>
                         <TableHead className="text-center">exit1.dev</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {included.map((row, index) => (
                         <TableRow key={index}>
-                          <TableCell className="font-medium">{row.feature}</TableCell>
-                          <TableCell className="text-center">
+                          <TableCell className="font-medium whitespace-normal">{row.feature}</TableCell>
+                          <TableCell className="text-center whitespace-normal">
                             {typeof row.exit1 === "boolean" ? (
                               row.exit1 ? (
                                 <Check className="w-5 h-5 text-success mx-auto" />

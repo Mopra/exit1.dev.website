@@ -68,6 +68,8 @@ const DataPrivacy = () => {
       subtitle="What we store, where, and for how long"
       description="To monitor your sites we need your email, your alert contacts and the addresses you want watched. Here is what happens to them. The full list is in our privacy policy."
       features={features}
+      featuresTitle="What Happens to Your Data"
+      featuresIntro="Where it is kept, who handles it, and when it goes"
       ctaText="Start Monitoring"
       ctaHref="https://app.exit1.dev/"
     />

@@ -119,7 +119,7 @@ export function AiLanding() {
 
         {/* Side by side, the two panels make the whole pitch without a headline:
             the thing you paste, and the thing you get back. */}
-        <div className="mx-auto mt-14 grid max-w-6xl gap-5 lg:grid-cols-2">
+        <div className="mx-auto mt-14 grid max-w-6xl grid-cols-1 gap-5 lg:grid-cols-2">
           <div>
             <CopyPrompt campaign={CAMPAIGN} medium={medium} />
             <p className="mt-3 text-center text-sm text-muted-foreground">
