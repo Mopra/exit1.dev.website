@@ -705,7 +705,7 @@ export default function DnsCheckerTool() {
                 target={domain}
                 tone="positive"
                 headline={`${domain}'s DNS looks healthy`}
-                subline="Catch the next change before your users do. exit1 monitors uptime and SSL 24/7, free."
+                subline="exit1 watches your website and SSL 24/7 for free. Alerts when a DNS record changes are on the paid plans, from Indie at $4 a month."
               />
             );
           })()}

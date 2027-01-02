@@ -593,7 +593,7 @@ export default function NameserverLookupTool() {
                 target={result.domain}
                 tone="positive"
                 headline={`${result.domain}'s nameservers look healthy`}
-                subline="Nameservers change during migrations and hijacks. exit1 monitors uptime and SSL 24/7, free."
+                subline="exit1 watches your website and SSL 24/7 for free. Alerts when a nameserver changes are on the paid plans, from Indie at $4 a month."
               />
             );
           })()}
